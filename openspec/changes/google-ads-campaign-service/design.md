@@ -79,6 +79,7 @@ Plan lifecycle: draft plan file (committed) → `create` (paused campaign, ID re
   - The goal is a second step: create a `CustomConversionGoal` for the experiment's action (or reuse one already named for it), then update the campaign's `ConversionGoalCampaignConfig`. Google only allows that config as an update.
   - If step two fails, the campaign stays paused without a goal. `create` prints the ID and the failure, and running it again finishes the goal step instead of making a duplicate.
   - `start` refuses a campaign whose goal isn't set.
+  - **Found live 2026-11-30:** a custom goal is added *alongside* the account's standard goals (Purchases, Begin checkout, Sign-ups, Contacts, Page views), not in place of them. The goal step therefore also marks each of the campaign's standard goals not biddable, and "goal set" means the custom goal is on and no standard goal still counts.
 - **Checks run before any write, cheapest first.** In order:
   1. Plan schema (offline).
   2. Registry lookup.

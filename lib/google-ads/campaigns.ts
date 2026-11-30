@@ -445,13 +445,42 @@ export async function setCampaignGoal(
       custom_conversion_goal: goal,
     },
   ]);
+  // A custom goal is added alongside the account's standard goals, not in
+  // place of them (seen live 2026-11-30: Purchases, Begin checkout, Sign-ups,
+  // Contacts and Page views stayed on the campaign). Mark each standard goal
+  // not biddable so only the custom goal counts.
+  const standard = await biddableStandardGoals(campaignId);
+  if (standard.length) {
+    await customer.campaignConversionGoals.update(
+      standard.map((resource_name) => ({ resource_name, biddable: false })),
+    );
+  }
   return { customGoalResourceName: goal };
 }
 
-/** Whether a campaign has its own goal, rather than the account defaults. */
-export async function getCampaignGoal(
-  campaignId: string,
-): Promise<{ campaignLevel: boolean; customGoalResourceName: string | null }> {
+/** The campaign's standard (account-category) goals that still count. */
+async function biddableStandardGoals(campaignId: string): Promise<string[]> {
+  const customer = getGoogleAdsCustomer();
+  const rows = (await customer.query(`
+    SELECT campaign_conversion_goal.resource_name, campaign_conversion_goal.biddable
+    FROM campaign_conversion_goal
+    WHERE campaign.id = ${Number(campaignId)}
+  `)) as Array<{ campaign_conversion_goal?: { resource_name?: string; biddable?: boolean } }>;
+  return rows
+    .filter((row) => row.campaign_conversion_goal?.biddable)
+    .map((row) => row.campaign_conversion_goal!.resource_name!)
+    .filter(Boolean);
+}
+
+export interface CampaignGoalState {
+  campaignLevel: boolean;
+  customGoalResourceName: string | null;
+  /** Standard account goals still counting on the campaign; 0 when only the custom goal counts. */
+  standardGoalsCounting: number;
+}
+
+/** Whether a campaign counts only its own goal, rather than the account's. */
+export async function getCampaignGoal(campaignId: string): Promise<CampaignGoalState> {
   const customer = getGoogleAdsCustomer();
   const rows = (await customer.query(`
     SELECT conversion_goal_campaign_config.goal_config_level,
@@ -468,7 +497,13 @@ export async function getCampaignGoal(
   return {
     campaignLevel: enumLabel(enums.GoalConfigLevel, config?.goal_config_level) === "CAMPAIGN",
     customGoalResourceName: config?.custom_conversion_goal || null,
+    standardGoalsCounting: (await biddableStandardGoals(campaignId)).length,
   };
+}
+
+/** True when the campaign counts only its custom goal. */
+export function onlyOwnGoalCounts(state: CampaignGoalState): boolean {
+  return state.campaignLevel && !!state.customGoalResourceName && state.standardGoalsCounting === 0;
 }
 
 /** The account's time zone, so "today" means the same day Google Ads means. */

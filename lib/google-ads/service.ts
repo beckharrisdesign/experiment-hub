@@ -25,7 +25,7 @@ export interface AdsOps {
   listCampaignDetails: () => Promise<module.CampaignDetail[]>;
   createCampaign: (input: module.CreateCampaignInput) => Promise<module.CreatedCampaign>;
   setCampaignGoal: (campaignId: string, conversionActionId: string, goalName: string) => Promise<unknown>;
-  getCampaignGoal: (campaignId: string) => Promise<{ campaignLevel: boolean; customGoalResourceName: string | null }>;
+  getCampaignGoal: (campaignId: string) => Promise<module.CampaignGoalState>;
   setCampaignDates: (campaignId: string, startDate: string, endDate: string) => Promise<void>;
   enableCampaign: (campaignId: string) => Promise<unknown>;
   getAccountTimeZone: () => Promise<string>;
@@ -114,7 +114,7 @@ export async function createFromPlan(
 
   if (plan.campaignId) {
     const goal = await ops.getCampaignGoal(plan.campaignId);
-    if (goal.campaignLevel && goal.customGoalResourceName) {
+    if (module.onlyOwnGoalCounts(goal)) {
       return {
         ok: true,
         lines: [`${name} already exists (campaign ${plan.campaignId}) with its goal set. Nothing to do.`],
@@ -227,8 +227,12 @@ export async function startRun(campaign: string, deps: ServiceDeps = {}): Promis
   const problems: string[] = [];
   if (match.status !== "PAUSED") problems.push(`${campaign} is ${match.status}, not PAUSED. start only starts paused runs.`);
   const goal = await ops.getCampaignGoal(match.id);
-  if (!goal.campaignLevel || !goal.customGoalResourceName) {
-    problems.push(`${campaign} has no goal of its own yet. Run create again to finish the goal step.`);
+  if (!module.onlyOwnGoalCounts(goal)) {
+    problems.push(
+      goal.customGoalResourceName && goal.standardGoalsCounting
+        ? `${campaign} still counts ${goal.standardGoalsCounting} account-wide goal(s) besides its own. Run create again to finish the goal step.`
+        : `${campaign} has no goal of its own yet. Run create again to finish the goal step.`,
+    );
   }
   if (problems.length) return { ok: false, problems };
 

@@ -15,6 +15,7 @@ const mockCustomer = {
   campaigns: { update: vi.fn() },
   customConversionGoals: { create: vi.fn() },
   conversionGoalCampaignConfigs: { update: vi.fn() },
+  campaignConversionGoals: { update: vi.fn() },
 };
 
 vi.mock("google-ads-api", async (importOriginal) => {
@@ -87,7 +88,7 @@ function fakeOps(over: Partial<AdsOps> = {}): AdsOps {
       status: "PAUSED" as const,
     })),
     setCampaignGoal: vi.fn(async () => ({})),
-    getCampaignGoal: vi.fn(async () => ({ campaignLevel: true, customGoalResourceName: "g" })),
+    getCampaignGoal: vi.fn(async () => ({ campaignLevel: true, customGoalResourceName: "g", standardGoalsCounting: 0 })),
     setCampaignDates: vi.fn(async () => {}),
     enableCampaign: vi.fn(async () => ({})),
     getAccountTimeZone: vi.fn(async () => "America/Chicago"),
@@ -256,7 +257,7 @@ describe("createFromPlan (1.1–1.5)", () => {
     expect(first.ok).toBe(false);
     expect((first as { problems: string[] }).problems[0]).toMatch(/exists and is paused.*Run create again/);
 
-    const retry = fakeOps({ getCampaignGoal: vi.fn(async () => ({ campaignLevel: false, customGoalResourceName: null })) });
+    const retry = fakeOps({ getCampaignGoal: vi.fn(async () => ({ campaignLevel: false, customGoalResourceName: null, standardGoalsCounting: 5 })) });
     const second = await createFromPlan("etsy-listing-kit", "burst2", { ops: retry, root, fetcher: ok200 });
     expect(second.ok).toBe(true);
     expect(retry.createCampaign).not.toHaveBeenCalled();
@@ -290,10 +291,21 @@ describe("startRun (1.6, 1.7)", () => {
     await writePlan("etsy-listing-kit", "burst2", { ...VALID_PLAN, campaignId: "555" });
     const ops = fakeOps({
       listCampaignDetails: vi.fn(async () => [detail({ id: "555", name: "etsy-listing-kit-burst2" })]),
-      getCampaignGoal: vi.fn(async () => ({ campaignLevel: false, customGoalResourceName: null })),
+      getCampaignGoal: vi.fn(async () => ({ campaignLevel: false, customGoalResourceName: null, standardGoalsCounting: 5 })),
     });
     const outcome = await startRun("etsy-listing-kit-burst2", { ops, root });
     expect((outcome as { problems: string[] }).problems.join("\n")).toMatch(/no goal of its own/);
+    expect(ops.enableCampaign).not.toHaveBeenCalled();
+  });
+
+  it("refuses a campaign that still counts account-wide goals besides its own", async () => {
+    await writePlan("etsy-listing-kit", "burst2", { ...VALID_PLAN, campaignId: "555" });
+    const ops = fakeOps({
+      listCampaignDetails: vi.fn(async () => [detail({ id: "555", name: "etsy-listing-kit-burst2" })]),
+      getCampaignGoal: vi.fn(async () => ({ campaignLevel: true, customGoalResourceName: "g", standardGoalsCounting: 5 })),
+    });
+    const outcome = await startRun("etsy-listing-kit-burst2", { ops, root });
+    expect((outcome as { problems: string[] }).problems.join("\n")).toMatch(/still counts 5 account-wide goal/);
     expect(ops.enableCampaign).not.toHaveBeenCalled();
   });
 
@@ -414,7 +426,12 @@ describe("module options for the service", () => {
   });
 
   it("sets a campaign goal by reusing or creating a custom goal, then updating the campaign's config", async () => {
-    mockCustomer.query.mockResolvedValue([]);
+    mockCustomer.query.mockResolvedValueOnce([]); // no existing custom goal
+    mockCustomer.query.mockResolvedValueOnce([
+      { campaign_conversion_goal: { resource_name: "customers/1234567890/campaignConversionGoals/555~PURCHASE~WEBSITE", biddable: true } },
+      { campaign_conversion_goal: { resource_name: "customers/1234567890/campaignConversionGoals/555~SIGNUP~WEBSITE", biddable: true } },
+      { campaign_conversion_goal: { resource_name: "customers/1234567890/campaignConversionGoals/555~PAGE_VIEW~WEBSITE", biddable: false } },
+    ]);
     mockCustomer.customConversionGoals.create.mockResolvedValue({
       results: [{ resource_name: "customers/1234567890/customConversionGoals/77" }],
     });
@@ -430,6 +447,11 @@ describe("module options for the service", () => {
         resource_name: "customers/1234567890/conversionGoalCampaignConfigs/555",
         custom_conversion_goal: "customers/1234567890/customConversionGoals/77",
       },
+    ]);
+    // Standard goals stay attached alongside a custom goal unless marked not biddable.
+    expect(mockCustomer.campaignConversionGoals.update).toHaveBeenCalledWith([
+      { resource_name: "customers/1234567890/campaignConversionGoals/555~PURCHASE~WEBSITE", biddable: false },
+      { resource_name: "customers/1234567890/campaignConversionGoals/555~SIGNUP~WEBSITE", biddable: false },
     ]);
   });
 
