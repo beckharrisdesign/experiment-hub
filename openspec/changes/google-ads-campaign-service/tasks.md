@@ -4,17 +4,17 @@ Every live step below runs in Katy's terminal under `op run --env-file=.env.loca
 
 ## 1. User outcomes (from spec scenarios)
 
-- [ ] 1.1 Plan creates a paused campaign with the hub convention — Katy runs `create` on a plan and finds a paused campaign named `<slug>-<run>` with the UTM suffix, a total budget, Presence-only locations, its language, exact and phrase keywords, and AI Max off
-- [ ] 1.2 Campaign goal is the experiment's own conversion action — the new campaign counts only the experiment's registered conversion action, with no account-default goals
-- [ ] 1.3 Plan missing a cap, locations or registered goal is refused — a plan with no total budget, no locations, fewer than 3 or more than 89 days, a broad keyword or an unregistered experiment is stopped before anything reaches Google, with every broken rule named
-- [ ] 1.4 Landing page that is already tagged or doesn't load is refused — a landing URL carrying `utm_` tags, or one that doesn't return 200, stops `create` and says which
-- [ ] 1.5 Account with keyword auto-apply on is refused — `create` stops and names the auto-apply types that are on
-- [ ] 1.6 Start command dates and enables a paused run — Katy runs `start` and the campaign is enabled from today for the plan's days, with the dates and total budget printed
-- [ ] 1.7 Start command refuses a campaign it didn't create — `start` on a legacy campaign changes nothing and says it has no plan
-- [ ] 1.8 Readout lists every campaign with its experiment or legacy — every campaign in the account appears once, as its experiment, legacy or unattributed, with status, cost, clicks and conversions
-- [ ] 1.9 Readout shows cost against cap — capped campaigns show cost against total budget, and others show "no cap"
-- [ ] 1.10 Cost and clicks match the Ads UI to the cent — for one date range, every row equals the Ads UI Campaigns view
-- [ ] 1.11 Readout writes a dated copy for the ads doc — `--save` writes a dated markdown table ready for the ads doc
+- [x] 1.1 Plan creates a paused campaign with the hub convention — Katy runs `create` on a plan and finds a paused campaign named `<slug>-<run>` with the UTM suffix, a total budget, Presence-only locations, its language, exact and phrase keywords, and AI Max off *(live 2026-11-30: walkthrough (24574836624) and burst 2 (24579769133) checked in the Ads UI. Paused, conventional name, UTM suffix, campaign total budget, United States with Presence, exact/phrase only, AI Max off. The language criterion was accepted; the Ads UI shows no language row.)*
+- [x] 1.2 Campaign goal is the experiment's own conversion action — the new campaign counts only the experiment's registered conversion action, with no account-default goals *(live: burst 2 shows "Campaign-specific: etsy-listing-kit goal" and nothing else, after the standard-goal and one-goal-per-action fixes)*
+- [x] 1.3 Plan missing a cap, locations or registered goal is refused — a plan with no total budget, no locations, fewer than 3 or more than 89 days, a broad keyword or an unregistered experiment is stopped before anything reaches Google, with every broken rule named *(unit tests for each rule; live, Google itself refused a 2-day total budget, now a plan rule (3–89 days))*
+- [x] 1.4 Landing page that is already tagged or doesn't load is refused — a landing URL carrying `utm_` tags, or one that doesn't return 200, stops `create` and says which *(unit tests for both refusals; live, the 200 check passed on every create)*
+- [x] 1.5 Account with keyword auto-apply on is refused — `create` stops and names the auto-apply types that are on *(unit tests for the refusal; live, the check ran on every create and found auto-apply off)*
+- [ ] 1.6 Start command dates and enables a paused run — Katy runs `start` and the campaign is enabled from today for the plan's days, with the dates and total budget printed *(Not run live: no run has been started. `check-dates` showed a paused total-budget campaign's dates move as `start` needs; the enable step is unit-tested only until the first real start.)*
+- [x] 1.7 Start command refuses a campaign it didn't create — `start` on a legacy campaign changes nothing and says it has no plan *(ran the real `start` and `check-dates` on legacy names; both refuse before any Google call)*
+- [x] 1.8 Readout lists every campaign with its experiment or legacy — every campaign in the account appears once, as its experiment, legacy or unattributed, with status, cost, clicks and conversions *(live readouts list all ten campaigns: nine legacy, the walkthrough attributed to the kit)*
+- [x] 1.9 Readout shows cost against cap — capped campaigns show cost against total budget, and others show "no cap" *(live: the walkthrough shows its $5.00 cap, legacy campaigns show "no cap")*
+- [x] 1.10 Cost and clicks match the Ads UI to the cent — for one date range, every row equals the Ads UI Campaigns view *(live: the all-time readout equals the Ads UI for all nine campaigns (task 4.2))*
+- [x] 1.11 Readout writes a dated copy for the ads doc — `--save` writes a dated markdown table ready for the ads doc *(live: `docs/ads/readouts/2026-11-01_2026-11-30.md`)*
 
 ## 2. Setup and close-out (no prototype shell — this change adds no app)
 
@@ -70,7 +70,8 @@ Every live step below runs in Katy's terminal under `op run --env-file=.env.loca
   - The campaign was then removed in the Ads UI with Katy's OK. Its custom goal "etsy-listing-kit-walkthrough goal" stays in the account.
 - [x] 4.2 Readout against the Ads UI for one date range on the live account: cost to the cent and clicks exact, with the comparison noted in `docs/ADS.md` (1.10)
   *Done 2026-11-30: `readout 2018-01-01 2026-11-30` matched the Ads UI's all-time Campaigns view for all nine campaigns, to the cent and click for click. A first try from 2022-06-01 showed $0 for three 2022 campaigns. The UI labels "All time" as starting Jun 1, 2022 but includes older spend, so compare all-time totals with an earlier start date.*
-- [ ] 4.3 Live switch: the vault `customer id` becomes 671-160-6591 and `login customer id` becomes 963-853-9296 (Katy). Run `readout` live first (read-only, and both legacy campaigns appear as legacy), then `create` burst 2 and confirm it is paused in the Ads UI. Do not start it.
+- [x] 4.3 Live switch: the vault `customer id` becomes 671-160-6591 and `login customer id` becomes 963-853-9296 (Katy). Run `readout` live first (read-only, and both legacy campaigns appear as legacy), then `create` burst 2 and confirm it is paused in the Ads UI. Do not start it.
   *Vault switch done 2026-11-30: a readout with no IDs on the command line listed the live account's campaigns. Burst 2 still to create.*
+  *Burst 2 created 2026-11-30 (campaign 24579769133), left paused. Its first goal step hit Google's one-custom-goal-per-action rule and was fixed. Checked in the Ads UI: $15.00 campaign total, US with Presence, nine keywords (two converted from broad to phrase), only "etsy-listing-kit goal" counting.*
 - [x] 4.4 Automated smoke: `pnpm vitest` unit suite green; the existing live-optional suite under `vitest.live.config.ts` is read-only, documented in `docs/ADS.md`, never in CI
 - [ ] 4.5 Close out `google-ads-automation`: its tasks 4.1 and 4.3 are satisfied by 4.1 and 4.3 here, so check them off with receipts and archive that change
