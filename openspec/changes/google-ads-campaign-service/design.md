@@ -73,7 +73,7 @@ Plan lifecycle: draft plan file (committed) → `create` (paused campaign, ID re
     - A run that ends at 23:59:59 on start + 2 days (3 calendar days, one second short of 72 hours) is refused at `end_date_time`, with an error code newer than the library.
     - Start + 3 days and longer (4, 7, 14 and 30 calendar days) all pass.
     - So plans require 3 to 89 `days`: 89 keeps the longest run inside Google's 90-day limit, and 90 itself is untested.
-    - Whether a paused campaign's dates can be moved is still checked by `check-dates`.
+    - `check-dates`, run live the same day, moved a paused total-budget campaign's dates (Dec 1–4 to Nov 30–Dec 3), and it stayed paused with its total budget. So `start` dating a run at the moment it begins works as designed.
 - **Create is a sequence with checkpoints, not one atomic call.**
   - The budget, campaign, ad group, ad, keywords, locations, language, Presence setting, URL suffix and AI Max setting go in one atomic mutate, as `createCampaign` does today, extended.
   - The goal is a second step: create a `CustomConversionGoal` for the experiment's action (or reuse one already named for it), then update the campaign's `ConversionGoalCampaignConfig`. Google only allows that config as an update.

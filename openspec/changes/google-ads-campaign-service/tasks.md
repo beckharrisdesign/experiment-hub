@@ -46,7 +46,7 @@ Every live step below runs in Katy's terminal under `op run --env-file=.env.loca
 
 ## 4. QA
 
-- [ ] 4.1 Manual walkthrough on the live account, with nothing turned on:
+- [x] 4.1 Manual walkthrough on the live account, with nothing turned on:
   - `readout` first (read-only)
   - `create` on the throwaway plan `experiments/etsy-listing-kit/ads/walkthrough.json`, then confirm it's paused and check every setting in the Ads UI
   - `check-dates` moves the run's dates while it stays paused
@@ -54,6 +54,15 @@ Every live step below runs in Katy's terminal under `op run --env-file=.env.loca
   - remove the throwaway campaign in the Ads UI
 
   Record in `design.md` whether a paused total-budget campaign's dates could be moved. If not, switch to the labelled daily-plus-end-date fallback before going on. `start`'s enable step stays unit-tested only until a real run.
+
+  *Done 2026-11-30.*
+  - `readout` ran live.
+  - `create` was refused at first: a 2-day total budget is under Google's 3-day minimum (now a plan rule).
+  - `create` then made campaign 24574836624. The Ads UI showed it paused, with a $5.00 campaign total, Search only, US with Presence, AI Max and broad match off, and the UTM suffix.
+  - Its goal first kept the five account-wide goals next to the custom one. Fixed: the standard goals are now marked not biddable, and re-running `create` finished only that step.
+  - `check-dates` moved the dates to Nov 30 to Dec 3 while the campaign stayed paused with a total budget.
+  - `readout` attributed the campaign to the kit with its $5.00 cap. Saved to `docs/ads/readouts/2026-11-01_2026-11-30.md`.
+  - The campaign was then removed in the Ads UI with Katy's OK. Its custom goal "etsy-listing-kit-walkthrough goal" stays in the account.
 - [ ] 4.2 Readout against the Ads UI for one date range on the live account: cost to the cent and clicks exact, with the comparison noted in `docs/ADS.md` (1.10)
 - [ ] 4.3 Live switch: the vault `customer id` becomes 671-160-6591 and `login customer id` becomes 963-853-9296 (Katy). Run `readout` live first (read-only, and both legacy campaigns appear as legacy), then `create` burst 2 and confirm it is paused in the Ads UI. Do not start it.
 - [ ] 4.4 Automated smoke: `pnpm vitest` unit suite green; the existing live-optional suite under `vitest.live.config.ts` is read-only, documented in `docs/ADS.md`, never in CI
