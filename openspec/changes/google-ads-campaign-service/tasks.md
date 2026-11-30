@@ -66,5 +66,6 @@ Every live step below runs in Katy's terminal under `op run --env-file=.env.loca
 - [x] 4.2 Readout against the Ads UI for one date range on the live account: cost to the cent and clicks exact, with the comparison noted in `docs/ADS.md` (1.10)
   *Done 2026-11-30: `readout 2018-01-01 2026-11-30` matched the Ads UI's all-time Campaigns view for all nine campaigns, to the cent and click for click. A first try from 2022-06-01 showed $0 for three 2022 campaigns. The UI labels "All time" as starting Jun 1, 2022 but includes older spend, so compare all-time totals with an earlier start date.*
 - [ ] 4.3 Live switch: the vault `customer id` becomes 671-160-6591 and `login customer id` becomes 963-853-9296 (Katy). Run `readout` live first (read-only, and both legacy campaigns appear as legacy), then `create` burst 2 and confirm it is paused in the Ads UI. Do not start it.
+  *Vault switch done 2026-11-30: a readout with no IDs on the command line listed the live account's campaigns. Burst 2 still to create.*
 - [x] 4.4 Automated smoke: `pnpm vitest` unit suite green; the existing live-optional suite under `vitest.live.config.ts` is read-only, documented in `docs/ADS.md`, never in CI
 - [ ] 4.5 Close out `google-ads-automation`: its tasks 4.1 and 4.3 are satisfied by 4.1 and 4.3 here, so check them off with receipts and archive that change

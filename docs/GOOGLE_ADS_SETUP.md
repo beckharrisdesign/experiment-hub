@@ -84,6 +84,12 @@ work; the module strips formatting.
 
 ## 5. Live cutover (after Basic access is approved)
 
+**Done 2026-11-30** (`google-ads-campaign-service`): vault `customer id` = 671-160-6591 and
+`login customer id` = 963-853-9296 (Beck Harris Design); `.env.local` references
+`GOOGLE_ADS_CUSTOMER_ID`. A readout with no IDs on the command line listed the live account's
+campaigns. `op run` masks the account ID in printed output now that it's a vault value; that's
+expected. The old test manager (568-932-8982) has no accounts under it.
+
 Basic access was approved 2026-09-01, and the chain is verified: a read-only
 `listCampaigns` against live 671-160-6591 (through the real MCC) listed both
 campaigns, all PAUSED. What remains "cutover" is only the standing env switch

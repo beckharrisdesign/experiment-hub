@@ -12,8 +12,11 @@ Setup and credentials: [GOOGLE_ADS_SETUP.md](GOOGLE_ADS_SETUP.md). The kit's own
 - **671-160-6591** is the hub's only Google Ads account. Every campaign ever created is in it.
 - It sits under the **Beck Harris Design** manager account (963-853-9296), which the API logs in
   through.
-- The test setup is **BHD Test Manager** (568-932-8982) with test client 454-669-2968. With
-  `GOOGLE_ADS_CUSTOMER_ID` unset, every command runs against the test client.
+- The commands run against 671-160-6591 through the vault (`customer id`, `login customer id`),
+  switched 2026-11-30. `op run` prints the account ID as `<concealed by 1Password>` because it's a
+  vault value; saved readouts carry the real ID.
+- There is no working test account: BHD Test Manager (568-932-8982) has no accounts under it. The
+  walkthrough ran on the live account with nothing turned on.
 
 ## The convention
 
