@@ -3,7 +3,7 @@
  * (openspec/changes/etsy-notion-sync-build): run history from the
  * service-role-only etsy_runs table, and workflow dispatch for "Sync now".
  */
-import { createClient } from "@supabase/supabase-js";
+import { requireAdminSupabaseClient } from "@/lib/supabase-admin";
 import type { RawListing } from "@/lib/etsy-scorecard";
 
 export interface EtsySyncRun {
@@ -17,17 +17,9 @@ export interface EtsySyncRun {
 
 // The etsy_* tables have RLS enabled with no policies, so reads require the
 // service-role key; this module must only be imported server-side.
-function getServiceClient() {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) {
-    throw new Error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set");
-  }
-  return createClient(url, key);
-}
 
 export async function getEtsySyncRuns(limit = 20): Promise<EtsySyncRun[]> {
-  const { data, error } = await getServiceClient()
+  const { data, error } = await requireAdminSupabaseClient()
     .from("etsy_runs")
     .select("*")
     .order("id", { ascending: false })
@@ -113,7 +105,7 @@ export function resetLatestListingSnapshotsCacheForTests(): void {
  * scores before sending anything to the browser.
  */
 async function fetchLatestListingSnapshots(): Promise<RawListing[]> {
-  const { data, error } = await getServiceClient()
+  const { data, error } = await requireAdminSupabaseClient()
     .from("etsy_latest_listing_snapshots")
     .select("raw_response,captured_at")
     .eq("endpoint", LISTINGS_ENDPOINT)
@@ -154,7 +146,7 @@ export async function getLatestListingSnapshots(): Promise<RawListing[]> {
     return snapshotFetchInFlight;
   }
 
-  // getServiceClient() (called inside fetchLatestListingSnapshots, before its
+  // requireAdminSupabaseClient() (called inside fetchLatestListingSnapshots, before its
   // first await) can throw synchronously — e.g. the missing-env-vars case
   // below, a tested failure path. A `try/finally` *inside* an async function
   // runs its `finally` as part of that same synchronous throw, which would

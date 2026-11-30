@@ -7,24 +7,24 @@
  * copy as a fallback (see client-store.ts) but this is the record of truth.
  */
 
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { createAdminSupabaseClient, isAdminSupabaseConfigured } from "@/lib/supabase-admin";
 import type { StoredSession } from "./sessions";
 import type { ModuleId } from "./schedule";
 
 export const SESSIONS_TABLE = "exec_function_sessions";
 
-/** Null when Supabase is not configured — callers fall back to local-only. */
+/**
+ * Null when Supabase is not configured — callers fall back to local-only.
+ * Service role: RLS is on and denies everything, so the anon key reads zero
+ * rows. The EFA_ACCESS_KEY check in the route is what gates this.
+ */
 export function getStoreClient(): SupabaseClient | null {
-  const url = process.env.SUPABASE_URL;
-  // Service role: RLS is on and denies everything, so the anon key reads zero
-  // rows. The EFA_ACCESS_KEY check in the route is what gates this.
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return null;
-  return createClient(url, key, { auth: { persistSession: false } });
+  return createAdminSupabaseClient();
 }
 
 export function isStoreConfigured(): boolean {
-  return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+  return isAdminSupabaseConfigured();
 }
 
 interface SessionRow {
