@@ -38,9 +38,14 @@ Every live step below runs in Katy's terminal under `op run --env-file=.env.loca
 - [x] 3.5 `scripts/ads/create.ts` — checks, then the atomic create, then the goal step. Re-running after a failed goal step finishes it instead of duplicating. Records the campaign ID back into the plan file (1.1, 1.2)
 - [x] 3.6 `scripts/ads/start.ts` — finds the campaign by name, refuses one with no plan, no goal or not paused, moves the dates to today plus days, enables it, and prints dates and cap (1.6, 1.7)
 - [x] 3.7 `scripts/ads/readout.ts` — one GAQL query for a date range in the account's time zone, attribution via the registry, cost against cap, and `--save` to `docs/ads/readouts/<from>_<to>.md` (1.8–1.11)
-- [ ] 3.8 Plans:
+- [x] 3.8 Plans:
   - `experiments/etsy-listing-kit/ads/burst2.json` copies `etsy-listing-kit-test1`'s nine live keywords, with `embroidery mockup` changed from broad to phrase as the convention requires. It keeps the current ads and the campaign's current locations, which are read from the account when the plan is written.
-    *Partly done: `burst2.json` is written as a draft from the documented launch keywords and ads, with `embroidery mockup` as PHRASE. Copying the live nine keywords and locations needs a live read, so it happens in 4.3 before `draft` is set to false.*
+    *Done 2026-11-30, read from the Ads UI:*
+    - *the nine live keywords, where 'embroidery mockup' and 'embroidery effect generator' were broad and are now phrase*
+    - *United States only*
+    - *the live ad text, which drops 'Etsy' (the docs' version still has it)*
+
+    *`draft` is off.*
   - Draft plans (`draft: true`): `experiments/simple-seed-organizer/ads/phase2.json` is a Google Search rerun, since its Meta phase waits for another channel. `experiments/estate-sale-planner/ads/burst1.json` is refused until the planner has a conversion action.
 - [x] 3.9 `docs/ADS.md` — the account, the convention, the registry, the three commands, and the "Open ad plans" list moved from `docs/AD_CAMPAIGN_GOOGLE.md`, which keeps the kit's history and points to the new doc
 

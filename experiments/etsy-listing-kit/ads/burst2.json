@@ -1,33 +1,15 @@
 {
-  "draft": true,
-  "note": "Burst 2 (docs/ETSY_ECOSYSTEM_REVIEW_2026-09.md, item 5). Draft until the live etsy-listing-kit-test1 campaign's nine keywords and its locations are copied in from the account (tasks 4.3). The keywords below are the documented launch set; 'embroidery mockup' is broad in the live campaign and goes in as PHRASE. The de-niched keyword rewrite is a separate item.",
+  "note": "Burst 2 (docs/ETSY_ECOSYSTEM_REVIEW_2026-09.md, item 5). Copied 2026-11-30 from the live etsy-listing-kit-test1 campaign: its nine keywords (the two broad ones, 'embroidery mockup' and 'embroidery effect generator', as PHRASE per the convention), its United States-only location, and its live ad text, which drops 'Etsy' to avoid trademark disapproval. The de-niched keyword rewrite is a separate item.",
   "landingUrl": "https://etsy-listing-kit.vercel.app/",
   "totalBudgetUsd": 15,
   "days": 3,
   "locations": [
-    2840,
-    2124
+    2840
   ],
   "languageId": 1000,
   "keywords": [
     {
-      "text": "etsy listing photos",
-      "matchType": "PHRASE"
-    },
-    {
-      "text": "etsy listing images",
-      "matchType": "PHRASE"
-    },
-    {
-      "text": "etsy product mockup",
-      "matchType": "PHRASE"
-    },
-    {
       "text": "etsy mockup generator",
-      "matchType": "PHRASE"
-    },
-    {
-      "text": "embroidery mockup generator",
       "matchType": "PHRASE"
     },
     {
@@ -35,7 +17,27 @@
       "matchType": "PHRASE"
     },
     {
+      "text": "etsy listing images",
+      "matchType": "PHRASE"
+    },
+    {
+      "text": "etsy listing photos",
+      "matchType": "PHRASE"
+    },
+    {
+      "text": "embroidery mockup generator",
+      "matchType": "PHRASE"
+    },
+    {
       "text": "etsy image size",
+      "matchType": "PHRASE"
+    },
+    {
+      "text": "embroidery effect generator",
+      "matchType": "PHRASE"
+    },
+    {
+      "text": "etsy product mockup",
       "matchType": "PHRASE"
     },
     {
@@ -54,15 +56,15 @@
     "printify"
   ],
   "headlines": [
-    "6 Etsy Listing Images in 1 Min",
-    "Your Design to 6 Etsy Photos",
-    "Etsy Listing Photos, $3 Flat",
+    "6 Listing Images in 1 Min",
+    "Your Design to 6 Photos",
+    "Listing Photos, $3 Flat",
     "Made for Embroidery Sellers",
     "No Subscription. Just $3",
     "Upload Once, Download Six",
-    "Etsy Mockups From One File",
-    "Shop-Worthy Etsy Images Fast",
-    "2000px, Sized Right for Etsy",
+    "Mockups From One File",
+    "Shop-Worthy Listing Images",
+    "2000px, Sized Just Right",
     "Preview Free. Pay $3 Once.",
     "Skip the Listing Photo Chore",
     "Flat, Framed & In-Hoop Shots",
@@ -71,7 +73,7 @@
     "No Account. Instant Download"
   ],
   "descriptions": [
-    "Upload one design file. Get six shop-worthy, correctly sized Etsy listing images.",
+    "Upload one design file. Get six shop-worthy, correctly sized listing images.",
     "Flat, framed, in-hoop, detail, scale + info card. Watermark-free after one $3 payment.",
     "See a full watermarked preview before you pay. Instant download, no account needed.",
     "For embroidery & craft sellers. Upload one design, download all six in about a minute."
