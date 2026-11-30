@@ -247,7 +247,11 @@ The empty `SSO-validation-phase1` goal was set to "Submit lead forms" when the c
 Removing the old `SwiftSketchAI (web) FormSubmit` conversion on 2026-11-25 probably emptied it; that
 was not confirmed.
 
+**Keyword review cleared, checked 2026-11-30.** The 3 re-added keywords (`[organizing seed packets]`,
+`[organizing seeds]` and `"organizing seed packets"`) no longer show "under review" or any policy
+issue. Their only status is "Not eligible: campaign is paused", plus a Quality Score too new to rate.
+Google doesn't say "approved" directly; it just stops showing the review.
+
 **Still open before any spend:**
 
-- The 3 re-added keywords were still under review by Google when last seen.
 - See one real sale record in Google Ads.
