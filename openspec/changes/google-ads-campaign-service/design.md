@@ -99,6 +99,18 @@ Plan lifecycle: draft plan file (committed) → `create` (paused campaign, ID re
   - The walkthrough runs `create` → `start` → `readout` → pause there.
   - The test client returned `CUSTOMER_NOT_ENABLED` once. Finishing its setup in the UI is the walkthrough's first step.
   - Then the vault's `customer id` becomes 671-160-6591 and `login customer id` becomes 963-853-9296. The live run is read-only first (`readout`), then burst 2's `create`, which leaves it paused.
+  - **Changed 2026-11-30: the walkthrough runs on the live account, with nothing turned on.** The test client isn't where the setup doc says:
+    - BHD Test Manager has no accounts under it at any status or level.
+    - 454-669-2968 isn't in Katy's account picker.
+    - No "Test account" banner shows.
+
+    Rather than build a test account first, Katy chose the live account with nothing enabled:
+    - `create` makes a throwaway paused campaign.
+    - `check-dates` moves its dates without enabling it, which answers the total-budget question.
+    - `readout` runs before and after.
+    - The campaign is then removed.
+
+    The account IDs are passed inline on the command (they aren't secrets) until the vault values change at 4.3. `start`'s enable step stays covered by unit tests until the first real run.
 - **Location and language IDs live in the plan, not the code.** US 2840, Canada 2124, English 1000 are Google's constant IDs. A plan names them, and zod checks they're numbers. No lookup service.
 - **Testing:**
   - Unit tests with the Ads customer mocked: plan validation and every refusal, the mutate payloads, name-to-experiment mapping, and readout formatting.

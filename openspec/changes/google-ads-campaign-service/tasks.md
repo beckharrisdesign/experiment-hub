@@ -18,7 +18,7 @@ Every live step below runs in Katy's terminal under `op run --env-file=.env.loca
 
 ## 2. Setup and close-out (no prototype shell — this change adds no app)
 
-- [ ] 2.1 Finish the test client account's setup in the Ads UI (454-669-2968 under test manager 568-932-8982) so it stops returning `CUSTOMER_NOT_ENABLED` (Katy, in browser)
+- [x] 2.1 ~~Finish the test client account's setup in the Ads UI (454-669-2968 under test manager 568-932-8982) so it stops returning `CUSTOMER_NOT_ENABLED` (Katy, in browser)~~ *Replaced 2026-11-30. BHD Test Manager has no accounts under it at any status or level, 454-669-2968 isn't in the account picker, and no "Test account" banner shows. Katy chose to run the walkthrough on the live account with nothing turned on (4.1).*
 - [x] 2.2 Check off `google-ads-automation` tasks 2.1–2.7 with receipts from `docs/GOOGLE_ADS_SETUP.md` (done Aug–Sep 2026; the checkboxes were never updated)
 
 ## 3. Implementation
@@ -46,8 +46,15 @@ Every live step below runs in Katy's terminal under `op run --env-file=.env.loca
 
 ## 4. QA
 
-- [ ] 4.1 Manual walkthrough on the test account: `create` on a test plan → confirm paused and every setting in the Ads UI → `start` → `readout` → pause. Record in `design.md` whether a paused total-budget campaign's dates could be moved; if not, switch to the labelled daily-plus-end-date fallback before going on
-- [ ] 4.2 Readout against the Ads UI for one date range, on the test account and then the live one: cost to the cent and clicks exact, with the comparison noted in `docs/ADS.md` (1.10)
+- [ ] 4.1 Manual walkthrough on the live account, with nothing turned on:
+  - `readout` first (read-only)
+  - `create` on the throwaway plan `experiments/etsy-listing-kit/ads/walkthrough.json`, then confirm it's paused and check every setting in the Ads UI
+  - `check-dates` moves the run's dates while it stays paused
+  - `readout` again
+  - remove the throwaway campaign in the Ads UI
+
+  Record in `design.md` whether a paused total-budget campaign's dates could be moved. If not, switch to the labelled daily-plus-end-date fallback before going on. `start`'s enable step stays unit-tested only until a real run.
+- [ ] 4.2 Readout against the Ads UI for one date range on the live account: cost to the cent and clicks exact, with the comparison noted in `docs/ADS.md` (1.10)
 - [ ] 4.3 Live switch: the vault `customer id` becomes 671-160-6591 and `login customer id` becomes 963-853-9296 (Katy). Run `readout` live first (read-only, and both legacy campaigns appear as legacy), then `create` burst 2 and confirm it is paused in the Ads UI. Do not start it.
-- [ ] 4.4 Automated smoke: `pnpm vitest` unit suite green; live-optional suite against the test account under `vitest.live.config.ts`, documented in `docs/ADS.md`, never in CI
+- [ ] 4.4 Automated smoke: `pnpm vitest` unit suite green; the existing live-optional suite under `vitest.live.config.ts` is read-only, documented in `docs/ADS.md`, never in CI
 - [ ] 4.5 Close out `google-ads-automation`: its tasks 4.1 and 4.3 are satisfied by 4.1 and 4.3 here, so check them off with receipts and archive that change
