@@ -209,6 +209,7 @@ Both campaigns stayed paused throughout.
 | AI Max (`etsy-listing-kit-test1`) | On, with text customization | Off, including text customization and final URL expansion |
 | `SSO-validation-phase1` keywords | 27 broad from auto-apply, plus `"organizing seeds"` | Katy's original 4 enabled; the 27 paused, not removed |
 | `SSO-validation-phase1` locations | All countries and territories | United States and Canada |
+| `SSO-validation-phase1` location option (2026-11-30) | Presence or interest | Presence: only people in, or regularly in, the United States and Canada |
 
 To save auto-apply changes, leave the page through **Overview** in the left menu and press
 **Save** in the dialog. Reloading or switching to the History tab discards them.
@@ -248,7 +249,5 @@ was not confirmed.
 
 **Still open before any spend:**
 
-- `SSO-validation-phase1` uses "Presence or interest", which can show ads outside the United States
-  and Canada. Decide whether to switch it to "Presence".
 - The 3 re-added keywords were still under review by Google when last seen.
 - See one real sale record in Google Ads.
