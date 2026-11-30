@@ -1,6 +1,6 @@
 /**
  * Campaign verbs for the shared Google Ads module
- * (openspec/changes/google-ads-automation): create the full Search chain in
+ * (openspec/specs/google-ads-client): create the full Search chain in
  * one atomic mutate, plus list / pause / enable / setBudget.
  *
  * Money-safety contract: createCampaign always creates the campaign PAUSED;

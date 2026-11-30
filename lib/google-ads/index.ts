@@ -1,5 +1,5 @@
 /**
- * Shared Google Ads module (openspec/changes/google-ads-automation), with the
+ * Shared Google Ads module (openspec/specs/google-ads-client), with the
  * hub campaign service on top (openspec/changes/google-ads-campaign-service).
  *
  * Callers import verbs from here and never touch the underlying

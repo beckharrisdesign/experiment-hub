@@ -120,7 +120,7 @@ None. `google-ads-client` from `google-ads-automation` isn't archived yet. This 
 ## Optional links
 
 - Account and campaign history: `docs/AD_CAMPAIGN_GOOGLE.md`
-- Module and setup: `openspec/changes/google-ads-automation/`, `docs/GOOGLE_ADS_SETUP.md`
+- Module and setup: `openspec/changes/archive/2026-11-30-google-ads-automation/`, `docs/GOOGLE_ADS_SETUP.md`
 - Existing ad plans:
   - `experiments/simple-seed-organizer/docs/ad-campaign-content.md`
   - `openspec/changes/estate-sale-planner/propose.md`
