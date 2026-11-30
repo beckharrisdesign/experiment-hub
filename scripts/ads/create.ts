@@ -8,6 +8,7 @@
  */
 import { createFromPlan } from "../../lib/google-ads/service";
 import { report } from "./report";
+import { describeAdsError } from "../../lib/google-ads/errors";
 
 async function main(): Promise<void> {
   const [slug, run] = process.argv.slice(2);
@@ -19,6 +20,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((err: unknown) => {
-  console.error(err instanceof Error ? err.message : err);
+  for (const line of describeAdsError(err)) console.error(line);
   process.exit(1);
 });

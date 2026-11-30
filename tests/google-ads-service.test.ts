@@ -437,3 +437,52 @@ describe("module options for the service", () => {
     expect(await getEnabledKeywordAutoApply()).toEqual(["KEYWORD", "KEYWORD_MATCH_TYPE"]);
   });
 });
+
+describe("describeAdsError", () => {
+  it("names each error's message, code and field path", async () => {
+    const { describeAdsError } = await import("@/lib/google-ads/errors");
+    const lines = describeAdsError({
+      errors: [
+        {
+          message: "The error code is not in this version.",
+          error_code: { campaign_error: 170 },
+          location: {
+            field_path_elements: [
+              { field_name: "mutate_operations", index: 1 },
+              { field_name: "campaign_operation" },
+              { field_name: "create" },
+              { field_name: "ai_max_setting" },
+            ],
+          },
+        },
+      ],
+      request_id: "abc",
+    });
+    expect(lines[0]).toBe(
+      'The error code is not in this version. code {"campaign_error":170} at mutate_operations[1].campaign_operation.create.ai_max_setting',
+    );
+    expect(lines[1]).toBe("Google request ID: abc");
+  });
+
+  it("falls back to the plain message for other errors", async () => {
+    const { describeAdsError } = await import("@/lib/google-ads/errors");
+    expect(describeAdsError(new Error("boom"))).toEqual(["boom"]);
+  });
+});
+
+describe("createFromPlan reports a refused campaign without throwing", () => {
+  it("returns Google's reasons and records no campaign ID", async () => {
+    await writePlan("etsy-listing-kit", "burst2", VALID_PLAN);
+    const ops = fakeOps({
+      createCampaign: vi.fn(async () => {
+        throw { errors: [{ message: "Resource was not found." }] };
+      }),
+    });
+    const outcome = await createFromPlan("etsy-listing-kit", "burst2", { ops, root, fetcher: ok200, now: NOW });
+    expect(outcome.ok).toBe(false);
+    expect((outcome as { problems: string[] }).problems.join("\n")).toMatch(/nothing was created[\s\S]*Resource was not found/);
+    const saved = JSON.parse(await readFile(join(root, "experiments/etsy-listing-kit/ads/burst2.json"), "utf8"));
+    expect(saved.campaignId).toBeUndefined();
+    expect(ops.setCampaignGoal).not.toHaveBeenCalled();
+  });
+});

@@ -14,6 +14,7 @@ import {
 } from "../../lib/google-ads/campaigns";
 import { loadPlan } from "../../lib/google-ads/plan";
 import { attributeCampaign } from "../../lib/google-ads/registry";
+import { describeAdsError } from "../../lib/google-ads/errors";
 
 async function main(): Promise<void> {
   const [name] = process.argv.slice(2);
@@ -60,6 +61,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((err: unknown) => {
-  console.error(err instanceof Error ? err.message : err);
+  for (const line of describeAdsError(err)) console.error(line);
   process.exit(1);
 });

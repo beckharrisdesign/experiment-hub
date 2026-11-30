@@ -1,0 +1,58 @@
+/**
+ * Find which part of a plan's campaign Google Ads refuses, without creating
+ * anything (openspec/changes/google-ads-campaign-service, task 4.1). Each
+ * variant is sent with validate_only, so Google checks the full request and
+ * writes nothing:
+ *
+ *   op run --env-file=.env.local -- pnpm tsx scripts/ads/diagnose-create.ts <experiment-slug> <run>
+ */
+import { createCampaign, getAccountTimeZone, type CreateCampaignInput } from "../../lib/google-ads/campaigns";
+import { describeAdsError } from "../../lib/google-ads/errors";
+import { loadPlan } from "../../lib/google-ads/plan";
+import { addDays, todayIn, toCampaignInput } from "../../lib/google-ads/service";
+
+async function main(): Promise<void> {
+  const [slug, run] = process.argv.slice(2);
+  if (!slug || !run) {
+    console.error("Usage: scripts/ads/diagnose-create.ts <experiment-slug> <run>");
+    process.exit(2);
+  }
+  const checked = await loadPlan(slug, run);
+  if (!checked.ok) {
+    console.error(checked.problems.join("\n"));
+    process.exit(1);
+  }
+  const start = addDays(todayIn(await getAccountTimeZone()), 1);
+  const planned = toCampaignInput(checked.plan, slug, run, start);
+  const { aiMax: _aiMax, ...withoutAiMax } = planned;
+  const { locationIds: _l, languageId: _g, ...withoutTargeting } = planned;
+  const { totalBudgetUsd, ...rest } = planned;
+  const daily: CreateCampaignInput = {
+    ...rest,
+    dailyBudgetUsd: Math.max(1, Math.round((totalBudgetUsd! / checked.plan.days) * 100) / 100),
+  };
+  const { startDate: _s, endDate: _e, ...dailyNoDates } = daily;
+
+  const variants: Array<[string, CreateCampaignInput]> = [
+    ["as planned (total budget, dates, Presence, language, AI Max off)", planned],
+    ["without the AI Max setting", withoutAiMax],
+    ["without locations and language", withoutTargeting],
+    ["daily budget instead of total, same dates", daily],
+    ["daily budget, no dates", dailyNoDates],
+  ];
+  console.log(`Validate-only checks for ${planned.name}. Nothing is created.\n`);
+  for (const [label, input] of variants) {
+    try {
+      await createCampaign(input, { validateOnly: true });
+      console.log(`PASS  ${label}`);
+    } catch (err) {
+      console.log(`FAIL  ${label}`);
+      for (const line of describeAdsError(err)) console.log(`      ${line}`);
+    }
+  }
+}
+
+main().catch((err: unknown) => {
+  for (const line of describeAdsError(err)) console.error(line);
+  process.exit(1);
+});

@@ -19,6 +19,7 @@ import * as module from "./campaigns";
 import { getPerformance, type PerformanceRow } from "./reporting";
 import { checkPlan, loadPlan, planPath, recordCampaignId, utmSuffix, type AdPlan } from "./plan";
 import { attributeCampaign, campaignName, experimentAds } from "./registry";
+import { describeAdsError } from "./errors";
 
 export interface AdsOps {
   listCampaignDetails: () => Promise<module.CampaignDetail[]>;
@@ -145,7 +146,18 @@ export async function createFromPlan(
   // command moves them to the real run when Katy starts it.
   const tz = await ops.getAccountTimeZone();
   const placeholderStart = addDays(todayIn(tz, deps.now?.()), 1);
-  const created = await ops.createCampaign(toCampaignInput(plan, slug, run, placeholderStart));
+  let created: module.CreatedCampaign;
+  try {
+    created = await ops.createCampaign(toCampaignInput(plan, slug, run, placeholderStart));
+  } catch (err) {
+    return {
+      ok: false,
+      problems: [
+        "Google Ads refused the campaign. The request is all-or-nothing, so nothing was created:",
+        ...describeAdsError(err),
+      ],
+    };
+  }
   await recordCampaignId(slug, run, created.campaignId, root);
 
   const lines = [
@@ -161,7 +173,7 @@ export async function createFromPlan(
       ok: false,
       lines,
       problems: [
-        `The campaign exists and is paused, but setting its goal failed: ${(err as Error).message}. Run create again to finish the goal step; start won't enable it until the goal is set.`,
+        `The campaign exists and is paused, but setting its goal failed: ${describeAdsError(err).join(" / ")}. Run create again to finish the goal step; start won't enable it until the goal is set.`,
       ],
     };
   }

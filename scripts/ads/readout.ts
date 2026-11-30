@@ -9,6 +9,7 @@
 import { buildReadout, formatReadout, saveReadout, todayIn } from "../../lib/google-ads/service";
 import { getAccountTimeZone } from "../../lib/google-ads/campaigns";
 import { resolveCustomerId } from "../../lib/google-ads/client";
+import { describeAdsError } from "../../lib/google-ads/errors";
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
@@ -25,6 +26,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((err: unknown) => {
-  console.error(err instanceof Error ? err.message : err);
+  for (const line of describeAdsError(err)) console.error(line);
   process.exit(1);
 });

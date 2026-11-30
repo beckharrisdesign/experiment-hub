@@ -76,6 +76,7 @@ const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
 export async function createCampaign(
   input: CreateCampaignInput,
+  options: { validateOnly?: boolean } = {},
 ): Promise<CreatedCampaign> {
   if (input.headlines.length < 3 || input.descriptions.length < 2) {
     throw new Error(
@@ -234,7 +235,11 @@ export async function createCampaign(
     ),
   ];
 
-  const response = (await customer.mutateResources(operations)) as unknown as {
+  // validateOnly: Google checks the whole request and creates nothing.
+  const response = (await customer.mutateResources(
+    operations,
+    ...(options.validateOnly ? [{ validate_only: true }] : []),
+  )) as unknown as {
     mutate_operation_responses?: Array<Record<string, { resource_name?: string }>>;
   };
   const created = (response.mutate_operation_responses ?? []).flatMap((op) =>
