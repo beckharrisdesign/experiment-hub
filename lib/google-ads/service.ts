@@ -110,7 +110,8 @@ export async function createFromPlan(
   const plan = checked.plan;
   const ads = experimentAds(slug)!;
   const name = campaignName(slug, run);
-  const goalName = `${name} goal`;
+  // One custom goal per experiment: Google allows only one per conversion action.
+  const goalName = `${slug} goal`;
 
   if (plan.campaignId) {
     const goal = await ops.getCampaignGoal(plan.campaignId);

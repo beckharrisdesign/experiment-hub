@@ -412,8 +412,12 @@ export async function setCampaignDates(
 /**
  * Point a campaign's goal at one conversion action. Google only allows the
  * campaign's goal config as an update, so this runs after the campaign
- * exists. A custom goal already named `goalName` is reused, so re-running
- * after a failure doesn't pile up duplicate goals.
+ * exists.
+ *
+ * Google allows one custom goal per list of conversion actions (seen live
+ * 2026-11-30: DUPLICATE_CONVERSION_ACTION_LIST), so a goal counting exactly
+ * this action is reused whatever it's called, and renamed to `goalName` if
+ * needed. That also makes re-running after a failure safe.
  */
 export async function setCampaignGoal(
   campaignId: string,
@@ -422,12 +426,32 @@ export async function setCampaignGoal(
 ): Promise<{ customGoalResourceName: string }> {
   const customer = getGoogleAdsCustomer();
   const cid = resolveCustomerId();
+  const action = ResourceNames.conversionAction(cid, conversionActionId);
   const existing = (await customer.query(`
-    SELECT custom_conversion_goal.resource_name, custom_conversion_goal.name
+    SELECT custom_conversion_goal.resource_name, custom_conversion_goal.name,
+           custom_conversion_goal.conversion_actions, custom_conversion_goal.status
     FROM custom_conversion_goal
-    WHERE custom_conversion_goal.name = '${goalName.replace(/'/g, "\\'")}'
-  `)) as Array<{ custom_conversion_goal?: { resource_name?: string } }>;
-  let goal = existing[0]?.custom_conversion_goal?.resource_name;
+  `)) as Array<{
+    custom_conversion_goal?: {
+      resource_name?: string;
+      name?: string;
+      conversion_actions?: string[];
+      status?: number | string;
+    };
+  }>;
+  const match = existing
+    .map((row) => row.custom_conversion_goal)
+    .find(
+      (g) =>
+        g?.resource_name &&
+        enumLabel(enums.CustomConversionGoalStatus, g.status) !== "REMOVED" &&
+        g.conversion_actions?.length === 1 &&
+        g.conversion_actions[0] === action,
+    );
+  let goal = match?.resource_name;
+  if (goal && match?.name !== goalName) {
+    await customer.customConversionGoals.update([{ resource_name: goal, name: goalName }]);
+  }
   if (!goal) {
     const created = (await customer.customConversionGoals.create([
       {

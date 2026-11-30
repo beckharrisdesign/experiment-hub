@@ -28,7 +28,8 @@ Every campaign the service creates:
 - targets its locations **Presence-only** (people in, or regularly in, them), in one language
 - uses exact and phrase match only
 - has AI Max off
-- counts only its experiment's own conversion action as its goal
+- counts only its experiment's own conversion action as its goal, through one custom goal per
+  experiment named `<slug> goal` that every run shares (Google allows one per conversion action)
 - is created **paused**; only `start` turns it on, and Katy runs it
 
 The service refuses, before writing anything, a plan with no total budget, no locations, fewer than 3 or

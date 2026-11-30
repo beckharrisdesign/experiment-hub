@@ -13,7 +13,7 @@ const mockCustomer = {
   query: vi.fn(),
   mutateResources: vi.fn(),
   campaigns: { update: vi.fn() },
-  customConversionGoals: { create: vi.fn() },
+  customConversionGoals: { create: vi.fn(), update: vi.fn() },
   conversionGoalCampaignConfigs: { update: vi.fn() },
   campaignConversionGoals: { update: vi.fn() },
 };
@@ -214,7 +214,7 @@ describe("createFromPlan (1.1–1.5)", () => {
         aiMax: false,
       }),
     );
-    expect(ops.setCampaignGoal).toHaveBeenCalledWith("555", "7917701953", "etsy-listing-kit-burst2 goal");
+    expect(ops.setCampaignGoal).toHaveBeenCalledWith("555", "7917701953", "etsy-listing-kit goal");
     const saved = JSON.parse(await readFile(join(root, "experiments/etsy-listing-kit/ads/burst2.json"), "utf8"));
     expect(saved.campaignId).toBe("555");
   });
@@ -261,7 +261,7 @@ describe("createFromPlan (1.1–1.5)", () => {
     const second = await createFromPlan("etsy-listing-kit", "burst2", { ops: retry, root, fetcher: ok200 });
     expect(second.ok).toBe(true);
     expect(retry.createCampaign).not.toHaveBeenCalled();
-    expect(retry.setCampaignGoal).toHaveBeenCalledWith("555", "7917701953", "etsy-listing-kit-burst2 goal");
+    expect(retry.setCampaignGoal).toHaveBeenCalledWith("555", "7917701953", "etsy-listing-kit goal");
   });
 });
 
@@ -435,10 +435,10 @@ describe("module options for the service", () => {
     mockCustomer.customConversionGoals.create.mockResolvedValue({
       results: [{ resource_name: "customers/1234567890/customConversionGoals/77" }],
     });
-    await setCampaignGoal("555", "7917701953", "etsy-listing-kit-burst2 goal");
+    await setCampaignGoal("555", "7917701953", "etsy-listing-kit goal");
     expect(mockCustomer.customConversionGoals.create).toHaveBeenCalledWith([
       expect.objectContaining({
-        name: "etsy-listing-kit-burst2 goal",
+        name: "etsy-listing-kit goal",
         conversion_actions: ["customers/1234567890/conversionActions/7917701953"],
       }),
     ]);
@@ -452,6 +452,39 @@ describe("module options for the service", () => {
     expect(mockCustomer.campaignConversionGoals.update).toHaveBeenCalledWith([
       { resource_name: "customers/1234567890/campaignConversionGoals/555~PURCHASE~WEBSITE", biddable: false },
       { resource_name: "customers/1234567890/campaignConversionGoals/555~SIGNUP~WEBSITE", biddable: false },
+    ]);
+  });
+
+  it("reuses and renames a custom goal that already counts the same action", async () => {
+    mockCustomer.query.mockResolvedValueOnce([
+      {
+        custom_conversion_goal: {
+          resource_name: "customers/1234567890/customConversionGoals/88",
+          name: "etsy-listing-kit-walkthrough goal",
+          conversion_actions: ["customers/1234567890/conversionActions/7917701953"],
+          status: 2,
+        },
+      },
+      {
+        custom_conversion_goal: {
+          resource_name: "customers/1234567890/customConversionGoals/99",
+          name: "something else",
+          conversion_actions: ["customers/1234567890/conversionActions/7659388987"],
+          status: 2,
+        },
+      },
+    ]);
+    mockCustomer.query.mockResolvedValueOnce([]); // no standard goals counting
+    await setCampaignGoal("556", "7917701953", "etsy-listing-kit goal");
+    expect(mockCustomer.customConversionGoals.create).not.toHaveBeenCalled();
+    expect(mockCustomer.customConversionGoals.update).toHaveBeenCalledWith([
+      { resource_name: "customers/1234567890/customConversionGoals/88", name: "etsy-listing-kit goal" },
+    ]);
+    expect(mockCustomer.conversionGoalCampaignConfigs.update).toHaveBeenCalledWith([
+      {
+        resource_name: "customers/1234567890/conversionGoalCampaignConfigs/556",
+        custom_conversion_goal: "customers/1234567890/customConversionGoals/88",
+      },
     ]);
   });
 
