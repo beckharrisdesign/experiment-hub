@@ -39,6 +39,19 @@ async function main(): Promise<void> {
     ["without locations and language", withoutTargeting],
     ["daily budget instead of total, same dates", daily],
     ["daily budget, no dates", dailyNoDates],
+    // Google Help: a total budget runs "between 3 and 90 days". These settle
+    // whether the refusal above is the run being too short, and how Google
+    // counts days (end date inclusive or not).
+    ...([
+      [2, 15],
+      [3, 15],
+      [6, 30],
+      [13, 50],
+      [29, 100],
+    ] as const).map(([span, total]): [string, CreateCampaignInput] => [
+      `total budget $${total}, ${start} to ${addDays(start, span)} (${span + 1} calendar days)`,
+      { ...planned, totalBudgetUsd: total, endDate: addDays(start, span) },
+    ]),
   ];
   console.log(`Validate-only checks for ${planned.name}. Nothing is created.\n`);
   for (const [label, input] of variants) {
