@@ -1,0 +1,51 @@
+# Tasks — google-ads-campaign-service
+
+Every live step below runs in Katy's terminal under `op run --env-file=.env.local -- pnpm tsx scripts/ads/<command>.ts …`. Agents prepare the command and read the result back. Nothing in this list turns spend on. Only Katy's `start` does, per campaign, and none is planned here.
+
+## 1. User outcomes (from spec scenarios)
+
+- [ ] 1.1 Plan creates a paused campaign with the hub convention — Katy runs `create` on a plan and finds a paused campaign named `<slug>-<run>` with the UTM suffix, a total budget, Presence-only locations, its language, exact and phrase keywords, and AI Max off
+- [ ] 1.2 Campaign goal is the experiment's own conversion action — the new campaign counts only the experiment's registered conversion action, with no account-default goals
+- [ ] 1.3 Plan missing a cap, locations or registered goal is refused — a plan with no total budget, no locations, more than 90 days, a broad keyword or an unregistered experiment is stopped before anything reaches Google, with every broken rule named
+- [ ] 1.4 Landing page that is already tagged or doesn't load is refused — a landing URL carrying `utm_` tags, or one that doesn't return 200, stops `create` and says which
+- [ ] 1.5 Account with keyword auto-apply on is refused — `create` stops and names the auto-apply types that are on
+- [ ] 1.6 Start command dates and enables a paused run — Katy runs `start` and the campaign is enabled from today for the plan's days, with the dates and total budget printed
+- [ ] 1.7 Start command refuses a campaign it didn't create — `start` on a legacy campaign changes nothing and says it has no plan
+- [ ] 1.8 Readout lists every campaign with its experiment or legacy — every campaign in the account appears once, as its experiment, legacy or unattributed, with status, cost, clicks and conversions
+- [ ] 1.9 Readout shows cost against cap — capped campaigns show cost against total budget, and others show "no cap"
+- [ ] 1.10 Cost and clicks match the Ads UI to the cent — for one date range, every row equals the Ads UI Campaigns view
+- [ ] 1.11 Readout writes a dated copy for the ads doc — `--save` writes a dated markdown table ready for the ads doc
+
+## 2. Setup and close-out (no prototype shell — this change adds no app)
+
+- [ ] 2.1 Finish the test client account's setup in the Ads UI (454-669-2968 under test manager 568-932-8982) so it stops returning `CUSTOMER_NOT_ENABLED` (Katy, in browser)
+- [ ] 2.2 Check off `google-ads-automation` tasks 2.1–2.7 with receipts from `docs/GOOGLE_ADS_SETUP.md` (done Aug–Sep 2026; the checkboxes were never updated)
+
+## 3. Implementation
+
+- [ ] 3.1 `lib/google-ads/registry.ts` — experiments map (`etsy-listing-kit` → 7917701953, `simple-seed-organizer` → 7659388987), the legacy campaign names, and longest-prefix name → experiment matching; unit tests first (1.8)
+- [ ] 3.2 Plan schema (zod) with every convention rule as a refinement, plus a `draft` flag that `create` refuses, so draft plans can't become campaigns by accident; unit tests for each refusal first (1.3)
+- [ ] 3.3 Extend `lib/google-ads/campaigns.ts`:
+  - `createCampaign` options: total or daily budget (exactly one), start and end dates, URL suffix, locations with Presence, language, AI Max off, broad match rejected
+  - new `setCampaignGoal` and `setCampaignDates`
+  - `listCampaigns` adds budget period, total amount, dates and removed campaigns
+  - payload tests with the customer mocked; existing `google-ads-client` tests stay green (1.1, 1.2)
+- [ ] 3.4 Pre-write checks, all collected and reported together (1.4, 1.5):
+  - landing URL has no `utm_` parameters and returns 200
+  - `recommendation_subscription` shows keyword, broad-match and match-type auto-apply off
+  - no campaign already has the name
+- [ ] 3.5 `scripts/ads/create.ts` — checks, then the atomic create, then the goal step. Re-running after a failed goal step finishes it instead of duplicating. Records the campaign ID back into the plan file (1.1, 1.2)
+- [ ] 3.6 `scripts/ads/start.ts` — finds the campaign by name, refuses one with no plan, no goal or not paused, moves the dates to today plus days, enables it, and prints dates and cap (1.6, 1.7)
+- [ ] 3.7 `scripts/ads/readout.ts` — one GAQL query for a date range in the account's time zone, attribution via the registry, cost against cap, and `--save` to `docs/ads/readouts/<from>_<to>.md` (1.8–1.11)
+- [ ] 3.8 Plans:
+  - `experiments/etsy-listing-kit/ads/burst2.json` copies `etsy-listing-kit-test1`'s nine live keywords, with `embroidery mockup` changed from broad to phrase as the convention requires. It keeps the current ads and the campaign's current locations, which are read from the account when the plan is written.
+  - Draft plans (`draft: true`): `experiments/simple-seed-organizer/ads/phase2.json` is a Google Search rerun, since its Meta phase waits for another channel. `experiments/estate-sale-planner/ads/burst1.json` is refused until the planner has a conversion action.
+- [ ] 3.9 `docs/ADS.md` — the account, the convention, the registry, the three commands, and the "Open ad plans" list moved from `docs/AD_CAMPAIGN_GOOGLE.md`, which keeps the kit's history and points to the new doc
+
+## 4. QA
+
+- [ ] 4.1 Manual walkthrough on the test account: `create` on a test plan → confirm paused and every setting in the Ads UI → `start` → `readout` → pause. Record in `design.md` whether a paused total-budget campaign's dates could be moved; if not, switch to the labelled daily-plus-end-date fallback before going on
+- [ ] 4.2 Readout against the Ads UI for one date range, on the test account and then the live one: cost to the cent and clicks exact, with the comparison noted in `docs/ADS.md` (1.10)
+- [ ] 4.3 Live switch: the vault `customer id` becomes 671-160-6591 and `login customer id` becomes 963-853-9296 (Katy). Run `readout` live first (read-only, and both legacy campaigns appear as legacy), then `create` burst 2 and confirm it is paused in the Ads UI. Do not start it.
+- [ ] 4.4 Automated smoke: `pnpm vitest` unit suite green; live-optional suite against the test account under `vitest.live.config.ts`, documented in `docs/ADS.md`, never in CI
+- [ ] 4.5 Close out `google-ads-automation`: its tasks 4.1 and 4.3 are satisfied by 4.1 and 4.3 here, so check them off with receipts and archive that change
