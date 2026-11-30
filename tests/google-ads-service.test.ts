@@ -1,0 +1,439 @@
+/**
+ * Unit tests for the hub's Google Ads campaign service
+ * (openspec/changes/google-ads-campaign-service). Google calls are faked
+ * through AdsOps; module payload tests mock the google-ads-api customer.
+ * Test names cite the tasks.md §1 outcome they cover.
+ */
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const mockCustomer = {
+  query: vi.fn(),
+  mutateResources: vi.fn(),
+  campaigns: { update: vi.fn() },
+  customConversionGoals: { create: vi.fn() },
+  conversionGoalCampaignConfigs: { update: vi.fn() },
+};
+
+vi.mock("google-ads-api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("google-ads-api")>();
+  return {
+    ...actual,
+    GoogleAdsApi: class {
+      Customer() {
+        return mockCustomer;
+      }
+    },
+  };
+});
+
+import { attributeCampaign, campaignName } from "@/lib/google-ads/registry";
+import { checkPlan, utmSuffix } from "@/lib/google-ads/plan";
+import {
+  createCampaign,
+  setCampaignGoal,
+  getEnabledKeywordAutoApply,
+  type CampaignDetail,
+} from "@/lib/google-ads/campaigns";
+import {
+  addDays,
+  buildReadout,
+  createFromPlan,
+  formatReadout,
+  startRun,
+  todayIn,
+  type AdsOps,
+} from "@/lib/google-ads/service";
+
+const VALID_PLAN = {
+  landingUrl: "https://etsy-listing-kit.vercel.app/",
+  totalBudgetUsd: 15,
+  days: 3,
+  locations: [2840, 2124],
+  languageId: 1000,
+  keywords: [
+    { text: "etsy listing photos", matchType: "PHRASE" },
+    { text: "etsy listing photo maker", matchType: "EXACT" },
+  ],
+  negativeKeywords: ["free"],
+  headlines: ["Etsy listing photos", "Six images from one design", "Ready in a minute"],
+  descriptions: ["Turn one design into six listing images.", "Pay once, download all six."],
+};
+
+function detail(over: Partial<CampaignDetail>): CampaignDetail {
+  return {
+    id: "1",
+    name: "x",
+    status: "PAUSED",
+    budgetPeriod: "DAILY",
+    dailyBudgetUsd: 5,
+    totalBudgetUsd: null,
+    startDate: null,
+    endDate: null,
+    ...over,
+  };
+}
+
+function fakeOps(over: Partial<AdsOps> = {}): AdsOps {
+  return {
+    listCampaignDetails: vi.fn(async () => []),
+    createCampaign: vi.fn(async () => ({
+      campaignId: "555",
+      campaignResourceName: "customers/1/campaigns/555",
+      budgetResourceName: "customers/1/campaignBudgets/9",
+      adGroupResourceName: "customers/1/adGroups/7",
+      status: "PAUSED" as const,
+    })),
+    setCampaignGoal: vi.fn(async () => ({})),
+    getCampaignGoal: vi.fn(async () => ({ campaignLevel: true, customGoalResourceName: "g" })),
+    setCampaignDates: vi.fn(async () => {}),
+    enableCampaign: vi.fn(async () => ({})),
+    getAccountTimeZone: vi.fn(async () => "America/Chicago"),
+    getEnabledKeywordAutoApply: vi.fn(async () => []),
+    getPerformance: vi.fn(async () => []),
+    ...over,
+  };
+}
+
+let root: string;
+
+async function writePlan(slug: string, run: string, plan: unknown) {
+  const dir = join(root, "experiments", slug, "ads");
+  await mkdir(dir, { recursive: true });
+  await writeFile(join(dir, `${run}.json`), JSON.stringify(plan, null, 2));
+}
+
+const ok200 = async () => ({ status: 200 });
+const NOW = () => new Date("2026-12-01T18:00:00Z"); // noon in Chicago
+
+beforeEach(async () => {
+  vi.clearAllMocks();
+  root = await mkdtemp(join(tmpdir(), "ads-service-"));
+});
+
+afterEach(async () => {
+  await rm(root, { recursive: true, force: true });
+  vi.unstubAllEnvs();
+});
+
+describe("registry", () => {
+  it("names a run by the convention", () => {
+    expect(campaignName("etsy-listing-kit", "burst2")).toBe("etsy-listing-kit-burst2");
+  });
+
+  it("maps a conventional name to its experiment by the longest slug", () => {
+    expect(attributeCampaign("etsy-listing-kit-burst2")).toEqual({
+      kind: "experiment",
+      slug: "etsy-listing-kit",
+      run: "burst2",
+    });
+  });
+
+  it("reads pre-convention campaigns as legacy before matching a slug (1.8)", () => {
+    expect(attributeCampaign("etsy-listing-kit-test1")).toEqual({ kind: "legacy" });
+    expect(attributeCampaign("SSO-validation-phase1")).toEqual({ kind: "legacy" });
+  });
+
+  it("reads a renamed or hand-made campaign as unattributed", () => {
+    expect(attributeCampaign("my new campaign")).toEqual({ kind: "unattributed" });
+    expect(attributeCampaign("etsy-listing-kit-Burst 2")).toEqual({ kind: "unattributed" });
+  });
+});
+
+describe("plan checks (1.3, 1.4)", () => {
+  it("accepts a plan that follows the convention", () => {
+    expect(checkPlan(VALID_PLAN, "etsy-listing-kit", "burst2")).toMatchObject({ ok: true });
+  });
+
+  it("refuses a plan with no cap, no locations, too many days and a broad keyword, naming each", () => {
+    const { totalBudgetUsd: _cap, ...noCap } = VALID_PLAN;
+    const result = checkPlan(
+      {
+        ...noCap,
+        locations: [],
+        days: 120,
+        keywords: [{ text: "embroidery mockup", matchType: "BROAD" }],
+      },
+      "etsy-listing-kit",
+      "burst2",
+    );
+    expect(result.ok).toBe(false);
+    const problems = (result as { problems: string[] }).problems.join("\n");
+    expect(problems).toMatch(/no total budget/);
+    expect(problems).toMatch(/no locations/);
+    expect(problems).toMatch(/at most 90 days/);
+    expect(problems).toMatch(/Broad match isn't allowed/);
+  });
+
+  it("refuses an experiment with no registered conversion action", () => {
+    const result = checkPlan(VALID_PLAN, "estate-sale-planner", "burst1");
+    expect((result as { problems: string[] }).problems.join("\n")).toMatch(
+      /estate-sale-planner.*no conversion action/,
+    );
+  });
+
+  it("refuses a landing URL that already carries UTM tags", () => {
+    const result = checkPlan(
+      { ...VALID_PLAN, landingUrl: "https://example.com/?utm_source=google" },
+      "etsy-listing-kit",
+      "burst2",
+    );
+    expect((result as { problems: string[] }).problems.join("\n")).toMatch(/already carries utm_source/);
+  });
+
+  it("refuses a draft plan", () => {
+    const result = checkPlan({ ...VALID_PLAN, draft: true }, "etsy-listing-kit", "burst2");
+    expect((result as { problems: string[] }).problems.join("\n")).toMatch(/marked draft/);
+  });
+});
+
+describe("createFromPlan (1.1–1.5)", () => {
+  it("creates a paused, capped campaign with the convention and sets its goal (1.1, 1.2)", async () => {
+    await writePlan("etsy-listing-kit", "burst2", VALID_PLAN);
+    const ops = fakeOps();
+    const outcome = await createFromPlan("etsy-listing-kit", "burst2", { ops, root, fetcher: ok200, now: NOW });
+
+    expect(outcome.ok).toBe(true);
+    expect(ops.createCampaign).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "etsy-listing-kit-burst2",
+        totalBudgetUsd: 15,
+        startDate: "2026-12-02",
+        endDate: "2026-12-05",
+        finalUrlSuffix: "utm_source=google&utm_medium=cpc&utm_campaign=etsy-listing-kit-burst2",
+        locationIds: [2840, 2124],
+        languageId: 1000,
+        aiMax: false,
+      }),
+    );
+    expect(ops.setCampaignGoal).toHaveBeenCalledWith("555", "7917701953", "etsy-listing-kit-burst2 goal");
+    const saved = JSON.parse(await readFile(join(root, "experiments/etsy-listing-kit/ads/burst2.json"), "utf8"));
+    expect(saved.campaignId).toBe("555");
+  });
+
+  it("refuses a landing page that doesn't load, before any write (1.4)", async () => {
+    await writePlan("etsy-listing-kit", "burst2", VALID_PLAN);
+    const ops = fakeOps();
+    const outcome = await createFromPlan("etsy-listing-kit", "burst2", {
+      ops,
+      root,
+      fetcher: async () => ({ status: 404 }),
+    });
+    expect(outcome).toMatchObject({ ok: false });
+    expect((outcome as { problems: string[] }).problems.join("\n")).toMatch(/HTTP 404/);
+    expect(ops.createCampaign).not.toHaveBeenCalled();
+  });
+
+  it("refuses when keyword auto-apply is on, naming the types (1.5)", async () => {
+    await writePlan("etsy-listing-kit", "burst2", VALID_PLAN);
+    const ops = fakeOps({ getEnabledKeywordAutoApply: vi.fn(async () => ["KEYWORD", "USE_BROAD_MATCH_KEYWORD"]) });
+    const outcome = await createFromPlan("etsy-listing-kit", "burst2", { ops, root, fetcher: ok200 });
+    expect((outcome as { problems: string[] }).problems.join("\n")).toMatch(/KEYWORD, USE_BROAD_MATCH_KEYWORD/);
+    expect(ops.createCampaign).not.toHaveBeenCalled();
+  });
+
+  it("refuses a name that already exists", async () => {
+    await writePlan("etsy-listing-kit", "burst2", VALID_PLAN);
+    const ops = fakeOps({
+      listCampaignDetails: vi.fn(async () => [detail({ name: "etsy-listing-kit-burst2" })]),
+    });
+    const outcome = await createFromPlan("etsy-listing-kit", "burst2", { ops, root, fetcher: ok200 });
+    expect((outcome as { problems: string[] }).problems.join("\n")).toMatch(/already exists/);
+    expect(ops.createCampaign).not.toHaveBeenCalled();
+  });
+
+  it("reports a failed goal step with the campaign still paused, and finishes it on re-run", async () => {
+    await writePlan("etsy-listing-kit", "burst2", VALID_PLAN);
+    const failing = fakeOps({ setCampaignGoal: vi.fn(async () => { throw new Error("quota"); }) });
+    const first = await createFromPlan("etsy-listing-kit", "burst2", { ops: failing, root, fetcher: ok200, now: NOW });
+    expect(first.ok).toBe(false);
+    expect((first as { problems: string[] }).problems[0]).toMatch(/exists and is paused.*Run create again/);
+
+    const retry = fakeOps({ getCampaignGoal: vi.fn(async () => ({ campaignLevel: false, customGoalResourceName: null })) });
+    const second = await createFromPlan("etsy-listing-kit", "burst2", { ops: retry, root, fetcher: ok200 });
+    expect(second.ok).toBe(true);
+    expect(retry.createCampaign).not.toHaveBeenCalled();
+    expect(retry.setCampaignGoal).toHaveBeenCalledWith("555", "7917701953", "etsy-listing-kit-burst2 goal");
+  });
+});
+
+describe("startRun (1.6, 1.7)", () => {
+  it("dates a paused run from today and enables it (1.6)", async () => {
+    await writePlan("etsy-listing-kit", "burst2", { ...VALID_PLAN, campaignId: "555" });
+    const ops = fakeOps({
+      listCampaignDetails: vi.fn(async () => [
+        detail({ id: "555", name: "etsy-listing-kit-burst2", totalBudgetUsd: 15, budgetPeriod: "CUSTOM_PERIOD" }),
+      ]),
+    });
+    const outcome = await startRun("etsy-listing-kit-burst2", { ops, root, now: NOW });
+    expect(outcome.ok).toBe(true);
+    expect(ops.setCampaignDates).toHaveBeenCalledWith("555", "2026-12-01", "2026-12-04");
+    expect(ops.enableCampaign).toHaveBeenCalledWith("555");
+    expect((outcome as { lines: string[] }).lines.join("\n")).toMatch(/at most \$15\.00/);
+  });
+
+  it("refuses a legacy campaign and changes nothing (1.7)", async () => {
+    const ops = fakeOps();
+    const outcome = await startRun("SSO-validation-phase1", { ops, root });
+    expect((outcome as { problems: string[] }).problems[0]).toMatch(/has no plan/);
+    expect(ops.enableCampaign).not.toHaveBeenCalled();
+  });
+
+  it("refuses a campaign whose goal step never finished", async () => {
+    await writePlan("etsy-listing-kit", "burst2", { ...VALID_PLAN, campaignId: "555" });
+    const ops = fakeOps({
+      listCampaignDetails: vi.fn(async () => [detail({ id: "555", name: "etsy-listing-kit-burst2" })]),
+      getCampaignGoal: vi.fn(async () => ({ campaignLevel: false, customGoalResourceName: null })),
+    });
+    const outcome = await startRun("etsy-listing-kit-burst2", { ops, root });
+    expect((outcome as { problems: string[] }).problems.join("\n")).toMatch(/no goal of its own/);
+    expect(ops.enableCampaign).not.toHaveBeenCalled();
+  });
+
+  it("refuses a campaign that isn't paused", async () => {
+    await writePlan("etsy-listing-kit", "burst2", { ...VALID_PLAN, campaignId: "555" });
+    const ops = fakeOps({
+      listCampaignDetails: vi.fn(async () => [detail({ id: "555", name: "etsy-listing-kit-burst2", status: "ENABLED" })]),
+    });
+    const outcome = await startRun("etsy-listing-kit-burst2", { ops, root });
+    expect((outcome as { problems: string[] }).problems.join("\n")).toMatch(/ENABLED, not PAUSED/);
+  });
+});
+
+describe("readout (1.8, 1.9, 1.11)", () => {
+  it("lists every campaign once, with experiment, legacy or unattributed, and cost against cap", async () => {
+    const ops = fakeOps({
+      listCampaignDetails: vi.fn(async () => [
+        detail({ id: "1", name: "etsy-listing-kit-test1" }),
+        detail({ id: "2", name: "etsy-listing-kit-burst2", totalBudgetUsd: 15 }),
+        detail({ id: "3", name: "service-0614", status: "REMOVED" }),
+        detail({ id: "4", name: "hand made" }),
+      ]),
+      getPerformance: vi.fn(async () => [
+        { campaignId: "2", campaignName: "etsy-listing-kit-burst2", impressions: 100, clicks: 4, costUsd: 7.25, conversions: 1 },
+      ]),
+    });
+    const rows = await buildReadout("2026-12-01", "2026-12-04", { ops });
+    expect(rows.map((r) => [r.campaign, r.experiment, r.capUsd])).toEqual([
+      ["etsy-listing-kit-test1", "legacy", null],
+      ["etsy-listing-kit-burst2", "etsy-listing-kit", 15],
+      ["service-0614", "legacy", null],
+      ["hand made", "unattributed", null],
+    ]);
+    expect(rows[1]).toMatchObject({ costUsd: 7.25, clicks: 4, conversions: 1 });
+    expect(rows[0]).toMatchObject({ costUsd: 0, clicks: 0 });
+
+    const markdown = formatReadout(rows, "2026-12-01", "2026-12-04", "2026-12-05", "6711606591");
+    expect(markdown).toContain("## Google Ads readout, 2026-12-01 to 2026-12-04");
+    expect(markdown).toContain("Read 2026-12-05 from account 671-160-6591");
+    expect(markdown).toContain("| etsy-listing-kit-burst2 | etsy-listing-kit | PAUSED | $7.25 | $15.00 | 4 | 1 |");
+    expect(markdown).toContain("| etsy-listing-kit-test1 | legacy | PAUSED | $0.00 | no cap | 0 | 0 |");
+  });
+});
+
+describe("dates", () => {
+  it("reads today in the account's time zone, not the machine's", () => {
+    expect(todayIn("America/Chicago", new Date("2026-12-02T03:00:00Z"))).toBe("2026-12-01");
+  });
+
+  it("adds days across a month end", () => {
+    expect(addDays("2026-11-30", 3)).toBe("2026-12-03");
+  });
+});
+
+describe("module options for the service", () => {
+  const FULL_ENV = {
+    GOOGLE_ADS_DEVELOPER_TOKEN: "dev-token",
+    GOOGLE_ADS_CLIENT_ID: "client-id",
+    GOOGLE_ADS_CLIENT_SECRET: "client-secret",
+    GOOGLE_ADS_REFRESH_TOKEN: "refresh-token",
+    GOOGLE_ADS_TEST_CUSTOMER_ID: "123-456-7890",
+  };
+  beforeEach(() => {
+    for (const [k, v] of Object.entries(FULL_ENV)) vi.stubEnv(k, v);
+    vi.stubEnv("GOOGLE_ADS_CUSTOMER_ID", "");
+    vi.stubEnv("GOOGLE_ADS_LOGIN_CUSTOMER_ID", "");
+  });
+
+  it("creates a total budget, dates, URL suffix, Presence locations, language and AI Max off", async () => {
+    mockCustomer.mutateResources.mockResolvedValue({ mutate_operation_responses: [] });
+    await createCampaign({
+      name: "etsy-listing-kit-burst2",
+      totalBudgetUsd: 15,
+      startDate: "2026-12-02",
+      endDate: "2026-12-05",
+      finalUrl: "https://example.com/",
+      finalUrlSuffix: utmSuffix("etsy-listing-kit", "burst2"),
+      locationIds: [2840],
+      languageId: 1000,
+      aiMax: false,
+      headlines: ["One", "Two", "Three"],
+      descriptions: ["First", "Second"],
+      keywords: [{ text: "etsy listing photos", matchType: "PHRASE" }],
+    });
+    const ops = mockCustomer.mutateResources.mock.calls[0][0];
+    const budget = ops[0].resource;
+    expect(budget).toMatchObject({ period: 5, total_amount_micros: 15_000_000 });
+    expect(budget.amount_micros).toBeUndefined();
+    const campaign = ops[1].resource;
+    expect(campaign).toMatchObject({
+      status: 3,
+      start_date_time: "2026-12-02 00:00:00",
+      end_date_time: "2026-12-05 23:59:59",
+      final_url_suffix: "utm_source=google&utm_medium=cpc&utm_campaign=etsy-listing-kit-burst2",
+      geo_target_type_setting: { positive_geo_target_type: 7 },
+      ai_max_setting: { enable_ai_max: false },
+    });
+    const criteria = ops.filter((op: { entity: string }) => op.entity === "campaign_criterion");
+    expect(criteria.map((op: { resource: Record<string, unknown> }) => op.resource)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ location: { geo_target_constant: "geoTargetConstants/2840" } }),
+        expect.objectContaining({ language: { language_constant: "languageConstants/1000" } }),
+      ]),
+    );
+  });
+
+  it("refuses a total budget without dates, and both budget kinds at once", async () => {
+    const base = {
+      name: "n",
+      finalUrl: "https://example.com/",
+      headlines: ["One", "Two", "Three"],
+      descriptions: ["First", "Second"],
+      keywords: [{ text: "k" }],
+    };
+    await expect(createCampaign({ ...base, totalBudgetUsd: 15 })).rejects.toThrow(/needs startDate and endDate/);
+    await expect(createCampaign({ ...base, totalBudgetUsd: 15, dailyBudgetUsd: 5 })).rejects.toThrow(/exactly one/);
+    expect(mockCustomer.mutateResources).not.toHaveBeenCalled();
+  });
+
+  it("sets a campaign goal by reusing or creating a custom goal, then updating the campaign's config", async () => {
+    mockCustomer.query.mockResolvedValue([]);
+    mockCustomer.customConversionGoals.create.mockResolvedValue({
+      results: [{ resource_name: "customers/1234567890/customConversionGoals/77" }],
+    });
+    await setCampaignGoal("555", "7917701953", "etsy-listing-kit-burst2 goal");
+    expect(mockCustomer.customConversionGoals.create).toHaveBeenCalledWith([
+      expect.objectContaining({
+        name: "etsy-listing-kit-burst2 goal",
+        conversion_actions: ["customers/1234567890/conversionActions/7917701953"],
+      }),
+    ]);
+    expect(mockCustomer.conversionGoalCampaignConfigs.update).toHaveBeenCalledWith([
+      {
+        resource_name: "customers/1234567890/conversionGoalCampaignConfigs/555",
+        custom_conversion_goal: "customers/1234567890/customConversionGoals/77",
+      },
+    ]);
+  });
+
+  it("reports only keyword auto-apply types that are enabled", async () => {
+    mockCustomer.query.mockResolvedValue([
+      { recommendation_subscription: { type: 3, status: 2 } },
+      { recommendation_subscription: { type: 20, status: 3 } },
+      { recommendation_subscription: { type: 14, status: 2 } },
+    ]);
+    expect(await getEnabledKeywordAutoApply()).toEqual(["KEYWORD", "KEYWORD_MATCH_TYPE"]);
+  });
+});

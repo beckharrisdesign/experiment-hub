@@ -19,28 +19,30 @@ Every live step below runs in Katy's terminal under `op run --env-file=.env.loca
 ## 2. Setup and close-out (no prototype shell — this change adds no app)
 
 - [ ] 2.1 Finish the test client account's setup in the Ads UI (454-669-2968 under test manager 568-932-8982) so it stops returning `CUSTOMER_NOT_ENABLED` (Katy, in browser)
-- [ ] 2.2 Check off `google-ads-automation` tasks 2.1–2.7 with receipts from `docs/GOOGLE_ADS_SETUP.md` (done Aug–Sep 2026; the checkboxes were never updated)
+- [x] 2.2 Check off `google-ads-automation` tasks 2.1–2.7 with receipts from `docs/GOOGLE_ADS_SETUP.md` (done Aug–Sep 2026; the checkboxes were never updated)
 
 ## 3. Implementation
 
-- [ ] 3.1 `lib/google-ads/registry.ts` — experiments map (`etsy-listing-kit` → 7917701953, `simple-seed-organizer` → 7659388987), the legacy campaign names, and longest-prefix name → experiment matching; unit tests first (1.8)
-- [ ] 3.2 Plan schema (zod) with every convention rule as a refinement, plus a `draft` flag that `create` refuses, so draft plans can't become campaigns by accident; unit tests for each refusal first (1.3)
-- [ ] 3.3 Extend `lib/google-ads/campaigns.ts`:
+- [x] 3.1 `lib/google-ads/registry.ts` — experiments map (`etsy-listing-kit` → 7917701953, `simple-seed-organizer` → 7659388987), the legacy campaign names, and longest-prefix name → experiment matching; unit tests first (1.8)
+- [x] 3.2 Plan schema (zod) with every convention rule as a refinement, plus a `draft` flag that `create` refuses, so draft plans can't become campaigns by accident; unit tests for each refusal first (1.3)
+- [x] 3.3 Extend `lib/google-ads/campaigns.ts`:
   - `createCampaign` options: total or daily budget (exactly one), start and end dates, URL suffix, locations with Presence, language, AI Max off, broad match rejected
   - new `setCampaignGoal` and `setCampaignDates`
   - `listCampaigns` adds budget period, total amount, dates and removed campaigns
   - payload tests with the customer mocked; existing `google-ads-client` tests stay green (1.1, 1.2)
-- [ ] 3.4 Pre-write checks, all collected and reported together (1.4, 1.5):
+  - *Note: broad match is refused by the plan schema, the only path to a convention campaign; `createCampaign` itself keeps accepting it for its existing callers.*
+- [x] 3.4 Pre-write checks, all collected and reported together (1.4, 1.5):
   - landing URL has no `utm_` parameters and returns 200
   - `recommendation_subscription` shows keyword, broad-match and match-type auto-apply off
   - no campaign already has the name
-- [ ] 3.5 `scripts/ads/create.ts` — checks, then the atomic create, then the goal step. Re-running after a failed goal step finishes it instead of duplicating. Records the campaign ID back into the plan file (1.1, 1.2)
-- [ ] 3.6 `scripts/ads/start.ts` — finds the campaign by name, refuses one with no plan, no goal or not paused, moves the dates to today plus days, enables it, and prints dates and cap (1.6, 1.7)
-- [ ] 3.7 `scripts/ads/readout.ts` — one GAQL query for a date range in the account's time zone, attribution via the registry, cost against cap, and `--save` to `docs/ads/readouts/<from>_<to>.md` (1.8–1.11)
+- [x] 3.5 `scripts/ads/create.ts` — checks, then the atomic create, then the goal step. Re-running after a failed goal step finishes it instead of duplicating. Records the campaign ID back into the plan file (1.1, 1.2)
+- [x] 3.6 `scripts/ads/start.ts` — finds the campaign by name, refuses one with no plan, no goal or not paused, moves the dates to today plus days, enables it, and prints dates and cap (1.6, 1.7)
+- [x] 3.7 `scripts/ads/readout.ts` — one GAQL query for a date range in the account's time zone, attribution via the registry, cost against cap, and `--save` to `docs/ads/readouts/<from>_<to>.md` (1.8–1.11)
 - [ ] 3.8 Plans:
   - `experiments/etsy-listing-kit/ads/burst2.json` copies `etsy-listing-kit-test1`'s nine live keywords, with `embroidery mockup` changed from broad to phrase as the convention requires. It keeps the current ads and the campaign's current locations, which are read from the account when the plan is written.
+    *Partly done: `burst2.json` is written as a draft from the documented launch keywords and ads, with `embroidery mockup` as PHRASE. Copying the live nine keywords and locations needs a live read, so it happens in 4.3 before `draft` is set to false.*
   - Draft plans (`draft: true`): `experiments/simple-seed-organizer/ads/phase2.json` is a Google Search rerun, since its Meta phase waits for another channel. `experiments/estate-sale-planner/ads/burst1.json` is refused until the planner has a conversion action.
-- [ ] 3.9 `docs/ADS.md` — the account, the convention, the registry, the three commands, and the "Open ad plans" list moved from `docs/AD_CAMPAIGN_GOOGLE.md`, which keeps the kit's history and points to the new doc
+- [x] 3.9 `docs/ADS.md` — the account, the convention, the registry, the three commands, and the "Open ad plans" list moved from `docs/AD_CAMPAIGN_GOOGLE.md`, which keeps the kit's history and points to the new doc
 
 ## 4. QA
 

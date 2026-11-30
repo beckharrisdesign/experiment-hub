@@ -12,13 +12,13 @@
 
 ## 2. One-time Google-side setup (Katy, in browser — start early, the review is the long pole)
 
-- [ ] 2.1 Create a free Google Ads Manager (MCC) account and link the existing Ads account under it
-- [ ] 2.2 In the MCC API Center: copy the developer token (works against test accounts immediately) → vault
-- [ ] 2.3 Submit the Basic access application from the API Center (short form; unblocks live-account use when approved)
-- [ ] 2.4 Create a test manager + test client account for development while the review runs
-- [ ] 2.5 In the Cloud console project: enable the Google Ads API and create a new OAuth client (do not reuse the pdf-metadata-viewer client)
-- [ ] 2.6 Publish the OAuth consent screen to "In production" (prevents the 7-day refresh-token expiry)
-- [ ] 2.7 Run the consent helper script (task 3.5) and store its outputs as BHD Labs vault items
+- [x] 2.1 Create a free Google Ads Manager (MCC) account and link the existing Ads account under it *(done 2026-08-31: manager account Beck Harris Design 963-853-9296, 671-160-6591 linked (GOOGLE_ADS_SETUP.md, top); checked off by google-ads-campaign-service)*
+- [x] 2.2 In the MCC API Center: copy the developer token (works against test accounts immediately) → vault *(done 2026-08-31: token in vault item "Google Ads API" (GOOGLE_ADS_SETUP.md §1.3); checked off by google-ads-campaign-service)*
+- [x] 2.3 Submit the Basic access application from the API Center (short form; unblocks live-account use when approved) *(done: applied 2026-08-31, Basic access approved 2026-09-01 (GOOGLE_ADS_SETUP.md §1.4); checked off by google-ads-campaign-service)*
+- [x] 2.4 Create a test manager + test client account for development while the review runs *(done 2026-09-01: test manager 568-932-8982, test client 454-669-2968 (GOOGLE_ADS_SETUP.md §1.5); checked off by google-ads-campaign-service)*
+- [x] 2.5 In the Cloud console project: enable the Google Ads API and create a new OAuth client (do not reuse the pdf-metadata-viewer client) *(done 2026-09-01 (GOOGLE_ADS_SETUP.md §2); OAuth client moved to shared project bhd-experiment-hub 2026-11-25; checked off by google-ads-campaign-service)*
+- [x] 2.6 Publish the OAuth consent screen to "In production" (prevents the 7-day refresh-token expiry) *(done 2026-09-01 (GOOGLE_ADS_SETUP.md §2.5); checked off by google-ads-campaign-service)*
+- [x] 2.7 Run the consent helper script (task 3.5) and store its outputs as BHD Labs vault items *(done 2026-09-01: refresh token in the vault (GOOGLE_ADS_SETUP.md §3); a live listCampaigns call has used it since; checked off by google-ads-campaign-service)*
 
 ## 3. Implementation
 

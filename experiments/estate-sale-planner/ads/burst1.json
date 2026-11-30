@@ -1,0 +1,23 @@
+{
+  "draft": true,
+  "note": "Draft of the optional $15 search burst in openspec/changes/estate-sale-planner/propose.md (3 days x $5). Can't run until the planner has a conversion action registered in lib/google-ads/registry.ts. No ad copy has been written yet: headlines and descriptions are deliberately empty.",
+  "landingUrl": "https://labs.beckharrisdesign.com/estate-sale-planner",
+  "totalBudgetUsd": 15,
+  "days": 3,
+  "locations": [
+    2840
+  ],
+  "languageId": 1000,
+  "keywords": [
+    {
+      "text": "what to keep when cleaning out parents house",
+      "matchType": "PHRASE"
+    },
+    {
+      "text": "estate sale or junk removal",
+      "matchType": "PHRASE"
+    }
+  ],
+  "headlines": [],
+  "descriptions": []
+}

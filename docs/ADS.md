@@ -1,0 +1,110 @@
+# Google Ads for the hub
+
+One account, one convention, three commands. Every hub experiment that runs Google Ads goes through
+this. Other channels (Meta, TikTok, Instagram, Pinterest) come later and aren't covered here.
+
+Change: [`openspec/changes/google-ads-campaign-service/`](../openspec/changes/google-ads-campaign-service/).
+Setup and credentials: [GOOGLE_ADS_SETUP.md](GOOGLE_ADS_SETUP.md). The kit's own campaign history:
+[AD_CAMPAIGN_GOOGLE.md](AD_CAMPAIGN_GOOGLE.md).
+
+## The account
+
+- **671-160-6591** is the hub's only Google Ads account. Every campaign ever created is in it.
+- It sits under the **Beck Harris Design** manager account (963-853-9296), which the API logs in
+  through.
+- The test setup is **BHD Test Manager** (568-932-8982) with test client 454-669-2968. With
+  `GOOGLE_ADS_CUSTOMER_ID` unset, every command runs against the test client.
+
+## The convention
+
+Every campaign the service creates:
+
+- is named `<experiment-slug>-<run>`, e.g. `etsy-listing-kit-burst2`
+- tags its landing page with `utm_source=google&utm_medium=cpc&utm_campaign=<experiment-slug>-<run>`
+- has a **total budget** for the run (Google's hard cap, at most 90 days)
+- targets its locations **Presence-only** (people in, or regularly in, them), in one language
+- uses exact and phrase match only
+- has AI Max off
+- counts only its experiment's own conversion action as its goal
+- is created **paused**; only `start` turns it on, and Katy runs it
+
+The service refuses, before writing anything, a plan with no total budget, no locations, more than
+90 days, a broad keyword, an unregistered experiment, a landing page that's already UTM-tagged or
+doesn't load, or a name already in use. It also refuses while the account has keyword auto-apply
+on; it never changes account settings itself.
+
+## The registry
+
+[`lib/google-ads/registry.ts`](../lib/google-ads/registry.ts) maps each experiment to its conversion
+action, and lists the campaigns made before the convention as legacy.
+
+| Experiment | Conversion action | ID |
+| --- | --- | --- |
+| `etsy-listing-kit` | Etsy Listing Kit purchase | 7917701953 |
+| `simple-seed-organizer` | Sign-up | 7659388987 |
+
+An experiment that isn't listed can't create campaigns. Add its conversion action in Google Ads
+first, then register it.
+
+## Plans
+
+One JSON file per run at `experiments/<slug>/ads/<run>.json`. Fields: `landingUrl`,
+`totalBudgetUsd`, `days`, `locations` (geo target IDs: US 2840, Canada 2124), `languageId`
+(English 1000), `keywords` (`text`, `matchType` EXACT or PHRASE), `negativeKeywords`, `headlines`
+(3–15, ≤30 chars), `descriptions` (2–4, ≤90 chars), optional `maxCpcUsd`. `draft: true` keeps a
+plan from becoming a campaign. `create` writes `campaignId` back once the campaign exists.
+
+## The commands
+
+All three run from Katy's terminal, because the Google Ads keys resolve only there:
+
+```bash
+op run --env-file=.env.local -- pnpm tsx scripts/ads/create.ts <experiment-slug> <run>
+```
+
+```bash
+op run --env-file=.env.local -- pnpm tsx scripts/ads/start.ts <campaign-name>
+```
+
+```bash
+op run --env-file=.env.local -- pnpm tsx scripts/ads/readout.ts <from YYYY-MM-DD> <to YYYY-MM-DD> --save
+```
+
+- **create** checks the plan, landing page, auto-apply and name; creates the campaign paused with
+  placeholder dates starting tomorrow; then sets its goal. If the goal step fails, the campaign
+  stays paused and running create again finishes it.
+- **start** refuses anything without a plan (legacy campaigns included), anything not paused, and
+  anything without its own goal. Otherwise it sets the run to today through today plus `days`, in
+  the account's time zone, and enables it. This is the only command that turns spend on.
+- **readout** lists every campaign in the account, removed ones included, with its experiment
+  (or legacy, or unattributed), status, cost, cap, clicks and Google's "Conversions" column.
+  `--save` writes `docs/ads/readouts/<from>_<to>.md`.
+
+## Tests
+
+- Unit: `tests/google-ads-service.test.ts` and `tests/google-ads.test.ts`, with Google mocked.
+- Live-optional, test account only, never CI: `pnpm test:live`.
+
+## Open ad plans, reviewed 2026-11-30
+
+Ad plans written in experiment docs that never got a run-or-drop decision. All nine campaigns ever
+created live in 671-160-6591 (under the Beck Harris Design MCC); none belong to the experiments
+below except where noted.
+
+| Experiment | The plan | Where it stopped |
+| --- | --- | --- |
+| Simple Seed Organizer | Three phases: Google Search, then Meta ($50–100), then Meta + Pinterest ([ad-campaign-content.md](../experiments/simple-seed-organizer/docs/ad-campaign-content.md)) | Phase 1 (`SSO-validation-phase1`) ran in June: 40 clicks, 2 signups. The plan's own rule reads that as "continue and add Meta Phase 2"; [learnings.md](../experiments/simple-seed-organizer/docs/learnings.md) said fix the landing page first. No record of either since. Paused since 2026-06-24. Draft Google Search plan: `experiments/simple-seed-organizer/ads/phase2.json`. |
+| Best Day Ever | Reddit, Meta and TikTok; five variants; $300–600 ([ad-campaign-content.md](../experiments/best-day-ever/docs/ad-campaign-content.md)) | Whether it ran is unresolved (two conflicting accounts). Experiment paused. |
+| Etsy Listing Kit | Burst 2: rewrite `etsy-listing-kit-test1` keywords de-niched, then a second burst. [LAUNCH_PLAN.md](LAUNCH_PLAN.md) also offered Meta. | Open as item 5 in [ETSY_ECOSYSTEM_REVIEW_2026-09.md](ETSY_ECOSYSTEM_REVIEW_2026-09.md); keywords not rewritten. Tracking verified 2026-11-30 ([AD_CAMPAIGN_GOOGLE.md](AD_CAMPAIGN_GOOGLE.md)). Draft plan: `experiments/etsy-listing-kit/ads/burst2.json`. |
+| Estate Sale Planner | Optional $15 Google Search burst (3 days × $5) on queries like "what to keep when cleaning out parents house" ([propose.md](../openspec/changes/estate-sale-planner/propose.md)) | Never created; left as Katy's call. Draft plan: `experiments/estate-sale-planner/ads/burst1.json`, refused until the planner has a conversion action. |
+| AI Event Landing Zone | "Targeted ads on coordination pain" plus Reddit, as a demand test ([business-case.md](../experiments/ai-event-landing-zone/docs/business-case.md)) | Archived before any test, so closed in practice. |
+
+**Running outside this account, not tracked in the hub.** Watermark & Hue (the Etsy shop) had a live
+Pinterest ad on beginner botanical and shop-wide Etsy Ads (~$1.50 a month, 12% of visits) at the
+2026-10-15 readout in
+[tag-positioning-experiment.md](../experiments/etsy-notion-sync/docs/tag-positioning-experiment.md).
+That readout's next steps, per-listing Pinterest pins and pins for the holiday listings, have no
+recorded outcome.
+
+**Not ad plans:** image-dithering's CPC figures are keyword research for an organic plan; Seed
+Finder, Photo Memories and The Illuminator mention organic community and social posting only.
