@@ -17,7 +17,7 @@
      - the experiment's registered conversion action as its goal
   2. A second command starts a paused run: it sets the start date to today and the end date to today plus the planned days, then enables the campaign. Katy is the one who runs it.
   3. Both commands refuse, and name the rule, when any of these hold:
-     - the plan has no total budget, no locations, or more than 90 days
+     - the plan has no total budget, no locations, or a run shorter than 3 or longer than 89 days
      - any keyword is broad match
      - the experiment has no conversion action in the registry
      - the landing URL already carries `utm_` tags or doesn't load

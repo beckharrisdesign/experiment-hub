@@ -38,7 +38,7 @@ export {
   type Attribution,
   type ExperimentAds,
 } from "./registry";
-export { checkPlan, loadPlan, planPath, planSchema, utmSuffix, MAX_DAYS, type AdPlan } from "./plan";
+export { checkPlan, loadPlan, planPath, planSchema, utmSuffix, MIN_DAYS, MAX_DAYS, type AdPlan } from "./plan";
 export {
   createFromPlan,
   startRun,

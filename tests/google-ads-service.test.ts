@@ -163,8 +163,13 @@ describe("plan checks (1.3, 1.4)", () => {
     const problems = (result as { problems: string[] }).problems.join("\n");
     expect(problems).toMatch(/no total budget/);
     expect(problems).toMatch(/no locations/);
-    expect(problems).toMatch(/at most 90 days/);
+    expect(problems).toMatch(/at most 89 days/);
     expect(problems).toMatch(/Broad match isn't allowed/);
+  });
+
+  it("refuses a run shorter than Google's 3-day minimum for a total budget", () => {
+    const result = checkPlan({ ...VALID_PLAN, days: 2 }, "etsy-listing-kit", "burst2");
+    expect((result as { problems: string[] }).problems.join("\n")).toMatch(/at least 3 days/);
   });
 
   it("refuses an experiment with no registered conversion action", () => {

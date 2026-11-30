@@ -49,7 +49,7 @@ SHALL refuse, before any write to the account, any plan or account state that br
 - **WHEN** a plan has any of these:
   - no total budget
   - no locations
-  - more than 90 days
+  - fewer than 3 or more than 89 days (Google's total-budget limits; see design.md)
   - a broad-match keyword
   - an experiment with no conversion action in the registry
 - **THEN** the command exits without writing to the account, and names each rule the plan broke

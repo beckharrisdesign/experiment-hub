@@ -68,6 +68,12 @@ Plan lifecycle: draft plan file (committed) → `create` (paused campaign, ID re
   - Whether Google lets a paused total-budget campaign's dates move like this is the first thing the test-account walkthrough checks.
   - **Fallback**, if it doesn't: the budget becomes a daily budget of total ÷ days with the same end date, and the plan, the readout and the ads doc all label the cap "approximate (Google may spend up to 2× daily)".
   - Daily is never silently substituted. The fallback is a code switch made after the walkthrough, recorded in this file.
+  - **Walkthrough result, 2026-11-30 (validate-only on 671-160-6591, nothing created):**
+    - Total budgets are accepted for Search through `google-ads-api` 24.1.0, so the fallback isn't needed.
+    - A run that ends at 23:59:59 on start + 2 days (3 calendar days, one second short of 72 hours) is refused at `end_date_time`, with an error code newer than the library.
+    - Start + 3 days and longer (4, 7, 14 and 30 calendar days) all pass.
+    - So plans require 3 to 89 `days`: 89 keeps the longest run inside Google's 90-day limit, and 90 itself is untested.
+    - Whether a paused campaign's dates can be moved is still checked by `check-dates`.
 - **Create is a sequence with checkpoints, not one atomic call.**
   - The budget, campaign, ad group, ad, keywords, locations, language, Presence setting, URL suffix and AI Max setting go in one atomic mutate, as `createCampaign` does today, extended.
   - The goal is a second step: create a `CustomConversionGoal` for the experiment's action (or reuse one already named for it), then update the campaign's `ConversionGoalCampaignConfig`. Google only allows that config as an update.

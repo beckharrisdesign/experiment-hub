@@ -21,15 +21,15 @@ Every campaign the service creates:
 
 - is named `<experiment-slug>-<run>`, e.g. `etsy-listing-kit-burst2`
 - tags its landing page with `utm_source=google&utm_medium=cpc&utm_campaign=<experiment-slug>-<run>`
-- has a **total budget** for the run (Google's hard cap, at most 90 days)
+- has a **total budget** for the run (Google's hard cap), over 3 to 89 days
 - targets its locations **Presence-only** (people in, or regularly in, them), in one language
 - uses exact and phrase match only
 - has AI Max off
 - counts only its experiment's own conversion action as its goal
 - is created **paused**; only `start` turns it on, and Katy runs it
 
-The service refuses, before writing anything, a plan with no total budget, no locations, more than
-90 days, a broad keyword, an unregistered experiment, a landing page that's already UTM-tagged or
+The service refuses, before writing anything, a plan with no total budget, no locations, fewer than 3 or
+more than 89 days, a broad keyword, an unregistered experiment, a landing page that's already UTM-tagged or
 doesn't load, or a name already in use. It also refuses while the account has keyword auto-apply
 on; it never changes account settings itself.
 

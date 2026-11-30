@@ -13,8 +13,16 @@ import { join } from "node:path";
 import { z } from "zod";
 import { campaignName, experimentAds, RUN_ID } from "./registry";
 
-/** Google caps a campaign total budget at 90 days. */
-export const MAX_DAYS = 90;
+/**
+ * Run length, in days. A run ends at 23:59:59 on start date + days, so it
+ * lasts `days` full days plus the end date itself. Measured live
+ * 2026-11-30: Google refused a total-budget run of 3 calendar days
+ * (one second short of 72 hours) and accepted 4. Google Help says a total
+ * budget covers "between 3 and 90 days", so 89 keeps the longest run inside
+ * that (90 itself is untested).
+ */
+export const MIN_DAYS = 3;
+export const MAX_DAYS = 89;
 
 const keyword = z.object({
   text: z.string().trim().min(1, "A keyword's text is empty."),
@@ -36,8 +44,8 @@ export const planSchema = z.object({
   days: z
     .number({ error: "The plan has no length: set days, how long the run lasts once started." })
     .int("days must be a whole number.")
-    .min(1, "days must be at least 1.")
-    .max(MAX_DAYS, `A run can last at most ${MAX_DAYS} days (Google's limit for a total budget).`),
+    .min(MIN_DAYS, `A run must last at least ${MIN_DAYS} days: Google refuses a shorter total budget.`)
+    .max(MAX_DAYS, `A run can last at most ${MAX_DAYS} days, so it stays inside Google's 90-day limit for a total budget.`),
   locations: z
     .array(z.number().int().positive(), { error: "The plan has no locations: list Google geo target IDs (US 2840, Canada 2124)." })
     .min(1, "The plan has no locations: list Google geo target IDs (US 2840, Canada 2124)."),

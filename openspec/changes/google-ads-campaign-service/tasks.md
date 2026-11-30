@@ -6,7 +6,7 @@ Every live step below runs in Katy's terminal under `op run --env-file=.env.loca
 
 - [ ] 1.1 Plan creates a paused campaign with the hub convention — Katy runs `create` on a plan and finds a paused campaign named `<slug>-<run>` with the UTM suffix, a total budget, Presence-only locations, its language, exact and phrase keywords, and AI Max off
 - [ ] 1.2 Campaign goal is the experiment's own conversion action — the new campaign counts only the experiment's registered conversion action, with no account-default goals
-- [ ] 1.3 Plan missing a cap, locations or registered goal is refused — a plan with no total budget, no locations, more than 90 days, a broad keyword or an unregistered experiment is stopped before anything reaches Google, with every broken rule named
+- [ ] 1.3 Plan missing a cap, locations or registered goal is refused — a plan with no total budget, no locations, fewer than 3 or more than 89 days, a broad keyword or an unregistered experiment is stopped before anything reaches Google, with every broken rule named
 - [ ] 1.4 Landing page that is already tagged or doesn't load is refused — a landing URL carrying `utm_` tags, or one that doesn't return 200, stops `create` and says which
 - [ ] 1.5 Account with keyword auto-apply on is refused — `create` stops and names the auto-apply types that are on
 - [ ] 1.6 Start command dates and enables a paused run — Katy runs `start` and the campaign is enabled from today for the plan's days, with the dates and total budget printed
