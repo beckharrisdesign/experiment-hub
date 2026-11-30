@@ -79,6 +79,10 @@ op run --env-file=.env.local -- pnpm tsx scripts/ads/readout.ts <from YYYY-MM-DD
 - **readout** lists every campaign in the account, removed ones included, with its experiment
   (or legacy, or unattributed), status, cost, cap, clicks and Google's "Conversions" column.
   `--save` writes `docs/ads/readouts/<from>_<to>.md`.
+- **Checked against the Ads UI, 2026-11-30:** `readout 2018-01-01 2026-11-30` equals the Ads UI
+  Campaigns view set to "All time", to the cent and click for click, for all nine campaigns. The UI
+  labels "All time" as starting Jun 1, 2022 but its totals include earlier spend (three 2022
+  campaigns), so start an all-time readout well before 2022.
 
 ## Tests
 
