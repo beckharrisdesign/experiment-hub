@@ -71,22 +71,40 @@ export function track(event: FunnelEvent, props: EventProps = {}): void {
   trackEvent(event, { experiment_id: EXPERIMENT_ID, ...props });
 }
 
+/** sessionStorage key holding the visit's ad tags (one tab, one visit). */
+const ATTRIBUTION_KEY = 'elk_attribution';
+
 /**
- * Ad attribution read from the current location (E1 capture + checkout
- * pass-through). One reader so landing_view props and checkout payloads
- * can never drift apart.
+ * Ad attribution for this visit (E1 capture + checkout pass-through). One
+ * reader so landing_view props and checkout payloads can never drift apart.
+ *
+ * Tags in the current URL win and are remembered for the tab, so they survive
+ * a cancelled Stripe checkout (which returns to `?canceled=1`), a reload, or the
+ * wordmark link. Without tags in the URL, the remembered ones are used, with the
+ * path the visitor first landed on. Blocked storage degrades to URL-only.
  */
 export function attributionFromLocation(): Record<string, string | undefined> {
   if (typeof window === 'undefined') return {};
   const q = new URLSearchParams(window.location.search);
-  const out: Record<string, string | undefined> = {};
+  const fromUrl: Record<string, string | undefined> = {};
   for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) {
-    const v = q.get(k); if (v) out[k] = v;
+    const v = q.get(k); if (v) fromUrl[k] = v;
   }
   const clickId = q.get('gclid') || q.get('fbclid');
-  if (clickId) out.click_id = clickId;
-  out.landing_path = window.location.pathname;
-  return out;
+  if (clickId) fromUrl.click_id = clickId;
+
+  if (Object.keys(fromUrl).length > 0) {
+    const tagged = { ...fromUrl, landing_path: window.location.pathname };
+    try { window.sessionStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(tagged)); } catch { /* storage blocked */ }
+    return tagged;
+  }
+
+  try {
+    const stored = window.sessionStorage.getItem(ATTRIBUTION_KEY);
+    if (stored) return JSON.parse(stored) as Record<string, string | undefined>;
+  } catch { /* storage blocked or unreadable */ }
+
+  return { landing_path: window.location.pathname };
 }
 
 /**

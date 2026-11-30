@@ -6,6 +6,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+  attributionFromLocation,
   trackAdsConversion,
   trackFormSubmit,
   ADS_CONVERSION_PURCHASE,
@@ -151,5 +152,99 @@ describe("Google Ads tag scoping", () => {
     "lib/etsy-listing-kit/analytics.ts",
   ])("%s does not send to the unrelated Ads id", (file) => {
     expect(read(file)).not.toContain("AW-277034089");
+  });
+});
+
+/**
+ * Ad tags must survive the visit, not just the landing URL. The tags are read
+ * at checkout, so before 2026-11-30 a buyer who cancelled at Stripe came back to
+ * `/etsy-listing-kit?canceled=1` and a second attempt was recorded untagged; a
+ * reload or the wordmark link dropped them the same way.
+ */
+describe("attributionFromLocation keeps ad tags for the visit", () => {
+  let store: Record<string, string>;
+  const visit = (url: string) => window.history.replaceState(null, "", url);
+
+  beforeEach(() => {
+    store = {};
+    Object.defineProperty(window, "sessionStorage", {
+      configurable: true,
+      value: {
+        getItem: (k: string) => store[k] ?? null,
+        setItem: (k: string, v: string) => {
+          store[k] = v;
+        },
+      },
+    });
+  });
+
+  afterEach(() => visit("/"));
+
+  it("reads the tags and click id from the landing URL", () => {
+    visit("/?utm_source=google&utm_medium=cpc&utm_campaign=elk-launch&gclid=abc");
+
+    expect(attributionFromLocation()).toEqual({
+      utm_source: "google",
+      utm_medium: "cpc",
+      utm_campaign: "elk-launch",
+      click_id: "abc",
+      landing_path: "/",
+    });
+  });
+
+  it("keeps them after a return from Stripe without them", () => {
+    visit("/?utm_source=google&utm_medium=cpc&utm_campaign=elk-launch&gclid=abc");
+    attributionFromLocation();
+    visit("/etsy-listing-kit?canceled=1");
+
+    expect(attributionFromLocation()).toEqual({
+      utm_source: "google",
+      utm_medium: "cpc",
+      utm_campaign: "elk-launch",
+      click_id: "abc",
+      landing_path: "/",
+    });
+  });
+
+  it("lets a newer ad click replace the stored tags", () => {
+    visit("/?utm_source=google&gclid=old");
+    attributionFromLocation();
+    visit("/?utm_source=facebook&fbclid=new");
+
+    expect(attributionFromLocation()).toEqual({
+      utm_source: "facebook",
+      click_id: "new",
+      landing_path: "/",
+    });
+  });
+
+  it("reports only the path for a visit that never had tags", () => {
+    visit("/etsy-listing-kit");
+
+    expect(attributionFromLocation()).toEqual({ landing_path: "/etsy-listing-kit" });
+  });
+
+  it("still reads the URL when storage is blocked", () => {
+    Object.defineProperty(window, "sessionStorage", {
+      configurable: true,
+      get() {
+        throw new Error("blocked");
+      },
+    });
+    visit("/?utm_source=google&gclid=abc");
+
+    expect(attributionFromLocation()).toEqual({
+      utm_source: "google",
+      click_id: "abc",
+      landing_path: "/",
+    });
+  });
+
+  it("is what the upload checkout sends, not a second reader", () => {
+    const page = readFileSync(join(process.cwd(), "app/etsy-listing-kit/page.tsx"), "utf8");
+    const checkout = page.slice(page.indexOf("const checkout = useCallback"), page.indexOf("const generate = useCallback"));
+
+    expect(checkout).toContain("attributionFromLocation()");
+    expect(checkout).not.toContain("window.location.search");
   });
 });
