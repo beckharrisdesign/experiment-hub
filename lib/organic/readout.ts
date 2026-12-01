@@ -3,7 +3,7 @@
  * is read on its own: a failure becomes a line naming the fix, and the other
  * sources still print.
  */
-import { mkdir, writeFile } from "node:fs/promises";
+import { access, mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { describeSourceError } from "./errors";
 import { readGa4, type Ga4Result } from "./ga4";
@@ -17,8 +17,10 @@ import {
 } from "./registry";
 import {
   SEARCH_CONSOLE_TIME_ZONE,
+  combineSearchConsole,
   dateIn,
   inspectUrls,
+  propertyWindows,
   readSearchConsole,
   type IndexRow,
   type SearchConsoleResult,
@@ -84,11 +86,20 @@ export async function buildReadout(input: ReadoutInput, deps: ReadoutDeps = {}):
   const google = () => (token ??= accessToken(readoutCredentials(env), fetcher));
 
   const sc = exp.searchConsole;
+  // A site that moved has its history in a previous property: read each window, then combine.
+  const windows = sc ? propertyWindows(sc, from, to) : [];
   const search = sc
     ? await attempt(
-        async () =>
-          readSearchConsole({ site: sc.site, from, to, family: exp.keywordFamily ?? [] }, await google(), fetcher, now),
-        { source: "Search Console", property: sc.site },
+        async () => {
+          const parts = [];
+          for (const w of windows) {
+            parts.push(
+              await readSearchConsole({ ...w, family: exp.keywordFamily ?? [] }, await google(), fetcher, now),
+            );
+          }
+          return combineSearchConsole(parts);
+        },
+        { source: "Search Console", property: windows.map((w) => w.site).join(" and ") },
       )
     : null;
   const index =
@@ -121,7 +132,12 @@ export async function buildReadout(input: ReadoutInput, deps: ReadoutDeps = {}):
   };
 }
 
-/** Write the readout to `experiments/<slug>/readouts/<from>_<to>.md`. */
+/**
+ * Write the readout to `experiments/<slug>/readouts/<from>_<to>.md`. Refuses
+ * when `experiments/<slug>/` doesn't exist: some registered sites (a WordPress
+ * blog, a linked repo's site) aren't hub experiment directories, and saving
+ * must not invent one for them.
+ */
 export async function saveReadout(
   markdown: string,
   slug: string,
@@ -129,7 +145,16 @@ export async function saveReadout(
   to: string,
   root = process.cwd(),
 ): Promise<string> {
-  const path = join(root, "experiments", slug, "readouts", `${from}_${to}.md`);
+  const dir = join(root, "experiments", slug);
+  try {
+    await access(dir);
+  } catch {
+    throw new Error(
+      `--save writes into experiments/${slug}/, which doesn't exist: ${slug} isn't a hub experiment directory. ` +
+        "Copy the printed readout where it belongs instead.",
+    );
+  }
+  const path = join(dir, "readouts", `${from}_${to}.md`);
   await mkdir(dirname(path), { recursive: true });
   await writeFile(path, markdown);
   return path;

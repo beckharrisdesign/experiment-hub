@@ -65,7 +65,12 @@ function rowsTable(label: string, rows: SearchRow[]): string[] {
 export function formatReadout(readout: Readout): string {
   const { exp, search, index, ga4, vercel } = readout;
   const sources = [
-    exp.searchConsole ? `Search Console property ${exp.searchConsole.site}` : "no Search Console property registered",
+    exp.searchConsole
+      ? `Search Console property ${exp.searchConsole.site}` +
+        (exp.searchConsole.previous && readout.from <= exp.searchConsole.previous.through
+          ? ` (days through ${exp.searchConsole.previous.through} from ${exp.searchConsole.previous.site})`
+          : "")
+      : "no Search Console property registered",
     ...(exp.ga4 ? [`GA4 property ${exp.ga4.propertyId}`] : []),
     ...(exp.vercel ? [`Vercel project ${exp.vercel.projectName}`] : []),
   ];

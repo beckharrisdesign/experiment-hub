@@ -126,6 +126,86 @@ export async function readSearchConsole(
   };
 }
 
+/** The day after a YYYY-MM-DD date. */
+function nextDay(day: string): string {
+  const d = new Date(`${day}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * Split a range across a site move: `previous` covers days through its
+ * `through` date, `site` covers the rest. Returns one window per property the
+ * range touches, oldest first.
+ */
+export function propertyWindows(
+  sc: { site: string; previous?: { site: string; through: string } },
+  from: string,
+  to: string,
+): { site: string; from: string; to: string }[] {
+  const prev = sc.previous;
+  if (!prev || from > prev.through) return [{ site: sc.site, from, to }];
+  if (to <= prev.through) return [{ site: prev.site, from, to }];
+  return [
+    { site: prev.site, from, to: prev.through },
+    { site: sc.site, from: nextDay(prev.through), to },
+  ];
+}
+
+function mergeRows(rows: SearchRow[]): SearchRow[] {
+  const byKey = new Map<string, SearchRow>();
+  for (const r of rows) {
+    const m = byKey.get(r.key);
+    if (!m) {
+      byKey.set(r.key, { ...r });
+      continue;
+    }
+    const impressions = m.impressions + r.impressions;
+    m.position = impressions ? (m.position * m.impressions + r.position * r.impressions) / impressions : m.position;
+    m.impressions = impressions;
+    m.clicks += r.clicks;
+    m.ctr = impressions ? m.clicks / impressions : 0;
+  }
+  return [...byKey.values()];
+}
+
+/**
+ * Combine per-property results into one, oldest first: impressions and clicks
+ * add up, position is weighted by impressions, rows with the same key merge.
+ * Search Console data is per property, so a site that moved is read in pieces.
+ */
+export function combineSearchConsole(parts: SearchConsoleResult[]): SearchConsoleResult {
+  if (parts.length === 1) return parts[0];
+  const first = parts[0];
+  const last = parts[parts.length - 1];
+  const impressions = parts.reduce((n, p) => n + p.totals.impressions, 0);
+  const clicks = parts.reduce((n, p) => n + p.totals.clicks, 0);
+  const weighted = parts.reduce((n, p) => n + (p.totals.position ?? 0) * p.totals.impressions, 0);
+  const lastDays = parts.map((p) => p.lastImpressionDay).filter((d): d is string => d !== null).sort();
+  return {
+    site: last.site,
+    from: first.from,
+    to: last.to,
+    requestedTo: last.requestedTo,
+    cut: last.cut,
+    freshFrom: last.freshFrom,
+    lastImpressionDay: lastDays.at(-1) ?? null,
+    totals: {
+      impressions,
+      clicks,
+      ctr: impressions ? clicks / impressions : 0,
+      position: impressions ? weighted / impressions : null,
+    },
+    topQueries: mergeRows(parts.flatMap((p) => p.topQueries)).sort(byClicksThenImpressions).slice(0, 10),
+    topPages: mergeRows(parts.flatMap((p) => p.topPages)).sort(byClicksThenImpressions).slice(0, 10),
+    family: first.family.map(({ term }) => {
+      const rows = parts.map((p) => p.family.find((f) => f.term === term)?.row).filter((r): r is SearchRow => !!r);
+      return { term, row: rows.length ? mergeRows(rows)[0] : null };
+    }),
+    rareSearchesLeftOut: parts.some((p) => p.rareSearchesLeftOut),
+  };
+}
+
 export interface IndexRow {
   url: string;
   onGoogle: boolean;

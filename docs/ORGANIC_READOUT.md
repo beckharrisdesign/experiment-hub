@@ -51,10 +51,14 @@ the numbers.
 
 | Experiment | Search Console | GA4 | Vercel |
 | --- | --- | --- | --- |
-| `image-dithering` | `https://dither-halftone-generator.vercel.app/` | — | `dither-halftone-generator` |
+| `image-dithering` | `https://dither.beckharrisdesign.com/` (since 2026-12-01; days through Nov 30 come from the old `https://dither-halftone-generator.vercel.app/` property, registered as `previous`, and a range across the move combines both) | — | `dither-halftone-generator` |
 | `simple-seed-organizer` | `sc-domain:simpleseedorganizer.app` | 383008267 | — |
+| `peace-love-and-compost` | `https://peaceloveandcompost.com/` | 388472804 | — |
+| `mvds` | `https://mvds-roan.vercel.app/` | — | `mvds` |
 
-The account can also read `https://peaceloveandcompost.com/`, which isn't registered.
+`peace-love-and-compost` and `mvds` aren't hub experiment directories: one is the WordPress site, the
+other the linked repo's site. Every registered site lists its sitemap's URLs as key URLs, so URL
+Inspection covers each page the site asks Google to index.
 
 The Search Console value must match the property exactly. A URL-prefix property ends in `/`; a domain
 property is `sc-domain:example.com`. `scripts/organic/sites.ts` prints them in that form.

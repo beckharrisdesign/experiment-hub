@@ -52,8 +52,12 @@ export interface OrganicExperiment {
    * property ends in `/`, a domain property is `sc-domain:example.com`.
    * `scripts/organic/sites.ts` prints them in that form. Null when the
    * experiment has none.
+   *
+   * `previous` is the property the site used before it moved: days up to and
+   * including `through` are read from it, later days from `site`, and the two
+   * are combined, so a range that spans the move keeps its history.
    */
-  searchConsole: { site: string } | null;
+  searchConsole: { site: string; previous?: { site: string; through: string } } | null;
   keyUrls?: readonly string[];
   keywordFamily?: readonly string[];
   ga4?: { propertyId: string };
@@ -69,8 +73,22 @@ export const ORGANIC_EXPERIMENTS = {
       { name: "Day 28", date: "2026-12-10" },
       { name: "Week 6 (decision)", date: "2026-12-24" },
     ],
-    searchConsole: { site: "https://dither-halftone-generator.vercel.app/" },
-    keyUrls: ["https://dither-halftone-generator.vercel.app/"],
+    // Custom domain since 2026-12-01 (#687): Search Console refused manual indexing requests on
+    // *.vercel.app. Search data through Nov 30 lives in the old property (`previous`), which the
+    // readout reads and combines for any range that reaches back before the move.
+    searchConsole: {
+      site: "https://dither.beckharrisdesign.com/",
+      previous: { site: "https://dither-halftone-generator.vercel.app/", through: "2026-11-30" },
+    },
+    // The sitemap's URLs, including the per-material pages (#685).
+    keyUrls: [
+      "https://dither.beckharrisdesign.com/",
+      "https://dither.beckharrisdesign.com/wood/",
+      "https://dither.beckharrisdesign.com/slate/",
+      "https://dither.beckharrisdesign.com/acrylic/",
+      "https://dither.beckharrisdesign.com/glass/",
+      "https://dither.beckharrisdesign.com/leather/",
+    ],
     keywordFamily: [
       "image dithering",
       "dither effect",
@@ -104,6 +122,43 @@ export const ORGANIC_EXPERIMENTS = {
     ga4: { propertyId: "383008267" },
     // From scripts/organic/sites.ts, 2026-12-01 (siteOwner).
     searchConsole: { site: "sc-domain:simpleseedorganizer.app" },
+    // The sitemap's URLs, as written there (2026-12-01).
+    keyUrls: [
+      "https://simpleseedorganizer.app",
+      "https://simpleseedorganizer.app/pricing",
+      "https://simpleseedorganizer.app/terms",
+      "https://simpleseedorganizer.app/privacy",
+    ],
+  },
+  // WordPress on IONOS, not a hub experiment directory. The page loads
+  // Google tag GT-NC6V9QF; GA4 property from the Peace Love and Compost account.
+  "peace-love-and-compost": {
+    searchConsole: { site: "https://peaceloveandcompost.com/" },
+    ga4: { propertyId: "388472804" },
+    // Home plus the post sitemap (2026-12-01).
+    keyUrls: [
+      "https://peaceloveandcompost.com/",
+      "https://peaceloveandcompost.com/5-reasons-to-start-gardening-today/",
+      "https://peaceloveandcompost.com/august-in-the-central-texas-garden/",
+      "https://peaceloveandcompost.com/adhd-garden-hacks/",
+      "https://peaceloveandcompost.com/introduction-to-hugelkultur/",
+      "https://peaceloveandcompost.com/raised-beds-on-a-slope/",
+      "https://peaceloveandcompost.com/custom-diy-drip-irrigation/",
+      "https://peaceloveandcompost.com/the-20-best-gardening-gifts-for-christmas-in-2023/",
+      "https://peaceloveandcompost.com/what-im-doing-in-my-central-texas-garden-in-july/",
+    ],
+  },
+  // Linked repo beckharrisdesign/mvds, deployed as Vercel project "mvds".
+  // Property added 2026-12-01; it verifies once mvds#143 (meta tag) is live.
+  "mvds": {
+    searchConsole: { site: "https://mvds-roan.vercel.app/" },
+    keyUrls: ["https://mvds-roan.vercel.app/", "https://mvds-roan.vercel.app/storybook/"],
+    vercel: {
+      teamId: "team_UhPjDkhxW0b4JX399pdc4iYs",
+      projectId: "prj_eo3CjqK3eJTd41bcfWicvQNs7ZPC",
+      projectName: "mvds",
+      dashboard: "https://vercel.com/katy-beckharrisdes-projects/mvds/analytics",
+    },
   },
 } as const satisfies Record<string, OrganicExperiment>;
 
