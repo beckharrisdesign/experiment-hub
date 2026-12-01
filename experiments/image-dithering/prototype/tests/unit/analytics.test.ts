@@ -12,6 +12,7 @@ const choice = {
 describe("analytics (cookieless)", () => {
   it("is on only on the production host", () => {
     expect(analyticsEnabledOn("dither-halftone-generator.vercel.app")).toBe(true);
+    expect(analyticsEnabledOn("dither.beckharrisdesign.com")).toBe(true);
     for (const host of ["localhost", "127.0.0.1", "dither-halftone-generator-abc123-katy-beckharrisdes-projects.vercel.app", "example.com"]) {
       expect(analyticsEnabledOn(host)).toBe(false);
     }

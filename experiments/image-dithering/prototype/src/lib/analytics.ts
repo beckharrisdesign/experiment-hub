@@ -13,7 +13,8 @@ import { inject, pageview, track } from "@vercel/analytics";
  * Loads only on the production host, so local runs, tests and CI send nothing. Never sends the
  * file name, image data, or free-text choices.
  */
-const PRODUCTION_HOSTS = ["dither-halftone-generator.vercel.app"];
+// The custom domain since 2026-12-01; the vercel.app host now redirects to it.
+const PRODUCTION_HOSTS = ["dither.beckharrisdesign.com", "dither-halftone-generator.vercel.app"];
 
 export const analyticsEnabledOn = (hostname: string): boolean => PRODUCTION_HOSTS.includes(hostname);
 

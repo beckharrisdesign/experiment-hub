@@ -7,7 +7,7 @@ import presets from "../../src/data/presets.json";
 const root = new URL("../..", import.meta.url).pathname;
 const read = (dir: string, file: string) => readFileSync(join(root, dir, file), "utf8");
 const attr = (html: string, re: RegExp) => html.match(re)?.[1] ?? null;
-const SITE = "https://dither-halftone-generator.vercel.app";
+const SITE = "https://dither.beckharrisdesign.com";
 const decode = (s: string) => s.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 
 let html = "";
@@ -37,8 +37,10 @@ describe("built page (test 19)", () => {
     expect(attr(html, /<link rel="canonical" href="([^"]*)"/)).toBe(`${SITE}/`);
   });
 
-  it("carries the Google Search Console verification tag", () => {
-    expect(attr(html, /<meta name="google-site-verification" content="([^"]*)"/)).toBe("y0u7rG7N01At5V2n3n1Irv9RH1kfNjQSewYY_MtzX2Q");
+  it("carries the Search Console verification tags for both properties", () => {
+    const tags = [...html.matchAll(/<meta name="google-site-verification" content="([^"]*)"/g)].map((m) => m[1]);
+    expect(tags).toContain("y0u7rG7N01At5V2n3n1Irv9RH1kfNjQSewYY_MtzX2Q"); // https://dither-halftone-generator.vercel.app/
+    expect(tags).toContain("Cw_AweXLDnkE0-1aCV_RhxqeItzpWdOMqlNpawtkEY8"); // https://dither.beckharrisdesign.com/
   });
 
   it("has exactly one H1", () => {
@@ -120,5 +122,17 @@ describe("main page leads to the material pages (image-dithering-material-pages 
 
   it("the main page hands the island no page material", () => {
     expect(html).not.toContain("data-page-material");
+  });
+});
+
+describe("custom domain (dither.beckharrisdesign.com)", () => {
+  it("vercel.json permanently redirects the old vercel.app host, path kept", () => {
+    const cfg = JSON.parse(readFileSync(join(root, "vercel.json"), "utf8"));
+    const r = cfg.redirects.find((x: { has?: { type: string; value: string }[] }) =>
+      x.has?.some((h) => h.type === "host" && h.value === "dither-halftone-generator.vercel.app"));
+    expect(r).toBeTruthy();
+    expect(r.source).toBe("/:path*");
+    expect(r.destination).toBe("https://dither.beckharrisdesign.com/:path*");
+    expect(r.permanent).toBe(true);
   });
 });
