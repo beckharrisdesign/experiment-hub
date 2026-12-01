@@ -19,15 +19,12 @@ import { getPdfAdminClient } from "@/lib/pdf-documents";
  * the live grant on 2026-08-18 — Drive reported exactly one accessible item,
  * the folder itself, and zero files. See design.md D9.
  *
- * The consent screen is **External, in Testing status**, with a single listed
- * test user. A test user may consent to a restricted scope with no verification,
- * which is what makes this work today. Two consequences follow, both accepted
- * deliberately (D9a): refresh tokens expire after **seven days**, so
- * re-authorization is routine rather than exceptional; and publishing the app
- * later requires Google verification plus the CASA security assessment.
- *
- * Internal would have avoided both, at the cost of never serving an account
- * outside the Workspace domain. It was declined to keep that door open.
+ * The client is the hub's shared Web client, in the `bhd-experiment-hub`
+ * project (D9b): External, published, and not verified. Consent still works,
+ * behind Google's unverified-app warning, for up to 100 users over the
+ * project's lifetime. Google documents the seven-day refresh-token expiry for
+ * Testing status only, so it is not expected here. Verification, and possibly
+ * a security assessment, waits until that cap matters.
  */
 export const GOOGLE_SCOPES = [
   "openid",
@@ -61,6 +58,9 @@ export interface DriveGrant {
   expiresAt: string | null;
   scope: string | null;
   googleAccountEmail: string | null;
+  /** The folder the archive shows. Null until one is chosen (migration 026). */
+  folderId: string | null;
+  folderName: string | null;
 }
 
 function requireConfig() {
@@ -199,7 +199,9 @@ export async function storeDriveGrant(input: {
 export async function readDriveGrant(): Promise<DriveGrant | null> {
   const { data, error } = await getPdfAdminClient()
     .from("pdf_drive_grant")
-    .select("access_token, refresh_token, expires_at, scope, google_account_email")
+    .select(
+      "access_token, refresh_token, expires_at, scope, google_account_email, folder_id, folder_name",
+    )
     .maybeSingle();
 
   if (error) throw new Error(`Failed to read Drive grant: ${error.message}`);
@@ -212,6 +214,8 @@ export async function readDriveGrant(): Promise<DriveGrant | null> {
     expiresAt: (row.expires_at as string) ?? null,
     scope: (row.scope as string) ?? null,
     googleAccountEmail: (row.google_account_email as string) ?? null,
+    folderId: (row.folder_id as string) ?? null,
+    folderName: (row.folder_name as string) ?? null,
   };
 }
 
@@ -298,20 +302,57 @@ export async function listPdfsInFolder(
  * holding an access token, and the easiest way to guarantee that is to give it
  * a shape that cannot contain one.
  */
-export async function getDriveConnection(): Promise<{
+export interface DriveConnection {
   connected: boolean;
   email: string | null;
   hasRefreshToken: boolean;
-}> {
+  /** The folder the archive shows; null when none has been recorded yet. */
+  folder: { id: string; name: string | null } | null;
+}
+
+export async function getDriveConnection(): Promise<DriveConnection> {
   const grant = await readDriveGrant();
   if (!grant?.accessToken) {
-    return { connected: false, email: null, hasRefreshToken: false };
+    return { connected: false, email: null, hasRefreshToken: false, folder: null };
   }
   return {
     connected: true,
     email: grant.googleAccountEmail,
     hasRefreshToken: Boolean(grant.refreshToken),
+    folder: grant.folderId ? { id: grant.folderId, name: grant.folderName } : null,
   };
+}
+
+/** The id given is not a folder this account can see. */
+export class DriveFolderNotFound extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "DriveFolderNotFound";
+  }
+}
+
+/**
+ * A folder's name, read from Drive rather than taken from the browser, which
+ * also confirms the id is a folder before anything is imported from it.
+ */
+export async function getDriveFolder(
+  accessToken: string,
+  folderId: string,
+): Promise<{ id: string; name: string }> {
+  let response: Response;
+  try {
+    response = await driveFileRequest(accessToken, folderId, "fields=id,name,mimeType", "folder read");
+  } catch (error) {
+    if (error instanceof DriveFileMissing) {
+      throw new DriveFolderNotFound("That folder is not in this Drive");
+    }
+    throw error;
+  }
+  const data = (await response.json()) as { id?: string; name?: string; mimeType?: string };
+  if (data.mimeType !== "application/vnd.google-apps.folder" || !data.id) {
+    throw new DriveFolderNotFound("That is not a folder");
+  }
+  return { id: data.id, name: data.name ?? "(unnamed folder)" };
 }
 
 /** Distinguishes "you never connected" from "your grant stopped working". */
@@ -384,4 +425,284 @@ export async function getValidAccessToken(): Promise<string> {
   });
 
   return data.access_token;
+}
+
+/**
+ * The referenced file is gone from Drive — trashed, deleted, or moved out of
+ * reach. A download alone cannot tell a trashed file apart (Drive serves it);
+ * the revision reads can, so callers that only view a file read the revision
+ * first. Distinct from a revoked grant: signing in again will not bring it back,
+ * and the document's metadata and history in the working store still stand.
+ */
+export class DriveFileMissing extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "DriveFileMissing";
+  }
+}
+
+/**
+ * Download a file's bytes. Task 6.4: the caller proxies these through the
+ * session; no Drive URL is ever handed to the browser.
+ *
+ * The id goes into the path, so it is encoded — it comes from the database, not
+ * the request, but nothing should be trusted to be path-safe.
+ */
+export async function downloadDriveFile(
+  accessToken: string,
+  fileId: string,
+): Promise<ArrayBuffer> {
+  const response = await openDriveFile(accessToken, fileId);
+  return response.arrayBuffer();
+}
+
+/**
+ * A file's bytes as Drive sends them, unread. The preview passes the body
+ * straight through, so the first bytes reach the browser while the rest are
+ * still arriving, instead of after the whole file was held in memory.
+ */
+export async function openDriveFile(
+  accessToken: string,
+  fileId: string,
+  /** One byte range, `bytes=a-b`; Drive answers 206 with just those bytes. */
+  range?: string,
+): Promise<Response> {
+  return driveFileRequest(accessToken, fileId, "alt=media", "download", range ? { Range: range } : {});
+}
+
+/**
+ * The file's current head revision, without its bytes.
+ *
+ * Read on both sides of a download so the baseline can be pinned to the
+ * revision those bytes came from (design.md D8, "captured on first edit").
+ */
+export async function getDriveHeadRevisionId(
+  accessToken: string,
+  fileId: string,
+): Promise<string | null> {
+  const response = await driveFileRequest(
+    accessToken,
+    fileId,
+    "fields=headRevisionId,trashed",
+    "metadata read",
+  );
+  const data = present((await response.json()) as { headRevisionId?: string; trashed?: boolean });
+  return data.headRevisionId ?? null;
+}
+
+/**
+ * The head revision and when the file last changed, for saying how long ago
+ * Drive's copy moved on (Compare, task 8.4). Drive does not say who changed it.
+ */
+export async function getDriveRevision(
+  accessToken: string,
+  fileId: string,
+): Promise<{ revision: string | null; modifiedTime: string | null }> {
+  const response = await driveFileRequest(
+    accessToken,
+    fileId,
+    "fields=headRevisionId,modifiedTime,trashed",
+    "metadata read",
+  );
+  const data = present(
+    (await response.json()) as { headRevisionId?: string; modifiedTime?: string; trashed?: boolean },
+  );
+  return { revision: data.headRevisionId ?? null, modifiedTime: data.modifiedTime ?? null };
+}
+
+/**
+ * A trashed file is gone as far as the user is concerned: it is how people
+ * throw a file away, and pasting a replacement into a folder in Drive trashes
+ * the original. Drive still serves it and still accepts writes to it, though,
+ * so without this a commit lands in the trash and reports success. Every
+ * revision read goes through here, and each commit, stage and comparison
+ * starts with one.
+ */
+function present<T extends { trashed?: boolean }>(file: T): T {
+  if (file.trashed) throw new DriveFileMissing("The file is in the Drive trash");
+  return file;
+}
+
+/**
+ * GET one file resource, mapping Drive's refusals onto the errors the routes
+ * translate. The id goes into the path, so it is encoded: it comes from the
+ * database, not the request, but nothing should be trusted to be path-safe.
+ */
+async function driveFileRequest(
+  accessToken: string,
+  fileId: string,
+  query: string,
+  what: string,
+  extraHeaders: Record<string, string> = {},
+): Promise<Response> {
+  const url = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?${query}`;
+  const response = await fetch(url, {
+    headers: { Authorization: `Bearer ${accessToken}`, ...extraHeaders },
+  });
+
+  if (response.status === 401) {
+    throw new DriveReauthorizationRequired(
+      "Drive refused the request; the grant may have been revoked",
+    );
+  }
+  // Drive answers 404 for a file the grant cannot see as well as one that is
+  // gone. Under the full `drive` scope those are the same situation.
+  if (response.status === 404) {
+    throw new DriveFileMissing("The file is no longer in Drive");
+  }
+  if (response.status === 403) {
+    throw new DriveReauthorizationRequired(
+      "Drive refused access to this file",
+    );
+  }
+  if (!response.ok) {
+    throw new Error(`Drive ${what} failed (${response.status})`);
+  }
+  return response;
+}
+
+/**
+ * Drive accepted the request but refused to change the file — usually a file
+ * shared read-only, or storage quota. Distinct from a lapsed grant: signing in
+ * again will not help, and the staged edits are untouched.
+ */
+export class DriveWriteRefused extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "DriveWriteRefused";
+  }
+}
+
+/**
+ * Replace a file's bytes in place, returning the new head revision.
+ * openspec/changes/pdf-metadata-viewer-cloud — task 8.2, design.md D4 step 3.
+ *
+ * An update to the same file id, never a create, so links, sharing and the
+ * revision history all survive. Resumable rather than simple upload: Drive caps
+ * a simple upload at 5 MB, and a scanned PDF is routinely larger.
+ */
+export async function uploadDriveFile(
+  accessToken: string,
+  fileId: string,
+  bytes: Uint8Array,
+): Promise<string | null> {
+  const start = await fetch(
+    `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(fileId)}` +
+      "?uploadType=resumable&fields=headRevisionId",
+    {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json; charset=UTF-8",
+        "X-Upload-Content-Type": "application/pdf",
+        "X-Upload-Content-Length": String(bytes.byteLength),
+      },
+      body: "{}",
+    },
+  );
+  throwForWrite(start, "start the upload");
+  const session = start.headers.get("Location");
+  if (!session) throw new Error("Drive did not return an upload session");
+
+  const put = await fetch(session, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Length": String(bytes.byteLength),
+    },
+    // pdf-lib's save() returns an ArrayBuffer-backed array; the cast narrows
+    // the type to what fetch accepts without copying a file that may be large.
+    body: bytes as Uint8Array<ArrayBuffer>,
+  });
+  throwForWrite(put, "upload the file");
+  const data = (await put.json()) as { headRevisionId?: string };
+  return data.headRevisionId ?? null;
+}
+
+/**
+ * Create a new PDF in Drive, in `parentId` when given, returning its id and
+ * first revision. The split's outputs (task 7b.2); same resumable session as
+ * uploadDriveFile, but POSTed with the file's name and folder.
+ */
+export async function createDriveFile(
+  accessToken: string,
+  file: { name: string; parentId: string | null; bytes: Uint8Array },
+): Promise<{ id: string; revision: string | null }> {
+  const start = await fetch(
+    "https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,headRevisionId",
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json; charset=UTF-8",
+        "X-Upload-Content-Type": "application/pdf",
+        "X-Upload-Content-Length": String(file.bytes.byteLength),
+      },
+      body: JSON.stringify({
+        name: file.name,
+        mimeType: "application/pdf",
+        ...(file.parentId ? { parents: [file.parentId] } : {}),
+      }),
+    },
+  );
+  throwForWrite(start, "start creating a file");
+  const session = start.headers.get("Location");
+  if (!session) throw new Error("Drive did not return an upload session");
+
+  const put = await fetch(session, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Length": String(file.bytes.byteLength),
+    },
+    body: file.bytes as Uint8Array<ArrayBuffer>,
+  });
+  throwForWrite(put, "create the file");
+  const data = (await put.json()) as { id?: string; headRevisionId?: string };
+  if (!data.id) throw new Error("Drive created a file but did not return its id");
+  return { id: data.id, revision: data.headRevisionId ?? null };
+}
+
+/**
+ * Move a file to the Drive trash. Used only to take back the parts of a split
+ * that failed partway, so a failure never leaves half a split behind. Trash,
+ * not delete: Drive keeps it for 30 days.
+ */
+export async function trashDriveFile(accessToken: string, fileId: string): Promise<void> {
+  const response = await fetch(
+    `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?fields=id`,
+    {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json; charset=UTF-8",
+      },
+      body: JSON.stringify({ trashed: true }),
+    },
+  );
+  throwForWrite(response, "move a file to the trash");
+}
+
+/** The folder a file sits in, for placing a split's parts beside it. */
+export async function getDriveParent(accessToken: string, fileId: string): Promise<string | null> {
+  const response = await driveFileRequest(accessToken, fileId, "fields=parents,trashed", "metadata read");
+  const data = present((await response.json()) as { parents?: string[]; trashed?: boolean });
+  return data.parents?.[0] ?? null;
+}
+
+function throwForWrite(response: Response, what: string): void {
+  if (response.status === 401) {
+    throw new DriveReauthorizationRequired(
+      "Drive refused the request; the grant may have been revoked",
+    );
+  }
+  if (response.status === 404) {
+    throw new DriveFileMissing("The file is no longer in Drive");
+  }
+  if (response.status === 403) {
+    throw new DriveWriteRefused(`Drive refused to ${what} (403)`);
+  }
+  if (!response.ok) {
+    throw new Error(`Drive could not ${what} (${response.status})`);
+  }
 }

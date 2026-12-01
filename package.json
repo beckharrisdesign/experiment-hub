@@ -12,6 +12,8 @@
     "test:live": "vitest run --config vitest.live.config.ts",
     "test:watch": "vitest",
     "test:pbn": "bash scripts/test-pbn.sh",
+    "super:preview": "node scripts/super-css/preview.mjs",
+    "super:measure": "node scripts/super-css/measure-hero.mjs",
     "pbn:ui": "bash scripts/pbn-ui.sh",
     "lint": "turbo run lint --concurrency=2",
     "lint:app": "eslint .",
@@ -24,7 +26,9 @@
     "history:manifest": "tsx scripts/generate-change-history.ts"
   },
   "dependencies": {
-    "@beckharrisdesign/mvds": "^0.3.0",
+    "@anthropic-ai/sdk": "^0.133.0",
+    "@beckharrisdesign/mvds": "^0.5.0",
+    "@napi-rs/canvas": "1.2.0",
     "@notionhq/client": "^5.6.0",
     "@supabase/supabase-js": "^2.101.0",
     "@types/node": "^24.10.1",
@@ -33,11 +37,15 @@
     "google-ads-api": "24.1.0",
     "mermaid": "^11.13.0",
     "next": "^16.2.10",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "6.5.438",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "sharp": "0.34.5",
     "stripe": "^22.3.2",
-    "typescript": "^5.9.3"
+    "tesseract.js-core": "7.0.0",
+    "typescript": "^5.9.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@fission-ai/openspec": "^1.9.0",
@@ -50,6 +58,7 @@
     "@vitejs/plugin-react": "^5.1.4",
     "eslint": "^9.39.1",
     "eslint-config-next": "^16.2.10",
+    "fake-indexeddb": "^6.2.6",
     "jsdom": "^28.1.0",
     "postcss": "^8.5.6",
     "tailwindcss": "^4.3.2",

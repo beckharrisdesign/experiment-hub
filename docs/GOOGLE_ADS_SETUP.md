@@ -1,7 +1,7 @@
 # Google Ads API — one-time setup runbook
 
 Everything the `lib/google-ads` module needs, in order, so these credentials
-can be re-derived from documentation alone. Change: `openspec/changes/google-ads-automation`.
+can be re-derived from documentation alone. Change: `openspec/changes/archive/2026-11-30-google-ads-automation`.
 Campaign-side context (the live ELK campaign, account history, hard-won
 delivery lessons): `docs/AD_CAMPAIGN_GOOGLE.md`.
 
@@ -34,9 +34,12 @@ record. See `docs/SECRETS_RUNBOOK.md`.
 The hub gets its **own Cloud project, `bhd-experiment-hub`** — a hub-level
 umbrella, not per-tool: Desktop clients for Katy-only tooling (this one) and,
 later, Web-application clients for experiments where external users sign in.
-One project = one consent-screen identity, many clients. **Do not reuse the
-pdf-metadata-viewer client or its project** — different scope, separate blast
-radius (and its verification standing stays isolated).
+One project = one consent-screen identity, many clients. *Changed 2026-11-25:*
+the PDF tool moves into this project on the shared Web client `hub-web`, at
+Katy's call ("Move it too"). This section used to say to keep the two apart. The
+cost is that full `drive`, a restricted scope, now sits on the shared consent
+screen, under Google's 100-user lifetime cap for unapproved scopes. See
+`openspec/changes/pdf-metadata-viewer-cloud/design.md` D9b.
 
 1. **Create the project**: console.cloud.google.com → project picker → New project → `bhd-experiment-hub`, no organization.
 2. **Enable the Google Ads API** in it (APIs & Services → Library → "Google Ads API").
@@ -81,6 +84,12 @@ work; the module strips formatting.
 
 ## 5. Live cutover (after Basic access is approved)
 
+**Done 2026-11-30** (`google-ads-campaign-service`): vault `customer id` = 671-160-6591 and
+`login customer id` = 963-853-9296 (Beck Harris Design); `.env.local` references
+`GOOGLE_ADS_CUSTOMER_ID`. A readout with no IDs on the command line listed the live account's
+campaigns. `op run` masks the account ID in printed output now that it's a vault value; that's
+expected. The old test manager (568-932-8982) has no accounts under it.
+
 Basic access was approved 2026-09-01, and the chain is verified: a read-only
 `listCampaigns` against live 671-160-6591 (through the real MCC) listed both
 campaigns, all PAUSED. What remains "cutover" is only the standing env switch
@@ -88,7 +97,7 @@ below — until then, everything defaults to the test account.
 
 1. Confirm the approval email / API Center status shows **Basic access**.
 2. Set vault `customer id` = 671-160-6591 and `login customer id` = the real MCC; add the `GOOGLE_ADS_CUSTOMER_ID` reference to `.env.local`.
-3. Re-run the walkthrough **read-only verbs first** (`listCampaigns`, `getPerformance`) before any mutate — per `openspec/changes/google-ads-automation/tasks.md` §4.3.
+3. Re-run the walkthrough **read-only verbs first** (`listCampaigns`, `getPerformance`) before any mutate — per `openspec/changes/archive/2026-11-30-google-ads-automation/tasks.md` §4.3.
 
 ## Module contract (what these keys feed)
 

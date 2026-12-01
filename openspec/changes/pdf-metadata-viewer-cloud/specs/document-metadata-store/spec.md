@@ -26,6 +26,12 @@ remote storage.
 - **THEN** all three values are persisted
 - **AND** exactly zero writes are made to the PDF
 
+#### Scenario: Undoing an edit by hand
+
+- **WHEN** a user changes a field and then changes it back to the file's own value
+- **THEN** the document is no longer reported as having pending edits
+- **AND** both changes remain in the document's history
+
 #### Scenario: Reopening a document with pending edits
 
 - **WHEN** a user opens a document whose staged values differ from the file
@@ -96,11 +102,161 @@ untenable once the bytes live behind a network.
 - **THEN** metadata columns are populated for every row
 - **AND** no PDF bytes are fetched from storage
 
+#### Scenario: A file nobody has opened yet
+
+- **WHEN** a file has been imported but never opened or edited
+- **THEN** after the next scheduled sync its row shows the file's own page
+  count, title, and keywords
+- **AND** listing still fetches no bytes — the sync read them earlier
+
 #### Scenario: Opening a document's metadata panel
 
 - **WHEN** a user opens a document
 - **THEN** its metadata renders from the database
 - **AND** bytes are fetched only for rendering the page preview
+
+### Requirement: Documents can be found in the list
+
+The system SHALL let a user narrow the document list by searching and by
+keyword, and sort it by any column. The choices SHALL be kept in the page
+address, so that a reload, going back to the list, and stepping to the previous
+or next document all follow the list as the user left it.
+
+#### Scenario: Searching
+
+- **WHEN** a user types in the search box
+- **THEN** only documents containing every typed word remain, matched without
+  regard to case in the filename, title, subject, author, or any keyword
+- **AND** the list says how many of the documents match
+
+#### Scenario: Filtering by keyword
+
+- **WHEN** a user selects keywords in the list
+- **THEN** only documents carrying every selected keyword remain
+- **AND** each selected keyword can be removed on its own, or everything cleared
+  at once
+
+#### Scenario: Sorting
+
+- **WHEN** a user selects a column name
+- **THEN** the list is sorted by that column, and selecting it again reverses it
+- **AND** page counts sort as numbers, and blank values are last either way
+
+#### Scenario: Nothing matches
+
+- **WHEN** no document matches the search and keywords
+- **THEN** the list says so, naming what was searched for, and offers to clear it
+
+#### Scenario: Opening a document from a narrowed list
+
+- **WHEN** a user opens a document from a searched, filtered, or sorted list
+- **THEN** Previous and Next step through that list in that order
+- **AND** going back to all documents restores it
+
+#### Scenario: The open document stops matching
+
+- **WHEN** an edit to the open document means the list no longer includes it
+- **THEN** Previous and Next still step from the place it had
+
+#### Scenario: Committing from a narrowed list
+
+- **WHEN** a user commits all pending documents while the list is narrowed
+- **THEN** every pending document is attempted, including those not shown
+
+### Requirement: Split parts can be named and tagged as they are made
+
+The system SHALL let a user choose, when splitting, each part's title, whether
+files are named after their titles, and which of the scan's subject, author and
+keywords its parts take. It SHALL work the same whether or not the scan was
+tagged first, and MUST NOT give two parts of a split the same file name.
+
+#### Scenario: Splitting a tagged scan
+
+- **WHEN** a user splits a scan that has a title
+- **THEN** the parts are offered that title numbered in page order, with file
+  names to match, and the scan's subject, author and keywords
+
+#### Scenario: Splitting a scan not tagged yet
+
+- **WHEN** a user splits a scan with no title
+- **THEN** they can type one for the parts to share, or leave it and keep the
+  scan's name
+
+#### Scenario: Naming one part
+
+- **WHEN** a user edits one part's title
+- **THEN** it stays with the pages it was typed for, whatever else is changed
+
+#### Scenario: Splitting at every gap, or none
+
+- **WHEN** a user chooses Split all or Split none
+- **THEN** every gap is marked or cleared, nothing is written, and any gap can
+  still be changed on its own
+
+#### Scenario: Too many parts for one request
+
+- **WHEN** a split's parts can't all be made in the time the request has
+- **THEN** the ones made are taken back, nothing is recorded, and the user is told
+
+#### Scenario: Leaving something behind
+
+- **WHEN** a user chooses not to copy a field
+- **THEN** the parts are made without it, and the scan keeps it
+
+### Requirement: What a document's text says is prefilled for review
+
+The system SHALL work out a title and keywords from the kept text of a document
+nobody has touched, by matching alone, and show them as prefilled until a person
+accepts or dismisses them. Prefilled values MUST NOT be pending edits, MUST NOT
+be written to Drive, and MUST NOT be made by sending the document or its text to
+any service. Each value SHALL say where it came from.
+
+#### Scenario: Reviewing a prefilled document
+
+- **WHEN** a user opens a document whose text names a known vendor
+- **THEN** its title and keywords are filled in, marked prefilled, with the
+  reason for each, and nothing has been saved
+
+#### Scenario: Accepting
+
+- **WHEN** a user accepts, having changed what they like
+- **THEN** what is shown becomes ordinary pending edits, and the document is no
+  longer prefilled
+
+#### Scenario: Dismissing
+
+- **WHEN** a user dismisses what was prefilled
+- **THEN** the document is as it was, and isn't prefilled again for that version
+  of the file
+
+#### Scenario: Committing while something is prefilled
+
+- **WHEN** a user commits every pending document
+- **THEN** documents that are only prefilled are left out
+
+#### Scenario: A document already touched
+
+- **WHEN** a document has tags, edits or a commit of its own, or its file hasn't
+  been read since it changed
+- **THEN** nothing is prefilled for it
+
+#### Scenario: A long scan
+
+- **WHEN** an untouched document has more than five pages
+- **THEN** nothing is prefilled, and the user is asked whether to split it, until
+  it is split or they say it is one document
+
+#### Scenario: Answering from the list
+
+- **WHEN** scans may be more than one document
+- **THEN** they are counted and called out above the list, each one link to the
+  split page, where both answers are there without waiting for any image and lead
+  back to the list
+
+#### Scenario: Asking the AI instead
+
+- **WHEN** a user presses Suggest with AI on a prefilled document
+- **THEN** the AI's answer becomes pending edits in place of what was prefilled
 
 ### Requirement: Keyword values round-trip without corruption
 

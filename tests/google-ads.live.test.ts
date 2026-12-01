@@ -1,5 +1,5 @@
 /**
- * Live-optional suite for lib/google-ads (openspec/changes/google-ads-automation).
+ * Live-optional suite for lib/google-ads (openspec/specs/google-ads-client).
  * Runs only when Google Ads credentials are present in the environment —
  * i.e. under `op run` against the TEST account. Never CI (vitest.live.config.ts
  * is invoked only by `pnpm test:live`), and read-only: no mutates here.

@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { requireAdminSupabaseClient } from "@/lib/supabase-admin";
 import type {
   Experiment,
   ExperimentKind,
@@ -25,16 +26,9 @@ function getPublishableClient() {
   return createClient(url, key);
 }
 
-// Admin client — bypasses RLS. Used for content editing (requires ADMIN_SECRET gate).
-// Optional: getContent/upsertContent fail gracefully if not configured.
-function getAdminClient() {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) {
-    throw new Error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set");
-  }
-  return createClient(url, key);
-}
+// Admin client — bypasses RLS, so writes stay behind the ADMIN_SECRET gate. It
+// is the hub's shared one (lib/supabase-admin.ts) and throws when unconfigured;
+// getContent/upsertContent catch that to fail gracefully.
 
 // Read client — prefers the publishable key, falls back to the service-role key.
 // Server-side only. Without this fallback, an environment configured with only
@@ -83,7 +77,7 @@ export async function getContent(
   contentType: "prd" | "business_case" | "market_research",
 ): Promise<string | null> {
   try {
-    const { data, error } = await getAdminClient()
+    const { data, error } = await requireAdminSupabaseClient()
       .from("experiment_content")
       .select("content")
       .eq("experiment_id", experimentId)
@@ -103,7 +97,7 @@ export async function upsertContent(
 ): Promise<void> {
   let client;
   try {
-    client = getAdminClient();
+    client = requireAdminSupabaseClient();
   } catch {
     return;
   }
@@ -139,7 +133,7 @@ export interface Note {
 }
 
 export async function getNotes(experimentId: string): Promise<Note[]> {
-  const { data, error } = await getAdminClient()
+  const { data, error } = await requireAdminSupabaseClient()
     .from("notes")
     .select("*")
     .eq("experiment_id", experimentId)
@@ -167,7 +161,7 @@ export async function createNote(
   if (note.source_file !== undefined) payload.source_file = note.source_file;
   if (note.created_at !== undefined) payload.created_at = note.created_at;
 
-  const { data, error } = await getAdminClient()
+  const { data, error } = await requireAdminSupabaseClient()
     .from("notes")
     .insert(payload)
     .select()
@@ -184,7 +178,7 @@ export async function updateNote(
     note_type?: NoteType;
   },
 ): Promise<Note> {
-  const { data, error } = await getAdminClient()
+  const { data, error } = await requireAdminSupabaseClient()
     .from("notes")
     .update({ ...updates, updated_at: new Date().toISOString() })
     .eq("id", id)
@@ -195,12 +189,12 @@ export async function updateNote(
 }
 
 export async function deleteNote(id: string): Promise<void> {
-  const { error } = await getAdminClient().from("notes").delete().eq("id", id);
+  const { error } = await requireAdminSupabaseClient().from("notes").delete().eq("id", id);
   if (error) throw error;
 }
 
 export async function getNoteById(id: string): Promise<Note | null> {
-  const { data, error } = await getAdminClient()
+  const { data, error } = await requireAdminSupabaseClient()
     .from("notes")
     .select("*")
     .eq("id", id)
@@ -380,7 +374,7 @@ export async function upsertPullRequests(
     merged_at: string | null;
   })[],
 ): Promise<ExperimentPullRequest[]> {
-  const { data, error } = await getAdminClient()
+  const { data, error } = await requireAdminSupabaseClient()
     .from("experiment_pull_requests")
     .upsert(
       rows.map((r) => ({ ...r, synced_at: new Date().toISOString() })),
@@ -395,7 +389,7 @@ export async function updateExperiment(
   id: string,
   fields: Record<string, unknown>,
 ): Promise<Experiment> {
-  const { data, error } = await getAdminClient()
+  const { data, error } = await requireAdminSupabaseClient()
     .from("experiments")
     .update({ ...fields, last_modified: new Date().toISOString().slice(0, 10) })
     .eq("id", id)
@@ -408,7 +402,7 @@ export async function updateExperiment(
 export async function getLinkedRepoPullRequests(
   linkedRepoId: string,
 ): Promise<ExperimentPullRequest[]> {
-  const { data, error } = await getAdminClient()
+  const { data, error } = await requireAdminSupabaseClient()
     .from("experiment_pull_requests")
     .select("*")
     .eq("linked_repo_id", linkedRepoId)
@@ -432,7 +426,7 @@ function dbToLinkedRepo(row: Record<string, unknown>): LinkedRepo {
 }
 
 export async function getLinkedRepos(): Promise<LinkedRepo[]> {
-  const { data, error } = await getAdminClient()
+  const { data, error } = await requireAdminSupabaseClient()
     .from("linked_repos")
     .select("*")
     .order("created_at", { ascending: false });
@@ -443,7 +437,7 @@ export async function getLinkedRepos(): Promise<LinkedRepo[]> {
 export async function getLinkedRepoById(
   id: string,
 ): Promise<LinkedRepo | null> {
-  const { data, error } = await getAdminClient()
+  const { data, error } = await requireAdminSupabaseClient()
     .from("linked_repos")
     .select("*")
     .eq("id", id)
@@ -457,7 +451,7 @@ export async function createLinkedRepo(input: {
   repo_slug: string;
   description?: string | null;
 }): Promise<LinkedRepo> {
-  const { data, error } = await getAdminClient()
+  const { data, error } = await requireAdminSupabaseClient()
     .from("linked_repos")
     .insert({
       name: input.name,
@@ -478,7 +472,7 @@ export async function updateLinkedRepo(
     worktree_path?: string | null;
   },
 ): Promise<LinkedRepo> {
-  const { data, error } = await getAdminClient()
+  const { data, error } = await requireAdminSupabaseClient()
     .from("linked_repos")
     .update({ ...updates, updated_at: new Date().toISOString() })
     .eq("id", id)
@@ -489,7 +483,7 @@ export async function updateLinkedRepo(
 }
 
 export async function deleteLinkedRepo(id: string): Promise<void> {
-  const { error } = await getAdminClient()
+  const { error } = await requireAdminSupabaseClient()
     .from("linked_repos")
     .delete()
     .eq("id", id);
@@ -499,7 +493,7 @@ export async function deleteLinkedRepo(id: string): Promise<void> {
 export async function getLinkedRepoNotes(
   linkedRepoId: string,
 ): Promise<Note[]> {
-  const { data, error } = await getAdminClient()
+  const { data, error } = await requireAdminSupabaseClient()
     .from("notes")
     .select("*")
     .eq("linked_repo_id", linkedRepoId)
@@ -526,7 +520,7 @@ export async function createLinkedRepoNote(
   if (note.title !== undefined) payload.title = note.title;
   if (note.source_file !== undefined) payload.source_file = note.source_file;
 
-  const { data, error } = await getAdminClient()
+  const { data, error } = await requireAdminSupabaseClient()
     .from("notes")
     .insert(payload)
     .select()
@@ -539,7 +533,7 @@ export async function graduateExperiment(
   experimentId: string,
   linkedRepoId: string,
 ): Promise<Experiment> {
-  const { data, error } = await getAdminClient()
+  const { data, error } = await requireAdminSupabaseClient()
     .from("experiments")
     .update({
       status: "Graduated",
