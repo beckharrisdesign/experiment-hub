@@ -139,8 +139,16 @@ describe("custom domain (dither.beckharrisdesign.com)", () => {
     for (const other of ["dither-halftone-generatorXvercelXapp", "dither-halftone-generator-abc123-katy-beckharrisdes-projects.vercel.app", "x.dither-halftone-generator.vercel.app.evil.com"]) {
       expect(host.test(other)).toBe(false);
     }
-    expect(r.source).toBe("/:path*");
-    expect(r.destination).toBe("https://dither.beckharrisdesign.com/:path*");
+    // `/:path*` skipped paths ending in "/" (every page here: "/", "/slate/"), so they stayed on the
+    // old host while files redirected; checked live 2026-12-01. The regex form matches every path.
+    expect(r.source).toBe("/(.*)");
+    expect(r.destination).toBe("https://dither.beckharrisdesign.com/$1");
+    const src = new RegExp(`^${r.source}$`);
+    for (const path of ["/", "/slate/", "/sitemap.xml", "/og.png"]) {
+      const m = path.match(src);
+      expect(m).toBeTruthy();
+      expect(r.destination.replace("$1", m![1])).toBe(`https://dither.beckharrisdesign.com${path}`);
+    }
     expect(r.permanent).toBe(true);
   });
 });
