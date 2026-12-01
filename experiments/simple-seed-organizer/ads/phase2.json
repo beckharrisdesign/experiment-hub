@@ -1,0 +1,63 @@
+{
+  "draft": true,
+  "note": "Draft: a Google Search rerun of Phase 1 (docs/ad-campaign-content.md). The doc's Phase 2 is Meta, which waits for another channel. learnings.md says fix the landing page's 5% click-to-signup before more spend.",
+  "landingUrl": "https://simpleseedorganizer.app/",
+  "totalBudgetUsd": 40,
+  "days": 4,
+  "locations": [
+    2840,
+    2124
+  ],
+  "languageId": 1000,
+  "keywords": [
+    {
+      "text": "organizing seeds",
+      "matchType": "EXACT"
+    },
+    {
+      "text": "organizing seed packets",
+      "matchType": "EXACT"
+    },
+    {
+      "text": "organizing seeds",
+      "matchType": "PHRASE"
+    },
+    {
+      "text": "organizing seed packets",
+      "matchType": "PHRASE"
+    }
+  ],
+  "negativeKeywords": [
+    "box",
+    "binder",
+    "cabinet",
+    "kit",
+    "diy",
+    "ideas",
+    "storage box",
+    "organizer box"
+  ],
+  "headlines": [
+    "Organize Seeds With an App",
+    "Digital Seed Organizer · $15",
+    "Seed Inventory on Your Phone",
+    "Stop Rebuying Seeds You Own",
+    "Know Which Seeds Are Viable",
+    "Never Rebuy the Same Seeds",
+    "Find Any Seed in Seconds",
+    "Use Seeds Before They Expire",
+    "Your Seeds, Finally Organized",
+    "Simple Seed Organizer App",
+    "Track Seeds, Not Spreadsheets",
+    "Your Seeds. Searchable. Fast.",
+    "$15/Year. No Complexity.",
+    "Early Access · $15/Year",
+    "Know What Seeds You Own"
+  ],
+  "descriptions": [
+    "Track what you have, see which seeds to use first, never rebuy duplicates. $15/year.",
+    "Mobile-first seed inventory. No garden planning, no calendars—just your seeds.",
+    "Know which seeds to plant first before they expire. Simple, fast, on your phone.",
+    "Searchable seed inventory app. Find any packet in seconds. Get early access today."
+  ]
+}

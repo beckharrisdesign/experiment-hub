@@ -1,6 +1,6 @@
 /**
  * Performance reporting for the shared Google Ads module
- * (openspec/changes/google-ads-automation): per-campaign metrics over an
+ * (openspec/specs/google-ads-client): per-campaign metrics over an
  * explicit date range, costs returned in dollars (micros stay internal).
  */
 import { fromMicros } from "google-ads-api";

@@ -267,26 +267,7 @@ the opt-out.
   fired before (2 all-time), but Seed Organizer's last production deploy was in July, so confirm the
   tag fires before `SSO-validation-phase1` goes back on.
 
-## Open ad plans across the hub, reviewed 2026-11-30
+## Open ad plans across the hub
 
-Ad plans written in experiment docs that never got a run-or-drop decision. All nine campaigns ever
-created live in 671-160-6591 (under the Beck Harris Design MCC); none belong to the experiments
-below except where noted.
-
-| Experiment | The plan | Where it stopped |
-| --- | --- | --- |
-| Simple Seed Organizer | Three phases: Google Search, then Meta ($50–100), then Meta + Pinterest ([ad-campaign-content.md](../experiments/simple-seed-organizer/docs/ad-campaign-content.md)) | Phase 1 (`SSO-validation-phase1`) ran in June: 40 clicks, 2 signups. The plan's own rule reads that as "continue and add Meta Phase 2"; [learnings.md](../experiments/simple-seed-organizer/docs/learnings.md) said fix the landing page first. No record of either since. Paused since 2026-06-24. |
-| Best Day Ever | Reddit, Meta and TikTok; five variants; $300–600 ([ad-campaign-content.md](../experiments/best-day-ever/docs/ad-campaign-content.md)) | Whether it ran is unresolved (two conflicting accounts). Experiment paused. |
-| Etsy Listing Kit | Burst 2: rewrite `etsy-listing-kit-test1` keywords de-niched, then a second burst. [LAUNCH_PLAN.md](LAUNCH_PLAN.md) also offered Meta. | Open as item 5 in [ETSY_ECOSYSTEM_REVIEW_2026-09.md](ETSY_ECOSYSTEM_REVIEW_2026-09.md); keywords not rewritten. Tracking is now verified (above). |
-| Estate Sale Planner | Optional $15 Google Search burst (3 days × $5) on queries like "what to keep when cleaning out parents house" ([propose.md](../openspec/changes/estate-sale-planner/propose.md)) | Never created; left as Katy's call. |
-| AI Event Landing Zone | "Targeted ads on coordination pain" plus Reddit, as a demand test ([business-case.md](../experiments/ai-event-landing-zone/docs/business-case.md)) | Archived before any test, so closed in practice. |
-
-**Running outside this account, not tracked in the hub.** Watermark & Hue (the Etsy shop) had a live
-Pinterest ad on beginner botanical and shop-wide Etsy Ads (~$1.50 a month, 12% of visits) at the
-2026-10-15 readout in
-[tag-positioning-experiment.md](../experiments/etsy-notion-sync/docs/tag-positioning-experiment.md).
-That readout's next steps, per-listing Pinterest pins and pins for the holiday listings, have no
-recorded outcome.
-
-**Not ad plans:** image-dithering's CPC figures are keyword research for an organic plan; Seed
-Finder, Photo Memories and The Illuminator mention organic community and social posting only.
+Moved to [ADS.md](ADS.md#open-ad-plans-reviewed-2026-11-30), with the account, the naming
+convention and the campaign commands. This doc keeps the Etsy Listing Kit campaign's own history.

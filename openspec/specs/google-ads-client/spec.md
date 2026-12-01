@@ -1,10 +1,9 @@
-# google-ads-client
+# google-ads-client Specification
 
-## Outcomes
+## Purpose
+Google Ads campaign control as function calls: `lib/google-ads` authenticates from vault-backed env alone, creates campaigns paused, controls and reports on them, and keeps its setup reproducible from `docs/GOOGLE_ADS_SETUP.md`. The hub's convention layer on top is `google-ads-campaign-service`.
 
-See [proposal Outcomes](../../proposal.md#outcomes) — who: Katy + any hub session; job: campaign operations as function calls; done when: create, control, and report on real campaigns via `lib/google-ads` with vault-resolved credentials.
-
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Vault-keyed authentication
 
@@ -26,18 +25,18 @@ The module authenticates to the Google Ads API using only environment variables,
 
 A single module call creates a working campaign — budget, campaign, ad group, ads, and keywords — and every campaign is created **paused**, so nothing spends money until it is explicitly enabled.
 
-**Fails until:** one function call against the test account produces a complete paused campaign visible in the Ads UI.
+**Fails until:** one function call produces a complete paused campaign visible in the Ads UI.
 
 #### Scenario: One call creates a complete paused campaign
 
-- **WHEN** a session calls `createCampaign` with name, daily budget, ad copy, and keywords
+- **WHEN** a session calls `createCampaign` with name, a daily or total budget, ad copy, and keywords
 - **THEN** the full chain (budget → campaign → ad group → ads → keywords) exists in the account, the campaign status is PAUSED, and the call returns the new resource IDs
 
 ### Requirement: Control existing campaigns
 
 Campaigns can be listed, paused, enabled, and re-budgeted by ID, replacing the manual UI round-trip for routine operations.
 
-**Fails until:** each verb round-trips against the test account and returns the campaign's post-change state.
+**Fails until:** each verb round-trips against the account and returns the campaign's post-change state.
 
 #### Scenario: Pause and enable by ID
 
@@ -47,7 +46,7 @@ Campaigns can be listed, paused, enabled, and re-budgeted by ID, replacing the m
 #### Scenario: Change a daily budget
 
 - **WHEN** a session calls `setBudget` with a campaign ID and a daily amount
-- **THEN** the campaign's shared budget is updated to that amount and the new value is returned
+- **THEN** the campaign's budget is updated to that amount and the new value is returned
 
 ### Requirement: Performance reporting
 
