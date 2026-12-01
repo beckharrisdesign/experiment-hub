@@ -112,9 +112,10 @@ ETSY_SHARED_SECRET|op://BHD Labs/Etsy/shared secret|gh
 ETSY_SHOP_ID|op://BHD Labs/Etsy/shop id|gh
 # Notion: four databases, names that do not disambiguate themselves. See the
 # "which database is which" table in docs/SECRETS_RUNBOOK.md before changing any
-# of these — two of them render parts of labs.beckharrisdesign.com.
+# of these — one of them renders parts of labs.beckharrisdesign.com.
 #   experiments data source -> "BHD Labs Database"  : hub experiment list + detail pages
-#   history data source     -> "BHD Labs History"   : History band on detail pages
+#   history data source     -> "BHD Labs History"   : draft milestones from history-accumulate;
+#                                                     not rendered since #541 (2026-10-16)
 #   inventory db            -> Etsy listings        : etsy-notion-sync only, not the website
 # One token can serve all three, but only if every database is shared with that
 # same integration — Notion grants access per page, not per workspace.

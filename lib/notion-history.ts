@@ -2,10 +2,11 @@
  * Read-only Notion adapter for the "BHD Labs History" database.
  *
  * Each row is one dated milestone belonging to an experiment, related to the
- * "BHD Labs Projects" database by the `Experiment` relation. The hub reads
- * approved rows only and renders them as the History band on the public
- * detail page. This module NEVER writes — accumulation lives in a separate
- * repo-local script (scripts/), not in the hub app.
+ * "BHD Labs Projects" database by the `Experiment` relation. It reads
+ * approved rows only. Until 2026-10-16 the public detail page rendered them as
+ * the History band; #541 removed that, and nothing in the app imports this
+ * module now (only its tests do). This module NEVER writes — accumulation lives
+ * in a separate repo-local script (scripts/append-history.ts), not in the app.
  *
  * Setup:
  *   1. Share the "BHD Labs History" database with the hub's Notion integration
@@ -259,8 +260,8 @@ export function clearNotionHistoryCache() {
 
 /**
  * The source log from one entry's page body, cached on the same TTL as rows.
- * A failed fetch yields [] — a missing source log must never take down the
- * page's History band.
+ * A failed fetch yields [] — a missing source log must never take down a page
+ * that renders history.
  */
 async function getEntrySources(pageId: string): Promise<SourceLine[]> {
   const cached = bodyCache.get(pageId);
