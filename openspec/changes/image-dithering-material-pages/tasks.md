@@ -45,7 +45,7 @@
 
 ## 4. QA
 
-- [ ] 4.1 Katy reviews the five pages' copy (advice + FAQ) before deploy
+- [x] 4.1 Katy reviews the five pages' copy (advice + FAQ) before deploy — shown in full 2026-12-01; Katy: "mark 685 ready and merge once clean"
 - [ ] 4.2 Manual walkthrough in the browser pane, desktop and 480 px: main page → "Slate →" → `/slate/` opens on Laser with invert on → drop an image → download; repeat on `/acrylic/` (mirror) and check the notice on every page
 - [ ] 4.3 Automated smoke: CI green on the PR (unit, build, e2e, a11y on a material page, Lighthouse on main + one material page via preview build)
 - [ ] 4.4 **Katy:** deploy with `bash experiments/image-dithering/prototype/scripts/deploy-vercel.sh`; live check every material URL returns 200, self-canonical, no `noindex`
