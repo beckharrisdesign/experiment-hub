@@ -10,40 +10,40 @@ Agents prepare the command and read the result back. Everything here is read-onl
 
 ## 1. User outcomes (from spec scenarios)
 
-- [ ] 1.1 **Readout names the sources it read.** Katy runs the readout for `image-dithering`. The heading names the experiment, the dates, the Search Console property and the Vercel project, and she typed none of them.
+- [x] 1.1 **Readout names the sources it read.** Katy runs the readout for `image-dithering`. The heading names the experiment, the dates, the Search Console property and the Vercel project, and she typed none of them. *(Live 2026-12-01: "Sources: Search Console property https://dither-halftone-generator.vercel.app/; Vercel project dither-halftone-generator.")*
 - [x] 1.2 **Readout refuses an experiment that isn't registered.** A slug that isn't registered stops before any API call and says where the registry is. *(2026-12-01: the real command on `nope` printed `"nope" isn't registered for the organic readout. Add it to lib/organic/registry.ts.` and exited 1. A unit test confirms no fetch was made.)*
-- [ ] 1.3 **Totals match the Search Console Performance view.** For Dither, Nov 12–30:
+- [x] 1.3 **Totals match the Search Console Performance view.** For Dither, Nov 12–30:
   - the readout shows 4 impressions, 1 click and average position 115, the numbers read by hand from the UI on 2026-12-01
   - a note appears when top queries add up to less than the totals
-- [ ] 1.4 **Keyword-family terms show their position or "not seen".** Each of Dither's six family terms has a row, and a term with no data says "not seen".
-- [ ] 1.5 **Readout names the last day with data.** A range that runs past today (Pacific) is cut there, and the readout says so. It also names the first day still being processed, and the last day with any impressions. *(Changed in build: see design Decision 4.)*
-- [ ] 1.6 **A property the account can't read fails by name.** A property the Google account can't read prints which property and that access is missing, with no numbers.
-- [ ] 1.7 **Each key URL shows its verdict and last crawl.** Dither's homepage shows the same verdict and last crawl date as URL Inspection in the Search Console UI on the same day.
-- [ ] 1.8 **Readout prints a checkpoint row ready to paste.** `--checkpoint "Day 28"` prints one row in the column order of Dither's README table. Unread sources show "—", never 0.
-- [ ] 1.9 **Readout saves a dated copy in the experiment's folder.** `--save` writes `experiments/image-dithering/readouts/<from>_<to>.md`, with the date it was read.
-- [ ] 1.10 **GA4 sessions and key events match the GA4 UI.** Seed Organizer's sessions and key events for Nov 1–30 equal the GA4 UI for property 383008267 and the same dates.
-- [ ] 1.11 **Vercel numbers come from the API when it answers.** If the vault token works for Dither, page views (without `/downloaded/`) and the four download counts equal the Vercel dashboard for the same dates.
-- [ ] 1.12 **Vercel is marked dashboard-only when the API doesn't answer.** If it doesn't, the readout prints Vercel's status and message, the dashboard link and the dates to set, and the Vercel columns show "—".
+
+  *(Live 2026-12-01: 4 / 1 / 25.0% / 115.3, which the UI rounds to 115. The rare-search note appeared, since the query rows add up to 2. Day 7, Nov 12–19: 3 / 1 / 146.7, against the hand read's 147.)*
+- [x] 1.4 **Keyword-family terms show their position or "not seen".** Each of Dither's six family terms has a row, and a term with no data says "not seen". *(Live 2026-12-01: all six "not seen", matching the hand read's "None are in the keyword family yet".)*
+- [x] 1.5 **Readout names the last day with data.** A range that runs past today (Pacific) is cut there, and the readout says so. It also names the first day still being processed, and the last day with any impressions. *(Changed in build: see design Decision 4. Live 2026-12-01: "Days from 2026-11-30 on are still being processed". The first run said the last day with impressions was Nov 30, because fresh-data rows come back with 0 impressions. Now filtered, with a regression fixture. The range cut is unit-tested.)*
+- [ ] 1.6 **A property the account can't read fails by name.** A property the Google account can't read prints which property and that access is missing, with no numbers. *(Unit-tested. Not seen live: the account owns all three properties it can see.)*
+- [ ] 1.7 **Each key URL shows its verdict and last crawl.** Dither's homepage shows the same verdict and last crawl date as URL Inspection in the Search Console UI on the same day. *(Live 2026-12-01: "URL is on Google", "Submitted and indexed", last crawl 2026-11-12. The verdict matches the hand read's Page indexing. The last crawl date hasn't yet been compared with URL Inspection in the UI.)*
+- [ ] 1.8 **Readout prints a checkpoint row ready to paste.** `--checkpoint "Day 28"` prints one row in the column order of Dither's README table. Unread sources show "—", never 0. *(Live 2026-12-01 with `--checkpoint "Day 7"`: `| Day 7 | 2026-11-19 | 3 | 1 | 146.7 | yes | 22 | 0 | 0 | 1 | 1 |`, in README column order. The hand row has `laser-halftone` 0 after subtracting test runs; the readout counts them, as the README now says. Ticked at Day 28 (4.4).)*
+- [ ] 1.9 **Readout saves a dated copy in the experiment's folder.** `--save` writes `experiments/image-dithering/readouts/<from>_<to>.md`, with the date it was read. *(Unit-tested; first live save at 4.4.)*
+- [ ] 1.10 **GA4 sessions and key events match the GA4 UI.** Seed Organizer's sessions and key events for Nov 1–30 equal the GA4 UI for property 383008267 and the same dates. *(Live 2026-12-01: 12 sessions, no key events, dates in America/Chicago. Not yet compared with the GA4 UI.)*
+- [x] 1.11 **Vercel numbers come from the API when it answers.** If the vault token works for Dither, page views (without `/downloaded/`) and the four download counts equal the Vercel dashboard for the same dates. *(Live 2026-12-01: the vault token works. 22 page views of `/`, 1 `laser-dither`, 1 `laser-halftone`, and 4 `png_downloaded` events. These equal the hand read from the dashboard. Two fixes came out of the first live run: Vercel names the field `pageviews`, not `count`, and a bare `until` date means the start of that day, so the readout now sends whole UTC days.)*
+- [x] 1.12 **Vercel is marked dashboard-only when the API doesn't answer.** If it doesn't, the readout prints Vercel's status and message, the dashboard link and the dates to set, and the Vercel columns show "—". *(Unit-tested. Seen live too, on the first run, when the field name was wrong: "Vercel answered without counts (fields: requestPath, visitors, pageviews)" with the dashboard link.)*
 - [x] 1.13 **An experiment without GA4 or Vercel shows no usage section.** A registered experiment with neither says it has no site analytics registered and prints search numbers only. Checked with a test fixture: no current experiment is set up that way. *(Unit test "says when an experiment has no site analytics registered".)*
 
 Only one of 1.11 and 1.12 can happen live for Dither. The other is checked by unit test, and the result records which one happened.
-
-**Status 2026-12-01:** every item in §1 has a passing unit test (27 in `tests/organic-readout.test.ts`), with `fetch` mocked. The unchecked ones still need the live checks in §4, which wait on Katy's setup in §2. An offline run of the real command printed the setup lines and the Vercel dashboard fallback, as designed.
 
 ## 2. Setup (no prototype shell: this change adds no app)
 
 - [x] 2.1 Turn on the **Search Console API** and the **Google Analytics Data API** in Cloud project `bhd-experiment-hub`. Done by Katy, or by Claude in her Chrome with her OK. *(2026-12-01, by Claude in Katy's Chrome at her request: both APIs' pages now show "Disable API".)*
 - [x] 2.2 Add `webmasters.readonly` and `analytics.readonly` on the consent screen's Data Access page. Don't submit for verification. *(2026-12-01, by Claude in Katy's Chrome: "Data access changes saved", and both are still listed after a reload. Google counts `webmasters.readonly` as non-sensitive and `analytics.readonly` as sensitive. No justification was entered and nothing was submitted. The app's publishing status is still "In production".)*
-- [ ] 2.3 Create the 1Password item **"Google Readout API"** in vault BHD Labs, with a `refresh token` field (Katy).
-- [ ] 2.4 Katy runs `scripts/google-readout-auth.ts` (built in 3.2). She continues past "Google hasn't verified this app" and pastes the printed token into 2.3's field through the 1Password app.
-- [ ] 2.5 Katy adds these four lines to `.env.local`:
+- [x] 2.3 Create the 1Password item **"Google Readout API"** in vault BHD Labs, with a `refresh token` field (Katy). *(2026-12-01.)*
+- [x] 2.4 Katy runs `scripts/google-readout-auth.ts` (built in 3.2). She continues past "Google hasn't verified this app" and pastes the printed token into 2.3's field through the 1Password app. *(2026-12-01. The first try got "Error 401: invalid_client": `op run` had masked the client ID in the printed link. The command now uses `--no-masking`.)*
+- [x] 2.5 Katy adds these four lines to `.env.local`:
   - `GOOGLE_READOUT_CLIENT_ID="op://BHD Labs/Google OAuth bhd-experiment-hub/client id"`
   - `GOOGLE_READOUT_CLIENT_SECRET="op://BHD Labs/Google OAuth bhd-experiment-hub/client secret"`
   - `GOOGLE_READOUT_REFRESH_TOKEN="op://BHD Labs/Google Readout API/refresh token"`
   - `VERCEL_TOKEN="op://BHD Labs/Vercel/token"`
 
   `.env.example` lists all four, in 3.9.
-- [ ] 2.6 Katy runs `scripts/organic/sites.ts`. Its output fills in Seed Organizer's Search Console property, or confirms it has none.
+- [x] 2.6 Katy runs `scripts/organic/sites.ts`. Its output fills in Seed Organizer's Search Console property, or confirms it has none. *(2026-12-01: the account owns three properties: Dither, `https://peaceloveandcompost.com/` and `sc-domain:simpleseedorganizer.app`. The last is now in the registry.)*
 
 ## 3. Implementation (tests first, `fetch` mocked, no live calls in CI)
 
@@ -79,9 +79,9 @@ Only one of 1.11 and 1.12 can happen live for Dither. The other is checked by un
 
 ## 4. QA
 
-- [ ] 4.1 Live check against the hand read: Katy runs `readout image-dithering 2026-11-12 2026-11-30`. Totals must equal 4 / 1 / 115, and the index row must match URL Inspection in the UI (1.3, 1.7). If they don't match, change `dataState` first.
-- [ ] 4.2 The Vercel outcome: record in the doc, with the date, whether the vault token got numbers or 404. If numbers, check them against the dashboard for the same dates (1.11 or 1.12).
-- [ ] 4.3 GA4 live check: `readout simple-seed-organizer 2026-11-01 2026-11-30` against the GA4 UI (1.10).
+- [ ] 4.1 Live check against the hand read: Katy runs `readout image-dithering 2026-11-12 2026-11-30`. Totals must equal 4 / 1 / 115, and the index row must match URL Inspection in the UI (1.3, 1.7). If they don't match, change `dataState` first. *(Totals matched 2026-12-01; `dataState` unchanged. The index row's last crawl still needs a look in the UI.)*
+- [x] 4.2 The Vercel outcome: record in the doc, with the date, whether the vault token got numbers or 404. If numbers, check them against the dashboard for the same dates (1.11 or 1.12). *(2026-12-01: numbers, equal to the hand read. Logged in `docs/ORGANIC_READOUT.md`.)*
+- [ ] 4.3 GA4 live check: `readout simple-seed-organizer 2026-11-01 2026-11-30` against the GA4 UI (1.10). *(Run: 12 sessions, no key events. UI comparison pending.)*
 - [ ] 4.4 First real checkpoint: Dither's Day 28 row (2026-12-10), if the readout is ready by then. Otherwise Week 6 (2026-12-24). Paste it into the README with no hand edits, and save the dated copy (1.8, 1.9).
 - [x] 4.5 Automated: `pnpm test` covers every unit test above, and lint and typecheck pass in CI.
-- [ ] 4.6 One draft PR, `claude/organic-readout`, holding the artifacts and code together. Katy reviews; agents never merge.
+- [x] 4.6 One draft PR, `claude/organic-readout`, holding the artifacts and code together. Katy reviews; agents never merge. *(PR #684.)*

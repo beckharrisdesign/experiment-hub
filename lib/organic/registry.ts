@@ -102,8 +102,8 @@ export const ORGANIC_EXPERIMENTS = {
   },
   "simple-seed-organizer": {
     ga4: { propertyId: "383008267" },
-    // Filled from scripts/organic/sites.ts (tasks 2.6), or stays null if none exists.
-    searchConsole: null,
+    // From scripts/organic/sites.ts, 2026-12-01 (siteOwner).
+    searchConsole: { site: "sc-domain:simpleseedorganizer.app" },
   },
 } as const satisfies Record<string, OrganicExperiment>;
 

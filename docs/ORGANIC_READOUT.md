@@ -52,7 +52,9 @@ the numbers.
 | Experiment | Search Console | GA4 | Vercel |
 | --- | --- | --- | --- |
 | `image-dithering` | `https://dither-halftone-generator.vercel.app/` | — | `dither-halftone-generator` |
-| `simple-seed-organizer` | not set yet (setup step 6) | 383008267 | — |
+| `simple-seed-organizer` | `sc-domain:simpleseedorganizer.app` | 383008267 | — |
+
+The account can also read `https://peaceloveandcompost.com/`, which isn't registered.
 
 The Search Console value must match the property exactly. A URL-prefix property ends in `/`; a domain
 property is `sc-domain:example.com`. `scripts/organic/sites.ts` prints them in that form.
@@ -95,15 +97,18 @@ never breaks the other.
 
 ## Vercel's analytics API
 
-As of 2026-12-01, the Vercel connector got `404 Web Analytics not found` for Dither, the hub and Seed
-Organizer. Dither has Web Analytics on; its dashboard showed stored events on 2026-11-12. Vercel's
-docs name no plan requirement for the API. The readout tries the vault token
-(`op://BHD Labs/Vercel/token`) on every run. The first live run records the outcome here.
+The API works with the vault token (`op://BHD Labs/Vercel/token`). It doesn't work through the Vercel
+connector, which answers 404. The readout tries the API on every run, and falls back to the
+dashboard line if it ever stops answering.
 
 | Date | Token | Result |
 | --- | --- | --- |
 | 2026-12-01 | Vercel connector | 404 Web Analytics not found (Dither, hub, Seed Organizer) |
-| — | vault token | not run yet |
+| 2026-12-01 | vault token | Numbers, matching the dashboard's Day 7 hand read: 22 views of `/`, 1 `laser-dither`, 1 `laser-halftone`, 4 `png_downloaded` |
+
+Two quirks seen on that first run, both handled in `lib/organic/vercel.ts`:
+- Page-view rows carry `pageviews`, while event rows carry `count`.
+- A bare date in `until` means the *start* of that day, so the readout sends whole UTC days.
 
 ## Tests
 

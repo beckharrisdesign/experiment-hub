@@ -71,6 +71,8 @@ function searchRoutes(opts: { family?: Record<string, unknown>; incompleteFrom?:
           { keys: ["2026-11-12"], clicks: 0, impressions: 2, ctr: 0, position: 180.5 },
           { keys: ["2026-11-14"], clicks: 1, impressions: 1, ctr: 1, position: 79 },
           { keys: ["2026-11-28"], clicks: 0, impressions: 1, ctr: 0, position: 21 },
+          // Fresh days can come back as zero-impression rows (seen live 2026-12-01).
+          { keys: ["2026-11-30"], clicks: 0, impressions: 0, ctr: 0, position: 0 },
         ],
         ...(opts.incompleteFrom ? { metadata: { firstIncompleteDate: opts.incompleteFrom } } : {}),
       },
@@ -310,9 +312,9 @@ describe("Vercel", () => {
         match: (u) => u.includes("/visits/aggregate"),
         json: {
           data: [
-            { requestPath: "/", count: 22 },
-            { requestPath: "/downloaded/laser-dither", count: 1 },
-            { requestPath: "/downloaded/laser-halftone", count: 1 },
+            { requestPath: "/", visitors: 1, pageviews: 22 },
+            { requestPath: "/downloaded/laser-dither", visitors: 1, pageviews: 1 },
+            { requestPath: "/downloaded/laser-halftone", visitors: 1, pageviews: 1 },
           ],
         },
       },
@@ -326,6 +328,8 @@ describe("Vercel", () => {
       customEvents: 4,
     });
     const url = new URL(calls[0].url);
+    expect(url.searchParams.get("since")).toBe("2026-11-12T00:00:00.000Z");
+    expect(url.searchParams.get("until")).toBe("2026-11-30T23:59:59.999Z");
     expect(url.searchParams.get("projectId")).toBe(vercel.projectId);
     expect(url.searchParams.get("teamId")).toBe(vercel.teamId);
     expect(url.searchParams.getAll("by")).toEqual(["requestPath"]);
@@ -368,7 +372,7 @@ describe("readout", () => {
         status: vercelStatus,
         json:
           vercelStatus === 200
-            ? { data: [{ requestPath: "/", count: 22 }, { requestPath: "/downloaded/laser-dither", count: 1 }] }
+            ? { data: [{ requestPath: "/", visitors: 1, pageviews: 22 }, { requestPath: "/downloaded/laser-dither", visitors: 1, pageviews: 1 }] }
             : { error: { code: "not_found", message: "Web Analytics not found." } },
       },
     ]);

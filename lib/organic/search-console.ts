@@ -103,7 +103,12 @@ export async function readSearchConsole(
     : { impressions: 0, clicks: 0, ctr: 0, position: null };
   const queryRows = (queries.rows ?? []).map(toRow);
   const queryImpressions = queryRows.reduce((sum, r) => sum + r.impressions, 0);
-  const dateKeys = (dates.rows ?? []).map((r) => r.keys?.[0] ?? "").filter(Boolean).sort();
+  // Fresh-data date rows can come back with 0 impressions, so keep only days that had some.
+  const dateKeys = (dates.rows ?? [])
+    .filter((r) => r.impressions > 0)
+    .map((r) => r.keys?.[0] ?? "")
+    .filter(Boolean)
+    .sort();
 
   return {
     site: input.site,

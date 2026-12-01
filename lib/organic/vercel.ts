@@ -47,11 +47,19 @@ async function aggregate(
   return body.data;
 }
 
-function count(row: Record<string, unknown>): number {
-  if (typeof row.count !== "number") {
-    throw new VercelReadError(`Vercel answered without counts (fields: ${Object.keys(row).join(", ") || "none"})`);
+/**
+ * Page-view rows carry `pageviews` and event rows carry `count` (both seen
+ * live 2026-12-01, alongside `visitors`). A row without its field is unread,
+ * never zero.
+ */
+function count(row: Record<string, unknown>, field: "pageviews" | "count"): number {
+  const value = row[field];
+  if (typeof value !== "number") {
+    throw new VercelReadError(
+      `Vercel answered without ${field} (fields: ${Object.keys(row).join(", ") || "none"})`,
+    );
   }
-  return row.count;
+  return value;
 }
 
 export async function readVercel(
@@ -60,23 +68,32 @@ export async function readVercel(
   fetcher: Fetcher,
 ): Promise<VercelResult> {
   if (!token) return { ok: false, reason: `VERCEL_TOKEN is not set (${VERCEL_TOKEN_REFERENCE})` };
-  const scope = { projectId: input.projectId, teamId: input.teamId, since: input.from, until: input.to };
+  // A bare date as `until` means the start of that day (seen live 2026-12-01:
+  // until=2026-11-30 came back as 2026-11-30T01:00Z), so send whole UTC days.
+  const scope = {
+    projectId: input.projectId,
+    teamId: input.teamId,
+    since: `${input.from}T00:00:00.000Z`,
+    until: `${input.to}T23:59:59.999Z`,
+  };
 
   let rows: Record<string, unknown>[];
   try {
     rows = await aggregate("visits", { ...scope, by: "requestPath", limit: "100" }, token, fetcher);
-    rows.forEach(count);
+    for (const r of rows) count(r, "pageviews");
   } catch (err) {
     return { ok: false, reason: err instanceof Error ? err.message : String(err) };
   }
 
   const prefix = input.excludePathPrefix;
   const pathOf = (r: Record<string, unknown>) => String(r.requestPath ?? "");
-  const pageViews = rows.filter((r) => !prefix || !pathOf(r).startsWith(prefix)).reduce((s, r) => s + count(r), 0);
+  const pageViews = rows
+    .filter((r) => !prefix || !pathOf(r).startsWith(prefix))
+    .reduce((s, r) => s + count(r, "pageviews"), 0);
   const downloads: Record<string, number> = {};
   for (const kind of input.downloads ?? []) {
     const row = rows.find((r) => pathOf(r) === `${prefix ?? "/"}${kind}`);
-    downloads[kind] = row ? count(row) : 0;
+    downloads[kind] = row ? count(row, "pageviews") : 0;
   }
 
   let customEvents: number | null = null;
@@ -89,7 +106,7 @@ export async function readVercel(
         fetcher,
       );
       const row = events.find((r) => r.eventName === input.customEvent);
-      customEvents = row ? count(row) : 0;
+      customEvents = row ? count(row, "count") : 0;
     } catch {
       customEvents = null; // A cross-check only: page views above are the record.
     }
