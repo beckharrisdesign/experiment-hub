@@ -68,11 +68,13 @@ property is `sc-domain:example.com`. `scripts/organic/sites.ts` prints them in t
 4. Mint the token:
 
    ```bash
-   op run --env-file=.env.local -- pnpm tsx scripts/google-readout-auth.ts
+   op run --no-masking --env-file=.env.local -- pnpm tsx scripts/google-readout-auth.ts
    ```
 
-   Google says "Google hasn't verified this app": choose Advanced, then continue. Paste the printed
-   token into the vault item through the 1Password app.
+   `--no-masking` is required. Without it, `op run` prints `<concealed by 1Password>` in place of
+   the client ID in the consent link, and in place of the token. Google then answers "Error 401:
+   invalid_client". Google says "Google hasn't verified this app": choose Advanced, then continue.
+   Paste the printed token into the vault item through the 1Password app.
 5. Add these to `.env.local`:
 
    ```bash

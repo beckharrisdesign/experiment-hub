@@ -9,7 +9,7 @@ const API_NAMES: Record<string, string> = {
   "analyticsdata.googleapis.com": "Google Analytics Data API",
 };
 
-const AUTH_COMMAND = "op run --env-file=.env.local -- pnpm tsx scripts/google-readout-auth.ts";
+const AUTH_COMMAND = "op run --no-masking --env-file=.env.local -- pnpm tsx scripts/google-readout-auth.ts";
 
 export function describeSourceError(
   err: unknown,
