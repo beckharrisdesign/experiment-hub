@@ -562,6 +562,40 @@ a folder no longer chosen keep their rows and history, and come back if it is
 chosen again. The folder name is read from Drive, not taken from the browser,
 which also confirms the id is a folder. Migration 026.
 
+### D9b — The shared hub project, published and unverified
+
+**Decision, 2026-11-25: move the tool's Google client out of its own project and
+into `bhd-experiment-hub`, on one Web client, `hub-web`, that every hub
+experiment can use.** Founder: *"I'm hoping to manage the shared account that all
+hub experiments can use"*, then, offered the choice to keep this tool apart,
+*"Move it too."*
+
+This replaces D9a's Testing status and its separate project. The scope stays full
+`drive`. D9a called publishing a wall: verification plus CASA before the app
+could leave Testing. Google's help pages, read 2026-11-25, say less than that:
+
+- A published app that has not been verified can still request restricted
+  scopes. Users see the unverified-app warning first
+  ([Unverified apps](https://support.google.com/cloud/answer/7454865)).
+- The limit is 100 users over the project's lifetime, and it cannot be reset
+  ([Audience](https://support.google.com/cloud/answer/15549945)).
+- The seven-day refresh-token expiry is described for Testing only. The pages do
+  not say outright that it stops once published, so it counts as unproven until
+  a grant outlives a week.
+- Nothing read exempts the app from a security assessment if it is ever verified.
+- Not answered: whether a restricted scope here changes sign-in for other clients
+  in the project that ask only for basic scopes.
+
+**What it costs.** The cap is shared by every experiment in the project, and the
+consent screen carries a restricted scope. A single-user tool uses one of 100.
+
+**Unchanged.** Variable names, redirect URI, the allowlisted `sub` (Google's `sub`
+is the same across clients) and the four scopes. Only vault references move. The
+stored grant belongs to the old client, so Drive access stops at the first token
+refresh after the new client deploys, until the founder signs in again.
+
+**Way back.** The old client and its vault item stay until the move is verified.
+
 ### D10 — The splitter belongs in v2; its schema lands now, its screen later
 
 Splitting is not optional and not peripheral. An earlier draft here framed it as
@@ -621,7 +655,7 @@ Two consequences worth stating:
   real keywords, so import reads them, sets the columns, and drops them from the
   keyword list. That is a one-way migration on read, not a rewrite of the archive.
 
-### D12 — The folder is synced hourly, and the sync reads what each file says
+### D12 — The folder is synced on a schedule, and the sync reads what each file says
 
 Added 2026-11-24 (task 7d). Until then a file reached the list only when the
 folder was chosen again in the picker, and its own values (page count, title,
@@ -642,11 +676,22 @@ the revision Drive last listed (`listedValues`, the list's twin of D8's
 `shownValues`); an edited row shows its stored values, as before. No migration:
 the read already lives in `file_snapshot.read`.
 
-**When.** Hourly, from GitHub Actions (`pdf-folder-sync.yml`), chosen over
+**When.** At first hourly, from GitHub Actions (`pdf-folder-sync.yml`), chosen over
 "when the list opens" by Katy on 2026-11-24 so a file dropped into Drive shows
 up even when the tool isn't open. GitHub rather than Vercel Cron because the
 hub's other schedules already run there and the credential below already
 exists there.
+
+**Every ten minutes, from the database (2026-11-25, task 7k).** GitHub ran the
+hourly job on schedule twice in its first day, and the hub's daily jobs there
+run 8 to 11 hours late. Vercel Cron is once a day on this plan. So pg_cron
+starts the sync (migration 035), ten minutes apart: a run with nothing to do
+takes under 5 s, and one with a backlog works for 40 s, so an hour holds about
+what the old job's eight rounds did. The GitHub job stays twice a day, because
+its failures send an email and it is the way to run one by hand. The database
+holds the derived key below, in Vault; the route puts it there on each run, so
+it is never copied by hand. Runs may overlap: page sets and images are
+upserted, and two at once agree on one.
 
 **How the schedule gets in.** A schedule has no Google session, so the sync
 route alone also accepts a key derived from `SUPABASE_SERVICE_ROLE_KEY`
@@ -689,6 +734,167 @@ is showing (D4).
 The query string carries what was typed, so it reaches the server's request log.
 That log is the operator's own, and the archive is single-tenant (D5); nothing
 from a document's contents is put there.
+
+### D14 — Drawn pages are kept, in private storage (task 7f)
+
+**Why.** Every page request downloaded the whole PDF from Drive (about 2.4 s),
+opened it, drew one page (about 1.25 s) and kept nothing, so a 19-page scan took
+over half a minute every time, and the splitter fetched it again to draw its own
+thumbnails. Katy asked for pages to be drawn once, and chose private storage
+over the browser's own cache on 2026-11-24: only drawing ahead makes the first
+open quick, and tagging is mostly first opens.
+
+**What is kept.** JPEGs, 1120 px wide, in the private bucket `pdf-pages`. The
+bucket has no storage policies, so row level security leaves it to the service
+role alone. Images leave it only through `GET …/pages/N`, behind the session
+gate, with `no-store` as before. No URL is ever signed. The PDF itself is still
+kept nowhere but Drive.
+
+**Which images are current.** `pdf_page_sets` (migration 032) maps a document
+and a Drive revision to a set of images. The page names the revision it was
+rendered against (`?rev=`), so a kept page needs no call to Drive at all, and an
+image of another version can't be shown for this one. An image is kept only when
+Drive reported that same revision both before and after the download.
+
+**A commit keeps its pages.** Committing writes metadata and makes a new
+revision. The new revision's row takes the old one's set, so nothing is copied
+or redrawn; images are deleted only once no row uses their set.
+
+**Drawing ahead.** The scheduled sync (D12) uses the time its reads leave to draw
+missing pages, shortest documents first, one at a time, continuing where it
+stopped. The workflow calls it up to eight times an hour while there is work. A
+file pdf.js can't draw is remembered as such, and still opens in the browser's
+pdf.js. A page opened before the sync reaches it is drawn on request, and kept.
+
+**Clearing out.** The same run deletes sets for versions Drive no longer lists
+and documents no longer in the folder, images first and rows after, so a failure
+leaves a row to retry rather than images nothing points to. Split originals are
+not listed, so theirs go too. Rows newer than the run's start are left alone: a
+commit during it knows a newer revision than the listing does.
+
+**Failure.** Nothing here may fail what called it. With the store down, the
+table missing, or an upload refused, pages are drawn on request as before.
+
+**Sending less.** Measured live after the above: storage answers in about 0.4 s,
+but the function sends at 0.35–0.6 MB/s, so 30 kept pages still took 23 s, and
+18 s to fill Split with 148 px thumbnails. So each page also has a small copy
+(`<n>.t.jpg`, 296 px), and the preview asks only for pages near the screen,
+showing the small copy first. A small copy is never drawn for (`?kept=1`
+answers 204): drawing it takes as long as the page it would stand in for. One
+missing is made from the kept page when asked for, so nothing had to be redone
+for the pages kept before this.
+
+**Size.** About 260 KB a page; the 381 pages listed on 2026-11-24 come to about
+100 MB.
+
+### D15 — Cached text for suggestions (task 7h)
+
+**Today.** Each press of Suggest downloads the whole PDF from Drive and sends
+all of it, base64, to OpenAI, whose model reads it afresh. Nothing is reused
+between presses. 42 of the 56 listed documents are a single page, so the saving
+on most is one download and one page image; the long scans (up to 119 pages) are
+where it adds up.
+
+**Proposed.** Keep the text of each page, keyed to its page set, so a commit
+carries it and the clear-out removes it exactly as it does images (D14). Suggest
+then sends the text, plus page 1's small image for what text can't say (a
+letterhead, a drawing, a photo), and neither Drive nor the PDF is touched. Where
+a document yields too little text it sends the PDF as now, so drawings and
+photographs lose nothing.
+
+**Where the text comes from.**
+
+1. Pages that already carry text (digital PDFs, scans a scanner app has read):
+   pdf.js reads it while the page is open to be drawn. Free, and exact.
+2. Scanned pages with none. Either:
+   - **On our own server** (Katy, 2026-11-24): tesseract.js on the kept page image, in
+     the sync's spare time. No cost per page and the image goes nowhere new. Weak
+     on handwriting. The hub uses it elsewhere (simple-seed-organizer), not yet
+     in this app; whether it fits the function's size and time is 7h.2's question.
+   - **OpenAI, once per page**: better on handwriting and photographs. Costs per
+     page, and puts every scanned page through OpenAI rather than only documents
+     someone presses Suggest on.
+
+Drive's own OCR was set aside: it works by making a Google Doc copy of each file.
+
+**How scans are read.** Tesseract's engine (`tesseract.js-core`, one module) runs
+inside the sync's own process, with its English data vendored in `assets/ocr`.
+Not through tesseract.js's worker threads: those start from a path built at
+runtime, which deployment tracing can't follow, the fault that broke pdf.js's
+worker in #636. It blocks while it reads, about a second a page, so it runs only
+in the sync, last, in the time drawing leaves. A page needs twenty letters or
+digits of its own to count as carrying text; fewer is a stamp or a page number.
+Tesseract's confidence is kept with what it read, to judge it by later.
+
+**Where to draw the line.** 70 was the guess from made-up pages. On the first 61
+real scans nothing fell between 36 and 56: art at 35 and below, documents at 57
+and above among one-page files. 70 would throw away six of twenty readable
+one-page documents; 50 separates the two groups. To be settled by 7h.6's
+comparison, not by this.
+
+**The rule it changes.** The text of household documents would sit in the hub's
+database, behind row level security with no policies, reachable by the server
+alone. Text is easier to search and to leak than an image, so this is its own
+decision, not implied by D14.
+
+**What could sink it.** Suggestions from text might be worse. 7h.2 measures that
+first against the existing rubric; if they are, the answer is to send the kept
+page images instead of the PDF, which still saves the Drive download.
+
+**What the comparison said (7h.6).** For one-page documents, most of the
+archive, text costs as much as the PDF and loses a little, so nothing is gained
+by switching. About 10,000 of the roughly 11,000 input tokens are the prompt,
+mainly the tag list, sent afresh after the document each time. The document
+itself is the small part.
+
+### D16 — Suggestions made from kept text, waiting to be reviewed (being designed, task 7i)
+
+**Words.** On screen these are **Prefilled**; **Suggest** is only ever the AI,
+whose button is **Suggest with AI** (Katy, 2026-11-24: "suggested" on the same
+page as the AI's button was confusing). This section says "suggestion" for both
+where it was written before that.
+
+**What.** Once a document's text is kept (D15), the sync works out what it can
+from that text alone, on the hub's own server, and leaves it waiting on the
+document. Nothing goes to OpenAI and nothing is written to Drive. A full AI
+suggestion stays what it is, a button.
+
+**What text can say without a model.** Measured on 16 tagged documents whose
+text is readable, by asking the database whether each tag is in the text, never
+by reading it:
+
+| Tag | Found | How |
+|---|---|---|
+| Year, month | 18 of 18 | Nearly all from the scanner's filename date |
+| Vendor, where one is tagged | 7 of 7 | Its name is on the page |
+| Document type | 6 of 9 | Its word is on the page; receipts often don't say "receipt" |
+| Category, location | 0 | The tag itself is not on the page. The Entities database gives a vendor's own: a category for all 11 first prefilled, a location for none. A place's city and state often are on the page (7i.7) |
+| Scanned original | 10 of 10 | The page had no text of its own (D15 records this); but so did 18 documents not tagged so, mostly art, so on its own it over-applies |
+| Paid, and other status | 0 | Would need a rule (a receipt is paid) or a person |
+
+So the rules are: the filename's date; names and aliases from Entities found as
+whole words; that vendor's category and location; the scan flag; and document
+type by its words. Title is the vendor and type ("<vendor> <category> receipt").
+Subject is left blank: text alone doesn't say what a thing is about. One vendor's
+name was also on a page not tagged with it, so a match is a suggestion, not a
+fact, and each one says why it was made. A small sample, with test files in it.
+
+**Why they can't simply be staged.** A staged edit is pending, and Commit writes
+every pending document to Drive, whatever the list shows (D4, D13). Fifteen
+documents would join that count without anyone having looked. Proposed instead: a
+state of their own, not pending, shown on the document as filled-in values marked
+as suggested. Accepting stages them like typing would; dismissing drops them.
+They are never made for a document with edits or tags of its own, and never made
+again for a version they were dismissed on.
+
+**Long documents.** Of 20 untagged documents, 15 are five pages or fewer and
+readable now; 5 are longer. A long scan is often several documents, so it isn't
+suggested for: it says "Split first?" and offers Split, unless it has been marked
+as one document, which is the column that answer already has (D11).
+
+**How it would be stored.** One table keyed by document and revision: the values,
+why each was chosen, and when it was accepted or dismissed. Row level security,
+no policies, like the text.
 
 ### D6 — Route layout
 

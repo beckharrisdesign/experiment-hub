@@ -59,6 +59,9 @@ importers:
       stripe:
         specifier: ^22.3.2
         version: 22.3.2(@types/node@24.12.2)
+      tesseract.js-core:
+        specifier: 7.0.0
+        version: 7.0.0
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -197,22 +200,7 @@ importers:
         specifier: ^3.2.4
         version: 3.2.7(@types/node@20.19.43)(jiti@2.7.0)(jsdom@28.1.0)(lightningcss@1.32.0)(tsx@4.22.4)(yaml@2.9.0)
 
-  packages/ai-utils:
-    devDependencies:
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
-
   packages/notion-auth: {}
-
-  packages/ui:
-    devDependencies:
-      '@types/react':
-        specifier: ^19.2.4
-        version: 19.2.14
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
 
 packages:
 

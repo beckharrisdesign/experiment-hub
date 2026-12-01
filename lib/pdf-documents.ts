@@ -7,27 +7,19 @@
  * the file list's columns, which is untenable once the bytes are behind a
  * network. Bytes are fetched only to render a preview, by a separate route.
  */
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { requireAdminSupabaseClient } from "@/lib/supabase-admin";
 import type { EmbeddedMetadata } from "@/lib/pdf-embedded";
 
 /**
- * Service-role client, following the per-feature pattern already used by
- * `lib/etsy-listing-kit/supabase-admin.ts` rather than widening
- * `lib/supabase.ts`, whose own `getAdminClient` is deliberately module-private.
+ * Service-role client for the PDF tables (the hub's shared one).
  *
  * Throws rather than returning null when unconfigured: these three tables carry
  * RLS with no policies, so a missing service-role key would otherwise surface
  * as an empty archive — alarming, and wrong.
  */
 export function getPdfAdminClient(): SupabaseClient {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) {
-    throw new Error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set");
-  }
-  return createClient(url, key, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  });
+  return requireAdminSupabaseClient();
 }
 
 export interface PdfDocument {

@@ -73,11 +73,109 @@ sharing when it is actually wanted.
 - **THEN** it is refused
 - **AND** no request for the bytes is made to Drive
 
+### Requirement: Drawn pages are kept privately
+
+The system SHALL keep images of each listed document's pages so that opening a
+document or splitting it does not draw them again. The images MUST be kept in
+private storage that only the server can reach, MUST be served only through the
+authenticated session, and MUST NOT be reachable by any signed or public URL.
+They are disposable: each can be drawn again from Drive, and losing them loses
+nothing but time.
+
+Chosen by Katy on 2026-11-24 over keeping nothing outside Drive, knowing that it
+puts images of household documents, medical ones included, in the hub's own
+storage.
+
+#### Scenario: Opening a document whose pages are kept
+
+- **WHEN** a user opens a document, or splits it, and its pages are kept for the
+  version Drive holds
+- **THEN** the kept images are shown
+- **AND** the PDF is not downloaded from Drive to draw them
+
+#### Scenario: Looking through a long document
+
+- **WHEN** a user opens a document with many pages
+- **THEN** only the pages near what is on screen are sent, others as they come
+  near it
+- **AND** a kept page's small copy is shown until the page itself arrives
+
+#### Scenario: Opening a document whose pages are not kept yet
+
+- **WHEN** a user opens a document before its pages have been drawn
+- **THEN** each page is drawn and shown, and kept for next time
+
+#### Scenario: Pages are drawn ahead
+
+- **WHEN** the scheduled sync finds a listed document whose pages are not kept
+- **THEN** it draws and keeps them, over several runs if it must
+
+#### Scenario: Metadata is committed
+
+- **WHEN** a commit writes a document's metadata to its file
+- **THEN** its kept pages serve the new version without being drawn again
+
+#### Scenario: The file changes in Drive
+
+- **WHEN** a document's file is changed in Drive by anything else
+- **THEN** images of the earlier version are not shown for it
+- **AND** the next scheduled sync deletes them and draws the new version
+
+#### Scenario: The document leaves
+
+- **WHEN** a document's file is removed from the folder or replaced by its split
+  parts
+- **THEN** the next scheduled sync deletes its images
+
+#### Scenario: A request without a session
+
+- **WHEN** a kept page is requested without a valid session
+- **THEN** it is refused
+
+### Requirement: Page text is kept privately
+
+The system SHALL keep the text of each drawn page: what the PDF itself says, or,
+for a page with no text of its own, what is read from its image on the hub's own
+server. The text MUST be reachable only by the server, MUST NOT be sent to any
+other service in order to be read, and is kept and deleted with the page's image.
+
+Chosen by Katy on 2026-11-24, knowing that it puts the words of household
+documents, medical ones included, in the hub's own database.
+
+#### Scenario: A page that carries text
+
+- **WHEN** the scheduled sync reaches a drawn page whose PDF has text on it
+- **THEN** that text is kept, as the PDF's own
+
+#### Scenario: A scanned page
+
+- **WHEN** the scheduled sync reaches a drawn page with no text of its own
+- **THEN** its image is read on the hub's own server
+- **AND** the words are kept with how confident the reading was
+
+#### Scenario: A page that can't be read
+
+- **WHEN** a page has nothing on it that can be read
+- **THEN** that is kept as such, and it is not read again every run
+
+#### Scenario: Metadata is committed
+
+- **WHEN** a commit writes a document's metadata to its file
+- **THEN** its kept text serves the new version without being read again
+
+#### Scenario: The document changes or leaves
+
+- **WHEN** a document's images are deleted
+- **THEN** its text is deleted with them
+
 ### Requirement: Documents are referenced, not copied
 
 The system SHALL record a reference to each document — the Drive file id plus
 what is needed to display and re-fetch it — and MUST NOT keep a second durable
 copy of the PDF. Drive remains the only home for the bytes.
+
+Images of a document's pages are not copies of the PDF in this sense and may be
+kept, under "Drawn pages are kept privately" below.
 
 #### Scenario: Bringing a folder into the tool
 
@@ -88,7 +186,7 @@ copy of the PDF. Drive remains the only home for the bytes.
 #### Scenario: A file is added to the folder later
 
 - **WHEN** a PDF is added to the chosen folder in Drive
-- **THEN** within the hour a reference row is created for it, without anyone
+- **THEN** at the next scheduled sync, every ten minutes, a reference row is created for it, without anyone
   choosing the folder again
 - **AND** no PDF is copied into other storage
 
@@ -219,7 +317,9 @@ verification but confines it to the Workspace domain; or User type **External**,
 which needs Google verification and the CASA security assessment before it can be
 published, and meanwhile expires refresh tokens every seven days in Testing
 status. The founder chose External/Testing on 2026-08-18, accepting the weekly
-re-consent now and the assessment at publish time. See D9a.
+re-consent now and the assessment at publish time. See D9a. Superseded
+2026-11-25: the tool moves to the hub's shared project, External and published
+but unverified. See D9b.
 
 #### Scenario: The grant outlives a single session
 
@@ -227,9 +327,9 @@ re-consent now and the assessment at publish time. See D9a.
 - **THEN** the user is prompted to re-authorize rather than shown a broken tool
 - **AND** staged edits and history survive the re-authorization
 
-This is not hypothetical under External/Testing: refresh tokens expire after
-seven days, so re-authorization is a routine event on that path, not an error
-case.
+Under External/Testing refresh tokens expire after seven days, so
+re-authorization is a routine event on that path, not an error case. A published
+app is not expected to expire that way (D9b), but a grant can still be revoked.
 
 #### Scenario: Granting access to an archive
 

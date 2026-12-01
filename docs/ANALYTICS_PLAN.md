@@ -27,18 +27,19 @@ Every step a visitor can *attempt* has a **start** event and a **terminal** even
 
 **Attribution:** UTM params + `gclid`/`fbclid` captured on the landing, appended to the checkout `FormData`, persisted on the order row, and carried through Stripe. CAC = ad spend ÷ `purchase` count.
 
-**Google Ads conversions.** ELK runs its **own standalone Ads account, `AW-277034089`** — deliberately separate from the hub account (`AW-10904266222`) so ELK ad traffic and conversions stay distinguishable from general BHD Labs traffic.
+**Google Ads conversions.** One Ads id, `AW-10904266222`. It belongs to Ads account **671-160-6591**, where the `etsy-listing-kit-test1` campaign runs. It is `gtag('config', …)`'d once, in `app/layout.tsx`, which covers every hub page including ELK. Guarded by `tests/etsy-listing-kit/ads-conversion.test.ts`.
 
-**Where each account is configured — this matters.** The hub account is `gtag('config', …)`'d in `app/layout.tsx` (every page). The ELK account is configured in `app/etsy-listing-kit/layout.tsx`, which covers the ELK segment (landing + result) **and nothing else**. Configuring the ELK account in the root layout instead sends every hub pageview — `/heuristics`, `/prototypes`, … — into the ELK Ads account, which recreates the exact traffic-mixing problem the separate account exists to solve and seeds its remarketing lists with people who never saw the product. Guarded by tests in `tests/etsy-listing-kit/ads-conversion.test.ts` ("Google Ads tag scoping").
-
-Corollary for the Google Ads / GA4 admin UI: do **not** add `AW-277034089` as a destination on the "BHD Labs" Google tag. That tag loads on every hub page, so adding it there reintroduces the same leak from the config side.
+**Correction, 2026-11-25.** From 2026-08-07 (PR #363) this plan and the code said ELK had its own Ads account, `AW-277034089`. The `Sign-up` action's event snippet in 671-160-6591, read live, shows `AW-10904266222/dX8MCLuApMQcEO7Lx88o`. Nothing recorded says where `AW-277034089` came from, and its owner is unknown. While it was in place no ELK sale could reach `Sign-up`.
 
 | Ads action | Id | How it is fed |
 | --- | --- | --- |
-| `Sign-up` | 7659388987 | Event snippet `AW-277034089/dX8MCLuApMQcEO7Lx88o`, fired by `trackAdsConversion()` on the result page once the order reaches `fulfilled`. `transaction_id = order.id` dedupes refreshes. |
-| `FormSubmit` | 6657647682 | **GA4 import, no Ads snippet.** Needs a GA4 event named exactly `FormSubmit` (case-sensitive) — sent by `trackFormSubmit()` on checkout submit. Requires GA4 `G-120M120GDY` to be linked to `AW-277034089`; imported conversions lag hours and never appear in Ads realtime. |
+| `Etsy Listing Kit purchase` | 7917701953 | Created 2026-11-25. Event snippet `AW-10904266222/824ACMGWur8dEO7Lx88o`, fired by `trackAdsConversion()` on the result page once the order reaches `fulfilled`. `transaction_id = order.id` dedupes refreshes. Purchase, primary, counts every sale, uses the sale's value ($3 if missing), 90-day click window, data-driven. |
+| `Etsy Listing Kit checkout started` | 7917759574 | Created 2026-11-25. GA4 import of `FormSubmit` from Beck Harris Design (506820302, `G-120M120GDY`), where it is a key event with no value. Sent by `trackFormSubmit()` on checkout submit; the name is case-sensitive. Begin checkout, secondary (reported, not bid on), one per click, no value. No `FormSubmit` reached that property in the 28 days before it was created. |
+| `SwiftSketchAI (web) FormSubmit` | 6657647682 | **Old import, removed in Google Ads 2026-11-25.** It read GA4 SwiftSketchAI (408528688), which receives no data, and had 0 conversions all-time. |
 
-⚠️ The label `dX8MCLuApMQcEO7Lx88o` is *also* used by simple-seed-organizer under the **hub** account. The account prefix is the only thing separating the two conversion actions — never collapse `GOOGLE_ADS_ID` and `ELK_GOOGLE_ADS_ID` into one constant.
+`Sign-up` (7659388987, `AW-10904266222/dX8MCLuApMQcEO7Lx88o`) now belongs to simple-seed-organizer alone, which fires it when an account is created. The seed code sends no value, so the fallback applies to every signup. It was the kit's $3 until 2026-11-25 and is now $0: signups still count, with no revenue attached.
+
+`Etsy Listing Kit purchase` and `Sign-up` are both in account-default goals, so a campaign using the account defaults would count both. Since 2026-11-25 each campaign has its own goal instead: `SSO-validation-phase1` uses Sign-ups (it had no goal selected), and `etsy-listing-kit-test1` uses Purchases (it was on Sign-ups). The kit campaign bids Maximize clicks, so its goal affects reporting only. A new campaign still starts from the account defaults, so set its goal too.
 
 **Consent:** client events respect the hub's `analytics_optout` (via `trackEvent`). The server purchase event is first-party (no cookie).
 

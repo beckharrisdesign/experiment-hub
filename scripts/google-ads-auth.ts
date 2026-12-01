@@ -1,6 +1,6 @@
 /**
  * One-time OAuth consent flow for the Google Ads module
- * (openspec/changes/google-ads-automation, docs/GOOGLE_ADS_SETUP.md §OAuth).
+ * (openspec/specs/google-ads-client, docs/GOOGLE_ADS_SETUP.md §OAuth).
  *
  * Run under op run so the client id/secret resolve from the vault:
  *

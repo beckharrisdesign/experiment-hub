@@ -27,6 +27,14 @@
 # directly, this script cannot see it and will report "unchanged" until the
 # vault value moves. Do not edit those dashboards by hand — that is the habit
 # this replaces.
+#
+# ---------------------------------------------------------------------------
+# Deliberately unmanaged
+#
+# OP_SERVICE_ACCOUNT_TOKEN is a GitHub secret this script reports as a possible
+# orphan. It is in use: deploy-hub.yml reads 1Password with it for preview
+# builds. It is left out because it is the credential that opens the vault, so
+# it is set by hand and should not be deleted.
 # ---------------------------------------------------------------------------
 
 set -euo pipefail
@@ -49,6 +57,7 @@ STRIPE_SECRET_KEY_LIVE|op://BHD Labs/Stripe/secret key live|vercel
 STRIPE_SECRET_KEY_TEST|op://BHD Labs/Stripe/secret key test|vercel
 STRIPE_WEBHOOK_SECRET_LIVE|op://BHD Labs/Stripe/webhook secret live|vercel
 STRIPE_WEBHOOK_SECRET_TEST|op://BHD Labs/Stripe/webhook secret test|vercel
+ESP_STRIPE_WEBHOOK_SECRET_LIVE|op://BHD Labs/Stripe/esp webhook secret live|vercel
 SUPABASE_URL|op://BHD Labs/Supabase experiment-hub/url|vercel,gh,gh-env:Production – experiment-hub
 SUPABASE_SERVICE_ROLE_KEY|op://BHD Labs/Supabase experiment-hub/service role key|vercel,gh,gh-env:Production – experiment-hub
 # Publishable key is safe-by-design (RLS still applies) but ci.yml's live tests
@@ -56,23 +65,29 @@ SUPABASE_SERVICE_ROLE_KEY|op://BHD Labs/Supabase experiment-hub/service role key
 # SUPABASE_URL in repo scope and un-skipped a suite that had silently skipped
 # on the missing URL since sso-zip-code-persistence.
 SUPABASE_PUBLISHABLE_KEY|op://BHD Labs/Supabase experiment-hub/publishable key|gh
-# Simple Seed Organizer is a second Supabase project (orlpgxqbesxvlhlkbnqy),
-# item-per-scope like "Google OAuth pdf-metadata-viewer". Keys must match
-# their project: the 2026-08-17 500s were the hub URL paired with the SSO
-# publishable key.
-SSO_SUPABASE_URL|op://BHD Labs/Supabase simple-seed-organizer/url|gh
-SSO_SUPABASE_SERVICE_ROLE_KEY|op://BHD Labs/Supabase simple-seed-organizer/service role key|gh
+# Simple Seed Organizer's own Supabase project is not here on purpose (#404).
+# Only its live test needs the pair, and that test is local-only since
+# 2026-11-25: it writes to the real project, and its key bypasses row security.
 # The hub's own admin password — what /admin/login checks, and what the
 # hub-edit cookie carries. Was a hand-set Vercel value that nothing tracked;
 # vaulting it closes that gap. Not needed by Actions: the assessment suite's
 # cron derives its key from the service-role key, not from this.
 ADMIN_SECRET|op://BHD Labs/BHD Labs Admin Secret/password|vercel
+# Sends both experiments' email: Etsy Listing Kit order mail and the assessment
+# suite's daily link. Was a hand-set Vercel value that nothing tracked (#404).
+# Without it neither sends: the daily cron goes red (502), but order email only
+# logs, so a buyer's missing mail is silent. Production only: a preview should
+# not be able to email anyone.
+RESEND_API_KEY|op://BHD Labs/Resend/credential|vercel
 FIGMA_ACCESS_TOKEN|op://BHD Labs/Figma/access token|vercel
 GITHUB_DISPATCH_TOKEN|op://BHD Labs/GitHub/dispatch token|vercel
 GITHUB_TOKEN|op://BHD Labs/GitHub/api token|vercel
-PDF_GOOGLE_CLIENT_ID|op://BHD Labs/Google OAuth pdf-metadata-viewer/client id|vercel
-PDF_GOOGLE_CLIENT_SECRET|op://BHD Labs/Google OAuth pdf-metadata-viewer/client secret|vercel
-PDF_GOOGLE_API_KEY|op://BHD Labs/Google OAuth pdf-metadata-viewer/api key|vercel
+# The shared Web client in the bhd-experiment-hub project ("hub-web"): sign-in
+# for every hub experiment, the PDF tool first. A second experiment adds its own
+# row pointing at this same item and its redirect URI to the same client.
+PDF_GOOGLE_CLIENT_ID|op://BHD Labs/Google OAuth hub-web/client id|vercel
+PDF_GOOGLE_CLIENT_SECRET|op://BHD Labs/Google OAuth hub-web/client secret|vercel
+PDF_GOOGLE_API_KEY|op://BHD Labs/Google OAuth hub-web/api key|vercel
 PDF_SESSION_SECRET|op://BHD Labs/PDF session/secret|vercel
 # Neither of the next two is a secret: a public callback URL that is visible in
 # the browser during the handshake, and an opaque account id that authenticates
@@ -81,29 +96,34 @@ PDF_SESSION_SECRET|op://BHD Labs/PDF session/secret|vercel
 #
 # Both were hand-set on 2026-08-18 and Vercel stored them as Sensitive, meaning
 # write-only — so nothing could read them back and a recreated project would
-# lose them with no trace. The redirect URI is reconstructable from the docs;
-# the sub is not. Recovering that one means deliberately failing a sign-in and
-# reading the rejected claim out of the runtime log, which is how it was
-# obtained in the first place.
+# lose them with no trace. Both belong to the PDF tool, so their fields carry its
+# name on the shared item. The redirect URI is in the docs. The sub is in
+# pdf_drive_grant.google_sub right after a sign-in; a token refresh blanks it.
+# Failing that, a refused sign-in logs it.
 #
 # Missing PDF_GOOGLE_REDIRECT_URI is what produced the production 503
 # "Google OAuth is not configured" on 2026-08-18: requireConfig() in
 # lib/pdf-drive.ts needs client id, secret AND redirect uri, and the sync
 # carried only the four vault-backed vars past it.
-PDF_GOOGLE_REDIRECT_URI|op://BHD Labs/Google OAuth pdf-metadata-viewer/redirect uri|vercel
-PDF_ALLOWED_GOOGLE_SUBS|op://BHD Labs/Google OAuth pdf-metadata-viewer/allowed sub|vercel
+PDF_GOOGLE_REDIRECT_URI|op://BHD Labs/Google OAuth hub-web/pdf redirect uri|vercel
+PDF_ALLOWED_GOOGLE_SUBS|op://BHD Labs/Google OAuth hub-web/pdf allowed sub|vercel
 ETSY_API_KEY|op://BHD Labs/Etsy/api key|gh
 ETSY_SHARED_SECRET|op://BHD Labs/Etsy/shared secret|gh
 ETSY_SHOP_ID|op://BHD Labs/Etsy/shop id|gh
 # Notion: four databases, names that do not disambiguate themselves. See the
 # "which database is which" table in docs/SECRETS_RUNBOOK.md before changing any
-# of these — two of them render parts of labs.beckharrisdesign.com.
+# of these — one of them renders parts of labs.beckharrisdesign.com.
 #   experiments data source -> "BHD Labs Database"  : hub experiment list + detail pages
-#   history data source     -> "BHD Labs History"   : History band on detail pages
+#   history data source     -> "BHD Labs History"   : draft milestones from history-accumulate;
+#                                                     not rendered since #541 (2026-10-16)
 #   inventory db            -> Etsy listings        : etsy-notion-sync only, not the website
 # One token can serve all three, but only if every database is shared with that
 # same integration — Notion grants access per page, not per workspace.
-NOTION_TOKEN|op://BHD Labs/Notion/token|gh
+#
+# Vercel added 2026-11-25; its copy was hand-set until then (#404). The site
+# reads experiments, history and entities with it, and hub edits write to
+# experiments, so "BHD Portfolio" must stay connected to all three.
+NOTION_TOKEN|op://BHD Labs/Notion/token|vercel,gh
 NOTION_INVENTORY_DB_ID|op://BHD Labs/Notion/inventory db id|gh
 NOTION_EXPERIMENTS_DATA_SOURCE_ID|op://BHD Labs/Notion/experiments data source id|vercel,gh
 NOTION_HISTORY_DATA_SOURCE_ID|op://BHD Labs/Notion/history data source id|vercel,gh
@@ -117,12 +137,9 @@ NOTION_ENTITIES_DATA_SOURCE_ID|op://BHD Labs/Notion/entities data source id|verc
 # on Vercel means every lookup answers "not-configured" and items keep the
 # model's price — safe, but silent. Item added 2026-11-03.
 COMPS_API_KEY|op://BHD Labs/CompsAPI Credentials/credential|vercel
-# Chromatic is MVDS's only CI secret, and it is the one piece of this vault
-# discipline that repo genuinely should inherit — docs/MVDS_INTEGRATION_REVIEW.md
-# concluded MVDS stays a standalone repo, so this row syncs OUTWARD to it rather
-# than pulling its code in here. Until the vault item exists this reports "not
-# filled in yet" and writes nothing, which is the safe default.
-CHROMATIC_PROJECT_TOKEN|op://BHD Labs/Chromatic/project token|gh-repo:beckharrisdesign/mvds
+# MVDS is not here on purpose: since 2026-11-09 it syncs its own secrets from
+# this vault (beckharrisdesign/mvds, scripts/sync-secrets.mjs). A Chromatic row
+# here would be a second writer for the same secret.
 VERCEL_TOKEN|op://BHD Labs/Vercel/token|gh
 VERCEL_ORG_ID|op://BHD Labs/Vercel/org id|gh
 VERCEL_PROJECT_ID|op://BHD Labs/Vercel/project id|gh

@@ -60,18 +60,16 @@ export default function EtsyListingKitLanding() {
     if (!file) return;
     setCheckingOut(true); setError(null);
     track('checkout_started');
-    // Feeds the GA4-imported Ads conversion "FormSubmit" (6657647682).
+    // Feeds the Ads conversion "Etsy Listing Kit checkout started" (7917759574).
     trackFormSubmit();
     try {
       const fd = new FormData();
       fd.append('design', file);
-      // carry ad attribution through Checkout
-      const q = new URLSearchParams(window.location.search);
-      for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) {
-        const v = q.get(k); if (v) fd.append(k, v);
+      // carry ad attribution through Checkout (kept for the visit, so a
+      // return from a cancelled Stripe checkout is still tagged)
+      for (const [k, v] of Object.entries(attributionFromLocation())) {
+        if (v) fd.append(k, v);
       }
-      const clickId = q.get('gclid') || q.get('fbclid'); if (clickId) fd.append('click_id', clickId);
-      fd.append('landing_path', window.location.pathname);
       const res = await fetch('/etsy-listing-kit/api/checkout', { method: 'POST', body: fd });
       const json = await res.json();
       if (!res.ok || !json.url) throw new Error(json.error || 'Could not start checkout.');

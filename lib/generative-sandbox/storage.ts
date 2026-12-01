@@ -9,7 +9,8 @@
  * `npm run dev` works with no credentials — the same courtesy image-lab's Vite
  * middleware provided. The fallback is NOT production parity and never syncs.
  */
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { createAdminSupabaseClient } from '@/lib/supabase-admin';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -22,9 +23,7 @@ let client: SupabaseClient | null | undefined;
 
 function admin(): SupabaseClient | null {
   if (client !== undefined) return client;
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  client = url && key ? createClient(url, key, { auth: { persistSession: false } }) : null;
+  client = createAdminSupabaseClient();
   return client;
 }
 

@@ -1,12 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import Stripe from 'stripe';
+import type Stripe from 'stripe';
+import { stripe } from '@/lib/stripe';
 import { headers } from 'next/headers';
 import { createAdminSupabaseClient } from '@/lib/supabase-admin';
 import { buildPriceToTierMap } from '@/lib/plans';
-
-const stripe = process.env.STRIPE_SECRET_KEY
-  ? new Stripe(process.env.STRIPE_SECRET_KEY)
-  : null;
 
 /**
  * Stripe webhook handler.

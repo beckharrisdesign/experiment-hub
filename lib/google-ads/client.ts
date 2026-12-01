@@ -1,5 +1,5 @@
 /**
- * Env-only Google Ads client factory (openspec/changes/google-ads-automation).
+ * Env-only Google Ads client factory (openspec/specs/google-ads-client).
  *
  * Credentials resolve exclusively from the environment so `op run` (locally)
  * and vault-synced env (deployed) stay the single credential path — never
