@@ -8,8 +8,8 @@ Give any image a dither or halftone effect, then download it for screen, print, 
 
 | Checkpoint | Date | What to check |
 | --- | --- | --- |
-| Day 0 | **2026-11-12** | Verified, sitemap submitted. **Request indexing hit Search Console's daily quota; retry 2026-11-13** |
-| Day 7 | **2026-11-19** | Indexed? (URL Inspection → "URL is on Google"); first analytics numbers into the table below. **Read late, 2026-12-01:** indexed (Page indexing: 1 indexed, 0 not indexed, last update 2026-11-26), so the missed indexing request no longer matters. Numbers are in the table below |
+| Day 0 | **2026-11-12** | Verified, sitemap submitted. **Request indexing hit Search Console's daily quota; retry 2026-11-13.** Not retried, and not needed: the page was already showing in Google results that day (see Day 7) |
+| Day 7 | **2026-11-19** | Indexed? (URL Inspection → "URL is on Google"); first analytics numbers into the table below. **Read late, 2026-12-01:** indexed within the window. Search Console's daily rows show the first impressions on Nov 12 (2, position 180.5), so Google had the page in results on day 0; Page indexing on 2026-11-26 shows 1 indexed, 0 not indexed. Numbers are in the table below |
 | Pro trial ends | **~2026-11-26** | Keep Pro (custom events, 12-month window) or let it revert to Hobby (page-view fallback keeps counting). **No decision recorded;** the Vercel team still showed Pro on 2026-12-01 |
 | Day 28 | **2026-12-10** | ≥ 100 impressions for the keyword family? Top 50 for "image dithering", "dither effect" or "halftone generator"? |
 | Week 6 | **2026-12-24** | **Decision:** < 100 impressions → stop and rethink; ≥ 100 with any clicks → per-material pages, then the DXF converter |
@@ -132,7 +132,7 @@ checkpoint** rather than relying on the dashboard later. Vercel's reporting API 
 - **Downloads:** `png_downloaded` 4 events from 2 visitors. 3 are the verification runs above (laser halftone), so 1 is real (laser dither), going by the matching `/downloaded/*` page view.
 - **Referrers:** google.com 4 page views, bing.com 1.
 - **Search Console, Nov 12–19:** 3 impressions, 1 click, average position 147.
-- **Search Console, Nov 12–30:** 4 impressions, 1 click, average position 115. The only queries listed are `site:vercel.app free` and `site:vercel.app test`. None are in the keyword family yet.
+- **Search Console, Nov 12–30:** 4 impressions, 1 click, average position 115. By day: Nov 12, 2 impressions (position 180.5); Nov 14, 1 impression and 1 click (position 79); Nov 28, 1 impression (position 21). The only queries listed are `site:vercel.app free` and `site:vercel.app test`. None are in the keyword family yet.
 
 **Verified live 2026-11-12 (`28068e9`):** a real download on production sent
 `png_downloaded {"exportFor":"laser","mode":"halftone"}` (200) **and** a page view of
@@ -151,7 +151,7 @@ Subtract them at the day-7 checkpoint.
 3. ✅ [Search Console](https://search.google.com/search-console) → URL-prefix property for the production URL (2026-11-12).
 4. ✅ Verified with the HTML tag (in the page head, build-tested), 2026-11-12.
 5. ✅ `sitemap.xml` submitted, 2026-11-12.
-6. ☐ Request indexing: **"Quota Exceeded" on 2026-11-12** (Search Console's daily per-account limit). Retry on **2026-11-13**. Not blocking: the verified property + submitted sitemap already lead Google to crawl; the request only nudges it sooner.
+6. ⊘ Request indexing: **"Quota Exceeded" on 2026-11-12** (Search Console's daily per-account limit). The 2026-11-13 retry was never done, and wasn't needed: the page drew its first impressions on 2026-11-12 and Page indexing showed it indexed by 2026-11-26.
 7. ✅ Day 0 = **2026-11-12**; checkpoints are in the Status table at the top.
 8. ☐ If it lives under a base path on another host (e.g. `labs.beckharrisdesign.com/dither`), add `Sitemap: …/dither/sitemap.xml` to **that host's** root robots.txt (review queue #42).
 
