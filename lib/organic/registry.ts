@@ -52,8 +52,12 @@ export interface OrganicExperiment {
    * property ends in `/`, a domain property is `sc-domain:example.com`.
    * `scripts/organic/sites.ts` prints them in that form. Null when the
    * experiment has none.
+   *
+   * `previous` is the property the site used before it moved: days up to and
+   * including `through` are read from it, later days from `site`, and the two
+   * are combined, so a range that spans the move keeps its history.
    */
-  searchConsole: { site: string } | null;
+  searchConsole: { site: string; previous?: { site: string; through: string } } | null;
   keyUrls?: readonly string[];
   keywordFamily?: readonly string[];
   ga4?: { propertyId: string };
@@ -70,9 +74,12 @@ export const ORGANIC_EXPERIMENTS = {
       { name: "Week 6 (decision)", date: "2026-12-24" },
     ],
     // Custom domain since 2026-12-01 (#687): Search Console refused manual indexing requests on
-    // *.vercel.app. Nov 12–Dec 1 search data (4 impressions, 1 click) stays in the old
-    // https://dither-halftone-generator.vercel.app/ property; that host now 308-redirects here.
-    searchConsole: { site: "https://dither.beckharrisdesign.com/" },
+    // *.vercel.app. Search data through Nov 30 lives in the old property (`previous`), which the
+    // readout reads and combines for any range that reaches back before the move.
+    searchConsole: {
+      site: "https://dither.beckharrisdesign.com/",
+      previous: { site: "https://dither-halftone-generator.vercel.app/", through: "2026-11-30" },
+    },
     // The sitemap's URLs, including the per-material pages (#685).
     keyUrls: [
       "https://dither.beckharrisdesign.com/",

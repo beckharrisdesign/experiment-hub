@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { mkdtemp, readFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -11,7 +11,7 @@ import {
 } from "../lib/organic/registry";
 import { GoogleApiError, readoutCredentials } from "../lib/organic/google";
 import { describeSourceError } from "../lib/organic/errors";
-import { inspectUrls, readSearchConsole } from "../lib/organic/search-console";
+import { combineSearchConsole, inspectUrls, propertyWindows, readSearchConsole } from "../lib/organic/search-console";
 import { readGa4 } from "../lib/organic/ga4";
 import { readVercel } from "../lib/organic/vercel";
 import { buildReadout, saveReadout } from "../lib/organic/readout";
@@ -497,8 +497,62 @@ describe("readout", () => {
 
   it("saves a dated copy in the experiment's folder", async () => {
     const root = await mkdtemp(join(tmpdir(), "organic-"));
+    await mkdir(join(root, "experiments", "image-dithering"), { recursive: true });
     const path = await saveReadout("# hi\n", "image-dithering", "2026-11-12", "2026-11-30", root);
     expect(path).toBe(join(root, "experiments", "image-dithering", "readouts", "2026-11-12_2026-11-30.md"));
     expect(await readFile(path, "utf8")).toBe("# hi\n");
   });
+
+  // Copilot review on PR #686: registered sites that aren't hub experiments (PL&C, MVDS).
+  it("refuses to save for a site with no experiments/<slug>/ folder", async () => {
+    const root = await mkdtemp(join(tmpdir(), "organic-"));
+    await expect(saveReadout("# hi\n", "peace-love-and-compost", "2026-11-12", "2026-11-30", root)).rejects.toThrow(
+      /experiments\/peace-love-and-compost\/, which doesn't exist/,
+    );
+  });
 });
+
+// Copilot review on PR #686: Dither moved properties on 2026-12-01; history must survive.
+describe("a site that moved Search Console properties", () => {
+  const OLD = "https://dither-halftone-generator.vercel.app/";
+  const moved = { site: SITE, previous: { site: OLD, through: "2026-11-30" } };
+
+  it("splits a range at the move", () => {
+    expect(propertyWindows(moved, "2026-11-12", "2026-11-19")).toEqual([{ site: OLD, from: "2026-11-12", to: "2026-11-19" }]);
+    expect(propertyWindows(moved, "2026-12-02", "2026-12-10")).toEqual([{ site: SITE, from: "2026-12-02", to: "2026-12-10" }]);
+    expect(propertyWindows(moved, "2026-11-12", "2026-12-10")).toEqual([
+      { site: OLD, from: "2026-11-12", to: "2026-11-30" },
+      { site: SITE, from: "2026-12-01", to: "2026-12-10" },
+    ]);
+    expect(propertyWindows({ site: SITE }, "2026-11-12", "2026-12-10")).toEqual([{ site: SITE, from: "2026-11-12", to: "2026-12-10" }]);
+  });
+
+  it("reads both properties for a range across the move and adds them up", async () => {
+    const { fetcher, calls } = fakeFetch([tokenRoute, ...searchRoutes()]);
+    const registry = {
+      moved: { searchConsole: moved, keyUrls: [], keywordFamily: ["image dithering"] },
+    } satisfies Record<string, OrganicExperiment>;
+    const readout = await buildReadout(
+      { slug: "moved", from: "2026-11-12", to: "2026-12-10" },
+      { fetcher, env: ENV, now: new Date("2026-12-12T20:00:00Z"), registry },
+    );
+    const searchCalls = calls.filter((c) => isSearch(c.url));
+    expect(searchCalls.some((c) => c.url.includes(encodeURIComponent(OLD)) && c.body?.endDate === "2026-11-30")).toBe(true);
+    expect(searchCalls.some((c) => c.url.includes(encodeURIComponent(SITE)) && c.body?.startDate === "2026-12-01")).toBe(true);
+    expect(readout.search?.ok).toBe(true);
+    const sc = readout.search?.ok ? readout.search.value : null;
+    // The fake answers 4 impressions / 1 click / 115.25 for each property.
+    expect(sc?.totals).toMatchObject({ impressions: 8, clicks: 2, ctr: 0.25, position: 115.25 });
+    expect(sc?.from).toBe("2026-11-12");
+    expect(sc?.to).toBe("2026-12-10");
+    expect(sc?.topQueries.find((q) => q.key === "site:vercel.app free")).toMatchObject({ impressions: 2, clicks: 2 });
+    expect(formatReadout(readout)).toContain(`Search Console property ${SITE} (days through 2026-11-30 from ${OLD})`);
+  });
+
+  it("combines nothing when only one property is involved", () => {
+    const one = { site: SITE, from: "a", to: "b", requestedTo: "b", cut: false, freshFrom: null, lastImpressionDay: null,
+      totals: { impressions: 0, clicks: 0, ctr: 0, position: null }, topQueries: [], topPages: [], family: [], rareSearchesLeftOut: false };
+    expect(combineSearchConsole([one])).toBe(one);
+  });
+});
+
