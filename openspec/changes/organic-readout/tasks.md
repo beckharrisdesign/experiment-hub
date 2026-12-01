@@ -43,7 +43,7 @@ Only one of 1.11 and 1.12 can happen live for Dither. The other is checked by un
   - `VERCEL_TOKEN="op://BHD Labs/Vercel/token"`
 
   `.env.example` lists all four, in 3.9.
-- [x] 2.6 Katy runs `scripts/organic/sites.ts`. Its output fills in Seed Organizer's Search Console property, or confirms it has none. *(2026-12-01: the account owned three properties then: Dither, `https://peaceloveandcompost.com/` and `sc-domain:simpleseedorganizer.app`. The last is now in the registry. Later the same day PR #686 registered Peace Love & Compost and MVDS (`https://mvds-roan.vercel.app/`), and Dither's new `https://dither.beckharrisdesign.com/` property was added and verified.)*
+- [x] 2.6 Katy runs `scripts/organic/sites.ts`. Its output fills in Seed Organizer's Search Console property, or confirms it has none. *(2026-12-01: the account owned three properties then: Dither, `https://peaceloveandcompost.com/` and `sc-domain:simpleseedorganizer.app`. The last is now in the registry. Later the same day PR #686 registered Peace Love & Compost and MVDS (`https://mvds-roan.vercel.app/`), and Dither's new `https://dither.beckharrisdesign.com/` property was added and verified. MVDS's property was verified after mvds#143 deployed (21:42Z; sitemap read, Success, 2 pages), so the account now owns five: the old Dither `*.vercel.app` one, `https://dither.beckharrisdesign.com/`, `https://peaceloveandcompost.com/`, `sc-domain:simpleseedorganizer.app` and `https://mvds-roan.vercel.app/`.)*
 
 ## 3. Implementation (tests first, `fetch` mocked, no live calls in CI)
 
