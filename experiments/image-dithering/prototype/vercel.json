@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "^dither-halftone-generator\\.vercel\\.app$"
+        }
+      ],
+      "destination": "https://dither.beckharrisdesign.com/$1",
+      "permanent": true
+    }
+  ]
+}

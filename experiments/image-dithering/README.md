@@ -4,6 +4,8 @@
 
 Give any image a dither or halftone effect, then download it for screen, print, or the exact millimetre size a laser needs. It runs entirely in the browser. It's the first test of whether a programmatic-SEO tool site for makers can rank.
 
+**Address (2026-12-01): <https://dither.beckharrisdesign.com>**, the custom domain; the original `dither-halftone-generator.vercel.app` permanently redirects there (`prototype/vercel.json`). Search Console refuses manual indexing requests on `*.vercel.app` ("Quota Exceeded" from day 0), which is why it moved. The new address has its own Search Console property, so search numbers restart there.
+
 **Status (2026-11-12): LIVE at <https://dither-halftone-generator.vercel.app>** (Vercel production) and **submitted to Search Console: day 0 = 2026-11-12.** Ship gate passed on the live URL: Lighthouse mobile **100 / 100 / 100 / 100, LCP 860 ms, CLS 0** (median of 3 runs: 95, 100, 100).
 
 | Checkpoint | Date | What to check |
@@ -20,7 +22,7 @@ This is an autonomous build: see the review queue before trusting any default.
 - **Review queue:** [`docs/review-queue.md`](docs/review-queue.md)
 - **OpenSpec:** [`openspec/changes/image-dithering-build`](../../openspec/changes/image-dithering-build): proposal, design, specs (`laser-dither-engine`, `laser-dither-page`) and tasks with receipts. Archive after Katy's manual checks (tasks 4.3–4.5)
 - **Code:** [`prototype/`](prototype/), an Astro static site with one vanilla TypeScript island. It's a **standalone pnpm project with its own lockfile**, deliberately *not* a hub workspace member: Astro 7 brings Vite 8, and as a member it re-resolved the hub's own vitest onto Vite 8 and broke the hub's typecheck and deploy (PR #591, first CI run).
-- **Live:** <https://dither-halftone-generator.vercel.app> · Vercel project `dither-halftone-generator` (team katy-beckharrisdes-projects). Not Git-connected: deploy with `bash experiments/image-dithering/prototype/scripts/deploy-vercel.sh` from Katy's terminal (the token is vault-only)
+- **Live:** <https://dither.beckharrisdesign.com> (custom domain since 2026-12-01; DNS at IONOS: CNAME `dither` → Vercel, plus a `_vercel` TXT verification record) · old address <https://dither-halftone-generator.vercel.app> redirects · Vercel project `dither-halftone-generator` (team katy-beckharrisdes-projects). Not Git-connected: deploy with `bash experiments/image-dithering/prototype/scripts/deploy-vercel.sh` from Katy's terminal (the token is vault-only)
 - **Notion row:** [Dither & Halftone Generator](https://app.notion.com/p/429b908d7b378110968ed91051fc5746) in the BHD Labs Database, private, Validating (created 2026-12-01; review queue #5)
 
 ## Run locally
@@ -112,7 +114,7 @@ Cookieless **Vercel Web Analytics** (approved 2026-11-12). Every download is rec
    Side effect: total page views include downloads, so subtract the `/downloaded/*` rows when reading traffic.
 
 Never sent: the file name, image data, the effect or material names (unit-tested in
-`tests/unit/analytics.test.ts`). Only loads on `dither-halftone-generator.vercel.app`; local runs,
+`tests/unit/analytics.test.ts`). Only loads on `dither.beckharrisdesign.com` (and the old `dither-halftone-generator.vercel.app`, which now redirects); local runs,
 tests and CI send nothing. Code: [`src/lib/analytics.ts`](prototype/src/lib/analytics.ts).
 
 **Reporting window:** Hobby keeps 1 month and Pro 12 months, so **write the numbers below at each

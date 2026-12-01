@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import presets from "../../src/data/presets.json";
 
 const root = new URL("../..", import.meta.url).pathname;
-const SITE = "https://dither-halftone-generator.vercel.app";
+const SITE = "https://dither.beckharrisdesign.com";
 const attr = (html: string, re: RegExp) => html.match(re)?.[1] ?? null;
 const decode = (s: string) => s.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 const text = (html: string) => decode(html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " "));
