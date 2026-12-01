@@ -1,0 +1,39 @@
+# image-dithering-material-pages — red run, 2026-12-01T20:26Z
+## pnpm test (unit)
+PASS (12) FAIL (3)
+## pnpm test:build
+PASS (13) FAIL (44)
+
+## Failing tests (unit)
+     × with no query, a page material applies its full preset 5ms
+     × gives every page advice beyond its why and exactly three questions 4ms
+     × the schema rejects a page block without advice or questions 9ms
+ FAIL  tests/unit/presets.test.ts > presets.json > gives every page advice beyond its why and exactly three questions
+ FAIL  tests/unit/presets.test.ts > presets.json > the schema rejects a page block without advice or questions
+ FAIL  tests/unit/url.test.ts > URL state > with no query, a page material applies its full preset
+## Failing tests (build, first 25)
+     × wood/ is built 5ms
+     × slate/ is built 0ms
+     × acrylic/ is built 0ms
+     × glass/ is built 0ms
+     × leather/ is built 0ms
+     × wood/ hands the island its material 0ms
+     × slate/ hands the island its material 0ms
+     × acrylic/ hands the island its material 0ms
+     × glass/ hands the island its material 0ms
+     × leather/ hands the island its material 0ms
+       × has a title of at most 60 characters and a 120–160 character description 0ms
+       × has a self-referencing canonical and matching og:url 0ms
+       × has exactly one H1, the page title 0ms
+       × has a WebApplication and an FAQPage of its own questions, all visible 0ms
+       × has a title of at most 60 characters and a 120–160 character description 0ms
+       × has a self-referencing canonical and matching og:url 0ms
+       × has exactly one H1, the page title 0ms
+       × has a WebApplication and an FAQPage of its own questions, all visible 0ms
+       × has a title of at most 60 characters and a 120–160 character description 0ms
+       × has a self-referencing canonical and matching og:url 0ms
+       × has exactly one H1, the page title 0ms
+       × has a WebApplication and an FAQPage of its own questions, all visible 0ms
+       × has a title of at most 60 characters and a 120–160 character description 0ms
+       × has a self-referencing canonical and matching og:url 0ms
+       × has exactly one H1, the page title 0ms

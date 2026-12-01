@@ -1,0 +1,14 @@
+# image-dithering-material-pages — green run, 2026-12-01T20:29Z
+## pnpm test (unit)
+ Test Files  10 passed (10)
+      Tests  107 passed (107)
+## pnpm test:build
+14:30:19   ├─ /wood/index.html (+4ms) 
+14:30:19   ├─ /slate/index.html (+3ms) 
+14:30:19   ├─ /acrylic/index.html (+2ms) 
+14:30:19   ├─ /glass/index.html (+1ms) 
+14:30:19   ├─ /leather/index.html (+1ms) 
+14:30:19   ├─ /index.html (+3ms) 
+14:30:19 [build] 6 page(s) built in 1.10s
+ Test Files  3 passed (3)
+      Tests  57 passed (57)

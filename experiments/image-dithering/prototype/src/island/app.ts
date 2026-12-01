@@ -15,7 +15,7 @@ const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = docu
 const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => [...root.querySelectorAll(sel)] as T[];
 
 const engine = new Engine();
-const fromUrl = stateFromSearch(location.search);
+const fromUrl = stateFromSearch(location.search, document.documentElement.dataset.pageMaterial ?? null);
 const MAX_SOURCE = 4000; // px on the long side; keeps memory sane for 12 MP+ photos
 
 const state = {
