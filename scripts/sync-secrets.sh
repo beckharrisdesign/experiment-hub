@@ -153,6 +153,10 @@ VERCEL_PROJECT_ID|op://BHD Labs/Vercel/project id|gh
 # GOOGLE_ADS_REFRESH_TOKEN|op://BHD Labs/Google Ads API/refresh token|<target when deployed>
 # GOOGLE_ADS_LOGIN_CUSTOMER_ID|op://BHD Labs/Google Ads API/login customer id|<target when deployed>
 # GOOGLE_ADS_CUSTOMER_ID|op://BHD Labs/Google Ads API/customer id|<target when deployed>
+# Organic readout (organic-readout): local only via op run, same as Google Ads.
+# GOOGLE_READOUT_CLIENT_ID|op://BHD Labs/Google OAuth bhd-experiment-hub/client id|<target when deployed>
+# GOOGLE_READOUT_CLIENT_SECRET|op://BHD Labs/Google OAuth bhd-experiment-hub/client secret|<target when deployed>
+# GOOGLE_READOUT_REFRESH_TOKEN|op://BHD Labs/Google Readout API/refresh token|<target when deployed>
 EOF
 )
 
