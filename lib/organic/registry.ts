@@ -70,7 +70,15 @@ export const ORGANIC_EXPERIMENTS = {
       { name: "Week 6 (decision)", date: "2026-12-24" },
     ],
     searchConsole: { site: "https://dither-halftone-generator.vercel.app/" },
-    keyUrls: ["https://dither-halftone-generator.vercel.app/"],
+    // The sitemap's URLs, including the per-material pages (#685).
+    keyUrls: [
+      "https://dither-halftone-generator.vercel.app/",
+      "https://dither-halftone-generator.vercel.app/wood/",
+      "https://dither-halftone-generator.vercel.app/slate/",
+      "https://dither-halftone-generator.vercel.app/acrylic/",
+      "https://dither-halftone-generator.vercel.app/glass/",
+      "https://dither-halftone-generator.vercel.app/leather/",
+    ],
     keywordFamily: [
       "image dithering",
       "dither effect",
@@ -104,6 +112,43 @@ export const ORGANIC_EXPERIMENTS = {
     ga4: { propertyId: "383008267" },
     // From scripts/organic/sites.ts, 2026-12-01 (siteOwner).
     searchConsole: { site: "sc-domain:simpleseedorganizer.app" },
+    // The sitemap's URLs, as written there (2026-12-01).
+    keyUrls: [
+      "https://simpleseedorganizer.app",
+      "https://simpleseedorganizer.app/pricing",
+      "https://simpleseedorganizer.app/terms",
+      "https://simpleseedorganizer.app/privacy",
+    ],
+  },
+  // WordPress on IONOS, not a hub experiment directory. The page loads
+  // Google tag GT-NC6V9QF; GA4 property from the Peace Love and Compost account.
+  "peace-love-and-compost": {
+    searchConsole: { site: "https://peaceloveandcompost.com/" },
+    ga4: { propertyId: "388472804" },
+    // Home plus the post sitemap (2026-12-01).
+    keyUrls: [
+      "https://peaceloveandcompost.com/",
+      "https://peaceloveandcompost.com/5-reasons-to-start-gardening-today/",
+      "https://peaceloveandcompost.com/august-in-the-central-texas-garden/",
+      "https://peaceloveandcompost.com/adhd-garden-hacks/",
+      "https://peaceloveandcompost.com/introduction-to-hugelkultur/",
+      "https://peaceloveandcompost.com/raised-beds-on-a-slope/",
+      "https://peaceloveandcompost.com/custom-diy-drip-irrigation/",
+      "https://peaceloveandcompost.com/the-20-best-gardening-gifts-for-christmas-in-2023/",
+      "https://peaceloveandcompost.com/what-im-doing-in-my-central-texas-garden-in-july/",
+    ],
+  },
+  // Linked repo beckharrisdesign/mvds, deployed as Vercel project "mvds".
+  // Property added 2026-12-01; it verifies once mvds#143 (meta tag) is live.
+  "mvds": {
+    searchConsole: { site: "https://mvds-roan.vercel.app/" },
+    keyUrls: ["https://mvds-roan.vercel.app/", "https://mvds-roan.vercel.app/storybook/"],
+    vercel: {
+      teamId: "team_UhPjDkhxW0b4JX399pdc4iYs",
+      projectId: "prj_eo3CjqK3eJTd41bcfWicvQNs7ZPC",
+      projectName: "mvds",
+      dashboard: "https://vercel.com/katy-beckharrisdes-projects/mvds/analytics",
+    },
   },
 } as const satisfies Record<string, OrganicExperiment>;
 

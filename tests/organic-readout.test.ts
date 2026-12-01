@@ -137,6 +137,30 @@ describe("registry", () => {
     expect(organicExperiment("simple-seed-organizer").ga4?.propertyId).toBe("383008267");
   });
 
+  it("registers all four sites with a Search Console property", () => {
+    for (const slug of ["image-dithering", "simple-seed-organizer", "peace-love-and-compost", "mvds"]) {
+      expect(organicExperiment(slug).searchConsole?.site).toBeTruthy();
+    }
+    expect(organicExperiment("peace-love-and-compost").ga4?.propertyId).toBe("388472804");
+    expect(organicExperiment("mvds").vercel?.projectId).toBe("prj_eo3CjqK3eJTd41bcfWicvQNs7ZPC");
+  });
+
+  it("every key URL sits inside its Search Console property, so URL Inspection accepts it", () => {
+    for (const exp of Object.values(ORGANIC_EXPERIMENTS) as OrganicExperiment[]) {
+      const site = exp.searchConsole?.site;
+      for (const url of exp.keyUrls ?? []) {
+        expect(site).toBeTruthy();
+        if (site!.startsWith("sc-domain:")) {
+          const domain = site!.slice("sc-domain:".length);
+          const host = new URL(url).hostname;
+          expect(host === domain || host.endsWith(`.${domain}`)).toBe(true);
+        } else {
+          expect(url.startsWith(site!) || `${url}/` === site).toBe(true);
+        }
+      }
+    }
+  });
+
   it("refuses an unregistered slug and says where the registry is", () => {
     expect(() => organicExperiment("not-an-experiment")).toThrow(UnregisteredExperimentError);
     expect(() => organicExperiment("not-an-experiment")).toThrow(/lib\/organic\/registry\.ts/);
