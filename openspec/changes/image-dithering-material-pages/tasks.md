@@ -11,37 +11,37 @@
 
 **Material pages (`laser-dither-material-pages`)**
 
-- [ ] 1.1 Each preset produces a page — a laser maker can open `/wood/`, `/slate/`, `/acrylic/`, `/glass/` or `/leather/`, and a sixth preset would get a page with no code change
-- [ ] 1.2 The slate page applies the slate preset — opening `/slate/` shows Laser export with invert on, contrast +25 and 300 DPI, matching `?material=slate`; `/acrylic/` shows mirror and invert on
-- [ ] 1.3 Pages don't repeat each other — each page has its own H1, explanation and questions
-- [ ] 1.4 The starting-point notice shows — every material page tells the reader to try the settings on scrap first
-- [ ] 1.5 Each material page is complete for search — title, description, self-canonical, one H1 and FAQPage JSON-LD pass, with and without a base path
-- [ ] 1.6 Material pages are in the sitemap — `sitemap.xml` lists the main page and all five material pages
+- [x] 1.1 Each preset produces a page — a laser maker can open `/wood/`, `/slate/`, `/acrylic/`, `/glass/` or `/leather/`, and a sixth preset would get a page with no code change — `tests/build/material-pages.test.ts` ("every preset produces a page"), generated from `presets.json` via `getStaticPaths` — 2026-12-01 (`material-green.txt`)
+- [x] 1.2 The slate page applies the slate preset — opening `/slate/` shows Laser export with invert on, contrast +25 and 300 DPI, matching `?material=slate`; `/acrylic/` shows mirror and invert on — `tests/unit/url.test.ts` (page material fallback; `?material=` still wins), build test (`data-page-material`); browser pane — 2026-12-01: `/slate/` reached Export with Laser + Slate pressed, invert on, mirror off, 300 DPI, URL stayed `/slate/`. E2E `tests/e2e/material-pages.spec.ts` runs in CI
+- [x] 1.3 Pages don't repeat each other — each page has its own H1, explanation and questions — `material-pages.test.ts` ("no two pages share an H1, advice or question") — 2026-12-01
+- [x] 1.4 The starting-point notice shows — every material page tells the reader to try the settings on scrap first — `material-pages.test.ts` (notice text: "starting point" + "scrap" on every page) — 2026-12-01; seen in the browser pane at desktop and 480 px
+- [x] 1.5 Each material page is complete for search — title, description, self-canonical, one H1 and FAQPage JSON-LD pass, with and without a base path — `material-pages.test.ts` (title, description, canonical, og:url, one H1, WebApplication + FAQPage) and `seo.test.ts` (base path) — 2026-12-01
+- [x] 1.6 Material pages are in the sitemap — `sitemap.xml` lists the main page and all five material pages — `seo.test.ts` (six `<loc>` entries, base path too) — 2026-12-01
 - [ ] 1.7 Lighthouse passes on a live material page — mobile ≥ 95 ×4, LCP < 1.5 s, CLS < 0.05 on a production material page
 
 **Main page (`laser-dither-page`)**
 
-- [ ] 1.8 The main page links every material page — each heading in "Settings by material" is a crawlable link to its page, generated from `presets.json`
+- [x] 1.8 The main page links every material page — each heading in "Settings by material" is a crawlable link to its page, generated from `presets.json` — `seo.test.ts` ("each heading in Settings by material is a plain link") — 2026-12-01; browser pane: five links `/wood/` … `/leather/`
 
 ## 2. Tests first (red)
 
-- [ ] 2.1 `tests/build/material-pages.test.ts`: one built page per preset with a `page` block (1.1); per-page title ≤ 60, description 120–160, canonical = main canonical + `<slug>/`, one H1, valid FAQPage JSON-LD, starting-point notice present (1.4, 1.5); pairwise-different H1, advice and FAQ text (1.3); base path variant (1.5)
-- [ ] 2.2 Extend `tests/build/seo.test.ts`: `sitemap.xml` lists six URLs (1.6); the main page has an `<a href>` to each material page inside "Settings by material" (1.8)
-- [ ] 2.3 Extend `tests/unit/url.test.ts`: with no query, `stateFromSearch` falls back to the page's `data-material`; a `?material=` query still wins on the main page (1.2)
-- [ ] 2.4 Extend `tests/unit/presets.test.ts` (ajv): every `page` block has `advice` and exactly 3 `faq` entries; schema rejects a page block without them
+- [x] 2.1 `tests/build/material-pages.test.ts`: one built page per preset with a `page` block (1.1); per-page title ≤ 60, description 120–160, canonical = main canonical + `<slug>/`, one H1, valid FAQPage JSON-LD, starting-point notice present (1.4, 1.5); pairwise-different H1, advice and FAQ text (1.3); base path variant (1.5)
+- [x] 2.2 Extend `tests/build/seo.test.ts`: `sitemap.xml` lists six URLs (1.6); the main page has an `<a href>` to each material page inside "Settings by material" (1.8)
+- [x] 2.3 Extend `tests/unit/url.test.ts`: with no query, `stateFromSearch` falls back to the page's `data-material`; a `?material=` query still wins on the main page (1.2)
+- [x] 2.4 Extend `tests/unit/presets.test.ts` (ajv): every `page` block has `advice` and exactly 3 `faq` entries; schema rejects a page block without them
 - [ ] 2.5 E2E (`tests/e2e/`, runs in CI): `/slate/` loads in Laser export with invert on and contrast +25; `/acrylic/` with mirror and invert on (1.2)
-- [ ] 2.6 Save the red run under `experiments/image-dithering/docs/test-runs/` (`material-red.txt`)
+- [x] 2.6 Save the red run under `experiments/image-dithering/docs/test-runs/` (`material-red.txt`)
 
 ## 3. Implementation (green)
 
-- [ ] 3.1 Move the main page body into `src/components/ToolPage.astro` (props: title, description, canonical, h1, intro, notice, explainer, faq, material); `index.astro` renders it with today's content and output unchanged (`seo.test.ts` and `budget.test.ts` stay green)
-- [ ] 3.2 Add `src/pages/[material].astro`: `getStaticPaths` over `MATERIALS` with a `page` block; breadcrumb, H1, description, starting-point notice, tool, "Why <material> is different" (`why` + `advice`), "Other materials" links, material FAQ; no Terms glossary
-- [ ] 3.3 Root `data-material` on material pages; `stateFromSearch` falls back to it in the island
-- [ ] 3.4 `presets.json` + `presets.schema.json`: add `advice` and 3-item `faq` to each `page` block. Draft the copy for all five materials: cautious, says why a setting is chosen, never claims a tested result
-- [ ] 3.5 Per-page head: title, description, canonical, Open Graph (reuse `og.png`), WebApplication + FAQPage JSON-LD from the page's FAQ
-- [ ] 3.6 `sitemap.xml.ts` lists the main page plus every material page from `MATERIALS`
-- [ ] 3.7 Main page: each heading in "Settings by material" becomes a plain `<a>` to its page (underline + arrow, per round 02.1); Export chips unchanged
-- [ ] 3.8 Save the green run (`material-green.txt`); `pnpm test` and `pnpm test:build` pass; initial JS stays within budget
+- [x] 3.1 Move the main page body into `src/components/ToolPage.astro` (props: title, description, canonical, h1, intro, notice, explainer, faq, material); `index.astro` renders it with today's content and output unchanged (`seo.test.ts` and `budget.test.ts` stay green)
+- [x] 3.2 Add `src/pages/[material].astro`: `getStaticPaths` over `MATERIALS` with a `page` block; breadcrumb, H1, description, starting-point notice, tool, "Why <material> is different" (`why` + `advice`), "Other materials" links, material FAQ; no Terms glossary
+- [x] 3.3 Root `data-page-material` on material pages (not `data-material`: the island already uses that attribute for the Export chips); `stateFromSearch` falls back to it in the island
+- [x] 3.4 `presets.json` + `presets.schema.json`: add `advice` and 3-item `faq` to each `page` block. Draft the copy for all five materials: cautious, says why a setting is chosen, never claims a tested result
+- [x] 3.5 Per-page head: title, description, canonical, Open Graph (reuse `og.png`), WebApplication + FAQPage JSON-LD from the page's FAQ
+- [x] 3.6 `sitemap.xml.ts` lists the main page plus every material page from `MATERIALS`
+- [x] 3.7 Main page: each heading in "Settings by material" becomes a plain `<a>` to its page (underline + arrow, per round 02.1); Export chips unchanged
+- [x] 3.8 Save the green run (`material-green.txt`); `pnpm test` (107) and `pnpm test:build` (57) pass, including the JS budget, 2026-12-01. Local `tsc` shows 3 typed-array errors in `island/app.ts` that predate this change; CI typechecks with the locked TypeScript
 
 ## 4. QA
 

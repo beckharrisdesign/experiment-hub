@@ -6,40 +6,160 @@
       "label": "Wood",
       "status": "starting-point",
       "why": "Jarvis–Judice–Ninke keeps soft gradients smooth on grain; a slight gamma lift opens the mids, which burn darker on wood.",
-      "settings": { "algorithm": "jarvis", "gamma": 1.15, "invert": false, "mirror": false, "dpi": 300 },
-      "page": { "slug": "wood", "title": "Dither a photo for laser engraving on wood", "description": "Turn a photo into a laser-ready dithered PNG for wood, sized in millimetres with the DPI written into the file. Free, and your image never leaves your device." }
+      "settings": {
+        "algorithm": "jarvis",
+        "gamma": 1.15,
+        "invert": false,
+        "mirror": false,
+        "dpi": 300
+      },
+      "page": {
+        "slug": "wood",
+        "title": "Dither a photo for laser engraving on wood",
+        "description": "Turn a photo into a laser-ready dithered PNG for wood, sized in millimetres with the DPI written into the file. Free, and your image never leaves your device.",
+        "advice": "Grain and colour change how a burn reads. Pale, close-grained woods like maple, birch plywood or basswood show the most detail; dark or strongly figured wood hides it. Engrave a small test patch on an offcut of the same board first.",
+        "faq": [
+          {
+            "q": "Which wood shows the most detail?",
+            "a": "Pale, close-grained woods such as maple, birch plywood and basswood. Dark or strongly figured grain competes with the dots, so fine detail gets lost."
+          },
+          {
+            "q": "Why is gamma raised for wood?",
+            "a": "Wood tends to burn darker than the preview in the mid-tones. Lifting gamma to 1.15 opens them up so faces and gradients don't go muddy. Adjust it after your test patch."
+          },
+          {
+            "q": "Which algorithm suits photos on wood?",
+            "a": "This page starts on Jarvis–Judice–Ninke, which spreads each dot's error widely and keeps gradients smooth across the grain. Stucki is a close alternative with slightly sharper edges."
+          }
+        ]
+      }
     },
     {
       "id": "slate",
       "label": "Slate",
       "status": "starting-point",
       "why": "A laser turns slate lighter, not darker, so the image is inverted; extra contrast keeps the marks readable.",
-      "settings": { "contrast": 25, "invert": true, "mirror": false, "dpi": 300 },
-      "page": { "slug": "slate", "title": "Dither a photo for laser engraving on slate", "description": "Slate engraves light, so the image is inverted for you. Get a dithered PNG at the exact size for LightBurn or xTool Creative Space, made in your browser." }
+      "settings": {
+        "contrast": 25,
+        "invert": true,
+        "mirror": false,
+        "dpi": 300
+      },
+      "page": {
+        "slug": "slate",
+        "title": "Dither a photo for laser engraving on slate",
+        "description": "Slate engraves light, so the image is inverted for you. Get a dithered PNG at the exact size for LightBurn or xTool Creative Space, made in your browser.",
+        "advice": "Slate is natural stone and no two tiles engrave quite alike. Try the back of a tile or an offcut first, and nudge contrast up if fine detail washes out.",
+        "faq": [
+          {
+            "q": "Why is my slate image inverted?",
+            "a": "Because the laser turns slate lighter. Inverting makes your photo's dark areas the unburned parts, so the result reads the right way round."
+          },
+          {
+            "q": "What DPI should I use for slate?",
+            "a": "This page starts at 300 DPI. Slate's texture limits fine detail, so if dots run together, try a lower DPI."
+          },
+          {
+            "q": "How do I make a slate engraving stand out more?",
+            "a": "Brush off the dust, then try a thin coat of mineral oil: the stone darkens and the pale marks stand out. Test it on the back of the tile first."
+          }
+        ]
+      }
     },
     {
       "id": "acrylic",
       "label": "Acrylic",
       "status": "starting-point",
       "why": "Engraved from the back, the image is seen through the sheet, so it's mirrored; the frosted marks read as white, so it's inverted.",
-      "settings": { "invert": true, "mirror": true, "dpi": 300 },
-      "page": { "slug": "acrylic", "title": "Dither a photo for back-engraved acrylic", "description": "Mirrored and inverted for engraving the back of clear acrylic. Download a dithered PNG at the exact millimetre size, made in your browser." }
+      "settings": {
+        "invert": true,
+        "mirror": true,
+        "dpi": 300
+      },
+      "page": {
+        "slug": "acrylic",
+        "title": "Dither a photo for back-engraved acrylic",
+        "description": "Mirrored and inverted for engraving the back of clear acrylic. Download a dithered PNG at the exact millimetre size, made in your browser.",
+        "advice": "Engrave the back of clear cast acrylic so the front stays glossy and the image sits inside the sheet. Peel the protective film off the back before engraving, and leave the front film on until you're done.",
+        "faq": [
+          {
+            "q": "Why is the image mirrored for acrylic?",
+            "a": "You engrave the back of the sheet and look at it through the front, so the image has to be flipped to read the right way round."
+          },
+          {
+            "q": "Why is it inverted as well?",
+            "a": "Engraved acrylic frosts white, so the marks are the light parts of the picture. Inverting puts your photo's highlights where the laser works."
+          },
+          {
+            "q": "Cast or extruded acrylic?",
+            "a": "Cast acrylic frosts to a clean white when engraved, which suits photos. Extruded acrylic tends to melt rather than frost, so test a patch first."
+          }
+        ]
+      }
     },
     {
       "id": "glass",
       "label": "Glass",
       "status": "starting-point",
       "why": "Fine, dense dots tend to chip glass, so a lower DPI and a coarser ordered pattern.",
-      "settings": { "algorithm": "bayer-4", "invert": false, "mirror": false, "dpi": 200 },
-      "page": { "slug": "glass", "title": "Dither a photo for laser engraving on glass", "description": "A coarser pattern at a lower DPI, because fine dots chip glass. Download a laser-ready PNG at the exact size, made in your browser." }
+      "settings": {
+        "algorithm": "bayer-4",
+        "invert": false,
+        "mirror": false,
+        "dpi": 200
+      },
+      "page": {
+        "slug": "glass",
+        "title": "Dither a photo for laser engraving on glass",
+        "description": "A coarser pattern at a lower DPI, because fine dots chip glass. Download a laser-ready PNG at the exact size, made in your browser.",
+        "advice": "Glass doesn't burn: the laser fractures the surface into a frosted mark, and dots packed too tightly can chip or flake. A coarser pattern at a lower DPI leaves space between the marks. Test on a spare piece of the same glass first.",
+        "faq": [
+          {
+            "q": "Why does glass get a coarser pattern?",
+            "a": "Fine, tightly packed dots tend to chip glass. An ordered Bayer pattern at 200 DPI spaces the marks out so the frosting stays even."
+          },
+          {
+            "q": "What DPI should I use for glass?",
+            "a": "This page starts at 200 DPI, lower than the other materials, to keep marks from overlapping. Try 150 if your test piece still chips."
+          },
+          {
+            "q": "Can I engrave curved glass like tumblers?",
+            "a": "Only with a rotary attachment for your laser. The PNG is flat artwork: set its width to the part of the curve you'll engrave."
+          }
+        ]
+      }
     },
     {
       "id": "leather",
       "label": "Leather",
       "status": "starting-point",
       "why": "Leather burns through in the shadows; a gamma lift compresses the dark range so they hold detail.",
-      "settings": { "gamma": 1.3, "invert": false, "mirror": false, "dpi": 300 },
-      "page": { "slug": "leather", "title": "Dither a photo for laser engraving on leather", "description": "Shadows compressed so they don't burn through. Get a dithered PNG at the exact millimetre size for your laser, made in your browser." }
+      "settings": {
+        "gamma": 1.3,
+        "invert": false,
+        "mirror": false,
+        "dpi": 300
+      },
+      "page": {
+        "slug": "leather",
+        "title": "Dither a photo for laser engraving on leather",
+        "description": "Shadows compressed so they don't burn through. Get a dithered PNG at the exact millimetre size for your laser, made in your browser.",
+        "advice": "Real leather darkens quickly, so shadows fill in before highlights show. Engrave the smooth grain side, and check what faux leather is made of before it goes anywhere near a laser.",
+        "faq": [
+          {
+            "q": "Why are the shadows lightened for leather?",
+            "a": "Leather darkens fast, so dark tones merge into solid patches. A gamma of 1.3 compresses the dark range so faces and textures keep some detail."
+          },
+          {
+            "q": "Can I engrave faux leather?",
+            "a": "Only if you know what it's made of. PU-based faux leathers are commonly engraved; anything containing PVC (vinyl) gives off chlorine gas and must never go in a laser."
+          },
+          {
+            "q": "Which side of the leather should I engrave?",
+            "a": "The smooth grain side gives the cleanest detail. The rough suede side takes the burn unevenly, so photos come out blurry."
+          }
+        ]
+      }
     }
   ]
 }

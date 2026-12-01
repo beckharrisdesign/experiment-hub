@@ -2,6 +2,7 @@ import { execSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
+import presets from "../../src/data/presets.json";
 
 const root = new URL("../..", import.meta.url).pathname;
 const read = (dir: string, file: string) => readFileSync(join(root, dir, file), "utf8");
@@ -80,6 +81,12 @@ describe("sitemap and robots (test 20)", () => {
   it("sitemap.xml includes the page URL", () => {
     expect(read("dist", "sitemap.xml")).toContain(`<loc>${SITE}/</loc>`);
   });
+  it("sitemap.xml lists every material page (image-dithering-material-pages 1.6)", () => {
+    const xml = read("dist", "sitemap.xml");
+    const slugs = presets.materials.map((m: { page: { slug: string } }) => m.page.slug);
+    for (const s of slugs) expect(xml).toContain(`<loc>${SITE}/${s}/</loc>`);
+    expect(xml.match(/<loc>/g)?.length).toBe(1 + slugs.length);
+  });
   it("robots.txt references the sitemap", () => {
     expect(read("dist", "robots.txt")).toMatch(new RegExp(`^Sitemap: ${SITE}/sitemap.xml$`, "m"));
   });
@@ -92,5 +99,26 @@ describe("configurable base path", () => {
     expect(read("dist-base", "sitemap.xml")).toContain(`<loc>${SITE}/dither/</loc>`);
     expect(read("dist-base", "robots.txt")).toContain(`Sitemap: ${SITE}/dither/sitemap.xml`);
     expect(existsSync(join(root, "dist-base", "og.png"))).toBe(true);
+  });
+
+  it("material pages, their links and the sitemap follow BASE_PATH", () => {
+    const s = read("dist-base", "slate/index.html");
+    expect(attr(s, /<link rel="canonical" href="([^"]*)"/)).toBe(`${SITE}/dither/slate/`);
+    expect(read("dist-base", "sitemap.xml")).toContain(`<loc>${SITE}/dither/slate/</loc>`);
+    expect(read("dist-base", "index.html")).toContain('href="/dither/slate/"');
+  });
+});
+
+describe("main page leads to the material pages (image-dithering-material-pages 1.8)", () => {
+  it("each heading in Settings by material is a plain link to its page", () => {
+    const section = html.match(/<h2[^>]*>Settings by material[\s\S]*?<\/section>/)?.[0] ?? "";
+    expect(section).not.toBe("");
+    for (const m of presets.materials as { label: string; page: { slug: string } }[]) {
+      expect(section).toMatch(new RegExp(`<a [^>]*href="/${m.page.slug}/"[^>]*>[^<]*${m.label}`));
+    }
+  });
+
+  it("the main page hands the island no page material", () => {
+    expect(html).not.toContain("data-page-material");
   });
 });
