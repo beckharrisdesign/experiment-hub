@@ -1,0 +1,138 @@
+/**
+ * Which hub experiment reads organic search and analytics from where
+ * (openspec/changes/organic-readout, design Decision 8).
+ *
+ * Code rather than JSON so a mistyped slug or column is a type error. An
+ * experiment that isn't listed here can't be read: the readout refuses it
+ * before calling anything.
+ */
+
+export const REGISTRY_PATH = "lib/organic/registry.ts";
+
+/**
+ * A checkpoint-table column. The formatter maps each key to a value; the
+ * order in `columns` is the order of the experiment's README table, after
+ * Checkpoint and Date.
+ */
+export type ColumnKey =
+  | "sc.impressions"
+  | "sc.clicks"
+  | "sc.position"
+  | "index.verdict"
+  | "ga4.sessions"
+  | "vercel.pageviews"
+  | `vercel.download:${string}`;
+
+export interface Checkpoint {
+  name: string;
+  /** YYYY-MM-DD. The checkpoint's range runs from day 0 to this date. */
+  date: string;
+}
+
+export interface VercelSource {
+  teamId: string;
+  projectId: string;
+  projectName: string;
+  /** The project's Analytics page, printed when the API doesn't answer. */
+  dashboard: string;
+  /** Paths under this prefix are downloads, not page views (Dither: `/downloaded/`). */
+  excludePathPrefix?: string;
+  /** Download kinds, each counted as page views of `<excludePathPrefix><kind>`. */
+  downloads?: readonly string[];
+  /** A custom event counted as a cross-check beside the download page views. */
+  customEvent?: string;
+}
+
+export interface OrganicExperiment {
+  /** YYYY-MM-DD, the day the experiment went live; checkpoint ranges start here. */
+  day0?: string;
+  checkpoints?: readonly Checkpoint[];
+  /**
+   * The Search Console property exactly as the API expects it: a URL-prefix
+   * property ends in `/`, a domain property is `sc-domain:example.com`.
+   * `scripts/organic/sites.ts` prints them in that form. Null when the
+   * experiment has none.
+   */
+  searchConsole: { site: string } | null;
+  keyUrls?: readonly string[];
+  keywordFamily?: readonly string[];
+  ga4?: { propertyId: string };
+  vercel?: VercelSource;
+  columns?: readonly ColumnKey[];
+}
+
+export const ORGANIC_EXPERIMENTS = {
+  "image-dithering": {
+    day0: "2026-11-12",
+    checkpoints: [
+      { name: "Day 7", date: "2026-11-19" },
+      { name: "Day 28", date: "2026-12-10" },
+      { name: "Week 6 (decision)", date: "2026-12-24" },
+    ],
+    searchConsole: { site: "https://dither-halftone-generator.vercel.app/" },
+    keyUrls: ["https://dither-halftone-generator.vercel.app/"],
+    keywordFamily: [
+      "image dithering",
+      "dither effect",
+      "dithering effect",
+      "halftone generator",
+      "halftone effect",
+      "dither image online",
+    ],
+    vercel: {
+      teamId: "team_UhPjDkhxW0b4JX399pdc4iYs",
+      projectId: "prj_zzPmzW4cVZnaGS67a4QzhQzqfOjU",
+      projectName: "dither-halftone-generator",
+      dashboard: "https://vercel.com/katy-beckharrisdes-projects/dither-halftone-generator/analytics",
+      excludePathPrefix: "/downloaded/",
+      downloads: ["screen-dither", "screen-halftone", "laser-dither", "laser-halftone"],
+      customEvent: "png_downloaded",
+    },
+    columns: [
+      "sc.impressions",
+      "sc.clicks",
+      "sc.position",
+      "index.verdict",
+      "vercel.pageviews",
+      "vercel.download:screen-dither",
+      "vercel.download:screen-halftone",
+      "vercel.download:laser-dither",
+      "vercel.download:laser-halftone",
+    ],
+  },
+  "simple-seed-organizer": {
+    ga4: { propertyId: "383008267" },
+    // Filled from scripts/organic/sites.ts (tasks 2.6), or stays null if none exists.
+    searchConsole: null,
+  },
+} as const satisfies Record<string, OrganicExperiment>;
+
+export class UnregisteredExperimentError extends Error {
+  constructor(slug: string) {
+    super(`"${slug}" isn't registered for the organic readout. Add it to ${REGISTRY_PATH}.`);
+    this.name = "UnregisteredExperimentError";
+  }
+}
+
+export function organicExperiment(
+  slug: string,
+  registry: Record<string, OrganicExperiment> = ORGANIC_EXPERIMENTS,
+): OrganicExperiment {
+  const exp = registry[slug];
+  if (!exp) throw new UnregisteredExperimentError(slug);
+  return exp;
+}
+
+/** A checkpoint's cumulative range: day 0 through the checkpoint's date. */
+export function checkpointRange(
+  exp: OrganicExperiment,
+  name: string,
+): { from: string; to: string; checkpoint: Checkpoint } {
+  const checkpoints = exp.checkpoints ?? [];
+  const checkpoint = checkpoints.find((c) => c.name === name);
+  if (!checkpoint || !exp.day0) {
+    const known = checkpoints.map((c) => c.name).join(", ") || "none";
+    throw new Error(`No checkpoint "${name}" in the registry. Known checkpoints: ${known}.`);
+  }
+  return { from: exp.day0, to: checkpoint.date, checkpoint: { name: checkpoint.name, date: checkpoint.date } };
+}

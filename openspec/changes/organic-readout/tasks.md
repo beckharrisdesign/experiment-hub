@@ -1,0 +1,85 @@
+# Tasks — organic-readout
+
+Every live step below runs in Katy's terminal:
+
+```bash
+op run --env-file=.env.local -- pnpm tsx scripts/organic/<command>.ts …
+```
+
+Agents prepare the command and read the result back. Everything here is read-only: the readout changes nothing in Search Console, GA4 or Vercel.
+
+## 1. User outcomes (from spec scenarios)
+
+- [ ] 1.1 **Readout names the sources it read.** Katy runs the readout for `image-dithering`. The heading names the experiment, the dates, the Search Console property and the Vercel project, and she typed none of them.
+- [ ] 1.2 **Readout refuses an experiment that isn't registered.** A slug that isn't registered stops before any API call and says where the registry is.
+- [ ] 1.3 **Totals match the Search Console Performance view.** For Dither, Nov 12–30:
+  - the readout shows 4 impressions, 1 click and average position 115, the numbers read by hand from the UI on 2026-12-01
+  - a note appears when top queries add up to less than the totals
+- [ ] 1.4 **Keyword-family terms show their position or "not seen".** Each of Dither's six family terms has a row, and a term with no data says "not seen".
+- [ ] 1.5 **Readout names the last day with data.** A range that runs past Search Console's latest day is cut there, and the readout says which day that was.
+- [ ] 1.6 **A property the account can't read fails by name.** A property the Google account can't read prints which property and that access is missing, with no numbers.
+- [ ] 1.7 **Each key URL shows its verdict and last crawl.** Dither's homepage shows the same verdict and last crawl date as URL Inspection in the Search Console UI on the same day.
+- [ ] 1.8 **Readout prints a checkpoint row ready to paste.** `--checkpoint "Day 28"` prints one row in the column order of Dither's README table. Unread sources show "—", never 0.
+- [ ] 1.9 **Readout saves a dated copy in the experiment's folder.** `--save` writes `experiments/image-dithering/readouts/<from>_<to>.md`, with the date it was read.
+- [ ] 1.10 **GA4 sessions and key events match the GA4 UI.** Seed Organizer's sessions and key events for Nov 1–30 equal the GA4 UI for property 383008267 and the same dates.
+- [ ] 1.11 **Vercel numbers come from the API when it answers.** If the vault token works for Dither, page views (without `/downloaded/`) and the four download counts equal the Vercel dashboard for the same dates.
+- [ ] 1.12 **Vercel is marked dashboard-only when the API doesn't answer.** If it doesn't, the readout prints Vercel's status and message, the dashboard link and the dates to set, and the Vercel columns show "—".
+- [ ] 1.13 **An experiment without GA4 or Vercel shows no usage section.** A registered experiment with neither says it has no site analytics registered and prints search numbers only. Checked with a test fixture: no current experiment is set up that way.
+
+Only one of 1.11 and 1.12 can happen live for Dither. The other is checked by unit test, and the result records which one happened.
+
+## 2. Setup (no prototype shell: this change adds no app)
+
+- [ ] 2.1 Turn on the **Search Console API** and the **Google Analytics Data API** in Cloud project `bhd-experiment-hub`. Done by Katy, or by Claude in her Chrome with her OK.
+- [ ] 2.2 Add `webmasters.readonly` and `analytics.readonly` on the consent screen's Data Access page. Don't submit for verification.
+- [ ] 2.3 Create the 1Password item **"Google Readout API"** in vault BHD Labs, with a `refresh token` field (Katy).
+- [ ] 2.4 Katy runs `scripts/google-readout-auth.ts` (built in 3.2). She continues past "Google hasn't verified this app" and pastes the printed token into 2.3's field through the 1Password app.
+- [ ] 2.5 Katy adds these four lines to `.env.local`:
+  - `GOOGLE_READOUT_CLIENT_ID="op://BHD Labs/Google OAuth bhd-experiment-hub/client id"`
+  - `GOOGLE_READOUT_CLIENT_SECRET="op://BHD Labs/Google OAuth bhd-experiment-hub/client secret"`
+  - `GOOGLE_READOUT_REFRESH_TOKEN="op://BHD Labs/Google Readout API/refresh token"`
+  - `VERCEL_TOKEN="op://BHD Labs/Vercel/token"`
+
+  `.env.example` lists all four, in 3.9.
+- [ ] 2.6 Katy runs `scripts/organic/sites.ts`. Its output fills in Seed Organizer's Search Console property, or confirms it has none.
+
+## 3. Implementation (tests first, `fetch` mocked, no live calls in CI)
+
+- [ ] 3.1 `lib/organic/registry.ts`: Dither and Seed Organizer entries as in design Decision 8. Lookup refuses unknown slugs. Checkpoint names resolve to a day-0-to-date range. Unit tests first (1.1, 1.2).
+- [ ] 3.2 Move the loopback consent flow from `scripts/google-ads-auth.ts` into a shared helper, with no change to the Ads script's behavior. Add `scripts/google-readout-auth.ts` with the two read-only scopes and the new vault destination (2.4).
+- [ ] 3.3 `lib/organic/google.ts`: exchange the refresh token for an access token, plus an authenticated JSON POST. `lib/organic/errors.ts` maps `invalid_grant`, `SERVICE_DISABLED`, a 403 on a property, and missing environment variables to the one-line fixes in design Decision 10. Unit tests for each mapping (1.6).
+- [ ] 3.4 `lib/organic/search-console.ts`: unit tests first (1.3–1.5).
+  - property totals with no dimensions
+  - last day with data from the `date` dimension, cutting the range there
+  - top 10 queries and pages
+  - one filtered query per keyword-family term, with "not seen" for no rows
+  - `dataState: "all"`, `type: "web"`
+- [ ] 3.5 URL Inspection in the same module: verdict in the UI's words, coverage state, last crawl in Pacific Time, "never crawled" when absent (1.7).
+- [ ] 3.6 `lib/organic/ga4.ts`: `runReport` for sessions, and key events by event name with zero counts dropped. Names the property and its time zone (1.10).
+- [ ] 3.7 `lib/organic/vercel.ts`: page views without the excluded prefix, download counts by path, the custom-event count as a cross-check. Any error becomes a dashboard-only result carrying Vercel's status and message. Unit tests for both outcomes (1.11, 1.12).
+- [ ] 3.8 `lib/organic/readout.ts` and `format.ts`: unit tests for "—" not 0, column order, the rare-search note, and the no-analytics fixture (1.8, 1.9, 1.13).
+  - assemble the sources, each failing on its own
+  - markdown in the design Decision 9 order
+  - the checkpoint row in registry column order
+  - `--save` to `experiments/<slug>/readouts/<from>_<to>.md`
+- [ ] 3.9 Scripts and environment:
+  - `scripts/organic/readout.ts`, taking `<slug> <from> <to>` or `<slug> --checkpoint "<name>"`, plus `--save`
+  - `scripts/organic/sites.ts`, listing the Search Console properties the account can read, in registry form
+  - `.env.example` entries for the four variables in 2.5, with the Vercel token's note widened from "CI/deploy only" to include the local readout
+- [ ] 3.10 Dither's README analytics table gains Impressions, Clicks, Avg position and Indexed columns, in the registry's order. The Day 7 row carries over the hand read (3, 1, 147, yes, then its existing Vercel values). PR #682 merged 2026-12-01, so this no longer collides with it.
+- [ ] 3.11 `docs/ORGANIC_READOUT.md`, the organic counterpart of `docs/ADS.md`. It covers:
+  - the registry
+  - the one-time setup
+  - the commands
+  - what each source can and can't answer, including the dated Vercel outcome from 4.2
+
+  `docs/ADS.md` gets a one-line pointer to it.
+
+## 4. QA
+
+- [ ] 4.1 Live check against the hand read: Katy runs `readout image-dithering 2026-11-12 2026-11-30`. Totals must equal 4 / 1 / 115, and the index row must match URL Inspection in the UI (1.3, 1.7). If they don't match, change `dataState` first.
+- [ ] 4.2 The Vercel outcome: record in the doc, with the date, whether the vault token got numbers or 404. If numbers, check them against the dashboard for the same dates (1.11 or 1.12).
+- [ ] 4.3 GA4 live check: `readout simple-seed-organizer 2026-11-01 2026-11-30` against the GA4 UI (1.10).
+- [ ] 4.4 First real checkpoint: Dither's Day 28 row (2026-12-10), if the readout is ready by then. Otherwise Week 6 (2026-12-24). Paste it into the README with no hand edits, and save the dated copy (1.8, 1.9).
+- [ ] 4.5 Automated: `pnpm test` covers every unit test above, and lint and typecheck pass in CI.
+- [ ] 4.6 One draft PR, `claude/organic-readout`, holding the artifacts and code together. Katy reviews; agents never merge.
