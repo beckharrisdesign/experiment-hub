@@ -151,6 +151,15 @@ export function startFixture({ port = 4789, host = '127.0.0.1', variant = 'v1' }
     if (req.method === 'GET' && url.pathname === '/billing') {
       return html(200, page('Billing portal', `<h1>Billing portal</h1><p>Account number: <span data-testid="account-number">${esc(state.accountNumber)}</span></p>`));
     }
+    // A page that fires an unannounced write `delay` ms after loading, like an
+    // analytics beacon. Used to check the request guard stops the run.
+    if (req.method === 'GET' && url.pathname === '/ping') {
+      const delay = Math.max(0, Number(url.searchParams.get('delay') ?? 0)) || 0;
+      return html(200, page('Ping', `<h1>Ping page</h1><script>setTimeout(() => fetch('/api/ping', { method: 'POST' }).catch(() => {}), ${delay});</script>`));
+    }
+    if (req.method === 'POST' && url.pathname === '/api/ping') {
+      return json(200, { ok: true });
+    }
     if (req.method === 'GET' && url.pathname === '/api/account') {
       return json(200, { email: state.email, accountNumber: state.accountNumber });
     }
@@ -169,6 +178,12 @@ export function startFixture({ port = 4789, host = '127.0.0.1', variant = 'v1' }
     if (req.method === 'POST' && url.pathname === '/__fixture/reset') {
       Object.assign(state, INITIAL);
       return json(200, { ok: true });
+    }
+    // Never answers in time: checks that setup/cleanup calls are bounded.
+    if (req.method === 'POST' && url.pathname === '/__fixture/hang') {
+      const t = setTimeout(() => json(200, { ok: true }), 30_000);
+      res.on('close', () => clearTimeout(t));
+      return undefined;
     }
     return html(404, page('Not found', '<h1>Not found</h1>'));
   });

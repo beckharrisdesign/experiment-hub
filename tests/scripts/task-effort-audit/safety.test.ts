@@ -286,4 +286,8 @@ describe("review hardening", () => {
       expect(credentialProblems({ testData: { x: v } }, "task")).toHaveLength(1);
     },
   );
+
+  it.each(["serviceRole", "service_role", "SUPABASE_SERVICE_ROLE"])("flags a key named %s", (k) => {
+    expect(credentialProblems({ testData: { [k]: "x" } }, "task").join("\n")).toMatch(/key looks like a credential/);
+  });
 });

@@ -381,4 +381,9 @@ describe("property paths", () => {
   it("requires a path on verify goto", () => {
     expect(problemsOf(withVerify([{ id: "load", do: "goto" }, assert])).join("\n")).toMatch(/goto needs a path/);
   });
+
+  it("rejects a verify step that declares a mutation (it would let verification write)", () => {
+    const task = withVerify([{ id: "reload", do: "reload", mutates: "thing.value" }, assert]);
+    expect(problemsOf(task).join("\n")).toMatch(/verify steps never change state/);
+  });
 });

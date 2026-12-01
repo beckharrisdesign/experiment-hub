@@ -105,6 +105,7 @@ export function approvalProblems(run, existing, { supersede = false } = {}) {
   const p = [];
   if (run.execution.status !== 'completed') p.push(`run did not complete the reference path (status: ${run.execution.status})`);
   if (run.evidenceError) p.push(`run's evidence is incomplete: ${run.evidenceError}`);
+  if (run.safety?.blockedRequests?.length) p.push(`run had ${run.safety.blockedRequests.length} blocked request(s) — see run.json#safety.blockedRequests`);
   if (run.verification.status !== 'pass') p.push(`run's final state was not verified (verification: ${run.verification.status})`);
   if (existing?.current?.runId === run.runId) p.push('this run is already the current baseline');
   else if (existing?.current && !supersede) {

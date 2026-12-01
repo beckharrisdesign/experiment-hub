@@ -295,6 +295,7 @@ export function semanticProblems(task, property) {
           p.push(`scenario "${name}" verify step "${s.id}": "${s.do}" is not allowed in verify — use goto/reload + assertions or httpJson`);
         }
         if (s.do === 'goto' && !s.path) p.push(`scenario "${name}" verify step "${s.id}": goto needs a path`);
+        if (s.mutates) p.push(`scenario "${name}" verify step "${s.id}": verify steps never change state — remove "mutates"`);
         if (s.do === 'httpJson' && (!s.path || !s.expect)) p.push(`scenario "${name}" verify step "${s.id}": httpJson needs path and expect`);
         for (const ref of [...templateRefs(s.value), ...templateRefs(s.path), ...targetRefs(s.target)]) {
           if (ref.ns === 'data' && !(ref.key in task.testData)) p.push(`scenario "${name}" verify step "${s.id}": {{data.${ref.key}}} is not in testData`);

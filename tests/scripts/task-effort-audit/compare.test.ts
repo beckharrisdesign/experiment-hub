@@ -388,6 +388,17 @@ describe("review hardening", () => {
     await expect(approveBaseline(dataDir, run.runId)).rejects.toThrow(/evidence is incomplete/);
   });
 
+  it("won't approve a run that had blocked requests", async () => {
+    const dataDir = await mkdtemp(path.join(os.tmpdir(), "tea-blocked-"));
+    const run = runRecord({
+      runId: "20261124T000010Z-blocked",
+      safety: { blockedRequests: [{ stepId: "ping-page", method: "POST", url: "http://127.0.0.1:4789/api/ping", reason: "x" }] },
+    });
+    await writeJson(path.join(runDirOf(dataDir, run.runId), "run.json"), run);
+    await expect(approveBaseline(dataDir, run.runId)).rejects.toThrow(/1 blocked request/);
+    expect(await loadBaselines(dataDir, "edit-thing", "normal")).toBeNull();
+  });
+
   it("points a pre-run failure at the run record, not a missing ledger entry", () => {
     const findings = buildFindings({
       taskId: "t", scenario: "normal", entries: [],

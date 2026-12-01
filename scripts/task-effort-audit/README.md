@@ -132,7 +132,7 @@ Optional design suggestions are labelled *"Suggestion, not an observed fact."* N
 ### Baselines
 
 - **Approval is explicit:** a run is never promoted automatically
-- **Eligibility:** only completed **and** verified runs can be approved
+- **Eligibility:** only completed **and** verified runs can be approved, and never one with blocked requests or an action ledger that failed to save
 - **Replacing:** if a baseline exists, `--supersede` is required
 - **History:** every approval is kept in history, including what it superseded
 
@@ -253,7 +253,8 @@ Two JSON files: a **property** and a **task** (see `audits/` for the working exa
   - Clicking anything labelled delete/remove/pay/purchase/send/place order/…
   - Mutation kinds other than `update`/`create`
   - Typing into password fields
-  - `DELETE` in setup/cleanup
+  - `DELETE` in setup/cleanup, and any `DELETE` request from the browser (a safety stop, whatever the step declares)
+  - Paths that aren't on the property (full or `//host` URLs in the starting state, setup/cleanup, or verify `goto`/`httpJson`), and any verify URL that resolves to another origin at run time
   - Fixture calls outside `fixtureApi.pathPrefix`
 - **No credentials in config:**
   - Credential-looking keys/values are rejected

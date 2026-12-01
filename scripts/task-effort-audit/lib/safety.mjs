@@ -18,7 +18,7 @@ export const ALLOWED_MUTATION_KINDS = ['update', 'create'];
 /** Labels on counted actions that the runner refuses to touch, whatever the config says. */
 export const PROHIBITED_ACTION = /\b(delete|remove|erase|destroy|pay|payment|purchase|buy|checkout|place order|subscribe|send|transfer|deactivate|close account|cancel subscription)\b/i;
 
-const CREDENTIAL_KEY = /(pass(word|wd)?|secret|token|api[_-]?key|cookie|authorization|credential|session[_-]?id)/i;
+const CREDENTIAL_KEY = /(pass(word|wd)?|secret|token|api[_-]?key|cookie|authorization|credential|session[_-]?id|service[_-]?role)/i;
 const CREDENTIAL_VALUE = /^(bearer\s|basic\s|sk-|sk_|pk_|rk_|whsec_|sb_secret_|sb_publishable_|GOCSPX-|figd_|ghp_|github_pat_|xox[bp]-|eyJ[A-Za-z0-9_-]{10,}\.)/i;
 /** Anywhere in a value: a Supabase service-role marker means a privileged key, whatever its prefix. */
 const CREDENTIAL_ANYWHERE = /service_role/i;

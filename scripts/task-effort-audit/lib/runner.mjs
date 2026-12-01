@@ -427,12 +427,18 @@ export async function executeRun(opts) {
         try {
           if (step.do === 'reload') {
             await vp.reload({ timeout: to });
+            await vp.waitForTimeout(SETTLE_MS); // lets a request the page sends on load reach the guard
             await authCheck(vp); // an expired session is an auth stop, not a missing assertion
           } else if (step.do === 'goto') {
             await vp.goto(propertyUrl(step.path), { timeout: to });
+            await vp.waitForTimeout(SETTLE_MS);
             await authCheck(vp);
           } else if (step.do === 'httpJson') {
             const res = await context.request.get(propertyUrl(step.path), { timeout: to });
+            const pf = auth.profile;
+            if (res.status() === 401 || (pf.loginUrlPattern && new RegExp(pf.loginUrlPattern).test(res.url()))) {
+              throw new StopError('authentication', `state check ${step.path} was refused or redirected to login (HTTP ${res.status()})`);
+            }
             const body = await res.json();
             const expected = Object.fromEntries(Object.entries(step.expect).map(([k, v]) => [k, typeof v === 'string' ? value(v).value : v]));
             const mismatch = subsetMismatch(body, expected);
@@ -460,16 +466,19 @@ export async function executeRun(opts) {
         }
       }
       currentStep = null;
-      if (!verifyFailed && guard.violations.length) {
-        // Belt and braces: a late blocked request never leaves a run "verified".
-        verifyFailed = true;
-        run.verification.assertions.push({ stepId: '(after verification)', do: 'guard', outcome: 'failed', category: 'safety-stop', observed: guard.violations.at(-1).reason, ledgerIndex: ledger.entries.length - 1 });
-      }
       if (verifyFailed) {
         const last = run.verification.assertions.at(-1);
         // An environment problem during verify means we don't know; a failed assertion means we know it failed.
         run.verification.status = last.category === 'product-assertion' ? 'fail' : 'unknown';
         run.verification.note = last.category === 'product-assertion' ? `"${last.stepId}" did not hold` : `verification could not run (${last.category})`;
+      } else if (guard.violations.length) {
+        // Belt and braces: a request blocked after the last verify step never leaves
+        // a run "verified". No assertion failed, so the record lives in
+        // run.json#safety.blockedRequests rather than in a ledger entry.
+        const v = guard.violations.at(-1);
+        run.verification.status = 'unknown';
+        run.verification.note = `verification could not be trusted (safety-stop): ${v.reason} (${v.method} ${v.url})`;
+        log(`${tag} ✗ ${run.verification.note}`);
       } else {
         run.verification.status = 'pass';
         run.verification.note = `${run.verification.assertions.length} independent assertion(s) held`;
