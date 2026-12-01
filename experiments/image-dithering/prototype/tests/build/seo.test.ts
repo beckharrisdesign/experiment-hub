@@ -129,8 +129,16 @@ describe("custom domain (dither.beckharrisdesign.com)", () => {
   it("vercel.json permanently redirects the old vercel.app host, path kept", () => {
     const cfg = JSON.parse(readFileSync(join(root, "vercel.json"), "utf8"));
     const r = cfg.redirects.find((x: { has?: { type: string; value: string }[] }) =>
-      x.has?.some((h) => h.type === "host" && h.value === "dither-halftone-generator.vercel.app"));
+      x.has?.some((h) => h.type === "host"));
     expect(r).toBeTruthy();
+    // Vercel reads `has.value` as a regular expression: dots escaped and anchored, so only the
+    // exact old host matches, not preview URLs or look-alikes (Copilot review, PR #687).
+    const host = new RegExp(r.has[0].value);
+    expect(r.has[0].value).toBe("^dither-halftone-generator\\.vercel\\.app$");
+    expect(host.test("dither-halftone-generator.vercel.app")).toBe(true);
+    for (const other of ["dither-halftone-generatorXvercelXapp", "dither-halftone-generator-abc123-katy-beckharrisdes-projects.vercel.app", "x.dither-halftone-generator.vercel.app.evil.com"]) {
+      expect(host.test(other)).toBe(false);
+    }
     expect(r.source).toBe("/:path*");
     expect(r.destination).toBe("https://dither.beckharrisdesign.com/:path*");
     expect(r.permanent).toBe(true);

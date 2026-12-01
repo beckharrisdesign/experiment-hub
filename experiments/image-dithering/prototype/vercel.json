@@ -6,7 +6,7 @@
       "has": [
         {
           "type": "host",
-          "value": "dither-halftone-generator.vercel.app"
+          "value": "^dither-halftone-generator\\.vercel\\.app$"
         }
       ],
       "destination": "https://dither.beckharrisdesign.com/:path*",
