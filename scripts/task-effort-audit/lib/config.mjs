@@ -32,6 +32,9 @@ export const CONTEXT_BOUNDARIES = [
 ];
 
 const NEEDS_TARGET = ['click', 'fill', 'select', 'check', 'uncheck', 'read', 'waitFor', ...ASSERTIONS];
+/** A path on the property: one leading slash. Rejects full URLs and protocol-relative `//host` paths. */
+const PropertyPath = z.string().regex(/^\/(?![\/\\])/, 'must be a path on the property starting with a single "/" (no full or protocol-relative URLs)');
+
 const TEMPLATE = /\{\{\s*(data|saved|env)\.([A-Za-z0-9_]+)\s*\}\}/g;
 
 // ---------------------------------------------------------------------------
@@ -78,7 +81,7 @@ const Step = z
     do: z.enum([...COUNTED_ACTIONS, ...UNCOUNTED_PATH_STEPS, ...VERIFY_ONLY]),
     target: Target.optional(),
     value: z.string().optional(),
-    path: z.string().optional(),
+    path: PropertyPath.optional(),
     expect: z.record(z.string(), z.unknown()).optional(),
     saveAs: z.string().regex(/^[A-Za-z0-9_]+$/).optional(),
     page: z.string().optional(),
@@ -104,7 +107,7 @@ const FixtureCall = z
   .object({
     type: z.literal('fixtureApi'),
     method: z.string(),
-    path: z.string().startsWith('/'),
+    path: PropertyPath,
     note: z.string().optional(),
   })
   .strict();
@@ -128,7 +131,7 @@ export const TaskSchema = z
     userRole: z.string().min(1),
     familiarity: z.string().min(1),
     goal: z.string().min(1),
-    startingState: z.object({ path: z.string().startsWith('/'), description: z.string().min(1) }).strict(),
+    startingState: z.object({ path: PropertyPath, description: z.string().min(1) }).strict(),
     testData: z.record(z.string(), z.string()).default({}),
     fixtureRef: z.string().optional(),
     viewport: z.object({ width: z.number().int().positive(), height: z.number().int().positive() }).strict(),
@@ -291,6 +294,7 @@ export function semanticProblems(task, property) {
         if (COUNTED_ACTIONS.includes(s.do)) {
           p.push(`scenario "${name}" verify step "${s.id}": "${s.do}" is not allowed in verify — use goto/reload + assertions or httpJson`);
         }
+        if (s.do === 'goto' && !s.path) p.push(`scenario "${name}" verify step "${s.id}": goto needs a path`);
         if (s.do === 'httpJson' && (!s.path || !s.expect)) p.push(`scenario "${name}" verify step "${s.id}": httpJson needs path and expect`);
         for (const ref of [...templateRefs(s.value), ...templateRefs(s.path), ...targetRefs(s.target)]) {
           if (ref.ns === 'data' && !(ref.key in task.testData)) p.push(`scenario "${name}" verify step "${s.id}": {{data.${ref.key}}} is not in testData`);

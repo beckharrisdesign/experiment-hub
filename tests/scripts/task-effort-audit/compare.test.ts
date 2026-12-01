@@ -279,36 +279,36 @@ describe("baseline approval", () => {
 
   it("refuses an incomplete or unverified run", async () => {
     const stopped = runRecord({
-      runId: "r-stopped",
+      runId: "20261124T000000Z-r-stopped",
       execution: { status: "stopped", failure: { stepId: "x" } },
       verification: { status: "unknown" },
     });
     const unverified = runRecord({
-      runId: "r-unverified",
+      runId: "20261124T000000Z-r-unverified",
       verification: { status: "fail" },
     });
     await save(stopped);
     await save(unverified);
-    await expect(approveBaseline(dataDir, "r-stopped")).rejects.toThrow(
+    await expect(approveBaseline(dataDir, "20261124T000000Z-r-stopped")).rejects.toThrow(
       /did not complete/,
     );
-    await expect(approveBaseline(dataDir, "r-unverified")).rejects.toThrow(
+    await expect(approveBaseline(dataDir, "20261124T000000Z-r-unverified")).rejects.toThrow(
       /not verified/,
     );
     expect(await loadBaselines(dataDir, "edit-thing", "normal")).toBeNull();
   });
 
   it("requires --supersede to replace a baseline and keeps history", async () => {
-    await save(runRecord({ runId: "r1" }));
-    await save(runRecord({ runId: "r2" }));
-    await approveBaseline(dataDir, "r1", { by: "tester", note: "first" });
-    await expect(approveBaseline(dataDir, "r2")).rejects.toThrow(/--supersede/);
-    await approveBaseline(dataDir, "r2", { supersede: true });
+    await save(runRecord({ runId: "20261124T000001Z-r1" }));
+    await save(runRecord({ runId: "20261124T000002Z-r2" }));
+    await approveBaseline(dataDir, "20261124T000001Z-r1", { by: "tester", note: "first" });
+    await expect(approveBaseline(dataDir, "20261124T000002Z-r2")).rejects.toThrow(/--supersede/);
+    await approveBaseline(dataDir, "20261124T000002Z-r2", { supersede: true });
     const b = await loadBaselines(dataDir, "edit-thing", "normal");
-    expect(b.current.runId).toBe("r2");
+    expect(b.current.runId).toBe("20261124T000002Z-r2");
     expect(b.history.map((h: any) => [h.runId, h.supersedes])).toEqual([
-      ["r1", null],
-      ["r2", "r1"],
+      ["20261124T000001Z-r1", null],
+      ["20261124T000002Z-r2", "20261124T000001Z-r1"],
     ]);
   });
 
@@ -366,5 +366,34 @@ describe("renderReport", () => {
     expect(md).toMatch(/C\. Comparison/);
     expect(md).toMatch(/RESIDUAL TEST CHANGES MAY REMAIN/);
     expect(md).toMatch(/diagnostic only/);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Review fixes (PR #648): run ids, missing evidence, pre-run failures
+// ---------------------------------------------------------------------------
+
+describe("review hardening", () => {
+  it("refuses run ids that could leave the data folder", async () => {
+    const { runDirOf: dirOf, loadRun } = await import("../../../scripts/task-effort-audit/lib/store.mjs");
+    expect(() => dirOf("/data", "../../outside")).toThrow(/not a run id/);
+    expect(await loadRun("/data", "../../outside")).toBeNull();
+    expect(dirOf("/data", "20261124T000000Z-edit-thing-normal-aaaa")).toBe(path.join("/data", "runs", "20261124T000000Z-edit-thing-normal-aaaa"));
+  });
+
+  it("won't approve a run whose ledger was never written", async () => {
+    const dataDir = await mkdtemp(path.join(os.tmpdir(), "tea-evidence-"));
+    const run = runRecord({ runId: "20261124T000009Z-no-ledger", evidenceError: "actions.json could not be written (ENOSPC)" });
+    await writeJson(path.join(runDirOf(dataDir, run.runId), "run.json"), run);
+    await expect(approveBaseline(dataDir, run.runId)).rejects.toThrow(/evidence is incomplete/);
+  });
+
+  it("points a pre-run failure at the run record, not a missing ledger entry", () => {
+    const findings = buildFindings({
+      taskId: "t", scenario: "normal", entries: [],
+      failure: { stepId: "(start)", category: "environment", label: "Environment failure", observed: "unreachable", reviewNote: "r" },
+      verification: { assertions: [] },
+    });
+    expect(findings[0].evidence.map((e: any) => e.ref)).toEqual(["run.json#execution.failure", "trace.zip"]);
   });
 });

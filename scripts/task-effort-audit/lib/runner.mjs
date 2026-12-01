@@ -187,10 +187,17 @@ export async function executeRun(opts) {
 
   // The ledger is written after every step, so a crash or report failure never
   // loses it. Writes are chained so an earlier snapshot can't land last.
+  // A failed write is remembered, never swallowed: the final write decides
+  // whether the run's evidence exists (see evidenceError below).
   let ledgerWrites = Promise.resolve();
+  let ledgerError = null;
   const writeLedger = (entries) => {
     const body = `${JSON.stringify({ runId, entries }, null, 2)}\n`;
-    ledgerWrites = ledgerWrites.then(() => writeFile(path.join(runDir, 'actions.json'), body)).catch(() => {});
+    ledgerWrites = ledgerWrites
+      .then(() => writeFile(path.join(runDir, 'actions.json'), body))
+      .catch((e) => {
+        ledgerError = e.message;
+      });
     return ledgerWrites;
   };
   const ledger = createLedger({ onChange: writeLedger });
@@ -223,8 +230,24 @@ export async function executeRun(opts) {
   const value = (s) => resolveTemplate(s, { data: task.testData, saved });
   const fillText = (s) => value(s).value;
   const fixtureCall = async (c) => {
-    const res = await fetch(new URL(c.path, baseUrl), { method: c.method });
+    // Bounded like any step, so a stalled fixture can't hang the run or its record.
+    const res = await fetch(new URL(c.path, baseUrl), { method: c.method, signal: AbortSignal.timeout(limits.stepTimeoutMs) });
     if (!res.ok) throw new Error(`${c.method} ${c.path} → HTTP ${res.status}`);
+  };
+  /** Resolve a verify path; refuse anything that lands off the property (templates included). */
+  const propertyUrl = (p) => {
+    const url = new URL(fillText(p), baseUrl);
+    if (url.origin !== new URL(baseUrl).origin) {
+      throw new StopError('safety-stop', `verify path resolves to another origin (${url.origin}); verification stays on the property`);
+    }
+    return url.href;
+  };
+  /** Any blocked request stops the run, wherever it happened. */
+  const checkGuard = () => {
+    if (guard.violations.length) {
+      const v = guard.violations[guard.violations.length - 1];
+      throw new StopError('safety-stop', `${v.reason} (${v.method} ${v.url})`);
+    }
   };
 
   try {
@@ -292,6 +315,7 @@ export async function executeRun(opts) {
             .waitFor({ state: 'visible', timeout: Math.min(step.conditional.waitMs, Math.max(1, deadline - Date.now())) })
             .then(() => true, () => false);
           if (!appears) {
+            checkGuard(); // a request blocked while waiting still stops the run
             ledger.record({ step, phase, outcome: 'skipped', at, page: step.page ?? active, conditional: { performed: false, reason: step.conditional.reason } });
             run.execution.stepsExecuted = i + 1;
             continue;
@@ -369,10 +393,7 @@ export async function executeRun(opts) {
           counted += 1;
           await pages[active].waitForTimeout(SETTLE_MS);
         }
-        if (guard.violations.length) {
-          const v = guard.violations[guard.violations.length - 1];
-          throw new StopError('safety-stop', `${v.reason} (${v.method} ${v.url})`);
-        }
+        checkGuard();
         await authCheck(pages[active]);
 
         const checkpoint = step.screenshot || step.annotations || step.conditional || step.mutates || step.opensPage || step.do === 'expectError' || step.do === 'screenshot';
@@ -404,20 +425,28 @@ export async function executeRun(opts) {
         const to = Math.max(1, timeoutLeft());
         const loc = step.target ? locate(vp, step.target, fillText) : null;
         try {
-          if (step.do === 'reload') await vp.reload({ timeout: to });
-          else if (step.do === 'goto') await vp.goto(new URL(fillText(step.path), baseUrl).href, { timeout: to });
-          else if (step.do === 'httpJson') {
-            const res = await context.request.get(new URL(fillText(step.path), baseUrl).href, { timeout: to });
+          if (step.do === 'reload') {
+            await vp.reload({ timeout: to });
+            await authCheck(vp); // an expired session is an auth stop, not a missing assertion
+          } else if (step.do === 'goto') {
+            await vp.goto(propertyUrl(step.path), { timeout: to });
+            await authCheck(vp);
+          } else if (step.do === 'httpJson') {
+            const res = await context.request.get(propertyUrl(step.path), { timeout: to });
             const body = await res.json();
             const expected = Object.fromEntries(Object.entries(step.expect).map(([k, v]) => [k, typeof v === 'string' ? value(v).value : v]));
             const mismatch = subsetMismatch(body, expected);
             if (mismatch) throw Object.assign(new Error(mismatch), { name: 'AssertionError' });
           } else if (step.do === 'assertVisible' || step.do === 'waitFor') await loc.waitFor({ state: 'visible', timeout: to });
-          else if (step.do === 'assertText') {
+          else if (step.do === 'assertText' || step.do === 'expectError') {
             await loc.waitFor({ state: 'visible', timeout: to });
-            await pollUntil(async () => ((await loc.textContent()) ?? '').trim(), value(step.value).value, to);
+            if (step.value !== undefined || step.do === 'assertText') {
+              await pollUntil(async () => ((await loc.textContent()) ?? '').trim(), value(step.value).value, to);
+            }
           } else if (step.do === 'assertValue') await pollUntil(() => loc.inputValue({ timeout: to }), value(step.value).value, to);
           else if (step.do === 'read') saved[step.saveAs] = ((await loc.textContent({ timeout: to })) ?? '').trim();
+          else throw new StopError('unknown', `verify step "${step.id}" uses "${step.do}", which verification does not run`);
+          checkGuard(); // a request blocked during verification fails it too
           const entry = ledger.record({ step, phase: 'verify', outcome: 'done', at, page: 'main' });
           if (step.do !== 'goto' && step.do !== 'reload') run.verification.assertions.push({ stepId: step.id, do: step.do, outcome: 'passed', ledgerIndex: entry.index, ...(step.principles?.length ? { principles: step.principles } : {}) });
         } catch (e) {
@@ -431,6 +460,11 @@ export async function executeRun(opts) {
         }
       }
       currentStep = null;
+      if (!verifyFailed && guard.violations.length) {
+        // Belt and braces: a late blocked request never leaves a run "verified".
+        verifyFailed = true;
+        run.verification.assertions.push({ stepId: '(after verification)', do: 'guard', outcome: 'failed', category: 'safety-stop', observed: guard.violations.at(-1).reason, ledgerIndex: ledger.entries.length - 1 });
+      }
       if (verifyFailed) {
         const last = run.verification.assertions.at(-1);
         // An environment problem during verify means we don't know; a failed assertion means we know it failed.
@@ -506,11 +540,20 @@ export async function executeRun(opts) {
   const baselines = await loadBaselines(dataDir, task.id, scenario);
   run.comparison = compareToBaseline(baselines?.current ?? null, run);
 
-  const authStop = run.execution.failure?.category === 'authentication';
-  const ok = run.execution.status === 'completed' && run.verification.status === 'pass';
+  // The final ledger write decides whether the run's evidence exists.
+  ledgerError = null;
+  await writeLedger(ledger.entries);
+  if (ledgerError) {
+    run.evidenceError = `actions.json could not be written (${ledgerError}). The run is not usable as evidence or as a baseline`;
+    log(`${tag} ✗ ${run.evidenceError}`);
+  }
+
+  const authStop =
+    run.execution.failure?.category === 'authentication' ||
+    run.verification.assertions.some((a) => a.category === 'authentication');
+  const ok = run.execution.status === 'completed' && run.verification.status === 'pass' && !run.evidenceError;
   run.exitCode = authStop ? EXIT.AUTH : ok ? EXIT.OK : EXIT.RUN_FAILED;
 
-  await writeLedger(ledger.entries);
   await writeJson(path.join(runDir, 'run.json'), run);
   // Each report is generated independently; a failure in either never touches
   // run.json, actions.json, screenshots, or the trace.

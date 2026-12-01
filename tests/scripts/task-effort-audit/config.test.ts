@@ -361,3 +361,24 @@ describe("targets with nth and templates", () => {
     expect(problemsOf(task).length).toBeGreaterThan(0);
   });
 });
+
+// ---------------------------------------------------------------------------
+// Review fixes (PR #648): verification stays on the property
+// ---------------------------------------------------------------------------
+
+describe("property paths", () => {
+  const withVerify = (verify: any[]) => rawTask({ verify });
+  const assert = { id: "check", do: "assertVisible", target: { testId: "thing" } };
+
+  it.each(["https://evil.example/x", "//evil.example/x", "/\\evil.example"])("rejects verify path %s", (p) => {
+    expect(problemsOf(withVerify([{ id: "load", do: "goto", path: p }, assert])).join("\n")).toMatch(/path on the property/);
+  });
+
+  it("rejects a protocol-relative starting path", () => {
+    expect(problemsOf(rawTask({ startingState: { path: "//evil.example", description: "x" } })).join("\n")).toMatch(/path on the property/);
+  });
+
+  it("requires a path on verify goto", () => {
+    expect(problemsOf(withVerify([{ id: "load", do: "goto" }, assert])).join("\n")).toMatch(/goto needs a path/);
+  });
+});

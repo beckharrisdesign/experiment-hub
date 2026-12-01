@@ -260,3 +260,30 @@ describe("request guard", () => {
     expect(g.violations).toEqual([]);
   });
 });
+
+// ---------------------------------------------------------------------------
+// Review fixes (PR #648): deletion, selectors, credential formats
+// ---------------------------------------------------------------------------
+
+describe("review hardening", () => {
+  it("blocks DELETE even during a step that declares a mutation", () => {
+    const { task, property } = load();
+    const g = createRequestGuard({ task, property, allowWrites: true, getCurrentStep: () => ({ id: "save", mutates: "thing.value" }) });
+    expect(g.decide({ method: "DELETE", url: "http://127.0.0.1:4789/api/thing" }).allow).toBe(false);
+    expect(g.violations[0]).toMatchObject({ method: "DELETE", stepId: "save" });
+    expect(g.mutations).toEqual([]);
+  });
+
+  it("scans css selectors for prohibited actions", () => {
+    const steps = [{ id: "x", do: "click", target: { css: "#delete-account" } }];
+    const { task, property } = load(rawTask({ scenarios: { normal: { kind: "normal", steps } } }));
+    expect(definitionSafetyProblems(task, property).join("\n")).toMatch(/prohibited action/);
+  });
+
+  it.each(["sk_abc123", "pk_live_abc", "rk_live_abc", "sb_secret_abc", "key with service_role inside"])(
+    "flags %s as a credential",
+    (v) => {
+      expect(credentialProblems({ testData: { x: v } }, "task")).toHaveLength(1);
+    },
+  );
+});

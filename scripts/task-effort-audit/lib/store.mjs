@@ -14,6 +14,7 @@
 import { appendFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { ConfigError } from './util.mjs';
 
 export const DEFAULT_DATA_DIR = 'artifacts/task-effort-audit';
 
@@ -21,7 +22,15 @@ export function resolveDataDir(explicit) {
   return path.resolve(explicit ?? process.env.TEA_DATA_DIR ?? DEFAULT_DATA_DIR);
 }
 
-export const runDirOf = (dataDir, runId) => path.join(dataDir, 'runs', runId);
+/** The shape makeRunId produces: timestamp, then kebab-case. No dots or slashes, so no way out of runs/. */
+export const RUN_ID = /^\d{8}T\d{6}Z-[a-z0-9-]+$/;
+
+export const isRunId = (runId) => typeof runId === 'string' && RUN_ID.test(runId);
+
+export function runDirOf(dataDir, runId) {
+  if (!isRunId(runId)) throw new ConfigError(`"${runId}" is not a run id`);
+  return path.join(dataDir, 'runs', runId);
+}
 
 export async function writeJson(file, value) {
   await mkdir(path.dirname(file), { recursive: true });
@@ -70,6 +79,7 @@ export async function listRuns(dataDir, { limit = 20, taskId } = {}) {
 }
 
 export async function loadRun(dataDir, runId) {
+  if (!isRunId(runId)) return null;
   const file = path.join(runDirOf(dataDir, runId), 'run.json');
   if (!existsSync(file)) return null;
   return readJson(file);
@@ -94,6 +104,7 @@ export class ApprovalError extends Error {
 export function approvalProblems(run, existing, { supersede = false } = {}) {
   const p = [];
   if (run.execution.status !== 'completed') p.push(`run did not complete the reference path (status: ${run.execution.status})`);
+  if (run.evidenceError) p.push(`run's evidence is incomplete: ${run.evidenceError}`);
   if (run.verification.status !== 'pass') p.push(`run's final state was not verified (verification: ${run.verification.status})`);
   if (existing?.current?.runId === run.runId) p.push('this run is already the current baseline');
   else if (existing?.current && !supersede) {

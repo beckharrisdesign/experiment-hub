@@ -19,14 +19,17 @@ export function defaultAuthPath(dataDir, propertyId, profileName) {
   return path.join(dataDir, 'auth', `${propertyId}--${profileName}.json`);
 }
 
-/** True when git would ignore the file (or there's no git to ask). */
+/**
+ * True only when git positively confirms it would ignore the file. Fails
+ * closed: no git, a path outside a repository, or any other error counts as
+ * "can't prove it's safe", and the session is not written there.
+ */
 export function isGitIgnored(file) {
   try {
     execFileSync('git', ['check-ignore', '-q', file], { stdio: 'ignore' });
     return true;
-  } catch (e) {
-    // Exit 1 = not ignored; anything else (no git, not a repo) can't be checked.
-    return e.status !== 1;
+  } catch {
+    return false;
   }
 }
 
@@ -64,7 +67,7 @@ export async function captureSession({ property, profileName, dataDir, start = '
   const file = path.resolve(out ?? defaultAuthPath(dataDir, property.id, profileName));
   await mkdir(path.dirname(file), { recursive: true });
   if (!isGitIgnored(file)) {
-    throw new ConfigError(`${file} is not gitignored. A saved session must never be committable; write it under artifacts/task-effort-audit/auth/`);
+    throw new ConfigError(`${file} is not confirmed gitignored. A saved session must never be committable; write it under artifacts/task-effort-audit/auth/ in the repo`);
   }
 
   const browser = await launch({ headless, channel, log });

@@ -266,4 +266,18 @@ describe("task-effort audit acceptance (local fixture)", () => {
     // The static import check lives in tests/scripts/task-effort-audit/config.test.ts.
     expect(r.safety.requestOrigins).toEqual([new URL(r.property.baseUrl).origin]);
   });
+
+  it("review · an expectError check in verification is actually performed", async () => {
+    const t = await writeTask("verify-expect-error", (task) => {
+      task.verify = [
+        { id: "reload", do: "goto", path: "/settings/contact" },
+        { id: "no-such-error", do: "expectError", target: { role: "alert" }, value: "This message is not on the page" },
+      ];
+      delete task.scenarios.recovery;
+    });
+    const { run: r, exitCode } = await run({ taskPath: t });
+    expect(r.execution.status).toBe("completed");
+    expect(r.verification.status).toBe("fail");
+    expect(exitCode).toBe(1);
+  });
 });

@@ -115,7 +115,8 @@ export function buildFindings({ taskId, scenario, entries, failure, verification
       statement: `Reference path stopped at step "${failure.stepId}": ${failure.label}. Observed: ${failure.observed}`,
       evidence: [
         ...(failureScreenshot ? [{ type: 'screenshot', ref: failureScreenshot }] : []),
-        { type: 'ledger', ref: `actions.json#${entries.length - 1}` },
+        // Failures before the first step have no ledger entry; point at the run record instead.
+        entries.length ? { type: 'ledger', ref: `actions.json#${entries.length - 1}` } : { type: 'run', ref: 'run.json#execution.failure' },
         TRACE,
       ],
       reviewRequired: true,

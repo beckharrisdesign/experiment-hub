@@ -55,3 +55,9 @@ describe("auth capture", () => {
     expect(looksSignedOut("https://labs.example.com/anything", {})).toBe(false);
   });
 });
+
+describe("auth capture fails closed", () => {
+  it("refuses a path git can't vouch for (outside any repository)", () => {
+    expect(isGitIgnored("/tmp/tea-session-outside-repo.json")).toBe(false);
+  });
+});

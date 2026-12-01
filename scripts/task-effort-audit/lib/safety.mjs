@@ -19,7 +19,9 @@ export const ALLOWED_MUTATION_KINDS = ['update', 'create'];
 export const PROHIBITED_ACTION = /\b(delete|remove|erase|destroy|pay|payment|purchase|buy|checkout|place order|subscribe|send|transfer|deactivate|close account|cancel subscription)\b/i;
 
 const CREDENTIAL_KEY = /(pass(word|wd)?|secret|token|api[_-]?key|cookie|authorization|credential|session[_-]?id)/i;
-const CREDENTIAL_VALUE = /^(bearer\s|basic\s|sk-|sk_live_|sk_test_|ghp_|github_pat_|xox[bp]-|eyJ[A-Za-z0-9_-]{10,}\.)/i;
+const CREDENTIAL_VALUE = /^(bearer\s|basic\s|sk-|sk_|pk_|rk_|whsec_|sb_secret_|sb_publishable_|GOCSPX-|figd_|ghp_|github_pat_|xox[bp]-|eyJ[A-Za-z0-9_-]{10,}\.)/i;
+/** Anywhere in a value: a Supabase service-role marker means a privileged key, whatever its prefix. */
+const CREDENTIAL_ANYWHERE = /service_role/i;
 
 function walk(value, visit, trail = []) {
   if (Array.isArray(value)) return value.forEach((v, i) => walk(v, visit, [...trail, i]));
@@ -39,7 +41,7 @@ export function credentialProblems(raw, label) {
     if (CREDENTIAL_KEY.test(key) && key !== 'pathEnv') {
       p.push(`${label} ${trail.join('.')}: key looks like a credential — never put credentials in task configuration; use an auth profile reference`);
     }
-    if (typeof value === 'string' && CREDENTIAL_VALUE.test(value.trim())) {
+    if (typeof value === 'string' && (CREDENTIAL_VALUE.test(value.trim()) || CREDENTIAL_ANYWHERE.test(value))) {
       p.push(`${label} ${trail.join('.')}: value looks like a credential — never put credentials in task configuration`);
     }
   });
@@ -48,7 +50,8 @@ export function credentialProblems(raw, label) {
 
 function targetText(t) {
   if (!t) return '';
-  return [t.name, t.label, t.text, t.placeholder, t.testId, targetText(t.within)].filter(Boolean).join(' ');
+  // css is scanned too: `#delete-account` is as prohibited as a button named Delete.
+  return [t.name, t.label, t.text, t.placeholder, t.testId, t.css, targetText(t.within)].filter(Boolean).join(' ');
 }
 
 function isLoopback(url) {
@@ -137,6 +140,13 @@ export function createRequestGuard({ task, property, allowWrites, getCurrentStep
 
   function decide({ method, url }) {
     const m = method.toUpperCase();
+    if (m === 'DELETE') {
+      // v1 never deletes, whatever a step declares (setup/cleanup DELETEs are refused at config time).
+      const at = getCurrentStep()?.id ?? '(between steps)';
+      const reason = 'DELETE request blocked: v1 never deletes';
+      violations.push({ stepId: at, method: m, url, reason });
+      return { allow: false, reason };
+    }
     try {
       origins.add(new URL(url).origin);
     } catch {
