@@ -57,6 +57,7 @@ STRIPE_SECRET_KEY_LIVE|op://BHD Labs/Stripe/secret key live|vercel
 STRIPE_SECRET_KEY_TEST|op://BHD Labs/Stripe/secret key test|vercel
 STRIPE_WEBHOOK_SECRET_LIVE|op://BHD Labs/Stripe/webhook secret live|vercel
 STRIPE_WEBHOOK_SECRET_TEST|op://BHD Labs/Stripe/webhook secret test|vercel
+ESP_STRIPE_WEBHOOK_SECRET_LIVE|op://BHD Labs/Stripe/esp webhook secret live|vercel
 SUPABASE_URL|op://BHD Labs/Supabase experiment-hub/url|vercel,gh,gh-env:Production – experiment-hub
 SUPABASE_SERVICE_ROLE_KEY|op://BHD Labs/Supabase experiment-hub/service role key|vercel,gh,gh-env:Production – experiment-hub
 # Publishable key is safe-by-design (RLS still applies) but ci.yml's live tests
