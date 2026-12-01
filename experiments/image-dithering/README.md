@@ -9,17 +9,19 @@ Give any image a dither or halftone effect, then download it for screen, print, 
 | Checkpoint | Date | What to check |
 | --- | --- | --- |
 | Day 0 | **2026-11-12** | Verified, sitemap submitted. **Request indexing hit Search Console's daily quota; retry 2026-11-13** |
-| Day 7 | **2026-11-19** | Indexed? (URL Inspection → "URL is on Google"); first analytics numbers into the table below |
-| Pro trial ends | **~2026-11-26** | Keep Pro (custom events, 12-month window) or let it revert to Hobby (page-view fallback keeps counting) |
+| Day 7 | **2026-11-19** | Indexed? (URL Inspection → "URL is on Google"); first analytics numbers into the table below. **Read late, 2026-12-01:** indexed (Page indexing: 1 indexed, 0 not indexed, last update 2026-11-26), so the missed indexing request no longer matters. Numbers are in the table below |
+| Pro trial ends | **~2026-11-26** | Keep Pro (custom events, 12-month window) or let it revert to Hobby (page-view fallback keeps counting). **No decision recorded;** the Vercel team still showed Pro on 2026-12-01 |
 | Day 28 | **2026-12-10** | ≥ 100 impressions for the keyword family? Top 50 for "image dithering", "dither effect" or "halftone generator"? |
-| Week 6 | **2026-12-24** | **Decision:** < 100 impressions → stop and rethink; ≥ 100 with any clicks → per-material pages, then the DXF converter | This is an autonomous build: see the review queue before trusting any default.
+| Week 6 | **2026-12-24** | **Decision:** < 100 impressions → stop and rethink; ≥ 100 with any clicks → per-material pages, then the DXF converter |
+
+This is an autonomous build: see the review queue before trusting any default.
 
 - **Founder intent + full brief:** [`docs/intent.md`](docs/intent.md)
 - **Review queue:** [`docs/review-queue.md`](docs/review-queue.md)
 - **OpenSpec:** [`openspec/changes/image-dithering-build`](../../openspec/changes/image-dithering-build): proposal, design, specs (`laser-dither-engine`, `laser-dither-page`) and tasks with receipts. Archive after Katy's manual checks (tasks 4.3–4.5)
 - **Code:** [`prototype/`](prototype/), an Astro static site with one vanilla TypeScript island. It's a **standalone pnpm project with its own lockfile**, deliberately *not* a hub workspace member: Astro 7 brings Vite 8, and as a member it re-resolved the hub's own vitest onto Vite 8 and broke the hub's typecheck and deploy (PR #591, first CI run).
 - **Live:** <https://dither-halftone-generator.vercel.app> · Vercel project `dither-halftone-generator` (team katy-beckharrisdes-projects). Not Git-connected: deploy with `bash experiments/image-dithering/prototype/scripts/deploy-vercel.sh` from Katy's terminal (the token is vault-only)
-- **Notion row:** not created yet (review queue #5)
+- **Notion row:** [Dither & Halftone Generator](https://app.notion.com/p/429b908d7b378110968ed91051fc5746) in the BHD Labs Database, private, Validating (created 2026-12-01; review queue #5)
 
 ## Run locally
 
@@ -119,9 +121,18 @@ checkpoint** rather than relying on the dashboard later. Vercel's reporting API 
 
 | Checkpoint | Date | Page views (excl. /downloaded) | Downloads: screen-dither | screen-halftone | laser-dither | laser-halftone |
 | --- | --- | --- | --- | --- | --- | --- |
-| Day 7 | 2026-11-19 | — | — | — | — | — |
+| Day 7 | 2026-11-19 | 22 (includes launch-day testing) | 0 | 0 | 1 | 0 (3 test events subtracted) |
 | Day 28 | 2026-12-10 | — | — | — | — | — |
 | Week 6 (decision) | 2026-12-24 | — | — | — | — | — |
+
+**Day 7, read 2026-12-01** from the Vercel dashboard (Last 30 Days, Production) and Search Console:
+
+- **Visitors:** 14, all on three days: Nov 12 (11, launch day, mostly our own testing), Nov 14 (1) and Nov 16 (2). None from Nov 17 to Dec 1, so these totals are also the Day 7 numbers.
+- **Page views:** 24 in all: 22 of `/`, 1 of `/downloaded/laser-dither`, 1 of `/downloaded/laser-halftone`.
+- **Downloads:** `png_downloaded` 4 events from 2 visitors. 3 are the verification runs above (laser halftone), so 1 is real (laser dither), going by the matching `/downloaded/*` page view.
+- **Referrers:** google.com 4 page views, bing.com 1.
+- **Search Console, Nov 12–19:** 3 impressions, 1 click, average position 147.
+- **Search Console, Nov 12–30:** 4 impressions, 1 click, average position 115. The only queries listed are `site:vercel.app free` and `site:vercel.app test`. None are in the keyword family yet.
 
 **Verified live 2026-11-12 (`28068e9`):** a real download on production sent
 `png_downloaded {"exportFor":"laser","mode":"halftone"}` (200) **and** a page view of
