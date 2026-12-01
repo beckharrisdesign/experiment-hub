@@ -1120,7 +1120,7 @@ h2.notion-heading {
   display: block;
   margin-top: .5rem;
   font-weight: 500;
-  color: rgb(var(--accent));
+  color: rgb(var(--accent-rgb));
 }
 /* Tighter gap between multi-select tags on cards */
 .notion-property__select.wrap {
