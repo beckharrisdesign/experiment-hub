@@ -1,14 +1,27 @@
 # Task-effort audit: status and next steps
 
-**Last updated:** 2026-11-24, end of day. **Start here when picking this back up.**
+**Last updated:** 2026-12-01. **Start here when picking this back up.**
 
 - **Branch:** `claude/eager-ptolemy-mk5lbh`
-- **PR:** [beckharrisdesign/experiment-hub#648](https://github.com/beckharrisdesign/experiment-hub/pull/648). Draft, CI green on every commit, no review comments. Mark it ready when you want Copilot's review.
+- **PR:** [beckharrisdesign/experiment-hub#648](https://github.com/beckharrisdesign/experiment-hub/pull/648). Marked ready on 2026-12-01. Copilot's 13 findings are all fixed in `05da9c7`, each with a regression test.
 - **Runs page (static copy from 2026-11-24):** https://claude.ai/artifact/1i5pvCP3CxdWZUDrz6uT1N. Private to you. It doesn't update itself; the live version is `artifacts/task-effort-audit/index.html`, rebuilt after every run.
 
 ---
 
 ## Next up
+
+### 0. Close the 8 security review threads (yours)
+
+Copilot's safety and security findings on #648 are fixed, and each thread has a reply saying how. Per the repo's review rules they're left open for you: read each reply, then resolve the thread. They cover:
+- git-ignore failing closed
+- verify paths staying on the property
+- the DELETE block
+- the CSS scan
+- credential formats
+- run-id paths
+- two guard checks
+
+The "All review threads resolved" check blocks merging until they're closed.
 
 ### 1. First PDF Organizer run (on your computer)
 
