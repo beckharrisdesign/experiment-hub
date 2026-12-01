@@ -260,8 +260,8 @@ export function clearNotionHistoryCache() {
 
 /**
  * The source log from one entry's page body, cached on the same TTL as rows.
- * A failed fetch yields [] — a missing source log must never take down a page
- * that renders history.
+ * A failed fetch yields [] — a missing source log must never take down the
+ * caller.
  */
 async function getEntrySources(pageId: string): Promise<SourceLine[]> {
   const cached = bodyCache.get(pageId);
