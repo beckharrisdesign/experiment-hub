@@ -84,7 +84,7 @@ The loopback consent code in `scripts/google-ads-auth.ts` moves into a shared he
 ### 3. One-time setup, in order
 
 1. **Turn on the Search Console API and the Google Analytics Data API** in Cloud project `bhd-experiment-hub`. This is done in the console, by Katy or by Claude in her Chrome.
-2. **Add the two scopes on the consent screen's Data Access page.** The app is External, published and unverified. Both scopes are "sensitive", so Katy's consent shows "Google hasn't verified this app". She continues through Advanced. Don't submit for verification: it isn't needed for her own account.
+2. **Add the two scopes on the consent screen's Data Access page.** The app is External, published and unverified. `analytics.readonly` is "sensitive" (Google files `webmasters.readonly` as non-sensitive, checked 2026-12-01), so Katy's consent shows "Google hasn't verified this app". She continues through Advanced. Don't submit for verification: it isn't needed for her own account.
 3. **Mint the token.** Katy runs `scripts/google-readout-auth.ts` under `op run`, approves in the browser, and pastes the printed token into the new vault item. It goes through the 1Password app, never the CLI.
 4. **Add the Vercel token reference to `.env.local`:** `VERCEL_TOKEN="op://BHD Labs/Vercel/token"`. The item already exists for Dither's deploy script. `.env.example` changes its note from "CI/deploy only" to include the local readout.
 5. **Run `scripts/organic/sites.ts`** and fill in Search Console properties the registry doesn't have yet. Seed Organizer is the open one.

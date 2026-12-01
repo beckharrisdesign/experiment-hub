@@ -32,8 +32,8 @@ Only one of 1.11 and 1.12 can happen live for Dither. The other is checked by un
 
 ## 2. Setup (no prototype shell: this change adds no app)
 
-- [ ] 2.1 Turn on the **Search Console API** and the **Google Analytics Data API** in Cloud project `bhd-experiment-hub`. Done by Katy, or by Claude in her Chrome with her OK.
-- [ ] 2.2 Add `webmasters.readonly` and `analytics.readonly` on the consent screen's Data Access page. Don't submit for verification.
+- [x] 2.1 Turn on the **Search Console API** and the **Google Analytics Data API** in Cloud project `bhd-experiment-hub`. Done by Katy, or by Claude in her Chrome with her OK. *(2026-12-01, by Claude in Katy's Chrome at her request: both APIs' pages now show "Disable API".)*
+- [x] 2.2 Add `webmasters.readonly` and `analytics.readonly` on the consent screen's Data Access page. Don't submit for verification. *(2026-12-01, by Claude in Katy's Chrome: "Data access changes saved", and both are still listed after a reload. Google counts `webmasters.readonly` as non-sensitive and `analytics.readonly` as sensitive. No justification was entered and nothing was submitted. The app's publishing status is still "In production".)*
 - [ ] 2.3 Create the 1Password item **"Google Readout API"** in vault BHD Labs, with a `refresh token` field (Katy).
 - [ ] 2.4 Katy runs `scripts/google-readout-auth.ts` (built in 3.2). She continues past "Google hasn't verified this app" and pastes the printed token into 2.3's field through the 1Password app.
 - [ ] 2.5 Katy adds these four lines to `.env.local`:
