@@ -7,6 +7,7 @@ import { listChangeArtifacts } from "@/lib/change-visualizer/artifacts";
 import { resolveOpenSpecChangeId } from "@/lib/openspec-shared";
 import { getExperimentBySlug } from "@/lib/data";
 import ImpactScoresDisplay from "@/components/ImpactScores";
+import EtsySyncPanel from "@/components/EtsySyncPanel";
 import {
   getExperimentFieldsFromNotion,
   getImpactRationaleFromNotion,
@@ -138,6 +139,14 @@ export default async function ExperimentDetailPage({
             <p className="mt-2 text-sm text-text-secondary">
               {experiment.statement}
             </p>
+          )}
+          {/* Operational readout for the etsy-notion-sync experiment
+              (etsy-notion-sync-build 3.5). Admin only: "Sync now" dispatches
+              a live run, and the public page stays free of it (issue #291). */}
+          {editMode && experiment.id === "etsy-notion-sync" && (
+            <div className="pt-8">
+              <EtsySyncPanel />
+            </div>
           )}
         </div>
       </section>

@@ -20,6 +20,7 @@
 - [x] 3.3 GitHub Actions workflow: daily schedule + `workflow_dispatch(trigger_source)`; secrets: `ETSY_API_KEY`, `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY`, `NOTION_TOKEN`, `NOTION_INVENTORY_DB_ID`
 - [x] 3.4 Hub API routes: `GET` recent runs (server-side Supabase read; no client keys) and `POST` sync-now (admin-cookie-gated, fail closed; dispatches the workflow via GitHub API)
 - [x] 3.5 Sync page on the experiment entry per `design.md` mapping (`Section`/`Layer`, `Card` list, `Badge` status, `Button` CTA, `Callout` warnings; MVDS principles: no hardcoded colors, no margin spacing, no raw flex/grid); poll while a run is active; optimistic queued row on dispatch
+  - Placement, 2026-12-01: back on the experiment entry (`/experiments/etsy-notion-sync`), admin edit mode only; off the `/admin` list. Earlier homes: public experiment page (#289), top of `/admin` (#296, per #291), beside its `/admin` row (#413). Screenshots in `assets/placement-*.jpg`.
 
 ## 4. QA
 
