@@ -51,7 +51,7 @@ the numbers.
 
 | Experiment | Search Console | GA4 | Vercel |
 | --- | --- | --- | --- |
-| `image-dithering` | `https://dither-halftone-generator.vercel.app/` | — | `dither-halftone-generator` |
+| `image-dithering` | `https://dither.beckharrisdesign.com/` (since 2026-12-01; Nov 12–Dec 1 data is in the old `https://dither-halftone-generator.vercel.app/` property) | — | `dither-halftone-generator` |
 | `simple-seed-organizer` | `sc-domain:simpleseedorganizer.app` | 383008267 | — |
 | `peace-love-and-compost` | `https://peaceloveandcompost.com/` | 388472804 | — |
 | `mvds` | `https://mvds-roan.vercel.app/` | — | `mvds` |

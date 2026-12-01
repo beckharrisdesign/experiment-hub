@@ -55,7 +55,7 @@ function fakeFetch(routes: Route[]) {
   return { fetcher, calls };
 }
 
-const SITE = "https://dither-halftone-generator.vercel.app/";
+const SITE = "https://dither.beckharrisdesign.com/";
 const isSearch = (url: string) => url.includes("/searchAnalytics/query");
 const dims = (body: Record<string, unknown> | undefined) =>
   JSON.stringify((body?.dimensions as string[] | undefined) ?? []);

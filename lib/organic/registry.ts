@@ -69,15 +69,18 @@ export const ORGANIC_EXPERIMENTS = {
       { name: "Day 28", date: "2026-12-10" },
       { name: "Week 6 (decision)", date: "2026-12-24" },
     ],
-    searchConsole: { site: "https://dither-halftone-generator.vercel.app/" },
+    // Custom domain since 2026-12-01 (#687): Search Console refused manual indexing requests on
+    // *.vercel.app. Nov 12–Dec 1 search data (4 impressions, 1 click) stays in the old
+    // https://dither-halftone-generator.vercel.app/ property; that host now 308-redirects here.
+    searchConsole: { site: "https://dither.beckharrisdesign.com/" },
     // The sitemap's URLs, including the per-material pages (#685).
     keyUrls: [
-      "https://dither-halftone-generator.vercel.app/",
-      "https://dither-halftone-generator.vercel.app/wood/",
-      "https://dither-halftone-generator.vercel.app/slate/",
-      "https://dither-halftone-generator.vercel.app/acrylic/",
-      "https://dither-halftone-generator.vercel.app/glass/",
-      "https://dither-halftone-generator.vercel.app/leather/",
+      "https://dither.beckharrisdesign.com/",
+      "https://dither.beckharrisdesign.com/wood/",
+      "https://dither.beckharrisdesign.com/slate/",
+      "https://dither.beckharrisdesign.com/acrylic/",
+      "https://dither.beckharrisdesign.com/glass/",
+      "https://dither.beckharrisdesign.com/leather/",
     ],
     keywordFamily: [
       "image dithering",
