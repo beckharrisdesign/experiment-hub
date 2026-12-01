@@ -17,7 +17,7 @@ SHALL render, in edit mode only, one labelled link per registered property, grou
 #### Scenario: Seed Organizer shows its five links
 
 - **WHEN** Katy opens `/experiments/simple-seed-organizer` in edit mode
-- **THEN** the Links panel shows Live site, Search Console, Google Analytics, Google Ads and Vercel, each with the property's name or ID beneath its label
+- **THEN** the Links panel shows Live site, Search Console, Google Analytics, Google Ads and Vercel, each with the property's name or ID alongside its label
 
 #### Scenario: Peace Love & Compost shows its admin links
 

@@ -20,8 +20,13 @@ The organic readout (`lib/organic/registry.ts`) records each site's Search Conso
 
 1. Katy turns on edit mode (existing `hub-edit` cookie) and opens an experiment.
 2. Under the title and tagline, the **Links** card lists groups in a fixed order: **Site, Search, Analytics, Ads, Hosting & admin**. Empty groups are left out, and with no links at all the card doesn't render.
-3. Each row shows the service as its label, with the property's identifier in monospace beneath it, and an **Open ↗** button. The button opens a new tab (`target="_blank"`, `rel="noopener noreferrer"`).
-4. A property the site has moved away from keeps its row, marked with a `previous` badge (Dither's old `vercel.app` Search Console property).
+3. **Columns (round `02.2`).** At L, each group is one band of three columns, with a hairline (the card's border token) between bands:
+   - the group name: 128px, 11px Medium, uppercase, 10% tracking, muted
+   - the service name as the link itself: 200px, 14px Medium, foreground, with a muted `↗`
+   - the property's identifier: the rest of the width, 12px mono, muted, baseline-aligned
+   The service name opens the property in a new tab (`target="_blank"`, `rel="noopener noreferrer"`). There's no per-row button. At S, each band stacks: group name, then service, then identifier.
+4. The card header puts **Links** on the left and the note ("Edit mode only · opens in a new tab", 13px muted) on the right at L, stacked at S.
+5. A property the site has moved away from keeps its row, marked with a `previous` badge beside the service name (Dither's old `vercel.app` Search Console property).
 
 ## Visual design / Figma
 
@@ -29,11 +34,11 @@ The organic readout (`lib/organic/registry.ts`) records each site's Search Conso
 | --- | --- |
 | Primary file URL | https://www.figma.com/design/1yjMAEnFfSHx52MhQcZjLn (`experiment-property-links`) |
 | As-is frame(s) | Page `01 Current state`: `Current · Desktop 1024 · Simple Seed Organizer (edit mode)` (`3:13`). Reconstructed from `app/experiments/[slug]/page.tsx` at the `lg` breakpoint (px-16, 60px title). The narrative band below the hero is unchanged and not drawn. |
-| Proposed frame(s) | Page `02 Proposed` (proposal round, approved 2026-12-01): `Proposed · Desktop 1280 · Simple Seed Organizer` (`1:205`), `Proposed · Desktop 1280 · Peace Love & Compost` (`1:266`). Page `02.1 Proposed — breakpoints and a previous property` (this round): `Proposed · Desktop 1024 · Dither & Halftone Generator` (`3:56`, shows the `previous` badge), `Proposed · Mobile 480 · Simple Seed Organizer` (`3:116`). **File convention:** each round is a new numbered page (`02`, `02.1`, …), never frames added to an approved page. |
-| Libraries / version | **MVDS Core** (team library, subscribed; `lk-d54f86bc…09687`), code `@beckharrisdesign/mvds@^0.5.0`: `Card` (detached in Figma only, to hold rows), `Button` `variant=outline size=sm`, `Badge` `variant=muted`. Hero colours from `app/globals.css`: background `#194b31`, text `#cff7d3` / `#78ffb7`. Fraunces Bold title, Inter body, Fira Code standing in for the hub's `--font-mono` stack. |
+| Proposed frame(s) | Page `02 Proposed` (proposal round, approved 2026-12-01): `Proposed · Desktop 1280 · Simple Seed Organizer` (`1:205`), `Proposed · Desktop 1280 · Peace Love & Compost` (`1:266`). Page `02.1 Proposed — breakpoints and a previous property` (this round): `Proposed · Desktop 1024 · Dither & Halftone Generator` (`3:56`, shows the `previous` badge), `Proposed · Mobile 480 · Simple Seed Organizer` (`3:116`). Page `02.2 Proposed — columns` (**current round**, after Katy asked for "more sophisticated typography — perhaps columns" on `3:72`): `Proposed · Desktop 1024 · Simple Seed Organizer` (`6:21`), `Proposed · Desktop 1024 · Dither & Halftone Generator` (`6:90`), `Proposed · Mobile 480 · Simple Seed Organizer` (`6:147`). Rounds `02` and `02.1` stay as the record of the button-per-row layout. **File convention:** each round is a new numbered page (`02`, `02.1`, …), never frames added to an approved page. |
+| Libraries / version | **MVDS Core** (team library, subscribed; `lk-d54f86bc…09687`), code `@beckharrisdesign/mvds@^0.5.0`: `Card` (detached in Figma only, to hold rows), `Badge` `variant=muted`. Text colours bound to MVDS `Color/card-foreground` and `Color/muted-foreground`, hairlines to the card's border token. Rounds `02` and `02.1` also used `Button` `variant=outline size=sm`, which `02.2` drops. Hero colours from `app/globals.css`: background `#194b31`, text `#cff7d3` / `#78ffb7`. Fraunces Bold title, Inter body, Fira Code standing in for the hub's `--font-mono` stack. |
 | Code Connect | None to update. The panel composes existing MVDS components. |
-| Breakpoints | S · 480px mobile / L · 1024px desktop (BHD Content Types), see `rules/design-guidelines.mdc`. The card is 640px wide at L and full width at S. Rows keep label and button on one line at both sizes, and long identifiers wrap. |
-| Status | Proposal round approved 2026-12-01. Round `02.1` awaiting approval with this document. |
+| Breakpoints | S · 480px mobile / L · 1024px desktop (BHD Content Types), see `rules/design-guidelines.mdc`. The card fills the hero's content width at both sizes. Three columns at L, stacked bands at S, and long identifiers wrap. |
+| Status | Proposal round approved 2026-12-01. `02.1` superseded by `02.2` (columns), which awaits approval with this document. |
 
 ## Decisions
 
@@ -66,7 +71,7 @@ Pure and synchronous apart from reading the plan JSON at build time, so it's uni
 
 **4. The Notion `URL` joins the Experiment type.** `mapNotionPageToExperiment` reads `properties["URL"]?.url` into an optional `url`. It stays off the public detail page (the `public-content-gate` allowlist is untouched) and is only passed to the resolver.
 
-**5. Placement and composition follow `EtsySyncPanel`.** A `PropertyLinksPanel` in `components/`, rendered in the hero under the tagline with `pt-8`, built from MVDS `Card` / `CardHeader` / `CardTitle` / `CardDescription` / `CardContent`, `Stack` / `Inline` for layout, `Button asChild variant="outline" size="sm"` wrapping an `<a>`, and `Badge variant="muted"` for `previous`. No raw flex or margin classes, per the Etsy panel's MVDS-only rule.
+**5. Placement and composition follow `EtsySyncPanel`.** A `PropertyLinksPanel` in `components/`, rendered in the hero under the tagline with `pt-8`, built from MVDS `Card` / `CardHeader` / `CardTitle` / `CardDescription` / `CardContent`. The columns are MVDS `Grid` / `GridItem` at L, collapsing to `Stack` at S, with `Inline` for the service name, `↗` and badge. Each service name is a plain `<a>` in the card's foreground colour, underlined on hover and focus. `Badge variant="muted"` marks `previous`. No raw flex, grid or margin classes, per the Etsy panel's MVDS-only rule.
 
 ## Risks / Trade-offs
 
