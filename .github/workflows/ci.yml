@@ -25,9 +25,13 @@ jobs:
         with:
           version: 10.33.0
 
+      # Node 24, as Vercel runs the hub's functions (project setting 24.x).
+      # Tests on an older Node test a runtime nothing ships on: pdf.js 6 needs
+      # 22.13+ (Promise.withResolvers), and the server-drawn preview pages
+      # (lib/pdf-render.ts) run it.
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'pnpm'
 
       - name: Install dependencies
@@ -69,7 +73,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'pnpm'
 
       - name: Install dependencies
@@ -119,7 +123,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'pnpm'
 
       - name: Install dependencies
@@ -130,8 +134,6 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-          # Simple Seed Organizer runs its own Supabase project; its live test
-          # skips when these are absent rather than failing against hub tables.
-          SSO_SUPABASE_URL: ${{ secrets.SSO_SUPABASE_URL }}
-          SSO_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SSO_SUPABASE_SERVICE_ROLE_KEY }}
+          # Simple Seed Organizer's live test (tests/sso) is local-only: it
+          # needs that project's own keys, so it skips here by design.
         run: pnpm run test:live

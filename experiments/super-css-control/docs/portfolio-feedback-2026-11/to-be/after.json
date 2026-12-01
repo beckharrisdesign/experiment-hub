@@ -1,0 +1,132 @@
+{
+  "when": "2026-11-20T17:14:43.615Z",
+  "source": "live",
+  "results": [
+    {
+      "id": "1.1",
+      "scenario": "Navbar shrinks once the reader scrolls",
+      "state": "pass",
+      "value": "56px after 1200px scroll",
+      "note": ""
+    },
+    {
+      "id": "1.2",
+      "scenario": "Navbar grows back at the top",
+      "state": "pass",
+      "value": "80px → 80px",
+      "note": ""
+    },
+    {
+      "id": "1.3",
+      "scenario": "Reduced motion swaps height without animating",
+      "state": "pass",
+      "value": "56px, transition 0s",
+      "note": ""
+    },
+    {
+      "id": "1.4",
+      "scenario": "Consulting page highlights Consulting",
+      "state": "pass",
+      "value": "current: [Consulting] underlined: [Consulting]",
+      "note": ""
+    },
+    {
+      "id": "1.5",
+      "scenario": "A case study highlights Projects",
+      "state": "pass",
+      "value": "current: [Projects]",
+      "note": ""
+    },
+    {
+      "id": "1.6",
+      "scenario": "Top-level pages show no breadcrumb",
+      "state": "pass",
+      "value": "none on Consulting, Labs, About, Projects",
+      "note": ""
+    },
+    {
+      "id": "1.7",
+      "scenario": "Homepage title is larger than any subpage title",
+      "state": "pass",
+      "value": "home 86.4px vs case study 45px",
+      "note": ""
+    },
+    {
+      "id": "1.8",
+      "scenario": "The hero holds the title alone",
+      "state": "pass",
+      "value": "title only; intro directly below the hero",
+      "note": ""
+    },
+    {
+      "id": "1.9",
+      "scenario": "A \"Book a 30m call\" button is in the first phone screen",
+      "state": "pass",
+      "value": "first one ends at 60px of 844 (3 visible)",
+      "note": ""
+    },
+    {
+      "id": "1.10",
+      "scenario": "Hero art is anchored to the content grid, behind the content",
+      "state": "pass",
+      "value": "art 1.500× hero height, centre x 917 vs gutter 917, file 1200px for 1208px drawn",
+      "note": ""
+    },
+    {
+      "id": "1.11",
+      "scenario": "Hero text stays readable over the art",
+      "state": "pass",
+      "value": "title 5.05:1 (intro and button sit below the hero, on the page colour)",
+      "note": ""
+    },
+    {
+      "id": "1.12",
+      "scenario": "Hero art never moves the intro or the button",
+      "state": "pass",
+      "value": "same positions with and without the art",
+      "note": ""
+    },
+    {
+      "id": "1.13",
+      "scenario": "Swapping the visual needs no pull request",
+      "state": "manual",
+      "value": "swap the image in Notion, see it live (QA 4.4)",
+      "note": ""
+    },
+    {
+      "id": "1.14",
+      "scenario": "No image yet shows the plain hero, not a placeholder",
+      "state": "pass",
+      "value": "column 2: background none, 0px wide, 0 visible block(s)",
+      "note": ""
+    },
+    {
+      "id": "1.15",
+      "scenario": "Consulting hero sits on a band",
+      "state": "pass",
+      "value": "consulting: 5 banded block(s), 46px to the body; about: 6 banded block(s), 64px to the body; case study @390: 3 banded block(s), 46px to the body",
+      "note": ""
+    },
+    {
+      "id": "1.16",
+      "scenario": "Case study cover fills the hero behind a text card",
+      "state": "pass",
+      "value": "cover; cover 1440×480 at x 0 (cover), card 276px painted, title at 198px; at 2560: 2560px at x 0, tiled 1920px 1081px repeat-x",
+      "note": ""
+    },
+    {
+      "id": "1.17",
+      "scenario": "Case study without a cover shows the default art",
+      "state": "pass",
+      "value": "cover box 0px; plain; generic.png 480px tall, tile max(min(100%, 1920px), 853.333px); @390: generic.png 390×200, 16px to the title",
+      "note": ""
+    },
+    {
+      "id": "1.18",
+      "scenario": "Case study cover sits above the title on narrower screens",
+      "state": "pass",
+      "value": "cover 390×200 (39:20 → 200), 16px to the title",
+      "note": ""
+    }
+  ]
+}

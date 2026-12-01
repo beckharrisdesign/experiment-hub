@@ -1,5 +1,5 @@
 /**
- * Unit tests for lib/google-ads (openspec/changes/google-ads-automation).
+ * Unit tests for lib/google-ads (openspec/specs/google-ads-client).
  * The google-ads-api network layer is mocked; enums and micros helpers are
  * the real ones so conversions are tested against the actual library.
  */

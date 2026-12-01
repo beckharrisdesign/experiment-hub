@@ -4,7 +4,7 @@
    CONTENTS
    1. Design tokens        — colors, widths, type scale (edit here first)
    2. Global guards        — page width, no sideways scroll
-   3. Navbar               — buttons, mobile sizing, breadcrumbs
+   3. Navbar               — logo, links, buttons, breadcrumbs
    4. Page headers         — hidden covers, titles, intro text
    5. Blocks               — pills, callouts (incl. full-bleed), headings
    6. Galleries & cards    — project grids, card covers
@@ -51,11 +51,62 @@
   --content-max-width: 66ch;     /* reading width for body text & property text.
                                     66ch ≈ 66 characters a line in the element's
                                     own font; 45rem ran ~100 (review 2026-11-10). */
-  --accent: 173 223 227;         /* brand aqua, #ADDFE3 — same as navbar button bg.
+  --accent-rgb: 173 223 227;     /* brand aqua, #ADDFE3 — same as navbar button bg.
                                     Written as bare RGB numbers so alpha can vary
-                                    per use: rgb(var(--accent) / 0.5) etc. */
-  --pill-bg: rgb(var(--accent) / 0.1);      /* tag pill background */
-  --callout-bg: rgba(255, 255, 255, 0.1);   /* callout background */
+                                    per use: rgb(var(--accent-rgb) / 0.5) etc.
+                                    Was --accent until 2026-11: MVDS uses that name
+                                    for a full colour (the brand preset below). */
+  --pill-bg: rgb(var(--accent-rgb) / 0.1);      /* tag pill background */
+  --callout-bg: var(--muted);    /* callout background: the hero band colour.
+                                    Was white at 10%, which pulled the 185° greens
+                                    down to 27% saturation and read grey
+                                    (portfolio-header-hero, decision 19). */
+
+  /* PORTFOLIO AS AN MVDS BRAND PRESET (portfolio-header-hero, decision 20).
+     The same contract as MVDS themes/terracotta.css: the semantic colour
+     roles, the five authored primary steps, and the two font roles, under
+     MVDS's own names. Spacing and type sizes follow the MVDS scale below.
+     Figma: the "Portfolio — MVDS brand preset" collection in the
+     portfolio-header-hero file holds the same values. None of these names
+     collide with Super's CSS (checked against the live page, 2026-11-16). */
+  --background: #143639;         /* = Super's --color-bg-default */
+  --foreground: #ADDFE3;
+  --card: #1E474B;
+  --card-foreground: #ADDFE3;
+  --popover: #1E474B;
+  --popover-foreground: #ADDFE3;
+  --muted: #1E474B;
+  --muted-foreground: rgb(173 223 227 / 0.75);  /* 5.76:1 on the page */
+  --border: rgb(173 223 227 / 0.2);
+  --input: rgb(173 223 227 / 0.2);
+  --ring: #ADDFE3;
+  --primary: #ADDFE3;
+  --primary-foreground: #143639;
+  --secondary: #102D2F;          /* the navbar */
+  --secondary-foreground: #ADDFE3;
+  --accent: #23474A;             /* MVDS: a subtle surface, not the brand aqua */
+  --accent-foreground: #ADDFE3;
+  --primary-1: #1E474B;
+  --primary-2: #24575B;
+  --primary-3: #4F7F84;
+  --primary-4: #8CC4C9;
+  --primary-5: #ADDFE3;
+
+  /* MVDS scale, in px so it holds on this site's 18px root. */
+  --spacing: 4px;                /* space-N = calc(var(--spacing) * N / 4) */
+  --text-caption-size: 12px;     /* portfolio gap: the MVDS ramp starts at 14 (case-study property labels) */
+  --text-small-size: 14px;
+  --text-body-size: 16px;
+  --text-body-lg-size: 18px;
+  --text-h3-size: 24px;
+  --text-h1-size: 36px;
+  --text-display-size: 48px;
+
+  /* Hero (portfolio-header-hero, decisions 7–11, 15). */
+  --home-display-size: clamp(2.667rem, 1.2rem + 4.5vw, 4.889rem); /* 48px → ~86px at 1440 */
+  --hero-band: var(--card);      /* subpage hero band */
+  --hero-bg: #2F3636;            /* case-study card and phone band (Katy, Figma 55:328) */
+  --home-hero-bg: var(--primary-1);
   font-size: 18px;               /* base font size for the whole site */
   line-height: 1.6;              /* unitless so headings scale correctly */
 }
@@ -138,6 +189,9 @@ html:root {
      a nominal 8.93:1. 300 is the lightest weight that holds up; both the
      design critique and the accessibility review recommended 300–400. */
   --text-weight: 300;
+  /* MVDS font roles (themeable-typography), pointing at the two above. */
+  --font-heading: var(--primary-font);
+  --font-sans: var(--secondary-font);
 }
 /* LARGE SCREENS (1680px+). Below this the page caps at 1200px and wide
    laptops just grow the side margins. From 1680 the page widens to 1440px
@@ -162,14 +216,29 @@ html:root {
    navbar overflowing on narrow phones. */
 html {
   overflow-x: clip;   /* Keep this on <html>, not <body>. It is a GUARD, not
-                         a fix: at ~420px the navbar's own row measures ~449px
-                         (logo + "Schedule a conversation" + hamburger), so
-                         moving the clip to <body> lets <html> scroll again and
-                         the sideways scroll comes straight back on a phone.
-                         The real fix is a narrower mobile navbar. */
+                         a fix. The navbar row fits down to 320px today
+                         (section 12 tightens it below 380px), but it
+                         overflowed when the button said "Schedule a
+                         conversation". A longer label brings that back, and
+                         a clip on <body> would not catch it: <html> would
+                         scroll sideways instead. */
 }
-/* Cap and center the whole page, with breathing room at the edges */
-.notion-root {
+/* …and the same guard on <main>, which spans the viewport. On <html>, `clip`
+   is propagated to the viewport and becomes `hidden`: no scrollbar, but the
+   page can still be panned sideways (iOS) or scrolled from script. The hero
+   art (portfolio-header-hero, decision 11) runs hundreds of px past the
+   right edge by design, so clip it here. `clip`, unlike `hidden`, makes no
+   scroll container, so sticky children still stick. */
+main.super-content {
+  overflow-x: clip;
+}
+/* Cap and center the whole page, with breathing room at the edges.
+   .super-content in the selector is load-bearing: Super's inline
+   `.notion-root { padding-left: var(--padding-left) }` (96px) has the same
+   specificity as a bare .notion-root, so whichever loads last won. On the
+   live site that was this file; in Super's dashboard preview it was Super's,
+   and the article sat 78px right of the title (2026-11-18). */
+.super-content .notion-root {
   max-width: var(--site-max-width);
   margin: 0 auto;
   padding-inline: 1rem;
@@ -223,20 +292,68 @@ html {
                                     honest override. Without it the CTA sits
                                     8px short of the grid. */
 }
-/* Nav button hit area — vertical padding only, no horizontal offset */
+/* Logo — same size as the nav links (1rem = 18px). Super writes
+   font-size: 16px inline on the span, so !important is the only way past
+   it. The typeface (--primary-font) and Super's 600 weight stay. Section
+   12 shrinks it again below 380px. */
+.super-navbar__logo-text {
+  font-size: 1rem !important;
+}
+/* Nav links — Super folds them into the menu icon at 860px and below,
+   but they fit down to about 760px: at 760px there is still ~40px
+   between the logo and "Projects". Between the two widths, keep the
+   links in the bar and hide the menu icon.
+
+   Super's 860px rule also restyles every link as a full-width menu row
+   (width 100%, padding 8px). Those rows are meant for the dropdown, so
+   the links in the bar get their desktop shape back. The dropdown's own
+   links live in .super-navbar__menu, not the item list, so they keep
+   Super's rows. */
+@media (min-width: 760px) and (max-width: 860px) {
+  .super-navbar .super-navbar__item-list {
+    display: flex;
+  }
+  .super-navbar .super-navbar__menu-open {
+    display: none;
+  }
+  .super-navbar__item-list .super-navbar__item {
+    width: auto;
+    padding: 16px 12px;
+  }
+}
+/* Buttons — one look for every "Book a 30m call": the one in the page
+   (.notion-button__content) and the one in the bar (.super-navbar__cta).
+   Colors and corner radius come from Super's own navbar button theme
+   variables, so both follow the Super dashboard settings.
+
+   Super builds the two differently, so they only looked alike at full
+   size. The bar's button: 8px 16px padding, no border, and the light
+   body weight from Super's --text-weight (the thinnest text on the page
+   for the site's main action). The page button: a 1px dark-teal border,
+   nearly invisible on the dark page, and a label fixed at a 1.5rem
+   (27px) line height that does not shrink with the text. On phones that
+   left the page button 4px taller. Same padding, a transparent 1px
+   border on both, and a line height that scales with the text make them
+   identical at every size: 47px tall at 18px. The navbar-scoped selector
+   outranks Super's own rule. */
 .notion-button {
   text-align: left;
-  padding: .5rem 0;
+  padding: .5rem 0;              /* hit area: vertical only, so the button
+                                    sits on the text's left edge */
 }
-/* Nav button appearance — colors come from Super's own theme
-   variables so they follow the settings in the Super dashboard */
-.notion-button__content {
+.notion-button__content,
+.super-navbar__actions .super-navbar__cta {
   background: var(--navbar-button-background-color);
   color: var(--navbar-button-text-color);
   padding: .5rem 1rem;
+  border: 1px solid transparent;
   border-radius: var(--navbar-button-border-radii);
   font-weight: 400;
   font-size: 1rem;               /* = 18px, tracks the base size above */
+  line-height: 1.5;
+}
+.notion-button__content .notion-semantic-string {
+  line-height: inherit;          /* Super fixes it at 1.5rem */
 }
 /* Button label colour, whatever colour the Notion button was given.
    Super ships `.notion-link:not(.color-default, .color-gray, …) { color:
@@ -247,16 +364,13 @@ html {
 a.notion-link.notion-button__content {
   color: var(--navbar-button-text-color);
 }
-/* The navbar CTA ("Book a 30m call") inherits Super's --text-weight, so
-   the light 200 body weight (section 1) made the site's main action the
-   thinnest text on the page. Buttons stay at regular weight. */
-.super-navbar__cta {
-  font-weight: 400;
-}
-/* PHONES: shrink nav buttons so the navbar fits without overflowing.
-   Tweak .85rem to taste — it's the button text size on small screens. */
+/* PHONES: smaller buttons, both of them. Tweak .85rem to taste: it is
+   the button text size on small screens. Below 380px section 12 tightens
+   the bar's button further so the navbar row still fits at 320px; that
+   is the one width where the two buttons differ, on purpose. */
 @media (max-width: 600px) {
-  .notion-button__content {
+  .notion-button__content,
+  .super-navbar__actions .super-navbar__cta {
     font-size: .85rem;
     padding: .4rem .75rem;
   }
@@ -279,7 +393,7 @@ a.notion-link.notion-button__content {
 .super-navbar__breadcrumbs .notion-breadcrumb__divider {
   padding: 0;
   margin: 0 .5rem 0 0;
-  color: rgb(var(--accent) / 0.75);  /* subdued but legible: 0.5 measured
+  color: rgb(var(--accent-rgb) / 0.75);  /* subdued but legible: 0.5 measured
                                         3.44:1 (fails AA); 0.75 is 5.76:1 */
   font-weight: 400;                  /* italic at the 300 body weight is
                                         hairline-thin at this size */
@@ -310,12 +424,76 @@ a.notion-link.notion-button__content {
 }
 .super-content:has(.notion-header.page .notion-header__cover.has-cover)
   .super-navbar__breadcrumbs :is(.notion-breadcrumb__item, .notion-breadcrumb__divider) {
-  color: rgb(var(--accent) / 0.85);
+  color: rgb(var(--accent-rgb) / 0.85);
 }
 /* Let long breadcrumb titles show in full instead of truncating with … */
 .super-navbar__breadcrumbs .notion-breadcrumb__item .notion-breadcrumb__title {
   text-overflow: unset !important;
   max-width: unset !important;
+}
+/* COMPACT ON SCROLL (portfolio-header-hero, decisions 1–3).
+   components/chrome.js puts .bhd-nav-compact on <html> once the reader is
+   past 80px. Super already sizes the bar from --navbar-height and animates
+   its height over 200ms, so the compact state only moves that variable —
+   and everything Super positions against it (dropdowns, sticky panels)
+   follows.
+
+   The bar is sticky and in the page flow: losing 24px of height would pull
+   the whole page up 24px at the moment of scrolling. The matching
+   margin-bottom keeps its footprint at 80px. That footprint is above the
+   viewport by then, so the margin is never seen. No script: the bar stays
+   80px, as before. */
+.super-navbar {
+  transition: height 200ms ease-out, margin-bottom 200ms ease-out;
+}
+html.bhd-nav-compact {
+  --navbar-height: 56px;
+}
+html.bhd-nav-compact .super-navbar {
+  margin-bottom: 24px;
+}
+html.bhd-nav-compact .super-navbar__logo-text,
+html.bhd-nav-compact .super-navbar__item {
+  font-size: var(--text-body-size) !important;   /* 18 → 16px; Super writes
+                                                    the logo size inline */
+}
+html.bhd-nav-compact .super-navbar__item-list .super-navbar__item {
+  padding-block: 8px;
+}
+html.bhd-nav-compact .super-navbar__actions .super-navbar__cta {
+  font-size: var(--text-body-size);
+  padding: 7px 16px;               /* 40px tall: MVDS space-40 */
+}
+@media (prefers-reduced-motion: reduce) {
+  .super-navbar,
+  .super-navbar * {
+    transition: none !important;
+  }
+}
+/* CURRENT SECTION (decision 4). chrome.js sets aria-current="page" on the
+   link for the section the reader is in; the nav sits outside <main>, so CSS
+   alone cannot see the page classes. Full colour plus an underline, so the
+   state is not carried by colour alone. Other links step back to 75%
+   (5.76:1) — only when some link is current, so a page with no match, or a
+   visit without the script, looks exactly as before. */
+.super-navbar:has(.super-navbar__item[aria-current="page"]) .super-navbar__item:not([aria-current="page"]) {
+  color: var(--muted-foreground);
+}
+.super-navbar .super-navbar__item[aria-current="page"] {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.super-navbar .super-navbar__item:hover {
+  color: var(--foreground);
+}
+/* NO BREADCRUMB under the homepage (decision 5). Consulting, Labs, About and
+   every case study are children of the homepage; with the current section
+   highlighted, the trail only repeats it. Deeper pages (a Labs sub-page, a
+   page under a collection) keep it: it shows a level the nav cannot. */
+.parent-page__index .super-navbar__breadcrumbs {
+  display: none !important;
 }
 /* ============================================================
    4. PAGE HEADERS
@@ -323,7 +501,7 @@ a.notion-link.notion-button__content {
 /* Hide the Notion header/cover block on top-level pages —
    these pages open straight into their own content instead.
    To add a page to the list, add its .page__<slug> class here. */
-:is(#page-index, .page__all-projects, .page__bhd-consultation,
+:is(#page-index, .page__bhd-consultation,
     .page__bhd-labs, .parent-page__bhd-labs)
   :is(.notion-header, .notion-header__cover.no-cover) {
   display: none !important;
@@ -370,12 +548,12 @@ h1.notion-heading,
   padding: 0 1rem 1rem 1rem !important;
 }
 /* No cover image: Super still draws an empty 140px cover box (90px on its
-   mobile renderer), which with the title's 2rem margin left ~176px of
-   dead space under the breadcrumb. 3rem halves it (~90px total) without
-   jamming the title up against the nav. */
+   mobile renderer). It used to be capped at 3rem; with the hero band's own
+   top padding giving the title its room, the box goes entirely
+   (portfolio-header-hero, decision 16). */
 .notion-header.page .notion-header__cover.no-cover {
-  height: 3rem !important;
-  max-height: 3rem !important;
+  height: 0 !important;
+  max-height: 0 !important;
 }
 /* Project page title: left-aligned, big, with space above the title */
 .notion-header__title {
@@ -384,6 +562,439 @@ h1.notion-heading,
   text-align: left !important;
   font-size: 2.5rem !important;
 }
+/* ------------------------------------------------------------
+   HEROES (OpenSpec portfolio-header-hero, design.md decisions 6–16)
+   ------------------------------------------------------------
+   One rule places all hero art (decision 11): it arrives finished — its own
+   borders, feathers, transparency — so the site adds no mask, no wash and
+   reads no colour from it. It sits behind the hero content at 150% of the
+   hero's height, centred vertically, and horizontally on the gutter between
+   columns 2 and 3 of a three-column grid as wide as the content (Katy's
+   Frames 10–12 in the Figma file). With 1rem gutters that centre is
+   (C − 2rem) × 2/3 + 1.5rem from the content's left edge. The art clips its
+   own top and bottom overflow (one-sixth of the art each side), so the hero
+   box never needs overflow and the full-width band behind it is not cut.
+   Art past the viewport's right edge is caught by §2's overflow-x guard.
+
+   Full-width bands use border-image with a 100vmax side outset: it paints
+   with the block's background (under every block's text, unlike the
+   box-shadow + clip-path trick, which can cover a neighbour's descenders)
+   and creates no stacking context. Keep it that way. */
+
+/* --- Homepage (decisions 6–12). The hero is the first column list; the
+   page class, not #page-index, so check.mjs guards the hook. --- */
+.page__index .notion-root > .notion-column-list:first-child {
+  position: relative;
+  isolation: isolate;                  /* the art's z-index stays inside */
+  padding-block: calc(var(--spacing) * 24);   /* space-96 */
+  border-image: conic-gradient(var(--home-hero-bg) 0 0) fill 0 / / 0 100vmax;
+}
+.page__index .notion-root > .notion-column-list:first-child > .notion-column:first-child {
+  /* Super writes the Notion split inline. Two of the three grid columns and
+     the gutter between them, so the text ends where the art is centred:
+     770px at 1440 (Katy's frame 55:72, 2026-11-17). */
+  width: calc((100% - 2rem) * 2 / 3 + 1rem) !important;
+}
+.page__index .notion-root > .notion-column-list:first-child h1.notion-heading {
+  font-size: var(--home-display-size);
+  line-height: 1.1;
+}
+/* The title carries a hand-set line break from when it was 45px
+   ("…leadership / for modern…"). At display size it splits the title into
+   four ragged lines on desktop and five on a phone; let it collapse so the
+   title wraps on its own, three lines at 1440 as in Figma. */
+.page__index .notion-root > .notion-column-list:first-child h1.notion-heading {
+  white-space: normal !important;
+}
+.page__index .notion-root > .notion-column-list:first-child h1.notion-heading br {
+  display: none;
+}
+.page__index .notion-root > .notion-column-list:first-child > .notion-column:first-child .notion-text__content {
+  font-size: var(--text-h3-size);
+  line-height: 1.5;
+  padding-bottom: 0;
+}
+/* The text stack, spaced as Katy's frame (22:81): title and line 16px
+   apart, then 32px to the button. Notion's empty spacer blocks go — they
+   added ~90px on a phone and pushed the button out of the first screen. */
+.page__index .notion-root > .notion-column-list:first-child > .notion-column:first-child {
+  padding-block: 0 !important;
+}
+.page__index .notion-root > .notion-column-list:first-child > .notion-column:first-child > div.notion-text:not(.notion-text__content) {
+  display: none;
+}
+.page__index .notion-root > .notion-column-list:first-child > .notion-column:first-child > h1.notion-heading {
+  margin: 0 0 calc(var(--spacing) * 4) !important;   /* space-16 */
+}
+.page__index .notion-root > .notion-column-list:first-child > .notion-column:first-child > .notion-button {
+  margin-top: calc(var(--spacing) * 8);              /* space-32 */
+}
+/* The art: column 2, lifted out of the flow. */
+.page__index .notion-root > .notion-column-list:first-child > .notion-column:nth-child(2) {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: calc((100% - 2rem) * 2 / 3 + 1.5rem);
+  width: auto !important;
+  height: 150%;
+  margin: 0 !important;
+  transform: translate(-50%, -50%);
+  clip-path: inset(calc(100% / 6) -100vmax);
+  pointer-events: none;
+}
+.page__index .notion-root > .notion-column-list:first-child > .notion-column:nth-child(2) > :not(.notion-image) {
+  display: none;                       /* the empty spacer text blocks */
+}
+.page__index .notion-root > .notion-column-list:first-child > .notion-column:nth-child(2) .notion-image,
+.page__index .notion-root > .notion-column-list:first-child > .notion-column:nth-child(2) .notion-image * {
+  height: 100% !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.page__index .notion-root > .notion-column-list:first-child > .notion-column:nth-child(2) img {
+  object-fit: contain;
+}
+/* No image yet (decision 12): nothing. With its other blocks hidden,
+   column 2 has no width, so the hero shows its colour alone. The dot-grid
+   placeholder was removed on 2026-11-17 at Katy's request. */
+@media only screen and (max-width: 680px) {
+  .page__index .notion-root > .notion-column-list:first-child {
+    padding-block: calc(var(--spacing) * 12);  /* space-48 */
+  }
+  .page__index .notion-root > .notion-column-list:first-child > .notion-column:first-child {
+    width: 100% !important;
+  }
+  .page__index .notion-root > .notion-column-list:first-child > .notion-column:first-child .notion-text__content {
+    font-size: var(--text-body-lg-size);
+  }
+}
+/* The intro below the hero (Katy, 2026-11-17: "pull the paragraph and CTA
+   below the hero"). In Notion the paragraph and button sit after the hero's
+   column list, before the first divider; here they get the hero's measure
+   (two of three grid columns) and type, on the page colour. */
+.page__index .notion-root > .notion-column-list:first-child ~ :not(.notion-divider, .notion-divider ~ *).notion-text:not(.notion-text__content) {
+  display: none;                       /* Notion's empty spacer blocks */
+}
+.page__index .notion-root > .notion-column-list:first-child ~ .notion-text__content:not(.notion-divider ~ *) {
+  max-width: calc((100% - 2rem) * 2 / 3 + 1rem) !important;
+  font-size: var(--text-h3-size);
+  line-height: 1.5;
+  margin-top: calc(var(--spacing) * 12) !important;   /* space-48 below the hero */
+  padding-bottom: 0;
+}
+.page__index .notion-root > .notion-column-list:first-child ~ .notion-text__content:not(.notion-divider ~ *) + .notion-text__content {
+  margin-top: calc(var(--spacing) * 4) !important;    /* space-16 between paragraphs */
+}
+.page__index .notion-root > .notion-column-list:first-child ~ .notion-button:not(.notion-divider ~ *) {
+  margin-top: calc(var(--spacing) * 8) !important;    /* space-32 to the button */
+}
+@media only screen and (max-width: 680px) {
+  .page__index .notion-root > .notion-column-list:first-child ~ .notion-text__content:not(.notion-divider ~ *) {
+    max-width: none !important;
+    font-size: var(--text-body-lg-size);
+    margin-top: calc(var(--spacing) * 8) !important;  /* space-32 */
+  }
+}
+
+/* --- Subpage hero band (decisions 13–14). Painted per block, no wrapper.
+   Consulting and About: every block before the first divider (that divider
+   goes; the band's edge replaces it), plus About's title. Case study: the
+   title, then the run of details, paragraphs and buttons that follows it,
+   ending at the first block of any other kind (a callout, heading, image,
+   column list, divider…). A page with no callout or heading (a Highlight)
+   used to put its whole body in the hero (Katy, 2026-11-18). :where() keeps
+   these filters from adding specificity, so the card rules still win. The case-study
+   list names the top-level slugs to exclude — beside §4's list above, and
+   like it, add a new top-level page to both. --- */
+:is(.page__bhd-consultation, .page__katy-harris) .notion-root > :not(.notion-divider, .notion-divider ~ *),
+.page__katy-harris .notion-header__content,
+.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris)
+  :is(.notion-header__content, .notion-root > :where(.notion-page__properties-layout, .notion-text__content, .notion-button):where(:not(:not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *))) {
+  border-image: conic-gradient(var(--hero-band) 0 0) fill 0 / / 0.75rem 100vmax;
+}
+/* Band padding: 64px top and bottom (48px on a phone), and 32px of page
+   colour before the body. */
+/* Consulting's first block may be a heading, which Notion precedes with an
+   empty anchor <span>. The padding goes on the heading, not the anchor, and
+   the heading's own top margin goes: otherwise that margin leaves a strip of
+   page colour between the two blocks' band paint (Katy, 2026-11-18: "the odd
+   line across the consulting page"). */
+:is(.page__bhd-consultation) .notion-root > :first-child:not(.notion-heading__anchor),
+:is(.page__bhd-consultation) .notion-root > .notion-heading__anchor:first-child + *,
+:is(.page__katy-harris, .parent-page__index:not(.page__bhd-consultation, .page__bhd-labs)) .notion-header__content {
+  padding-top: calc(var(--spacing) * 16 + var(--top-hero-fill, 0px) / 2) !important;
+}
+:is(.page__bhd-consultation) .notion-root > .notion-heading__anchor:first-child + * {
+  margin-top: 0 !important;
+}
+:is(.page__bhd-consultation, .page__katy-harris) .notion-root > :has(+ .notion-divider):not(.notion-divider ~ *),
+.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris)
+  .notion-root > :where(.notion-page__properties-layout, .notion-text__content, .notion-button):where(:not(:not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *)):where(:has(+ :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor)), :has(+ .notion-heading__anchor), :last-child) {
+  padding-bottom: calc(var(--spacing) * 16) !important;
+}
+:is(.page__bhd-consultation, .page__katy-harris) .notion-root > .notion-divider:not(.notion-divider ~ .notion-divider) {
+  display: none;
+}
+/* Consulting and Labs: at least as tall as the Home and About heroes, which
+   both measure ~500px at 1440 (Katy, 2026-11-18: "lets get consulting and
+   labs to at least have the same hero height"). The hero is several Notion
+   blocks with no box around them, so CSS can't give it a min-height:
+   components/chrome.js measures it and writes the shortfall as
+   --top-hero-fill, half above the text and half below, so it stays centred
+   like Home's. Phones keep their own height. Design.md decision 21. */
+@media only screen and (min-width: 1024px) {
+  :is(.page__bhd-consultation, .page__bhd-labs) {
+    --top-hero-min: 500px;
+  }
+  /* :not() matches the band-bottom rule's specificity, so this one wins. */
+  .page__bhd-consultation .notion-root > [data-bhd-top-hero-end]:not(.notion-divider ~ *) {
+    padding-bottom: calc(var(--spacing) * 16 + var(--top-hero-fill, 0px) / 2) !important;
+  }
+  .page__bhd-labs .notion-root > :first-child {
+    padding-top: calc(var(--top-hero-fill, 0px) / 2) !important;
+  }
+  .page__bhd-labs .notion-root > [data-bhd-top-hero-end] {
+    padding-bottom: calc(var(--top-hero-fill, 0px) / 2) !important;
+  }
+}
+:is(.page__bhd-consultation, .page__katy-harris) .notion-root > .notion-divider:not(.notion-divider ~ .notion-divider) + *,
+.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris)
+  .notion-root > :where(:not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor)):where(:not(:not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *)) {
+  margin-top: calc(var(--spacing) * 8 + 0.75rem) !important;  /* space-32 past the band's outset */
+}
+.parent-page__index .notion-header__title {
+  margin-top: 0 !important;            /* the band's padding gives it room */
+}
+@media only screen and (max-width: 680px) {
+  :is(.page__bhd-consultation) .notion-root > :first-child:not(.notion-heading__anchor),
+  :is(.page__bhd-consultation) .notion-root > .notion-heading__anchor:first-child + *,
+  :is(.page__katy-harris, .parent-page__index:not(.page__bhd-consultation, .page__bhd-labs)) .notion-header__content {
+    padding-top: calc(var(--spacing) * 12) !important;
+  }
+  :is(.page__bhd-consultation, .page__katy-harris) .notion-root > :has(+ .notion-divider):not(.notion-divider ~ *),
+  .parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris)
+    .notion-root > :where(.notion-page__properties-layout, .notion-text__content, .notion-button):where(:not(:not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *)):where(:has(+ :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor)), :has(+ .notion-heading__anchor), :last-child) {
+    padding-bottom: calc(var(--spacing) * 12) !important;
+  }
+}
+
+/* --- Case study (decisions 15–16; Katy's frames 55:328 and 55:353 in
+   Figma). From 1024px the cover fills the hero edge to edge, and the title,
+   properties and summary sit on a card in the hero colour over it. The card
+   is painted per block, like the band, because its blocks live in two
+   parents (.notion-header__content and .notion-root): the title's block
+   paints a 786px strip starting 16px left of the text, and each .notion-root
+   block, capped at Katy's 754px text width, paints with a 16px border-image
+   outset on each side. Narrower than 1024px the band stays, and the cover
+   runs full width above the title.
+
+   This selector is the third copy of the top-level slug list (with §4's
+   and the band's above): add a new top-level page to all three. It also
+   tells components/chrome.js which pages to measure, through --bhd-hero,
+   so the list exists only in CSS. --- */
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris) {
+  --hero-band: var(--hero-bg);
+}
+/* Super pushes the title down 48px when the page has a cover
+   (.has-cover.no-icon .notion-header__title-wrapper; 74px with an icon).
+   The cover isn't above the title on desktop, and on a phone the 16px
+   below the cover is the gap, so the push goes at every width. */
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris) .notion-header__content .notion-header__title-wrapper {
+  margin-top: 0 !important;
+}
+@media only screen and (min-width: 1024px) {
+  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris) {
+    --bhd-hero: card;
+    /* At least 480px of hero, the card centred in it (Katy's frame). The
+       loader measures the card into --hero-h; without it, 64px. */
+    --hero-pad: max(calc(var(--spacing) * 16), calc((480px - var(--hero-h, 480px)) / 2));
+    /* The card's padding, one value for all four sides (space-16, Katy's
+       frame). The title's top and the summary's bottom are trimmed to the
+       ink (text-box), so the gap you see is this value on every side. */
+    --hero-card-pad: calc(var(--spacing) * 4);
+    position: relative;
+    isolation: isolate;
+  }
+  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris) .notion-header {
+    margin-bottom: 0 !important;
+  }
+  /* .notion-header in the selector outranks the band rule above (0,4,0). */
+  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris) .notion-header .notion-header__content {
+    border-image: none;
+    margin-top: var(--hero-pad) !important;   /* Super centres it with margin: auto */
+    padding-top: var(--hero-card-pad) !important;
+    padding-bottom: calc(var(--spacing) * 1) !important;       /* space-4 to the properties, inside the card */
+    /* The strip starts --hero-card-pad left of the text (the block's own
+       padding is 1rem) and runs the 754px text width plus both pads. */
+    background: linear-gradient(var(--hero-bg) 0 0) calc(1rem - var(--hero-card-pad)) 0 / calc(754px + 2 * var(--hero-card-pad)) 100% no-repeat;
+  }
+  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris) .notion-header__title-wrapper {
+    max-width: 754px;
+    margin-bottom: 0 !important;         /* a margin here would escape the card */
+  }
+  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris) .notion-header__title {
+    line-height: calc(56 / 45);
+    text-box: trim-start cap alphabetic;  /* no leading above the capitals */
+  }
+  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris) .notion-root > :where(.notion-page__properties-layout, .notion-text__content, .notion-button):where(:not(:not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *)) {
+    max-width: 754px !important;
+    border-image: conic-gradient(var(--hero-bg) 0 0) fill 0 / / 0 var(--hero-card-pad);
+    margin-top: 0 !important;            /* a margin opens a seam in the card */
+  }
+  /* A button in the hero (e.g. "Explore the Atlas") follows the summary at
+     the paragraph's own 1rem; Super's 4px margin and 9px padding go. */
+  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris) .notion-root > .notion-button:where(:not(:not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *)) {
+    padding-top: 0 !important;
+  }
+  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris) .notion-root > :where(.notion-page__properties-layout, .notion-text__content, .notion-button):where(:not(:not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *)):where(:has(+ :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor)), :has(+ .notion-heading__anchor), :last-child) {
+    padding-bottom: var(--hero-card-pad) !important;
+    margin-bottom: var(--hero-pad) !important;
+  }
+  /* Trim the last line's leading only when the card ends in text; a button
+     already sits in its own box. */
+  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris) .notion-root > .notion-text__content:where(:not(:not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *)):where(:has(+ :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor)), :has(+ .notion-heading__anchor), :last-child) {
+    text-box: trim-end cap text;         /* no leading below the descenders */
+  }
+  /* The first callout meets the hero's bottom edge: no strip of page colour
+     between them (Katy, 2026-11-17). A heading still gets space-32. */
+  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris) .notion-root > .notion-callout:where(:not(:not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *)) {
+    margin-top: 0 !important;
+  }
+  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris) .notion-root > :where(:not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor)):not(.notion-callout):where(:not(:not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *)) {
+    margin-top: calc(var(--spacing) * 8) !important;          /* space-32 after the hero */
+  }
+  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris) .notion-root > .notion-text__content:where(:not(:not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *)) {
+    font-size: var(--text-body-lg-size);
+    line-height: calc(28 / 18);
+  }
+  /* Properties: four equal cells, no dividers (Katy's frame). */
+  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris) .notion-page__properties-layout {
+    display: flex !important;
+    flex-wrap: nowrap;
+    gap: 0 !important;
+    padding: 0 0 calc(var(--spacing) * 8) 0 !important;      /* space-32 to the summary */
+  }
+  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris) .notion-page__properties-layout .notion-page__layout-property {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2) calc(var(--spacing) * 2) 0 !important;
+    border: 0 !important;
+  }
+  /* Label, 4px, value; Super's own padding and margins go. */
+  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris) .notion-page__property-name-wrapper {
+    padding: 0 !important;
+  }
+  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris) .notion-page__property-name {
+    font-family: var(--font-heading);
+    font-size: var(--text-caption-size);
+    font-weight: 400;
+    line-height: 1.25;
+    margin: 0 0 calc(var(--spacing) * 1) !important;          /* space-4 */
+    padding: 0 !important;
+  }
+  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris) .notion-page__property-name span {
+    font-size: inherit !important;
+    line-height: inherit !important;
+  }
+  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris) .notion-page__property .notion-property {
+    font-size: var(--text-small-size);
+    font-weight: 300;
+    line-height: 1.2;
+    margin: 0 !important;
+  }
+  /* The art layer, behind the card, over the measured hero. With a cover,
+     the cover; without one, the default art, hero/generic.png (Katy,
+     2026-11-18: "put it as the default hero image when there isn't one
+     specified"). Both need the loader's measurements, so neither draws
+     without it.
+     The default art is sized like the cover: each tile at least as wide as
+     the hero (up to 1920px) and at least as tall, cropped top and bottom,
+     then tiled sideways past 1920px. The art is 16:9 (2000 × 1125). The
+     colour underneath shows only while the image loads. */
+  main[data-bhd-hero="plain"]::before {
+    --hero-layer-h: calc(var(--hero-h) + 2 * var(--hero-pad));
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 0;
+    right: 0;
+    top: calc(var(--hero-top) - var(--hero-pad));
+    height: var(--hero-layer-h);
+    background: var(--accent) url("hero/generic.png") center / max(min(100%, 1920px), calc(var(--hero-layer-h) * 16 / 9)) auto repeat-x;
+    pointer-events: none;
+  }
+  /* The cover fills the hero up to 1920px wide, centred; past that the page
+     colour shows either side, so a wide monitor doesn't blow the art up
+     beyond its resolution. 1920px is the art's export (3840px) on a 2×
+     screen, and 3840w is the largest file in Super's srcset (Katy,
+     2026-11-18). */
+  main[data-bhd-hero="cover"] .notion-header__cover.has-cover {
+    --hero-art-max: 1920px;
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    top: calc(var(--hero-top) - var(--hero-pad));
+    width: min(100%, var(--hero-art-max));
+    height: calc(var(--hero-h) + 2 * var(--hero-pad));
+    max-height: none;
+    margin: 0;
+    pointer-events: none;
+  }
+  main[data-bhd-hero="cover"] .notion-header__cover.has-cover img {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    object-fit: cover !important;
+    object-position: center !important;
+  }
+}
+/* Past 1920px, tile the cover instead of stopping at a hard edge (Katy,
+   2026-11-18: "tile the hero imagery on super wide screens so that it
+   doesn't look so broken"). The middle tile sits exactly where the single
+   capped image did: 1920px wide, centred, cropped top and bottom like
+   object-fit: cover. components/chrome.js hands over the image as
+   --hero-cover-url and sets data-bhd-cover-tile; without the script the
+   cover stays one centred 1920px image. */
+@media only screen and (min-width: 1921px) {
+  main[data-bhd-hero="cover"][data-bhd-cover-tile] .notion-header__cover.has-cover {
+    width: 100%;
+    /* --hero-cover-tile (from chrome.js) keeps each tile covering a tall
+       hero; until the image has loaded, 1920px wide. */
+    background: var(--hero-cover-url) center / var(--hero-cover-tile, var(--hero-art-max) auto) repeat-x;
+  }
+  main[data-bhd-hero="cover"][data-bhd-cover-tile] .notion-header__cover.has-cover img {
+    visibility: hidden;
+  }
+}
+@media only screen and (max-width: 1023px) {
+  .notion-header__cover.has-cover {
+    height: auto !important;
+    aspect-ratio: 39 / 20;                /* Katy's 390 × 200 phone frame */
+  }
+  /* No cover in Notion: the default art takes the cover's place, the same
+     39:20 strip above the title (see the plain art layer in §4). Pure CSS,
+     so it draws with or without the loader. */
+  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris) .notion-header__cover.no-cover {
+    height: auto !important;
+    max-height: none !important;          /* §2 collapses the empty box to 0 */
+    aspect-ratio: 39 / 20;
+    background: var(--accent) url("hero/generic.png") center / cover no-repeat;
+  }
+  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris) .notion-header__content {
+    padding-top: calc(var(--spacing) * 4) !important;          /* space-16 below the cover or the default art */
+  }
+  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris) .notion-header__title {
+    font-size: var(--text-h1-size);
+    line-height: calc(49 / 36);
+  }
+}
+
 /* ============================================================
    5. BLOCKS
    ============================================================ */
@@ -393,7 +1004,7 @@ h1.notion-heading,
   border: 0;
   border-radius: 0.25rem;
   background: var(--pill-bg);
-  color: rgb(var(--accent) / 0.85);  /* 0.7 measured 4.33:1 on the page and
+  color: rgb(var(--accent-rgb) / 0.85);  /* 0.7 measured 4.33:1 on the page and
                                         3.75:1 inside cards (fail AA); 0.85
                                         gives 5.55 / 4.67 */
   font-weight: 400;
@@ -825,7 +1436,7 @@ tbody.notion-collection-table__body tr:last-child td {
 thead th.status .notion-collection-table__head-cell-content::after {
   content: " \2191";                              /* ↑, for browsers without alt text */
   content: " \2191" / ", sorted ascending";       /* screen readers hear the sort */
-  color: rgb(var(--accent));
+  color: rgb(var(--accent-rgb));
 }
 /* Rows are not links (2026-10-15). Super links each table row's name to
    the item's own page; Labs experiments have no detail pages to keep up,
@@ -837,31 +1448,16 @@ thead th.status .notion-collection-table__head-cell-content::after {
   pointer-events: none;
   cursor: default;
 }
-/* Pill and score cells share one top padding so every badge in a row
-   sits on the same line. Super gives multi-select cells only 3px. */
+/* Pill cells share one top padding so every badge in a row sits on the
+   same line. Super gives multi-select cells only 3px. */
 tbody.notion-collection-table__body td.multi_select,
-tbody.notion-collection-table__body td.number,
 tbody.notion-collection-table__body td:last-child {
   padding-top: 1rem !important;
-}
-/* Score components (number properties) render as badges matching the
-   Final Score pill: same tint, padding, radius and line height as
-   Super's table pills (1px 6px, 20.25px line). Asked for 2026-10-15. */
-tbody.notion-collection-table__body td.number .notion-property__number {
-  display: inline-block;
-  padding: 1px 6px;
-  border-radius: 0.25rem;
-  background: var(--pill-bg);
-  color: rgb(var(--accent) / 0.85);  /* matches the pills (section 5) */
-  font-weight: 400;
-  line-height: 20.25px;
-  margin-top: 3px;
-  white-space: nowrap;
 }
 tbody.notion-collection-table__body .notion-pill {
   white-space: nowrap;
 }
-/* Status pills in tables match the score and select badges exactly.
+/* Status pills in tables match the select badges exactly.
    site.css section 5 gives every pill 0.2rem 0.5rem padding, but Super
    overrides that to 1px 6px only for select pills, so Status came out
    ~5px taller than the badges beside it (2026-10-15). */
@@ -1050,10 +1646,10 @@ tbody.notion-collection-table__body .notion-pill {
   .notion-text .notion-link {
   display: inline-block;
   padding: .5rem 1.1rem;
-  border: 1px solid rgb(var(--accent) / 0.4);
+  border: 1px solid rgb(var(--accent-rgb) / 0.4);
   border-radius: var(--navbar-button-border-radii, .375rem);
-  background: rgb(var(--accent) / 0.08);
-  color: rgb(var(--accent));
+  background: rgb(var(--accent-rgb) / 0.08);
+  color: rgb(var(--accent-rgb));
   font-size: .85rem;
   font-weight: 500;
   text-decoration: none;
@@ -1061,8 +1657,8 @@ tbody.notion-collection-table__body .notion-pill {
 }
 [class*="page__for-"] .notion-callout:has(.notion-image)
   .notion-text .notion-link:hover {
-  background: rgb(var(--accent) / 0.18);
-  border-color: rgb(var(--accent) / 0.7);
+  background: rgb(var(--accent-rgb) / 0.18);
+  border-color: rgb(var(--accent-rgb) / 0.7);
 }
 /* --- Defensive: nested callouts -----------------------------
    If a CTA is still wrapped in its own callout, flatten it so it
@@ -1113,7 +1709,7 @@ tbody.notion-collection-table__body .notion-pill {
   cursor: zoom-in;
 }
 .notion-image img[data-bhd-lb]:focus-visible {
-  outline: 2px solid rgb(var(--accent));
+  outline: 2px solid rgb(var(--accent-rgb));
   outline-offset: 4px;
 }
 /* Page scroll is locked while the viewer is open. Overrides the global
@@ -1189,7 +1785,7 @@ html.bhd-lb-open {
   margin: 0 0 0.25rem;
   font-size: 0.75rem;
   letter-spacing: 0.08em;
-  color: rgb(var(--accent));
+  color: rgb(var(--accent-rgb));
   font-variant-numeric: tabular-nums;
 }
 .bhd-lb__caption {
@@ -1221,11 +1817,11 @@ html.bhd-lb-open {
 }
 .bhd-lb__btn[hidden] { display: none; }
 .bhd-lb__btn:hover {
-  background: rgb(var(--accent));
+  background: rgb(var(--accent-rgb));
   color: #112829;
 }
 .bhd-lb__btn:focus-visible {
-  outline: 2px solid rgb(var(--accent));
+  outline: 2px solid rgb(var(--accent-rgb));
   outline-offset: 3px;
 }
 .bhd-lb__close { top: 1rem; right: 1rem; }
@@ -1291,7 +1887,7 @@ html.bhd-lb-open {
    ring that disappears on this theme, and on nav items at y=0 its top
    edge was clipped. Accent measures 8.93:1 on the page background. */
 :focus-visible {
-  outline: 2px solid rgb(var(--accent));
+  outline: 2px solid rgb(var(--accent-rgb));
   outline-offset: 2px;
 }
 .super-navbar :focus-visible {
@@ -1302,7 +1898,7 @@ html.bhd-lb-open {
    (a pixel diff showed 0 changed pixels on focus). Ring the card instead. */
 .notion-collection-card:has(> .notion-collection-card__anchor:focus-visible),
 .notion-collection-card:has(.notion-collection-card__anchor:focus-visible) {
-  outline: 2px solid rgb(var(--accent));
+  outline: 2px solid rgb(var(--accent-rgb));
   outline-offset: 3px;
 }
 /* Links inside callouts were dimmed below AA (4.14:1). Full colour; the
@@ -1339,10 +1935,10 @@ html.bhd-lb-open {
   }
   .super-navbar__logo-text {
     white-space: normal;
-    font-size: .85rem;
+    font-size: .85rem !important;  /* past Super's inline 16px, as in §3 */
     line-height: 1.15;
   }
-  .super-navbar__cta {
+  .super-navbar__actions .super-navbar__cta {   /* matches §3's selector */
     font-size: .8rem;
     padding-inline: .6rem !important;
     white-space: nowrap;

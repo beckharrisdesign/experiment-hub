@@ -151,8 +151,9 @@ the lever is budget and CPC cap, and lowering the cap risks re-blocking delivery
 
 - **GA4 `G-120M120GDY` ↔ Ads `671-160-6591` linked** (Product links → Google Ads links;
   was "No links yet"). Personalized advertising on. **Not retroactive** — nothing before
-  Aug 9 backfills. Note the property lives under the `Beck Harris Design` GA account,
-  reachable only as `authuser=5`; the default Google session lands on a different property.
+  Aug 9 backfills. Note the property lives under the `Beck Harris Design` GA account.
+  As of 2026-11-25 the default session (`authuser=0`) reaches it: pick `Beck Harris Design`
+  in the account picker, which opens on Atlas.
 - **Auto-tagging: already `Yes`** — verified, no change needed. This is what puts `gclid`
   into `elk_orders.click_id`.
 - **`Sign-up` conversion value: was a fixed `$1`** → now **"Use different values" via
@@ -171,7 +172,7 @@ the lever is budget and CPC cap, and lowering the cap risks re-blocking delivery
   delivery originally; add one (~$4) only as a safety rail, not as a throttle.
 - **Watch:** account-level **auto-apply** is on with "display expansion + 19 more
   recommendation types", and campaign-level **AI Max** is on — both let Google modify a
-  Search-only campaign on its own.
+  Search-only campaign on its own. *(Both turned off 2026-11-25, see the end of this doc.)*
 - Conversion actions in this account are named `SwiftSketchAI (web) …` — the account is
   partly repurposed from another project; don't assume every action belongs to ELK.
 
@@ -182,3 +183,91 @@ from elk_orders
 where created_at >= '2026-08-07'
 group by status;
 ```
+
+## Final state, read live 2026-11-25
+
+Campaign paused, and no account changes in the 30 days to 2026-11-24. All-time totals for
+`etsy-listing-kit-test1`: **972 impressions, 30 clicks, 3.09% CTR, $56.03**. Google's billing
+page shows a net cost of $56.02 for August, charged Sep 1; balance is $0.
+
+**The conversion repair of 2026-08-07 pointed at the wrong Ads id.** `Sign-up` belongs to
+`AW-10904266222`; the code sent to `AW-277034089` until 2026-11-25. So Google's 0 conversions
+for these 30 clicks says nothing about sales. Use the orders query above. Details:
+[`ANALYTICS_PLAN.md`](ANALYTICS_PLAN.md).
+
+### Settings changed 2026-11-25, each confirmed after a reload
+
+Both campaigns stayed paused throughout.
+
+| Setting | Before | Now |
+| --- | --- | --- |
+| Kit conversion action | Shared `Sign-up` | Own action, `Etsy Listing Kit purchase` (7917701953) |
+| `etsy-listing-kit-test1` goal | Sign-ups | Purchases |
+| `SSO-validation-phase1` goal | None selected | Sign-ups |
+| `Sign-up` fallback value | $3 | $0 |
+| Auto-apply (account) | On for 20 of 21 types | Off for every type |
+| AI Max (`etsy-listing-kit-test1`) | On, with text customization | Off, including text customization and final URL expansion |
+| `SSO-validation-phase1` keywords | 27 broad from auto-apply, plus `"organizing seeds"` | Katy's original 4 enabled; the 27 paused, not removed |
+| `SSO-validation-phase1` locations | All countries and territories | United States and Canada |
+| `SSO-validation-phase1` location option (2026-11-30) | Presence or interest | Presence: only people in, or regularly in, the United States and Canada |
+
+To save auto-apply changes, leave the page through **Overview** in the left menu and press
+**Save** in the dialog. Reloading or switching to the History tab discards them.
+
+### What auto-apply had done, reviewed 2026-11-25
+
+Auto-apply's own history lists 63 times it added keywords, 4 times it removed redundant ones, and
+one each for Display Expansion and broad match. Turning it off undid none of that. In account
+change history, which shows two years and the two current campaigns, every auto-apply change is in
+`SSO-validation-phase1`:
+
+| Date | Who | Change |
+| --- | --- | --- |
+| Jun 22 | Katy | Campaign created with 4 keywords: exact and phrase `organizing seeds` and `organizing seed packets` |
+| Jun 22 | Auto-apply | Added 28 broad keywords and turned on Display |
+| Jun 23 | Katy | Turned Display off. Also removed United States and Canada, which left it targeting every country |
+| Jun 24 | Katy | Paused the campaign |
+| Jun 25 | Auto-apply | Removed 3 of the 4 original keywords and 1 broad keyword as redundant |
+
+The other 35 keyword additions did not show in that view, so where they went is unknown.
+
+The 27 broad keywords took 38 of the campaign's 40 clicks and $35.89 of its $38.67. Google shows
+the search behind 26 of the clicks:
+
+| Searches | Clicks | Cost |
+| --- | --- | --- |
+| Buying seeds ("online seeds store", "organic seeds for sale") | 13 | $11.29 |
+| Generic or other ("seeds", "seed identifier") | 10 | $9.00 |
+| Storing, preserving or tracking seeds | 3 | $2.94 |
+
+So that run says little about demand for an organizer. `etsy-listing-kit-test1` is clean: Katy added
+all 9 of its keywords. Display and AI Max are off on both campaigns.
+
+The empty `SSO-validation-phase1` goal was set to "Submit lead forms" when the campaign was created.
+Removing the old `SwiftSketchAI (web) FormSubmit` conversion on 2026-11-25 probably emptied it; that
+was not confirmed.
+
+**Keyword review cleared, checked 2026-11-30.** The 3 re-added keywords (`[organizing seed packets]`,
+`[organizing seeds]` and `"organizing seed packets"`) no longer show "under review" or any policy
+issue. Their only status is "Not eligible: campaign is paused", plus a Quality Score too new to rate.
+Google doesn't say "approved" directly; it just stops showing the review.
+
+**Purchase tag verified, 2026-11-30.** A live test order (`3f3b5731…`) showed nothing in Google Ads
+because the buying browser had the hub's `analytics_optout` set, which skips the tag by design. With
+the opt-out cleared, the result page sent the `Etsy Listing Kit purchase` conversion ($3 USD, order
+id as transaction id) and Google returned 200. The action's tracking status moved from
+"Misconfigured" to "Awaiting conversions" the same afternoon. Test purchases need a browser without
+the opt-out.
+
+**Still open before any spend:**
+
+- A counted conversion needs an ad click, so the first one can only come after a campaign is
+  turned on.
+- `Sign-up` (Seed Organizer) shows "Misconfigured": no tag ping in 7 days as of 2026-11-30. It has
+  fired before (2 all-time), but Seed Organizer's last production deploy was in July, so confirm the
+  tag fires before `SSO-validation-phase1` goes back on.
+
+## Open ad plans across the hub
+
+Moved to [ADS.md](ADS.md#open-ad-plans-reviewed-2026-11-30), with the account, the naming
+convention and the campaign commands. This doc keeps the Etsy Listing Kit campaign's own history.

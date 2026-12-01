@@ -91,11 +91,49 @@ describe("listPdfDocuments", () => {
     });
   });
 
+  it("maps a saved read with its revision, and ignores one without", async () => {
+    const read = { title: "T", subject: null, author: null, keywords: ["k"], pageCount: 4 };
+    mockGetAdminClient.mockReturnValue(
+      client({
+        data: [
+          { ...ROW, file_read: { ...read, revision: "rev-9" } },
+          { ...ROW, file_read: read },
+        ],
+        error: null,
+      }),
+    );
+    const [withRevision, without] = await listPdfDocuments();
+    expect(withRevision.fileRead).toEqual({ revision: "rev-9", embedded: read });
+    expect(without.fileRead).toBeNull();
+  });
+
   it("excludes soft-deleted documents", async () => {
     const c = client({ data: [], error: null });
     mockGetAdminClient.mockReturnValue(c);
     await listPdfDocuments();
     expect(c.__builder.is).toHaveBeenCalledWith("deleted_at", null);
+  });
+
+  // Found live after #625: originals sat above their parts as "Split into parts".
+  it("leaves out a split original; its parts are listed instead", async () => {
+    const c = client({ data: [], error: null });
+    mockGetAdminClient.mockReturnValue(c);
+    await listPdfDocuments();
+    expect(c.__builder.is).toHaveBeenCalledWith("superseded_at", null);
+  });
+
+  it("lists every document when no folder is given", async () => {
+    const c = client({ data: [], error: null });
+    mockGetAdminClient.mockReturnValue(c);
+    await listPdfDocuments();
+    expect(c.__builder.eq).not.toHaveBeenCalled();
+  });
+
+  it("lists only the chosen folder's documents when one is given", async () => {
+    const c = client({ data: [], error: null });
+    mockGetAdminClient.mockReturnValue(c);
+    await listPdfDocuments("folder-1");
+    expect(c.__builder.eq).toHaveBeenCalledWith("drive_folder_id", "folder-1");
   });
 
   it("never selects the bytes or the Drive token columns", async () => {
@@ -104,7 +142,10 @@ describe("listPdfDocuments", () => {
     await listPdfDocuments();
     const selected = (c.__builder.select as ReturnType<typeof vi.fn>).mock
       .calls[0][0] as string;
-    expect(selected).not.toMatch(/access_token|refresh_token|file_snapshot/);
+    expect(selected).not.toMatch(/access_token|refresh_token/);
+    // The baseline is read as `file_snapshot->embedded`; the whole snapshot,
+    // which carries Drive's listing, is never selected.
+    expect(selected).not.toMatch(/(^|,)\s*file_snapshot\s*(,|$)/);
   });
 
   it("surfaces a query failure rather than returning an empty archive", async () => {

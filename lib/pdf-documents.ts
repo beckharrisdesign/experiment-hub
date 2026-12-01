@@ -7,26 +7,19 @@
  * the file list's columns, which is untenable once the bytes are behind a
  * network. Bytes are fetched only to render a preview, by a separate route.
  */
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { requireAdminSupabaseClient } from "@/lib/supabase-admin";
+import type { EmbeddedMetadata } from "@/lib/pdf-embedded";
 
 /**
- * Service-role client, following the per-feature pattern already used by
- * `lib/etsy-listing-kit/supabase-admin.ts` rather than widening
- * `lib/supabase.ts`, whose own `getAdminClient` is deliberately module-private.
+ * Service-role client for the PDF tables (the hub's shared one).
  *
  * Throws rather than returning null when unconfigured: these three tables carry
  * RLS with no policies, so a missing service-role key would otherwise surface
  * as an empty archive — alarming, and wrong.
  */
 export function getPdfAdminClient(): SupabaseClient {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) {
-    throw new Error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set");
-  }
-  return createClient(url, key, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  });
+  return requireAdminSupabaseClient();
 }
 
 export interface PdfDocument {
@@ -45,6 +38,28 @@ export interface PdfDocument {
   splitFromDocumentId: string | null;
   splitIndex: number | null;
   supersededAt: string | null;
+  /** The Drive folder it was imported from; null for rows imported before folders. */
+  driveFolderId: string | null;
+  /**
+   * What the file itself said when editing started — `file_snapshot.embedded`.
+   * Null until the first edit is staged; from then on the field columns above
+   * are authoritative, and null in them means empty rather than unread.
+   */
+  fileBaseline: EmbeddedMetadata | null;
+  /** The Drive revision `fileBaseline` was read from, compared at commit. */
+  driveRevisionId: string | null;
+  /**
+   * The last time the file's own values were read, and from which Drive
+   * revision — `file_snapshot.read` (migration 031). A cache for the detail
+   * page, not a baseline: valid only while Drive still reports that revision.
+   */
+  fileRead: { revision: string; embedded: EmbeddedMetadata } | null;
+  /** The document's open Needs attention instance, if any (task 8.8). */
+  attention: {
+    kind: "conflict" | "commit_failed" | "file_missing";
+    message: string;
+    at: string;
+  } | null;
 }
 
 export interface PdfHistoryEntry {
@@ -61,7 +76,10 @@ type Row = Record<string, unknown>;
 const COLUMNS =
   "id, drive_file_id, filename, title, subject, author, keywords, page_count, " +
   "has_pending_edits, committed_at, marked_for_deletion, split_not_needed, " +
-  "split_from_document_id, split_index, superseded_at";
+  "split_from_document_id, split_index, superseded_at, drive_head_revision_id, drive_folder_id, " +
+  "attention_kind, attention_message, attention_at, " +
+  // Only the baseline, not the whole snapshot: the rest is Drive's listing.
+  "file_baseline:file_snapshot->embedded, file_read:file_snapshot->read";
 
 function toDocument(row: Row): PdfDocument {
   return {
@@ -80,6 +98,37 @@ function toDocument(row: Row): PdfDocument {
     splitFromDocumentId: (row.split_from_document_id as string) ?? null,
     splitIndex: (row.split_index as number) ?? null,
     supersededAt: (row.superseded_at as string) ?? null,
+    driveFolderId: (row.drive_folder_id as string) ?? null,
+    fileBaseline: toBaseline(row.file_baseline),
+    driveRevisionId: (row.drive_head_revision_id as string) ?? null,
+    fileRead: toRead(row.file_read),
+    attention: row.attention_kind
+      ? {
+          kind: row.attention_kind as "conflict" | "commit_failed" | "file_missing",
+          message: String(row.attention_message ?? ""),
+          at: String(row.attention_at ?? ""),
+        }
+      : null,
+  };
+}
+
+function toRead(read: unknown): PdfDocument["fileRead"] {
+  if (!read || typeof read !== "object") return null;
+  const revision = (read as Record<string, unknown>).revision;
+  const embedded = toBaseline(read);
+  return typeof revision === "string" && revision && embedded ? { revision, embedded } : null;
+}
+
+function toBaseline(embedded: unknown): EmbeddedMetadata | null {
+  if (!embedded || typeof embedded !== "object") return null;
+  const e = embedded as Record<string, unknown>;
+  const text = (v: unknown) => (typeof v === "string" && v ? v : null);
+  return {
+    title: text(e.title),
+    subject: text(e.subject),
+    author: text(e.author),
+    keywords: Array.isArray(e.keywords) ? e.keywords.map(String) : [],
+    pageCount: typeof e.pageCount === "number" ? e.pageCount : 0,
   };
 }
 
@@ -87,12 +136,25 @@ function toDocument(row: Row): PdfDocument {
  * List documents. Soft-deleted rows are excluded — their history survives and
  * stays queryable, but they are not part of the archive any more.
  */
-export async function listPdfDocuments(): Promise<PdfDocument[]> {
-  const { data, error } = await getPdfAdminClient()
+export async function listPdfDocuments(
+  /**
+   * The folder the archive shows (`getDriveConnection().folder`). When given,
+   * only documents imported from it are listed; documents from a folder no
+   * longer chosen keep their rows and history but leave the list. Omitted or
+   * null lists every document, which is also what rows imported before folders
+   * were recorded need until a folder is next chosen.
+   */
+  folderId: string | null = null,
+): Promise<PdfDocument[]> {
+  // A split original is left out: its parts are the documents now. It keeps
+  // its row, history and file in Drive, and its own page still opens.
+  let query = getPdfAdminClient()
     .from("pdf_documents")
     .select(COLUMNS)
     .is("deleted_at", null)
-    .order("filename", { ascending: false });
+    .is("superseded_at", null);
+  if (folderId) query = query.eq("drive_folder_id", folderId);
+  const { data, error } = await query.order("filename", { ascending: false });
 
   if (error) throw new Error(`Failed to list documents: ${error.message}`);
   // The generated client cannot infer a shape from a concatenated column list,
@@ -112,6 +174,18 @@ export async function getPdfDocument(id: string): Promise<PdfDocument | null> {
 
   if (error) throw new Error(`Failed to load document: ${error.message}`);
   return data ? toDocument(data as unknown as Row) : null;
+}
+
+/** The documents a split produced from `id`, in page order (task 7b.2). */
+export async function listSplitParts(id: string): Promise<PdfDocument[]> {
+  const { data, error } = await getPdfAdminClient()
+    .from("pdf_documents")
+    .select(COLUMNS)
+    .eq("split_from_document_id", id)
+    .is("deleted_at", null)
+    .order("split_index", { ascending: true });
+  if (error) throw new Error(`Failed to list split parts: ${error.message}`);
+  return ((data ?? []) as unknown as Row[]).map(toDocument);
 }
 
 /**

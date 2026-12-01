@@ -12,8 +12,9 @@
  * so in practice every recipient sees the Georgia fallback.
  */
 import { EXPERIMENT_ID } from './config';
+import { sendEmail, type EmailResult } from '../email';
 
-export interface EmailResult { sent: boolean; id: string | null; reason?: string; }
+export type { EmailResult } from '../email';
 
 const FROM = process.env.ELK_EMAIL_FROM || 'Etsy Listing Kit <onboarding@resend.dev>';
 /**
@@ -147,36 +148,18 @@ Your payment went through, but we hit a snag generating your images and couldn't
 ${SITE_LABEL} · by Beck Harris Design`;
 }
 
-/** POST to Resend with the shared envelope. Never throws — returns a result. */
-async function send(to: string, subject: string, html: string, text: string): Promise<EmailResult> {
-  const key = process.env.RESEND_API_KEY;
-  if (!key) {
-    console.log(`[elk email] no provider configured — would send "${subject}" to ${to}`);
-    return { sent: false, id: null, reason: 'no-provider' };
-  }
-  try {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from: FROM,
-        to: [to],
-        ...(REPLY_TO ? { reply_to: REPLY_TO } : {}),
-        subject,
-        html,
-        text,
-        headers: { 'X-Experiment-Id': EXPERIMENT_ID },
-      }),
-    });
-    if (!res.ok) {
-      const body = await res.text();
-      return { sent: false, id: null, reason: `provider ${res.status}: ${body.slice(0, 140)}` };
-    }
-    const json = await res.json();
-    return { sent: true, id: json.id ?? null };
-  } catch (err) {
-    return { sent: false, id: null, reason: err instanceof Error ? err.message : 'send failed' };
-  }
+/** Send through the hub's shared sender with the kit's envelope. Never throws — returns a result. */
+function send(to: string, subject: string, html: string, text: string): Promise<EmailResult> {
+  return sendEmail({
+    label: 'elk',
+    from: FROM,
+    to,
+    replyTo: REPLY_TO,
+    subject,
+    html,
+    text,
+    headers: { 'X-Experiment-Id': EXPERIMENT_ID },
+  });
 }
 
 /** Send the "we refunded you" email. Never throws — returns a result. */

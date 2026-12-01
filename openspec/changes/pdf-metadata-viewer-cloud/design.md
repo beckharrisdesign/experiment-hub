@@ -143,6 +143,29 @@ a maintenance task rather than existing only in this document.
 Index `pdf_document_history (document_id, changed_at)` regardless — the repair
 statement and the per-document history view both want it.
 
+**Amended 2026-11-20: pending means "differs from the file", not "edited since
+commit".** Found on the first live edit (#608): typing a field back to the
+file's own value, or removing a keyword just added, left a `stage` row behind.
+Under the rule above the dashboard kept calling the document pending while the
+detail page showed nothing to write, and a commit would have rewritten the file
+for no change.
+
+Pending is now computed from the row itself. It is true when the staged
+`title`, `subject`, `author` or keyword set differs from `file_snapshot.embedded`,
+the baseline captured on first edit (D8). A row with no baseline has never been
+edited and is never pending. Keywords compare as a set, so a reorder alone is
+not pending. That matches the detail page's added/removed count.
+
+The flag is still written only by the database, now by one `BEFORE INSERT OR
+UPDATE` trigger on `pdf_documents` (migration 024). It replaces the two
+cross-table triggers above. `pdf_documents_rebuild_pending()` keeps its name and
+contract, and a no-op update is enough to rebuild, because the trigger recomputes
+on every write. History is unchanged and remains the full record of every edit,
+including ones later undone; it no longer decides pending.
+
+Commit (D4) follows from this: after a successful write the baseline moves to
+the values just written, so the same rule clears pending without a separate step.
+
 **Why not `committed_title` / `committed_subject` shadow columns:** doubles the
 column count, and still can't express "which fields are pending" without
 comparing each one. History already answers it.
@@ -222,6 +245,24 @@ boundary where `pdf-lib` demands it.
 
 Staged edits are never cleared by a failed commit. That is the difference between
 a retry and lost work.
+
+**As built (2026-11-20):** step 1 runs twice, before and after the download,
+because a change landing mid-download would otherwise be overwritten from stale
+bytes. Step 3 is a resumable upload, since Drive caps a simple upload at 5 MB.
+Step 4 records what the uploaded bytes actually say, read back with `pdf-lib`,
+not what was meant to be written. The new baseline is therefore the file's own
+word, and the pending rule (D2 amendment) clears itself. An edit staged while the
+upload ran differs from what was written and stays pending.
+
+Two refusals the design did not anticipate. An **encrypted PDF** is refused
+before writing: `pdf-lib` loads one when told to ignore encryption, but saves a
+file no reader can open. A **read-only file** (Drive 403 on upload) is reported
+as refused, not as a lapsed sign-in, because signing in again would not help.
+
+One failure is not clean, and is named rather than hidden: the upload succeeds
+but recording it fails. Drive then holds the new file while the database still
+names the old revision, so the next commit reports a conflict. It is logged with
+both revision ids.
 
 **Failures accumulate on the dashboard; they do not interrupt.** A conflict, a
 refused write, or a vanished file becomes an *instance* in a **Needs attention**
@@ -510,6 +551,51 @@ beckharrisdesign.com — I'm ok with the future lift."* The lift is real: an
 assessment, not paperwork. Accepting it buys the folder workflow now without
 foreclosing an outside account later.
 
+**Amended 2026-11-20: the folder is stored, shown, and changeable.** The Picker
+grant was used once, for the import, and then forgotten. Nothing could show
+which folder the archive came from or point it at another. The connection row
+(`pdf_drive_grant`) now holds `folder_id` and `folder_name`, one folder at a
+time, and each document records the `drive_folder_id` it was imported from. The
+dashboard shows the folder, linked to it in Drive, with **Change folder**, which
+opens the same Picker. Only that folder's documents are listed. Documents from
+a folder no longer chosen keep their rows and history, and come back if it is
+chosen again. The folder name is read from Drive, not taken from the browser,
+which also confirms the id is a folder. Migration 026.
+
+### D9b — The shared hub project, published and unverified
+
+**Decision, 2026-11-25: move the tool's Google client out of its own project and
+into `bhd-experiment-hub`, on one Web client, `hub-web`, that every hub
+experiment can use.** Founder: *"I'm hoping to manage the shared account that all
+hub experiments can use"*, then, offered the choice to keep this tool apart,
+*"Move it too."*
+
+This replaces D9a's Testing status and its separate project. The scope stays full
+`drive`. D9a called publishing a wall: verification plus CASA before the app
+could leave Testing. Google's help pages, read 2026-11-25, say less than that:
+
+- A published app that has not been verified can still request restricted
+  scopes. Users see the unverified-app warning first
+  ([Unverified apps](https://support.google.com/cloud/answer/7454865)).
+- The limit is 100 users over the project's lifetime, and it cannot be reset
+  ([Audience](https://support.google.com/cloud/answer/15549945)).
+- The seven-day refresh-token expiry is described for Testing only. The pages do
+  not say outright that it stops once published, so it counts as unproven until
+  a grant outlives a week.
+- Nothing read exempts the app from a security assessment if it is ever verified.
+- Not answered: whether a restricted scope here changes sign-in for other clients
+  in the project that ask only for basic scopes.
+
+**What it costs.** The cap is shared by every experiment in the project, and the
+consent screen carries a restricted scope. A single-user tool uses one of 100.
+
+**Unchanged.** Variable names, redirect URI, the allowlisted `sub` (Google's `sub`
+is the same across clients) and the four scopes. Only vault references move. The
+stored grant belongs to the old client, so Drive access stops at the first token
+refresh after the new client deploys, until the founder signs in again.
+
+**Way back.** The old client and its vault item stay until the move is verified.
+
 ### D10 — The splitter belongs in v2; its schema lands now, its screen later
 
 Splitting is not optional and not peripheral. An earlier draft here framed it as
@@ -569,6 +655,247 @@ Two consequences worth stating:
   real keywords, so import reads them, sets the columns, and drops them from the
   keyword list. That is a one-way migration on read, not a rewrite of the archive.
 
+### D12 — The folder is synced on a schedule, and the sync reads what each file says
+
+Added 2026-11-24 (task 7d). Until then a file reached the list only when the
+folder was chosen again in the picker, and its own values (page count, title,
+author, subject, keywords) only when someone opened it: 65 of 83 live rows
+listed no page count. That left "Listing documents" (document-metadata-store)
+unmet for most of the archive — the list could only show what nobody had read.
+
+**What runs.** `POST /api/pdf-drive/sync` (`lib/pdf-sync.ts`) does what a person
+would: list the folder and import it with `pdf_import_folder` (new rows, nothing
+else touched), then, for each file with nothing stored for the revision Drive
+just listed, download it, read it, and save the read (migration 031). Never-read
+files go first. Reads stop starting after 40 s, three at a time, so a backlog
+drains over a few runs instead of timing out one. Nothing but the values is
+kept; the bytes are dropped as in the detail page's read (D1).
+
+**What the list shows.** A never-edited row shows the saved read, if it is of
+the revision Drive last listed (`listedValues`, the list's twin of D8's
+`shownValues`); an edited row shows its stored values, as before. No migration:
+the read already lives in `file_snapshot.read`.
+
+**When.** At first hourly, from GitHub Actions (`pdf-folder-sync.yml`), chosen over
+"when the list opens" by Katy on 2026-11-24 so a file dropped into Drive shows
+up even when the tool isn't open. GitHub rather than Vercel Cron because the
+hub's other schedules already run there and the credential below already
+exists there.
+
+**Every ten minutes, from the database (2026-11-25, task 7k).** GitHub ran the
+hourly job on schedule twice in its first day, and the hub's daily jobs there
+run 8 to 11 hours late. Vercel Cron is once a day on this plan. So pg_cron
+starts the sync (migration 035), ten minutes apart: a run with nothing to do
+takes under 5 s, and one with a backlog works for 40 s, so an hour holds about
+what the old job's eight rounds did. The GitHub job stays twice a day, because
+its failures send an email and it is the way to run one by hand. The database
+holds the derived key below, in Vault; the route puts it there on each run, so
+it is never copied by hand. Runs may overlap: page sets and images are
+upserted, and two at once agree on one.
+
+**How the schedule gets in.** A schedule has no Google session, so the sync
+route alone also accepts a key derived from `SUPABASE_SERVICE_ROLE_KEY`
+(HMAC-SHA256 over a label of its own, checked in middleware before anything
+runs). This is a narrow exception to "Every route requires an authenticated
+session", and deliberately not a static secret that proves identity: it opens
+one route, by POST, whose answer is counts — no filename, no value, no bytes.
+Holding it lets someone make the server re-read the folder sooner, which costs
+Drive quota and nothing else. Its root already opens every table directly, so a
+leak escalates to nothing. Same pattern, different label, as the
+exec-function cron (`lib/exec-function/access.ts`).
+
+**Not designed in Figma.** Nothing on screen changes shape: the list's columns
+are the approved `02.9` frame `34:172`, now filled in. Micro-interaction-exempt
+under the Figma gate's rule for behaviour without new composition.
+
+### D13 — The list's search, sort, and keywords live in the page address (task 7e)
+
+The list is one folder, read whole from Postgres, so finding is done on rows
+already in the browser: nothing is fetched as the user types. The choices go in
+the query string (`q`, repeated `kw`, `sort`, `dir`, and the existing
+`pending=1`), replaced in place rather than pushed, so Back leaves the list
+instead of undoing keystrokes.
+
+The same query string travels with every link into a document and on to Split
+and Compare, and the detail page applies the same pure function
+(`lib/pdf-list-view.ts`) to the same rows to place Previous and Next. Two things
+follow from that:
+
+- **Filename order is the database's.** Rows arrive sorted by Postgres, and the
+  Filename sort keeps or reverses that order instead of comparing again in
+  JavaScript, whose collation differs.
+- **The open document always has a place.** Committing while reviewing pending,
+  or removing a keyword while filtering by it, would otherwise drop the open
+  document from its own list and lose Previous and Next.
+
+Bulk commit is untouched: its count is every pending document, whatever the list
+is showing (D4).
+
+The query string carries what was typed, so it reaches the server's request log.
+That log is the operator's own, and the archive is single-tenant (D5); nothing
+from a document's contents is put there.
+
+### D14 — Drawn pages are kept, in private storage (task 7f)
+
+**Why.** Every page request downloaded the whole PDF from Drive (about 2.4 s),
+opened it, drew one page (about 1.25 s) and kept nothing, so a 19-page scan took
+over half a minute every time, and the splitter fetched it again to draw its own
+thumbnails. Katy asked for pages to be drawn once, and chose private storage
+over the browser's own cache on 2026-11-24: only drawing ahead makes the first
+open quick, and tagging is mostly first opens.
+
+**What is kept.** JPEGs, 1120 px wide, in the private bucket `pdf-pages`. The
+bucket has no storage policies, so row level security leaves it to the service
+role alone. Images leave it only through `GET …/pages/N`, behind the session
+gate, with `no-store` as before. No URL is ever signed. The PDF itself is still
+kept nowhere but Drive.
+
+**Which images are current.** `pdf_page_sets` (migration 032) maps a document
+and a Drive revision to a set of images. The page names the revision it was
+rendered against (`?rev=`), so a kept page needs no call to Drive at all, and an
+image of another version can't be shown for this one. An image is kept only when
+Drive reported that same revision both before and after the download.
+
+**A commit keeps its pages.** Committing writes metadata and makes a new
+revision. The new revision's row takes the old one's set, so nothing is copied
+or redrawn; images are deleted only once no row uses their set.
+
+**Drawing ahead.** The scheduled sync (D12) uses the time its reads leave to draw
+missing pages, shortest documents first, one at a time, continuing where it
+stopped. The workflow calls it up to eight times an hour while there is work. A
+file pdf.js can't draw is remembered as such, and still opens in the browser's
+pdf.js. A page opened before the sync reaches it is drawn on request, and kept.
+
+**Clearing out.** The same run deletes sets for versions Drive no longer lists
+and documents no longer in the folder, images first and rows after, so a failure
+leaves a row to retry rather than images nothing points to. Split originals are
+not listed, so theirs go too. Rows newer than the run's start are left alone: a
+commit during it knows a newer revision than the listing does.
+
+**Failure.** Nothing here may fail what called it. With the store down, the
+table missing, or an upload refused, pages are drawn on request as before.
+
+**Sending less.** Measured live after the above: storage answers in about 0.4 s,
+but the function sends at 0.35–0.6 MB/s, so 30 kept pages still took 23 s, and
+18 s to fill Split with 148 px thumbnails. So each page also has a small copy
+(`<n>.t.jpg`, 296 px), and the preview asks only for pages near the screen,
+showing the small copy first. A small copy is never drawn for (`?kept=1`
+answers 204): drawing it takes as long as the page it would stand in for. One
+missing is made from the kept page when asked for, so nothing had to be redone
+for the pages kept before this.
+
+**Size.** About 260 KB a page; the 381 pages listed on 2026-11-24 come to about
+100 MB.
+
+### D15 — Cached text for suggestions (task 7h)
+
+**Today.** Each press of Suggest downloads the whole PDF from Drive and sends
+all of it, base64, to OpenAI, whose model reads it afresh. Nothing is reused
+between presses. 42 of the 56 listed documents are a single page, so the saving
+on most is one download and one page image; the long scans (up to 119 pages) are
+where it adds up.
+
+**Proposed.** Keep the text of each page, keyed to its page set, so a commit
+carries it and the clear-out removes it exactly as it does images (D14). Suggest
+then sends the text, plus page 1's small image for what text can't say (a
+letterhead, a drawing, a photo), and neither Drive nor the PDF is touched. Where
+a document yields too little text it sends the PDF as now, so drawings and
+photographs lose nothing.
+
+**Where the text comes from.**
+
+1. Pages that already carry text (digital PDFs, scans a scanner app has read):
+   pdf.js reads it while the page is open to be drawn. Free, and exact.
+2. Scanned pages with none. Either:
+   - **On our own server** (Katy, 2026-11-24): tesseract.js on the kept page image, in
+     the sync's spare time. No cost per page and the image goes nowhere new. Weak
+     on handwriting. The hub uses it elsewhere (simple-seed-organizer), not yet
+     in this app; whether it fits the function's size and time is 7h.2's question.
+   - **OpenAI, once per page**: better on handwriting and photographs. Costs per
+     page, and puts every scanned page through OpenAI rather than only documents
+     someone presses Suggest on.
+
+Drive's own OCR was set aside: it works by making a Google Doc copy of each file.
+
+**How scans are read.** Tesseract's engine (`tesseract.js-core`, one module) runs
+inside the sync's own process, with its English data vendored in `assets/ocr`.
+Not through tesseract.js's worker threads: those start from a path built at
+runtime, which deployment tracing can't follow, the fault that broke pdf.js's
+worker in #636. It blocks while it reads, about a second a page, so it runs only
+in the sync, last, in the time drawing leaves. A page needs twenty letters or
+digits of its own to count as carrying text; fewer is a stamp or a page number.
+Tesseract's confidence is kept with what it read, to judge it by later.
+
+**Where to draw the line.** 70 was the guess from made-up pages. On the first 61
+real scans nothing fell between 36 and 56: art at 35 and below, documents at 57
+and above among one-page files. 70 would throw away six of twenty readable
+one-page documents; 50 separates the two groups. To be settled by 7h.6's
+comparison, not by this.
+
+**The rule it changes.** The text of household documents would sit in the hub's
+database, behind row level security with no policies, reachable by the server
+alone. Text is easier to search and to leak than an image, so this is its own
+decision, not implied by D14.
+
+**What could sink it.** Suggestions from text might be worse. 7h.2 measures that
+first against the existing rubric; if they are, the answer is to send the kept
+page images instead of the PDF, which still saves the Drive download.
+
+**What the comparison said (7h.6).** For one-page documents, most of the
+archive, text costs as much as the PDF and loses a little, so nothing is gained
+by switching. About 10,000 of the roughly 11,000 input tokens are the prompt,
+mainly the tag list, sent afresh after the document each time. The document
+itself is the small part.
+
+### D16 — Suggestions made from kept text, waiting to be reviewed (being designed, task 7i)
+
+**Words.** On screen these are **Prefilled**; **Suggest** is only ever the AI,
+whose button is **Suggest with AI** (Katy, 2026-11-24: "suggested" on the same
+page as the AI's button was confusing). This section says "suggestion" for both
+where it was written before that.
+
+**What.** Once a document's text is kept (D15), the sync works out what it can
+from that text alone, on the hub's own server, and leaves it waiting on the
+document. Nothing goes to OpenAI and nothing is written to Drive. A full AI
+suggestion stays what it is, a button.
+
+**What text can say without a model.** Measured on 16 tagged documents whose
+text is readable, by asking the database whether each tag is in the text, never
+by reading it:
+
+| Tag | Found | How |
+|---|---|---|
+| Year, month | 18 of 18 | Nearly all from the scanner's filename date |
+| Vendor, where one is tagged | 7 of 7 | Its name is on the page |
+| Document type | 6 of 9 | Its word is on the page; receipts often don't say "receipt" |
+| Category, location | 0 | The tag itself is not on the page. The Entities database gives a vendor's own: a category for all 11 first prefilled, a location for none. A place's city and state often are on the page (7i.7) |
+| Scanned original | 10 of 10 | The page had no text of its own (D15 records this); but so did 18 documents not tagged so, mostly art, so on its own it over-applies |
+| Paid, and other status | 0 | Would need a rule (a receipt is paid) or a person |
+
+So the rules are: the filename's date; names and aliases from Entities found as
+whole words; that vendor's category and location; the scan flag; and document
+type by its words. Title is the vendor and type ("<vendor> <category> receipt").
+Subject is left blank: text alone doesn't say what a thing is about. One vendor's
+name was also on a page not tagged with it, so a match is a suggestion, not a
+fact, and each one says why it was made. A small sample, with test files in it.
+
+**Why they can't simply be staged.** A staged edit is pending, and Commit writes
+every pending document to Drive, whatever the list shows (D4, D13). Fifteen
+documents would join that count without anyone having looked. Proposed instead: a
+state of their own, not pending, shown on the document as filled-in values marked
+as suggested. Accepting stages them like typing would; dismissing drops them.
+They are never made for a document with edits or tags of its own, and never made
+again for a version they were dismissed on.
+
+**Long documents.** Of 20 untagged documents, 15 are five pages or fewer and
+readable now; 5 are longer. A long scan is often several documents, so it isn't
+suggested for: it says "Split first?" and offers Split, unless it has been marked
+as one document, which is the column that answer already has (D11).
+
+**How it would be stored.** One table keyed by document and revision: the values,
+why each was chosen, and when it was accepted or dismissed. Row level security,
+no policies, like the text.
+
 ### D6 — Route layout
 
 Follows the hub's existing collision-avoiding convention (`app/api/experiments/id/[id]`),
@@ -580,6 +907,7 @@ where a literal `id/` segment separates the collection from the dynamic param.
 | `GET /api/pdf-documents/id/[id]` | Metadata + pending state |
 | `PATCH /api/pdf-documents/id/[id]` | Stage field edits |
 | `POST /api/pdf-documents/id/[id]/commit` | Write the batch to Drive |
+| `POST /api/pdf-documents/id/[id]/discard` | Put staged fields back to the baseline — added 2026-11-20. Writes nothing to Drive; the reversal is staged, so history keeps both |
 | `GET /api/pdf-documents/id/[id]/history` | Field-level history |
 | `GET /api/pdf-documents/id/[id]/content` | Proxy Drive bytes for preview |
 | `POST /api/pdf-documents/id/[id]/suggestions` | Vision suggestions |
@@ -853,11 +1181,15 @@ a layout system stops being one.
 | `Proposed · Detail · Desktop 1440` | `34:289` |
 | `Proposed · Compare (conflict) · Desktop 1440` | `34:9` |
 | `Proposed · Detail · Mobile 480` | `40:3` — on `02.10`, approved 2026-08-14 |
+| `Proposed · Dashboard · Desktop 1440` finding documents (at rest, filtered, scrolled, nothing matches) | `77:178`, `78:54`, `78:486`, `78:268` — on `02.13`, approved 2026-11-24 |
+| `Proposed · Dashboard · Mobile 480 · filtered, scrolled to Documents` | `79:157` — on `02.13`, approved 2026-11-24 |
 
 Earlier pages hold the history: `02` first iteration, `02.1` Stat component,
 `02.2` document change leads, `02.3` contained width, `02.4` fewer borders,
 `02.5` contrast, `02.6` table idiom, `02.7` one table, `02.8` mirrored actions,
-`02.10` Detail at Mobile 480.
+`02.10` Detail at Mobile 480, `02.11` splitter, `02.12` image preview, `02.13` find
+in the list (MVDS `Input`, `Button`, `Badge` and `Select` instances carrying hub
+tokens).
 
 ### Mobile 480 — what the small breakpoint costs
 
@@ -1028,6 +1360,31 @@ Store it instead: **`pdf_documents.file_snapshot jsonb`**, the file's own metada
 as last read from Drive, captured in the same operation that sets
 `drive_head_revision_id` so the snapshot and the revision it describes can never
 disagree. Compare then reads three explicit values rather than reconstructing one.
+
+**The baseline is captured on first edit, not at import (2026-11-20).** The
+folder import is references only: it lists the folder and reads no bytes, so the
+`file_snapshot` it writes holds Drive's listing (`name`, `description`, `size`,
+`modifiedTime`), not the PDF's own fields. All 45 imported rows were in that
+state on 2026-11-20, with `title`/`subject`/`author`/`keywords` null. Reading
+every file at import would capture it up front, at the cost of downloading the
+whole archive to tag a handful of documents.
+
+Instead, staging the first edit on a document with nothing pending reads the
+file once: `headRevisionId`, then the bytes, then `headRevisionId` again. If the
+two revision ids differ, the file changed mid-read and the read is retried. In
+the same update it writes:
+
+- `file_snapshot.embedded` — `{ title, subject, author, keywords, pageCount }`
+  as `pdf-lib` reads them, beside the listing keys the import wrote
+- `drive_head_revision_id` — the revision those bytes came from
+- `title`, `subject`, `author`, `keywords`, `page_count` — filled from the file,
+  so a stored value means the same thing on every row from then on
+
+Only then are the edit's `stage` history rows written. While edits are pending,
+the baseline is never re-captured: that is the silent re-baselining the paragraph
+on inspection above forbids. A document that is never edited is never read here,
+and its null columns keep meaning "not read yet". The detail page already falls
+back to the file's own values for those.
 
 ### Frames and tokens
 

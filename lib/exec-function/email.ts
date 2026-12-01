@@ -11,12 +11,9 @@
  */
 
 import type { Assignment } from "./schedule";
+import { sendEmail, type EmailResult } from "../email";
 
-export interface EmailResult {
-  sent: boolean;
-  id: string | null;
-  reason?: string;
-}
+export type { EmailResult } from "../email";
 
 const FROM = process.env.EFA_EMAIL_FROM || "Assessment Suite <onboarding@resend.dev>";
 
@@ -96,40 +93,14 @@ export function dailyEmailText(context: DailyEmailContext): string {
     .join("\n");
 }
 
-/** POST to Resend. Never throws — returns a result the cron can log. */
-export async function sendDailyEmail(
-  to: string,
-  context: DailyEmailContext,
-): Promise<EmailResult> {
-  const key = process.env.RESEND_API_KEY;
-  const subject = dailySubject(context);
-
-  if (!key) {
-    console.log(`[efa email] no provider configured — would send "${subject}" to ${to}`);
-    return { sent: false, id: null, reason: "no-provider" };
-  }
-
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from: FROM,
-        to: [to],
-        subject,
-        html: dailyEmailHtml(context),
-        text: dailyEmailText(context),
-      }),
-    });
-
-    if (!res.ok) {
-      const body = await res.text();
-      return { sent: false, id: null, reason: `provider ${res.status}: ${body.slice(0, 140)}` };
-    }
-
-    const json = await res.json();
-    return { sent: true, id: json.id ?? null };
-  } catch (err) {
-    return { sent: false, id: null, reason: err instanceof Error ? err.message : "send failed" };
-  }
+/** Send through the hub's shared sender. Never throws — returns a result the cron can log. */
+export function sendDailyEmail(to: string, context: DailyEmailContext): Promise<EmailResult> {
+  return sendEmail({
+    label: "efa",
+    from: FROM,
+    to,
+    subject: dailySubject(context),
+    html: dailyEmailHtml(context),
+    text: dailyEmailText(context),
+  });
 }

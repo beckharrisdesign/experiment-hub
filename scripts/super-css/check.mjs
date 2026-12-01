@@ -54,11 +54,11 @@ const ASSET_URL = 'https://labs.beckharrisdesign.com/super/site.css';
 /** Representative routes — one of each page shape the library styles. */
 const ROUTES = [
   '/', // homepage: tokens, navbar, full-bleed callouts
-  '/all-projects', // gallery collection
   '/bhd-labs', // labs cards + borderless tables
   '/bhd-labs/mvds', // project page: header, page properties
   '/for-babylist', // section 9: the curated card row
   '/bhd-consultation', // section 5: the accent-coloured H2 labels
+  '/katy-harris', // About: the subpage hero band (portfolio-header-hero)
   '/bhd-labs/figma-grabber', // section 7: a page carrying URL properties
 ];
 
@@ -70,6 +70,19 @@ const SELF_DEFINED = new Set([
   '--pill-bg',
   '--callout-bg',
   '--collection-gap',
+  // Set at runtime by components/chrome.js on the case-study <main>
+  // (portfolio-header-hero, decision 15), so no stylesheet defines them.
+  '--hero-h',
+  '--hero-top',
+  // Set at runtime by components/chrome.js on the case-study <main> when the
+  // cover must tile past 1920px (decision 15, "capped at 1920px").
+  '--hero-cover-url',
+  '--hero-cover-tile',
+  // Defined in site.css §4 on the plain hero's ::before (the art layer's height).
+  '--hero-layer-h',
+  // Set at runtime by components/chrome.js on Consulting and Labs
+  // (decision 21): the height their hero needs to reach --top-hero-min.
+  '--top-hero-fill',
 ]);
 
 const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');

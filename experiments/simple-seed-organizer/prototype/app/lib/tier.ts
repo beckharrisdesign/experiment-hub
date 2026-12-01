@@ -1,10 +1,6 @@
-import Stripe from 'stripe';
+import { stripe } from '@/lib/stripe';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { buildPriceToTierMap } from '@/lib/plans';
-
-const stripe = process.env.STRIPE_SECRET_KEY
-  ? new Stripe(process.env.STRIPE_SECRET_KEY)
-  : null;
 
 export interface SubscriptionInfo {
   tier: string;

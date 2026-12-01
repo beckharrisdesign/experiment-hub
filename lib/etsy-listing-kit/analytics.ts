@@ -5,19 +5,20 @@
  * system). The server-side verified purchase uses the GA4 Measurement Protocol.
  * All no-op safely when GA isn't configured — nothing is faked.
  */
-import { trackEvent, isOptedOut, ELK_GOOGLE_ADS_ID } from '../analytics/ga';
+import { trackEvent, isOptedOut, GOOGLE_ADS_ID } from '../analytics/ga';
 import { EXPERIMENT_ID, PRICE_CENTS, CURRENCY } from './config';
 
 /**
- * Google Ads conversion label: "Sign-up" action (id 7659388987) = paid image
- * view delivered. Scoped to the standalone ELK Ads account, NOT the hub account —
- * the same label string also exists under the hub account for simple-seed-organizer,
- * so the account prefix is what keeps the two conversion actions distinct.
+ * Google Ads conversion "Etsy Listing Kit purchase" (action id 7917701953) =
+ * paid image view delivered. Both halves come from the action's event snippet
+ * in Google Ads (account 671-160-6591), read live 2026-11-25. Seed Organizer's
+ * signups go to a different action, "Sign-up".
  */
-export const ADS_CONVERSION_PURCHASE = `${ELK_GOOGLE_ADS_ID}/dX8MCLuApMQcEO7Lx88o`;
+export const ADS_CONVERSION_PURCHASE = `${GOOGLE_ADS_ID}/824ACMGWur8dEO7Lx88o`;
 
 /**
- * GA4 event name backing the imported Ads conversion "FormSubmit" (id 6657647682).
+ * GA4 event name backing the imported Ads conversion "Etsy Listing Kit checkout
+ * started" (id 7917759574).
  * Must stay exactly this string — GA4 event names are case-sensitive and the Ads
  * import matches literally, so the usual snake_case convention does not apply here.
  */
@@ -70,26 +71,44 @@ export function track(event: FunnelEvent, props: EventProps = {}): void {
   trackEvent(event, { experiment_id: EXPERIMENT_ID, ...props });
 }
 
+/** sessionStorage key holding the visit's ad tags (one tab, one visit). */
+const ATTRIBUTION_KEY = 'elk_attribution';
+
 /**
- * Ad attribution read from the current location (E1 capture + checkout
- * pass-through). One reader so landing_view props and checkout payloads
- * can never drift apart.
+ * Ad attribution for this visit (E1 capture + checkout pass-through). One
+ * reader so landing_view props and checkout payloads can never drift apart.
+ *
+ * Tags in the current URL win and are remembered for the tab, so they survive
+ * a cancelled Stripe checkout (which returns to `?canceled=1`), a reload, or the
+ * wordmark link. Without tags in the URL, the remembered ones are used, with the
+ * path the visitor first landed on. Blocked storage degrades to URL-only.
  */
 export function attributionFromLocation(): Record<string, string | undefined> {
   if (typeof window === 'undefined') return {};
   const q = new URLSearchParams(window.location.search);
-  const out: Record<string, string | undefined> = {};
+  const fromUrl: Record<string, string | undefined> = {};
   for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) {
-    const v = q.get(k); if (v) out[k] = v;
+    const v = q.get(k); if (v) fromUrl[k] = v;
   }
   const clickId = q.get('gclid') || q.get('fbclid');
-  if (clickId) out.click_id = clickId;
-  out.landing_path = window.location.pathname;
-  return out;
+  if (clickId) fromUrl.click_id = clickId;
+
+  if (Object.keys(fromUrl).length > 0) {
+    const tagged = { ...fromUrl, landing_path: window.location.pathname };
+    try { window.sessionStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(tagged)); } catch { /* storage blocked */ }
+    return tagged;
+  }
+
+  try {
+    const stored = window.sessionStorage.getItem(ATTRIBUTION_KEY);
+    if (stored) return JSON.parse(stored) as Record<string, string | undefined>;
+  } catch { /* storage blocked or unreadable */ }
+
+  return { landing_path: window.location.pathname };
 }
 
 /**
- * GA4 `FormSubmit` — the event Google Ads imports as conversion 6657647682.
+ * GA4 `FormSubmit` — the event Google Ads imports as conversion 7917759574.
  * Fired on checkout submit (the pay button), alongside the snake_case
  * `checkout_started` funnel event: `checkout_started` is ours for funnel
  * analysis, `FormSubmit` exists solely to feed the Ads import. Keep both.

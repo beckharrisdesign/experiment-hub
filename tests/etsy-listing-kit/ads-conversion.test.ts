@@ -6,12 +6,13 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+  attributionFromLocation,
   trackAdsConversion,
   trackFormSubmit,
   ADS_CONVERSION_PURCHASE,
   GA4_FORM_SUBMIT_EVENT,
 } from "@/lib/etsy-listing-kit/analytics";
-import { ELK_GOOGLE_ADS_ID, GOOGLE_ADS_ID } from "@/lib/analytics/ga";
+import { GOOGLE_ADS_ID } from "@/lib/analytics/ga";
 
 describe("trackAdsConversion", () => {
   // Minimal localStorage stand-in (jsdom's here lacks removeItem).
@@ -46,18 +47,17 @@ describe("trackAdsConversion", () => {
     });
   });
 
-  it("send_to is the standalone ELK Ads account + Sign-up conversion label", () => {
-    // Pinned against the Google Ads tag spec, not against whatever the code
-    // currently exports — this assertion is the thing that catches a drifted id.
-    expect(ADS_CONVERSION_PURCHASE).toBe("AW-277034089/dX8MCLuApMQcEO7Lx88o");
-    expect(ELK_GOOGLE_ADS_ID).toBe("AW-277034089");
+  it("send_to matches the snippet Google Ads shows for the kit's action", () => {
+    // Copied from the "Etsy Listing Kit purchase" event snippet in Ads account
+    // 671-160-6591, read live 2026-11-25. Re-read it there before changing this.
+    expect(ADS_CONVERSION_PURCHASE).toBe(
+      "AW-10904266222/824ACMGWur8dEO7Lx88o",
+    );
+    expect(GOOGLE_ADS_ID).toBe("AW-10904266222");
   });
 
-  it("does not bill the ELK conversion to the hub Ads account", () => {
-    // simple-seed-organizer uses the same label under the hub account; the
-    // account prefix is the only thing keeping the two actions apart.
-    expect(ELK_GOOGLE_ADS_ID).not.toBe(GOOGLE_ADS_ID);
-    expect(ADS_CONVERSION_PURCHASE.startsWith(GOOGLE_ADS_ID)).toBe(false);
+  it("does not share Seed Organizer's Sign-up action", () => {
+    expect(ADS_CONVERSION_PURCHASE).not.toContain("dX8MCLuApMQcEO7Lx88o");
   });
 
   it("no-ops when gtag is not loaded", () => {
@@ -73,7 +73,7 @@ describe("trackAdsConversion", () => {
   });
 });
 
-describe("trackFormSubmit (GA4 event imported as Ads conversion 6657647682)", () => {
+describe("trackFormSubmit (GA4 event imported as Ads conversion 7917759574)", () => {
   let store: Record<string, string>;
 
   beforeEach(() => {
@@ -122,11 +122,10 @@ describe("trackFormSubmit (GA4 event imported as Ads conversion 6657647682)", ()
 });
 
 /**
- * Regression: the ELK account was briefly `gtag('config', …)`'d in the ROOT
- * layout, so every hub page (/heuristics, /prototypes, …) reported into the
- * standalone ELK Ads account — rebuilding the exact "ELK traffic looks like
- * general BHD Labs traffic" problem the separate account exists to solve, and
- * seeding its remarketing lists with visitors who never saw the product.
+ * Regression: from 2026-08-07 to 2026-11-25 the ELK segment configured
+ * AW-277034089, an id that does not belong to the Ads account the campaign runs
+ * in, so no ELK conversion could reach that account. One Ads id is configured,
+ * once, in the root layout.
  *
  * These assertions read source text rather than render, because the defect is
  * *where* the config statement lives — which rendering a component in isolation
@@ -136,20 +135,116 @@ describe("trackFormSubmit (GA4 event imported as Ads conversion 6657647682)", ()
 describe("Google Ads tag scoping", () => {
   const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
-  it("root layout configures ONLY the hub Ads account", () => {
-    const src = read("app/layout.tsx");
-    expect(src).toContain("GOOGLE_ADS_ID");
-    expect(src).not.toContain(ELK_GOOGLE_ADS_ID);
-    expect(src).not.toContain("ELK_GOOGLE_ADS_ID");
+  it("root layout configures the Ads account", () => {
+    expect(read("app/layout.tsx")).toContain(
+      "gtag('config', '${GOOGLE_ADS_ID}')",
+    );
   });
 
-  it("ELK segment layout configures the ELK Ads account", () => {
-    const src = read("app/etsy-listing-kit/layout.tsx");
-    expect(src).toContain("ELK_GOOGLE_ADS_ID");
-    expect(src).toContain("gtag('config'");
+  it("ELK segment layout configures no Ads account of its own", () => {
+    expect(read("app/etsy-listing-kit/layout.tsx")).not.toContain("gtag(");
   });
 
-  it("no shared array re-introduces a config-everything list", () => {
-    expect(read("lib/analytics/ga.ts")).not.toContain("GOOGLE_ADS_IDS");
+  it.each([
+    "app/layout.tsx",
+    "app/etsy-listing-kit/layout.tsx",
+    "lib/analytics/ga.ts",
+    "lib/etsy-listing-kit/analytics.ts",
+  ])("%s does not send to the unrelated Ads id", (file) => {
+    expect(read(file)).not.toContain("AW-277034089");
+  });
+});
+
+/**
+ * Ad tags must survive the visit, not just the landing URL. The tags are read
+ * at checkout, so before 2026-11-30 a buyer who cancelled at Stripe came back to
+ * `/etsy-listing-kit?canceled=1` and a second attempt was recorded untagged; a
+ * reload or the wordmark link dropped them the same way.
+ */
+describe("attributionFromLocation keeps ad tags for the visit", () => {
+  let store: Record<string, string>;
+  const visit = (url: string) => window.history.replaceState(null, "", url);
+
+  beforeEach(() => {
+    store = {};
+    Object.defineProperty(window, "sessionStorage", {
+      configurable: true,
+      value: {
+        getItem: (k: string) => store[k] ?? null,
+        setItem: (k: string, v: string) => {
+          store[k] = v;
+        },
+      },
+    });
+  });
+
+  afterEach(() => visit("/"));
+
+  it("reads the tags and click id from the landing URL", () => {
+    visit("/?utm_source=google&utm_medium=cpc&utm_campaign=elk-launch&gclid=abc");
+
+    expect(attributionFromLocation()).toEqual({
+      utm_source: "google",
+      utm_medium: "cpc",
+      utm_campaign: "elk-launch",
+      click_id: "abc",
+      landing_path: "/",
+    });
+  });
+
+  it("keeps them after a return from Stripe without them", () => {
+    visit("/?utm_source=google&utm_medium=cpc&utm_campaign=elk-launch&gclid=abc");
+    attributionFromLocation();
+    visit("/etsy-listing-kit?canceled=1");
+
+    expect(attributionFromLocation()).toEqual({
+      utm_source: "google",
+      utm_medium: "cpc",
+      utm_campaign: "elk-launch",
+      click_id: "abc",
+      landing_path: "/",
+    });
+  });
+
+  it("lets a newer ad click replace the stored tags", () => {
+    visit("/?utm_source=google&gclid=old");
+    attributionFromLocation();
+    visit("/?utm_source=facebook&fbclid=new");
+
+    expect(attributionFromLocation()).toEqual({
+      utm_source: "facebook",
+      click_id: "new",
+      landing_path: "/",
+    });
+  });
+
+  it("reports only the path for a visit that never had tags", () => {
+    visit("/etsy-listing-kit");
+
+    expect(attributionFromLocation()).toEqual({ landing_path: "/etsy-listing-kit" });
+  });
+
+  it("still reads the URL when storage is blocked", () => {
+    Object.defineProperty(window, "sessionStorage", {
+      configurable: true,
+      get() {
+        throw new Error("blocked");
+      },
+    });
+    visit("/?utm_source=google&gclid=abc");
+
+    expect(attributionFromLocation()).toEqual({
+      utm_source: "google",
+      click_id: "abc",
+      landing_path: "/",
+    });
+  });
+
+  it("is what the upload checkout sends, not a second reader", () => {
+    const page = readFileSync(join(process.cwd(), "app/etsy-listing-kit/page.tsx"), "utf8");
+    const checkout = page.slice(page.indexOf("const checkout = useCallback"), page.indexOf("const generate = useCallback"));
+
+    expect(checkout).toContain("attributionFromLocation()");
+    expect(checkout).not.toContain("window.location.search");
   });
 });
