@@ -3,6 +3,8 @@
 One account, one convention, three commands. Every hub experiment that runs Google Ads goes through
 this. Other channels (Meta, TikTok, Instagram, Pinterest) come later and aren't covered here.
 
+Organic search and site analytics have their own readout: [ORGANIC_READOUT.md](ORGANIC_READOUT.md).
+
 Change: [`openspec/changes/google-ads-campaign-service/`](../openspec/changes/google-ads-campaign-service/).
 Setup and credentials: [GOOGLE_ADS_SETUP.md](GOOGLE_ADS_SETUP.md). The kit's own campaign history:
 [AD_CAMPAIGN_GOOGLE.md](AD_CAMPAIGN_GOOGLE.md).

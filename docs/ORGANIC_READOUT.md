@@ -1,0 +1,109 @@
+# Organic search and analytics readout
+
+One read-only command reads an experiment's search placement and usage for a date range: Search
+Console, URL Inspection, GA4 and Vercel Web Analytics. It prints a row for the experiment's
+checkpoint table. It's the organic counterpart of [ADS.md](ADS.md), and it changes nothing in any of
+those tools.
+
+Change: [`openspec/changes/organic-readout/`](../openspec/changes/organic-readout/).
+
+## The command
+
+Run it from Katy's terminal, because the keys resolve only there:
+
+```bash
+op run --env-file=.env.local -- pnpm tsx scripts/organic/readout.ts <slug> --checkpoint "<name>" --save
+```
+
+```bash
+op run --env-file=.env.local -- pnpm tsx scripts/organic/readout.ts <slug> <from YYYY-MM-DD> <to YYYY-MM-DD>
+```
+
+- `--checkpoint` runs from the experiment's day 0 to the checkpoint's date, both from the registry. Its
+  last block is the row to paste into the README.
+- `--save` also writes `experiments/<slug>/readouts/<from>_<to>.md`, so the numbers outlive each
+  tool's retention window.
+- An unregistered slug is refused before anything is called.
+- A source that fails prints one line naming the fix. The other sources still print.
+
+## What each source answers
+
+| Source | What the readout shows | What it can't answer |
+| --- | --- | --- |
+| Search Console | Impressions, clicks, CTR and average position for the property. These match the Performance view for the same dates, fresh days included. Also the top 10 queries and pages, and a row per keyword-family term ("not seen" when Google has none). | Rare searches: Google leaves them out of query rows, so the rows add up to less than the totals, and the readout says so. Days are Pacific Time and the freshest days may still change. |
+| URL Inspection | Per key URL: "URL is on Google" or not, the coverage state, the last crawl date ("never crawled" if none) | Requesting indexing. Google's API only takes job postings and livestreams, so that stays a click in Search Console. |
+| GA4 | Sessions and key events, in the property's time zone | Anything not marked as a key event |
+| Vercel Web Analytics | Page views (without the download path), page views per download kind, and the custom event as a cross-check | Anything when the API doesn't answer. The readout then prints "read from the Vercel dashboard" with the link and dates, and the columns show "—". |
+
+The readout never prints a 0 it didn't read. It doesn't subtract test traffic, and it doesn't judge
+the numbers.
+
+## The registry
+
+[`lib/organic/registry.ts`](../lib/organic/registry.ts) maps each experiment to its sources:
+
+- day 0 and checkpoints
+- Search Console property
+- key URLs and keyword family
+- GA4 property
+- Vercel project
+- checkpoint-table columns
+
+| Experiment | Search Console | GA4 | Vercel |
+| --- | --- | --- | --- |
+| `image-dithering` | `https://dither-halftone-generator.vercel.app/` | — | `dither-halftone-generator` |
+| `simple-seed-organizer` | not set yet (setup step 6) | 383008267 | — |
+
+The Search Console value must match the property exactly. A URL-prefix property ends in `/`; a domain
+property is `sc-domain:example.com`. `scripts/organic/sites.ts` prints them in that form.
+
+## One-time setup
+
+1. In Cloud project **bhd-experiment-hub**, turn on the **Google Search Console API** and the **Google
+   Analytics Data API**.
+2. On the consent screen's **Data Access** page, add `webmasters.readonly` and `analytics.readonly`.
+   The app is External, published and unverified. Don't submit it for verification: it isn't needed for
+   Katy's own account.
+3. Create the 1Password item **"Google Readout API"** in vault BHD Labs, with a `refresh token` field.
+4. Mint the token:
+
+   ```bash
+   op run --env-file=.env.local -- pnpm tsx scripts/google-readout-auth.ts
+   ```
+
+   Google says "Google hasn't verified this app": choose Advanced, then continue. Paste the printed
+   token into the vault item through the 1Password app.
+5. Add these to `.env.local`:
+
+   ```bash
+   GOOGLE_READOUT_CLIENT_ID="op://BHD Labs/Google OAuth bhd-experiment-hub/client id"
+   GOOGLE_READOUT_CLIENT_SECRET="op://BHD Labs/Google OAuth bhd-experiment-hub/client secret"
+   GOOGLE_READOUT_REFRESH_TOKEN="op://BHD Labs/Google Readout API/refresh token"
+   VERCEL_TOKEN="op://BHD Labs/Vercel/token"
+   ```
+
+6. List the Search Console properties the account can read, and fill in any the registry is missing:
+
+   ```bash
+   op run --env-file=.env.local -- pnpm tsx scripts/organic/sites.ts
+   ```
+
+The readout token is separate from the Google Ads token, on the same OAuth client. Re-consenting one
+never breaks the other.
+
+## Vercel's analytics API
+
+As of 2026-12-01, the Vercel connector got `404 Web Analytics not found` for Dither, the hub and Seed
+Organizer. Dither has Web Analytics on; its dashboard showed stored events on 2026-11-12. Vercel's
+docs name no plan requirement for the API. The readout tries the vault token
+(`op://BHD Labs/Vercel/token`) on every run. The first live run records the outcome here.
+
+| Date | Token | Result |
+| --- | --- | --- |
+| 2026-12-01 | Vercel connector | 404 Web Analytics not found (Dither, hub, Seed Organizer) |
+| — | vault token | not run yet |
+
+## Tests
+
+`tests/organic-readout.test.ts` covers the registry, each source and the output, with `fetch` mocked.
+Nothing calls a live API in CI.

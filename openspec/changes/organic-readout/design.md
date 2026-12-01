@@ -93,7 +93,12 @@ The loopback consent code in `scripts/google-ads-auth.ts` moves into a shared he
 
 - **Fresh data.** Every query sends `dataState: "all"` and `type: "web"`. The Performance view includes fresh, not-yet-final days by default, and the API's default, `final`, leaves them out.
 - **Totals.** One query with no dimensions gives impressions, clicks, CTR and average position for the property. These are the numbers that must match the UI. Top-query rows add up to less, because Google leaves out rare searches. The readout prints a one-line note when they do.
-- **Last day with data.** One query with the `date` dimension. The latest date returned is the last day with data, and the range is cut there.
+- **Last day with data.** *Changed during build, 2026-12-01.* This was going to be the latest date the `date` query returns. On a small site that's the last day with impressions, not the last day with data: Dither's Nov 12–30 rows stop at Nov 28. So the readout now does three things:
+  - cuts the range at today in Pacific Time, because no later day can have data
+  - prints Search Console's `firstIncompleteDate`, when it sends one, as the first day still being processed
+  - prints the last day with any impressions
+
+  The totals are the same either way; only the labels changed.
 - **Top queries and top pages.** One query each, 10 rows, sorted by clicks then impressions.
 - **Keyword family.** One query per term, filtered `query equals <term>`. Filters within a group can only be combined with AND, so one query can't cover several terms. A term with no rows prints "not seen".
 - **Dates.** Search Console counts days in Pacific Time. The readout says so under its dates.

@@ -165,7 +165,7 @@ describe("registry", () => {
 
 describe("credentials and errors", () => {
   it("names the missing variable and its vault reference", () => {
-    expect(() => readoutCredentials({})).toThrow(/GOOGLE_READOUT_REFRESH_TOKEN.*op:\/\/BHD Labs\/Google Readout API\/refresh token/s);
+    expect(() => readoutCredentials({})).toThrow(/GOOGLE_READOUT_REFRESH_TOKEN="op:\/\/BHD Labs\/Google Readout API\/refresh token"/);
   });
 
   it("maps a revoked token to re-running the auth script", () => {

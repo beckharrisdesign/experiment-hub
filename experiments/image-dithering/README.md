@@ -116,14 +116,25 @@ Never sent: the file name, image data, the effect or material names (unit-tested
 tests and CI send nothing. Code: [`src/lib/analytics.ts`](prototype/src/lib/analytics.ts).
 
 **Reporting window:** Hobby keeps 1 month and Pro 12 months, so **write the numbers below at each
-checkpoint** rather than relying on the dashboard later. Vercel's reporting API currently answers
-"Web Analytics not found" for this project, so read them from the dashboard.
+checkpoint** rather than relying on the dashboard later.
 
-| Checkpoint | Date | Page views (excl. /downloaded) | Downloads: screen-dither | screen-halftone | laser-dither | laser-halftone |
-| --- | --- | --- | --- | --- | --- | --- |
-| Day 7 | 2026-11-19 | 22 (includes launch-day testing) | 0 | 0 | 1 | 0 (3 test events subtracted) |
-| Day 28 | 2026-12-10 | — | — | — | — | — |
-| Week 6 (decision) | 2026-12-24 | — | — | — | — | — |
+**Filling a row:** the organic readout prints the next row ready to paste, and saves a dated copy in
+`readouts/` ([docs/ORGANIC_READOUT.md](../../docs/ORGANIC_READOUT.md)):
+
+```bash
+op run --env-file=.env.local -- pnpm tsx scripts/organic/readout.ts image-dithering --checkpoint "Day 28" --save
+```
+
+It reads Search Console directly. Vercel's numbers come from its API when that answers, and
+otherwise the readout prints the dashboard link and leaves those columns as "—" to fill by hand.
+It counts the `/downloaded/*` page views as they are, test runs included, so subtract known test
+runs by hand, as the Day 7 row does.
+
+| Checkpoint | Date | Impressions | Clicks | Avg position | Indexed | Page views (excl. /downloaded) | screen-dither | screen-halftone | laser-dither | laser-halftone |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Day 7 | 2026-11-19 | 3 | 1 | 147 | yes | 22 (includes launch-day testing) | 0 | 0 | 1 | 0 (3 test events subtracted) |
+| Day 28 | 2026-12-10 | — | — | — | — | — | — | — | — | — |
+| Week 6 (decision) | 2026-12-24 | — | — | — | — | — | — | — | — | — |
 
 **Day 7, read 2026-12-01** from the Vercel dashboard (Last 30 Days, Production) and Search Console:
 
