@@ -34,6 +34,49 @@ export function requireEnv(key: string, hint: string): string {
   return value;
 }
 
+/**
+ * Exchange an authorization code for a refresh token. Throws one readable
+ * line for every failure: a network error, an OAuth error, a non-JSON body,
+ * or a success with no refresh token in it.
+ */
+export async function exchangeCode(
+  code: string,
+  opts: Pick<LoopbackConsent, "clientId" | "clientSecret">,
+  fetcher: typeof fetch = fetch,
+): Promise<string> {
+  let res: Response;
+  try {
+    res = await fetcher("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        code,
+        client_id: opts.clientId,
+        client_secret: opts.clientSecret,
+        redirect_uri: REDIRECT_URI,
+        grant_type: "authorization_code",
+      }),
+    });
+  } catch (err) {
+    throw new Error(`Token exchange failed: couldn't reach Google (${err instanceof Error ? err.message : String(err)})`);
+  }
+  let tokens: { refresh_token?: string; error?: string; error_description?: string };
+  try {
+    tokens = (await res.json()) as typeof tokens;
+  } catch {
+    throw new Error(`Token exchange failed: Google answered ${res.status} with a body that isn't JSON`);
+  }
+  if (!res.ok || tokens.error) {
+    throw new Error(
+      `Token exchange failed: ${tokens.error ?? `HTTP ${res.status}`}${tokens.error_description ? ` (${tokens.error_description})` : ""}`,
+    );
+  }
+  if (!tokens.refresh_token) {
+    throw new Error("Token exchange failed: Google returned no refresh token");
+  }
+  return tokens.refresh_token;
+}
+
 export function runLoopbackConsent(opts: LoopbackConsent): void {
   const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   authUrl.searchParams.set("client_id", opts.clientId);
@@ -59,28 +102,13 @@ export function runLoopbackConsent(opts: LoopbackConsent): void {
       server.close();
       process.exit(1);
     }
-    const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        code,
-        client_id: opts.clientId,
-        client_secret: opts.clientSecret,
-        redirect_uri: REDIRECT_URI,
-        grant_type: "authorization_code",
-      }),
-    });
-    const tokens = (await tokenResponse.json()) as {
-      refresh_token?: string;
-      error?: string;
-      error_description?: string;
-    };
-    if (!tokenResponse.ok || !tokens.refresh_token) {
+    let refreshToken: string;
+    try {
+      refreshToken = await exchangeCode(code, opts);
+    } catch (err) {
       res.writeHead(500, { "Content-Type": "text/plain" });
       res.end("Token exchange failed — see the terminal.");
-      console.error(
-        `Token exchange failed: ${tokens.error ?? tokenResponse.status} ${tokens.error_description ?? ""}`,
-      );
+      console.error(err instanceof Error ? err.message : String(err));
       server.close();
       process.exit(1);
     }
@@ -93,7 +121,7 @@ export function runLoopbackConsent(opts: LoopbackConsent): void {
     console.log(`  field:  ${opts.vaultField}`);
     console.log("\nPaste this value into that field (1Password app, not the CLI,");
     console.log("so it never touches shell history):\n");
-    console.log(tokens.refresh_token);
+    console.log(refreshToken);
     console.log("\nThen .env.local gets the reference, never the literal:");
     console.log(`  ${opts.envVar}="op://BHD Labs/${opts.vaultItem}/${opts.vaultField}"`);
     console.log("──────────────────────────────────────────────────────\n");

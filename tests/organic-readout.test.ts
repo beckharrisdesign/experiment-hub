@@ -303,23 +303,35 @@ describe("GA4", () => {
 // Vercel (1.11, 1.12)
 // ---------------------------------------------------------------------------
 
+/** Vercel answers shaped like the live 2026-12-01 responses (Dither, Nov 12–30). */
+const byParam = (url: string) => new URL(url).searchParams.get("by");
+function vercelRoutes(): Route[] {
+  return [
+    {
+      match: (u) => u.includes("/visits/aggregate") && byParam(u) === "environment",
+      json: { data: [{ environment: "production", visitors: 14, pageviews: 22 }] },
+    },
+    {
+      match: (u) => u.includes("/visits/aggregate") && byParam(u) === "requestPath",
+      json: {
+        data: [
+          { requestPath: "/downloaded/laser-dither", visitors: 1, pageviews: 1 },
+          { requestPath: "/downloaded/laser-halftone", visitors: 1, pageviews: 1 },
+        ],
+      },
+    },
+  ];
+}
+const vercelEventsRoute: Route = {
+  match: (u) => u.includes("/events/aggregate"),
+  json: { data: [{ eventName: "png_downloaded", visitors: 2, count: 4 }] },
+};
+
 describe("Vercel", () => {
   const vercel = ORGANIC_EXPERIMENTS["image-dithering"].vercel;
 
   it("splits page views from download paths when the API answers", async () => {
-    const { fetcher, calls } = fakeFetch([
-      {
-        match: (u) => u.includes("/visits/aggregate"),
-        json: {
-          data: [
-            { requestPath: "/", visitors: 1, pageviews: 22 },
-            { requestPath: "/downloaded/laser-dither", visitors: 1, pageviews: 1 },
-            { requestPath: "/downloaded/laser-halftone", visitors: 1, pageviews: 1 },
-          ],
-        },
-      },
-      { match: (u) => u.includes("/events/aggregate"), json: { data: [{ eventName: "png_downloaded", count: 4 }] } },
-    ]);
+    const { fetcher, calls } = fakeFetch([...vercelRoutes(), vercelEventsRoute]);
     const result = await readVercel({ ...vercel, from: "2026-11-12", to: "2026-11-30" }, "tok", fetcher);
     expect(result).toEqual({
       ok: true,
@@ -332,7 +344,19 @@ describe("Vercel", () => {
     expect(url.searchParams.get("until")).toBe("2026-11-30T23:59:59.999Z");
     expect(url.searchParams.get("projectId")).toBe(vercel.projectId);
     expect(url.searchParams.get("teamId")).toBe(vercel.teamId);
-    expect(url.searchParams.getAll("by")).toEqual(["requestPath"]);
+  });
+
+  it("filters on Vercel's side, so the 100-group cap can't mix downloads into page views", async () => {
+    const { fetcher, calls } = fakeFetch([...vercelRoutes(), vercelEventsRoute]);
+    await readVercel({ ...vercel, from: "2026-11-12", to: "2026-11-30" }, "tok", fetcher);
+    const [total, paths, events] = calls.map((c) => new URL(c.url).searchParams);
+    expect(total.getAll("by")).toEqual(["environment"]);
+    expect(total.get("filter")).toBe("environment eq 'production' and not startswith(requestPath, '/downloaded/')");
+    expect(paths.getAll("by")).toEqual(["requestPath"]);
+    expect(paths.get("filter")).toBe(
+      "environment eq 'production' and requestPath in ('/downloaded/screen-dither', '/downloaded/screen-halftone', '/downloaded/laser-dither', '/downloaded/laser-halftone')",
+    );
+    expect(events.get("filter")).toBe("environment eq 'production' and eventName eq 'png_downloaded'");
   });
 
   it("falls back to the dashboard with Vercel's status and message", async () => {
@@ -367,14 +391,15 @@ describe("readout", () => {
       tokenRoute,
       ...searchRoutes(),
       inspectRoute({ verdict: "PASS", coverageState: "Submitted and indexed", lastCrawlTime: "2026-11-26T05:10:00Z" }),
-      {
-        match: (u) => u.includes("api.vercel.com"),
-        status: vercelStatus,
-        json:
-          vercelStatus === 200
-            ? { data: [{ requestPath: "/", visitors: 1, pageviews: 22 }, { requestPath: "/downloaded/laser-dither", visitors: 1, pageviews: 1 }] }
-            : { error: { code: "not_found", message: "Web Analytics not found." } },
-      },
+      ...(vercelStatus === 200
+        ? [...vercelRoutes(), vercelEventsRoute]
+        : [
+            {
+              match: (u: string) => u.includes("api.vercel.com"),
+              status: vercelStatus,
+              json: { error: { code: "not_found", message: "Web Analytics not found." } },
+            },
+          ]),
     ]);
 
   it("refuses an unregistered experiment before any call", async () => {
@@ -418,7 +443,7 @@ describe("readout", () => {
       { slug: "image-dithering", checkpoint: "Day 7" },
       { fetcher, env: ENV, now: NOW },
     );
-    expect(checkpointRow(readout)).toBe("| Day 7 | 2026-11-19 | 4 | 1 | 115.3 | yes | 22 | 0 | 0 | 1 | 0 |");
+    expect(checkpointRow(readout)).toBe("| Day 7 | 2026-11-19 | 4 | 1 | 115.3 | yes | 22 | 0 | 0 | 1 | 1 |");
   });
 
   it("keeps printing other sources when Google sign-in fails", async () => {

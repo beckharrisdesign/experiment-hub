@@ -77,23 +77,44 @@ export async function readVercel(
     until: `${input.to}T23:59:59.999Z`,
   };
 
-  let rows: Record<string, unknown>[];
+  // Filters run on Vercel's side, so the 100-group cap and its "Others"
+  // bucket never mix downloads into page views. Grouping by environment under
+  // a production filter gives one total row. Setting a filter replaces the
+  // API's default production-only filter, so it is restated each time.
+  const production = "environment eq 'production'";
+  const prefix = input.excludePathPrefix;
+  const downloadPaths = (input.downloads ?? []).map((kind) => `${prefix ?? "/"}${kind}`);
+
+  let pageViews: number;
+  const downloads: Record<string, number> = {};
   try {
-    rows = await aggregate("visits", { ...scope, by: "requestPath", limit: "100" }, token, fetcher);
-    for (const r of rows) count(r, "pageviews");
+    const totals = await aggregate(
+      "visits",
+      {
+        ...scope,
+        by: "environment",
+        filter: prefix ? `${production} and not startswith(requestPath, '${prefix}')` : production,
+      },
+      token,
+      fetcher,
+    );
+    pageViews = totals.reduce((s, r) => s + count(r, "pageviews"), 0);
+
+    if (downloadPaths.length > 0) {
+      const quoted = downloadPaths.map((p) => `'${p}'`).join(", ");
+      const rows = await aggregate(
+        "visits",
+        { ...scope, by: "requestPath", filter: `${production} and requestPath in (${quoted})`, limit: "100" },
+        token,
+        fetcher,
+      );
+      for (const kind of input.downloads ?? []) {
+        const row = rows.find((r) => r.requestPath === `${prefix ?? "/"}${kind}`);
+        downloads[kind] = row ? count(row, "pageviews") : 0;
+      }
+    }
   } catch (err) {
     return { ok: false, reason: err instanceof Error ? err.message : String(err) };
-  }
-
-  const prefix = input.excludePathPrefix;
-  const pathOf = (r: Record<string, unknown>) => String(r.requestPath ?? "");
-  const pageViews = rows
-    .filter((r) => !prefix || !pathOf(r).startsWith(prefix))
-    .reduce((s, r) => s + count(r, "pageviews"), 0);
-  const downloads: Record<string, number> = {};
-  for (const kind of input.downloads ?? []) {
-    const row = rows.find((r) => pathOf(r) === `${prefix ?? "/"}${kind}`);
-    downloads[kind] = row ? count(row, "pageviews") : 0;
   }
 
   let customEvents: number | null = null;
@@ -101,7 +122,7 @@ export async function readVercel(
     try {
       const events = await aggregate(
         "events",
-        { ...scope, by: "eventName", filter: `eventName eq '${input.customEvent}'` },
+        { ...scope, by: "eventName", filter: `${production} and eventName eq '${input.customEvent}'` },
         token,
         fetcher,
       );
