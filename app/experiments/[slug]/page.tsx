@@ -144,7 +144,7 @@ export default async function ExperimentDetailPage({
               (etsy-notion-sync-build 3.5). Admin only: "Sync now" dispatches
               a live run, and the public page stays free of it (issue #291). */}
           {editMode && experiment.id === "etsy-notion-sync" && (
-            <div className="mt-8">
+            <div className="pt-8">
               <EtsySyncPanel />
             </div>
           )}
