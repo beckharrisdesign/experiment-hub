@@ -83,10 +83,15 @@ The commands below run from Katy's terminal (`op run --env-file=.env.local -- �
 
 ## 4. QA
 
-- [ ] 4.1 Manual walkthrough from Katy's terminal, against live Notion:
+- [x] 4.1 Manual walkthrough from Katy's terminal, against live Notion:
   - the organic readout for Dither's Day 28 checkpoint matches the last saved readout's columns
   - Ads `readout` for 2026-12-01 to today attributes `etsy-listing-kit-burst2` to the kit
   - a made-up slug is refused, naming the database
+  *2026-12-02, from Katy's terminal through `op run` (one approval), read-only, nothing saved:
+  - **Day 28** (`readout.ts image-dithering --checkpoint "Day 28"`, 2026-11-12 to 2026-12-10, read before the date): it read Search Console across the property move, URL Inspection and Vercel, with every source from Notion. The checkpoint row's header is byte-identical to the README table's: `… | laser-dither | laser-halftone | screen-dither | screen-halftone |`.
+  - **Day 7**, against the saved row, as an extra check: impressions 3, clicks 1, position 146.7 (saved rounded to 147), indexed, page views 22, laser-dither 1, screen 0 and 0, all as saved. laser-halftone reads 1 where the saved row says "0 (3 test events subtracted)". That's the by-hand test-traffic adjustment the readout leaves to Katy (docs/ORGANIC_READOUT.md), not a registry difference: the 3.3 parity test proved Notion gives the readout the same config the code list did.
+  - **Ads** `readout.ts 2026-12-01 2026-12-02`: `etsy-listing-kit-burst2` → etsy-listing-kit (ENABLED). `etsy-listing-kit-walkthrough` → the kit too. The nine old campaigns read as legacy.
+  - **Made-up slug** (`readout.ts not-a-real-experiment`): exit 1 with "No experiment has repo = "not-a-real-experiment" in the BHD Labs Database. Check the slug, or add the experiment's row there."*
 - [ ] 4.2 In edit mode, Seed Organizer's and Dither's Links cards match their production versions before this change, link for link.
 - [x] 4.3 Automated: `pnpm test` with `NOTION_TOKEN` unset, plus `pnpm build`. Check `next build` separately, because `tsc` alone stopped short on the #688 deploy.
   *2026-12-02, head `0b142bd9`:
