@@ -82,6 +82,8 @@ describe("Links panel", () => {
       expect(a).toHaveAttribute("rel", "noopener noreferrer");
     }
     expect(within(panel).getByText("sc-domain:simpleseedorganizer.app")).toBeInTheDocument();
+    // A white card on the dark hero (Figma 02.2): MVDS's light tokens, scoped in app/globals.css.
+    expect(panel).toHaveClass("mvds-light");
   });
 
   it("1.4 badges Dither's previous Search Console property", async () => {

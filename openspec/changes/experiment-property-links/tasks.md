@@ -55,7 +55,7 @@ The panel shows only in edit mode, which needs the `hub-edit` cookie. Locally th
   - Every link opens the right property in Katy's signed-in Chrome.
   - Screenshots at 1024 and 480 for the PR, matching Figma `02.2`.
 
-  *(2026-12-02, admin preview on :3006: all four sites show their groups; Dither's Live site still reads its Notion `URL`, the old `vercel.app` address, until 2.3. Screenshots in `assets/`. Delta from Figma: the hub theme draws MVDS `Card` dark on the hero, as it does the Etsy sync panel; Figma used MVDS's default light card.)*
+  *(2026-12-02, admin preview on :3006: all four sites show their groups; Dither's Live site still reads its Notion `URL`, the old `vercel.app` address, until 2.3. Screenshots in `assets/`. First pass drew the card dark (the hub skin repaints every MVDS card green); Katy, 2026-12-02: "Make it white". The card now carries `.mvds-light`, MVDS's own light tokens scoped in `app/globals.css`, and matches Figma `02.2`.)*
 - [x] 4.2 Signed out of edit mode, view the source of `/experiments/simple-seed-organizer`, and confirm it has no `search-console`, `analytics.google`, `ads.google`, `vercel.com` or `wp-admin` string (1.7). *(2026-12-02: 0 matches signed out; the edit-mode copy carries all five links.)*
 - [x] 4.3 Automated: `pnpm test` covers 3.1–3.5, and lint and typecheck pass in CI. *(2026-12-02 locally: 2665/2665 tests, ESLint clean, no new type errors; CI on PR #688.)*
 - [x] 4.4 PR #688 holds the artifacts and code together. Katy reviews, and agents don't merge.

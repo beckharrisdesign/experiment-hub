@@ -27,7 +27,8 @@ import type { PropertyLinkGroup } from "@/lib/property-links";
 export default function PropertyLinksPanel({ groups }: { groups: PropertyLinkGroup[] }) {
   if (groups.length === 0) return null;
   return (
-    <Card data-testid="property-links-panel">
+    // mvds-light (app/globals.css): a white MVDS card on the dark hero, per Figma 02.2.
+    <Card data-testid="property-links-panel" className="mvds-light">
       <CardHeader>
         <Inline gap={16} align="baseline" justify="between">
           <CardTitle>Links</CardTitle>
