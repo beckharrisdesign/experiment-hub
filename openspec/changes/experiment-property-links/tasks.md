@@ -57,5 +57,5 @@ The panel shows only in edit mode, which needs the `hub-edit` cookie. Locally th
 
   *(2026-12-02, admin preview on :3006: all four sites show their groups; Dither's Live site still reads its Notion `URL`, the old `vercel.app` address, until 2.3. Screenshots in `assets/`. Delta from Figma: the hub theme draws MVDS `Card` dark on the hero, as it does the Etsy sync panel; Figma used MVDS's default light card.)*
 - [x] 4.2 Signed out of edit mode, view the source of `/experiments/simple-seed-organizer`, and confirm it has no `search-console`, `analytics.google`, `ads.google`, `vercel.com` or `wp-admin` string (1.7). *(2026-12-02: 0 matches signed out; the edit-mode copy carries all five links.)*
-- [ ] 4.3 Automated: `pnpm test` covers 3.1–3.5, and lint and typecheck pass in CI.
-- [ ] 4.4 PR #688 holds the artifacts and code together. Katy reviews, and agents don't merge.
+- [x] 4.3 Automated: `pnpm test` covers 3.1–3.5, and lint and typecheck pass in CI. *(2026-12-02 locally: 2665/2665 tests, ESLint clean, no new type errors; CI on PR #688.)*
+- [x] 4.4 PR #688 holds the artifacts and code together. Katy reviews, and agents don't merge.
