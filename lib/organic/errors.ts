@@ -26,7 +26,7 @@ export function describeSourceError(
       return `${source}: turn on the ${api} in Cloud project bhd-experiment-hub.`;
     }
     if (err.status === 403) {
-      return `${source}: the Google account behind the readout can't read ${property ?? "this property"}. Share it with that account, or fix the registry entry.`;
+      return `${source}: the Google account behind the readout can't read ${property ?? "this property"}. Share it with that account, or fix its Resource identifier in the BHD Labs Assets row.`;
     }
     return `${source}: Google answered ${err.status} ${err.reason}: ${err.message}`;
   }

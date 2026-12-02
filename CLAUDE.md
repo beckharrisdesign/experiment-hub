@@ -44,7 +44,7 @@ pattern is documented at the top of `.env.example`'s vault section.
 - `rules/vitest-conventions.mdc` — test conventions
 - `rules/prd-template.mdc` — experiment PRD format
 - `rules/market-research-template.mdc` — market research format
-- `rules/scoring-criteria.mdc` — experiment scoring rubric (market research, experiments.json)
+- `rules/scoring-criteria.mdc` — experiment scoring rubric (market research, Notion scores)
 - `rules/openspec-workflow.mdc` — OpenSpec vs experiment PRDs
 - `rules/bhd-experiment.mdc` — BHD schema phase artifacts (file-triggered)
 

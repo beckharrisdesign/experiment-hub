@@ -4,16 +4,17 @@
  * One builder per service turns a property's identifier into the URL that
  * opens that property itself, not the service's home page or an account
  * picker (design Decision 2). `resolvePropertyLinks` gathers an experiment's
- * links from the registries the hub already keeps, plus the small extras
- * table below for what no registry records (design Decision 1).
+ * links from the experiment registry, which lives in Notion since
+ * notion-only-registry: `linkSources(registry)` turns the loaded registry
+ * into the three inputs it reads.
  *
  * Only the experiment page's edit-mode branch calls this, so none of it
  * reaches a public page (spec: visitors never see it).
  */
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { EXPERIMENT_ADS } from "./google-ads/registry";
-import { ORGANIC_EXPERIMENTS, type OrganicExperiment } from "./organic/registry";
+import type { OrganicExperiment } from "./organic/registry";
+import { GITHUB_OWNER, toAds, toLinkExtras, toOrganic, type Registry } from "./registry/model";
 
 export type LinkGroupName = "Site" | "Search" | "Analytics" | "Ads" | "Hosting & admin";
 
@@ -39,7 +40,6 @@ export interface PropertyLinkGroup {
 export const ADS_ACCOUNT = "671-160-6591";
 const ADS_OCID = "917273027";
 const VERCEL_TEAM_SLUG = "katy-beckharrisdes-projects";
-const GITHUB_OWNER = "beckharrisdesign";
 
 export const searchConsoleUrl = (site: string) =>
   `https://search.google.com/search-console?resource_id=${encodeURIComponent(site)}`;
@@ -54,7 +54,7 @@ export const wpAdminUrl = (site: string) => new URL("/wp-admin/", site).toString
 export const IONOS_URL = "https://my.ionos.com/";
 export const repoUrl = (repo: string) => `https://github.com/${GITHUB_OWNER}/${repo}`;
 
-/** What no registry records: site admin, hosting, repo, and Ads campaigns from before plan files. */
+/** Site admin, hosting, repo, and Ads campaigns from before plan files (`toLinkExtras`). */
 export interface PropertyLinkExtras {
   /** The WordPress site's origin; links its `/wp-admin/`. */
   wordpress?: string;
@@ -73,19 +73,6 @@ export interface AdsCampaign {
   name: string;
 }
 
-export const PROPERTY_LINK_EXTRAS: Record<string, PropertyLinkExtras> = {
-  "simple-seed-organizer": {
-    vercelProject: "simple-seed-organizer",
-    // Read from the Ads API, 2026-12-02.
-    campaigns: [{ id: "23959912764", name: "SSO-validation-phase1" }],
-  },
-  "etsy-listing-kit": {
-    campaigns: [{ id: "24091208777", name: "etsy-listing-kit-test1" }],
-  },
-  "peace-love-and-compost": { wordpress: "https://peaceloveandcompost.com/", ionos: true },
-  mvds: { repo: "mvds" },
-};
-
 /** A URL without its protocol and trailing slash, for the detail column. */
 function displayUrl(url: string): string {
   return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -96,23 +83,28 @@ function displayProperty(site: string): string {
   return site.startsWith("sc-domain:") ? site : displayUrl(site);
 }
 
-export interface ResolveOptions {
+export interface LinkSources {
+  organic: Record<string, OrganicExperiment>;
+  extras: Record<string, PropertyLinkExtras>;
+  ads: Record<string, unknown>;
+}
+
+/** The loaded registry, as the three inputs the resolver reads. */
+export function linkSources(registry: Registry): LinkSources {
+  return { organic: toOrganic(registry), extras: toLinkExtras(registry), ads: toAds(registry) };
+}
+
+export interface ResolveOptions extends LinkSources {
   /** The Notion row's `URL`; the first key URL stands in when it's empty. */
   notionUrl?: string;
-  organic?: Record<string, OrganicExperiment>;
-  extras?: Record<string, PropertyLinkExtras>;
-  ads?: Record<string, unknown>;
   /** Runs read from `experiments/<slug>/ads/*.json` (see `readAdsRuns`). */
   adsRuns?: readonly AdsCampaign[];
 }
 
-export function resolvePropertyLinks(slug: string, options: ResolveOptions = {}): PropertyLinkGroup[] {
-  // Widened before indexing: the registry is `as const`, so a plain string key
-  // fails `next build`'s type check (the deploy of #688 broke on this).
-  const organicRegistry: Record<string, OrganicExperiment> = options.organic ?? ORGANIC_EXPERIMENTS;
-  const organic = organicRegistry[slug];
-  const extras = (options.extras ?? PROPERTY_LINK_EXTRAS)[slug] ?? {};
-  const hasAds = slug in (options.ads ?? EXPERIMENT_ADS);
+export function resolvePropertyLinks(slug: string, options: ResolveOptions): PropertyLinkGroup[] {
+  const organic = options.organic[slug];
+  const extras = options.extras[slug] ?? {};
+  const hasAds = slug in options.ads;
   const byGroup = new Map<LinkGroupName, PropertyLink[]>();
   const add = (group: LinkGroupName, link: PropertyLink) => byGroup.set(group, [...(byGroup.get(group) ?? []), link]);
 
@@ -144,7 +136,10 @@ export function resolvePropertyLinks(slug: string, options: ResolveOptions = {})
     });
   }
 
-  const campaigns = [...(extras.campaigns ?? []), ...(options.adsRuns ?? [])];
+  // A run can have both an Assets row and a plan file; link it once.
+  const campaigns = [...(extras.campaigns ?? []), ...(options.adsRuns ?? [])].filter(
+    (c, i, all) => all.findIndex((d) => d.id === c.id) === i,
+  );
   for (const c of campaigns) add("Ads", { label: "Google Ads", detail: c.name, href: adsCampaignUrl(c.id) });
   if (campaigns.length === 0 && hasAds) {
     add("Ads", { label: "Google Ads", detail: `Account ${ADS_ACCOUNT}`, href: adsAccountUrl() });

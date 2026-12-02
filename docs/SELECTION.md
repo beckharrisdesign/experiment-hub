@@ -152,7 +152,8 @@ Recorded so these are visible choices rather than oversights:
   has. Backing this out means deleting one markdown file.
 - **No rubric unification, yet.** Three rubrics currently disagree —
   `lib/rubric.ts` (personal/social/business), Notion's `Score:PI/SI/BI` *plus*
-  legacy `Score:P/S/B/C/D`, and the five keys in `data/experiments.json`. The
+  legacy `Score:P/S/B/C/D`, and the five keys in `data/experiments.json` (that
+  file was deleted on 2026-12-02; Notion is the only registry). The
   seed stage deliberately uses only the three live Notion dimensions and does
   not attempt the reconciliation, which is its own change.
 - **No cull cadence.** A standing "does this still sting?" pass over Ideation is

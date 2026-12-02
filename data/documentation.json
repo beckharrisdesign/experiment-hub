@@ -44,7 +44,7 @@
     "id": "doc-web-to-figma-grabber",
     "title": "Web to Figma Grabber Documentation",
     "content": "Documentation for the Web to Figma Grabber experiment",
-    "experimentId": "web-to-figma-grabber",
+    "experimentId": "figma-grabber",
     "createdDate": "2026-04-05",
     "lastModified": "2026-04-05",
     "tags": [
@@ -52,18 +52,6 @@
       "chrome-extension",
       "design-tools",
       "automation"
-    ]
-  },
-  {
-    "id": "doc-etsy-embroidery",
-    "title": "Etsy Embroidery Pattern Manager Documentation",
-    "content": "Documentation for the Etsy Embroidery Pattern Manager experiment",
-    "experimentId": "etsy-embroidery-pattern-manager",
-    "createdDate": "2024-11-01",
-    "lastModified": "2024-12-16",
-    "tags": [
-      "etsy",
-      "documentation"
     ]
   },
   {

@@ -7,18 +7,18 @@ import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { OrganicExperiment } from "@/lib/organic/registry";
+import { registrySnapshot, registryWith } from "../fixtures/registry";
 import {
   adsAccountUrl,
   adsCampaignUrl,
   ga4Url,
   readAdsRuns,
   repoUrl,
+  linkSources,
   resolvePropertyLinks,
   searchConsoleUrl,
   vercelProjectUrl,
   wpAdminUrl,
-  type PropertyLinkExtras,
   type PropertyLinkGroup,
 } from "@/lib/property-links";
 
@@ -59,46 +59,14 @@ describe("URL builders", () => {
   });
 });
 
-describe("resolvePropertyLinks", () => {
-  const organic: Record<string, OrganicExperiment> = {
-    sso: {
-      searchConsole: { site: "sc-domain:simpleseedorganizer.app" },
-      ga4: { propertyId: "383008267" },
-      keyUrls: ["https://simpleseedorganizer.app"],
-    },
-    plc: {
-      searchConsole: { site: "https://peaceloveandcompost.com/" },
-      ga4: { propertyId: "388472804" },
-      keyUrls: ["https://peaceloveandcompost.com/"],
-    },
-    dither: {
-      searchConsole: {
-        site: "https://dither.beckharrisdesign.com/",
-        previous: { site: "https://dither-halftone-generator.vercel.app/", through: "2026-11-30" },
-      },
-      keyUrls: ["https://dither.beckharrisdesign.com/"],
-      vercel: {
-        teamId: "team_x",
-        projectId: "prj_x",
-        projectName: "dither-halftone-generator",
-        dashboard: "https://vercel.com/katy-beckharrisdes-projects/dither-halftone-generator/analytics",
-      },
-    },
-    mvds: {
-      searchConsole: { site: "https://mvds-roan.vercel.app/" },
-      keyUrls: ["https://mvds-roan.vercel.app/", "https://mvds-roan.vercel.app/storybook/"],
-    },
-  };
-  const extras: Record<string, PropertyLinkExtras> = {
-    sso: { vercelProject: "simple-seed-organizer", campaigns: [{ id: "23959912764", name: "SSO-validation-phase1" }] },
-    plc: { wordpress: "https://peaceloveandcompost.com/", ionos: true },
-    mvds: { repo: "mvds" },
-  };
-  const ads = { sso: {} };
-  const deps = { organic, extras, ads };
+describe("resolvePropertyLinks, from the saved Notion registry", () => {
+  const deps = linkSources(registrySnapshot());
 
   it("1.1 gives Seed Organizer its five links, in group order", () => {
-    const groups = resolvePropertyLinks("sso", { ...deps, notionUrl: "https://simpleseedorganizer.app/" });
+    const groups = resolvePropertyLinks("simple-seed-organizer", {
+      ...deps,
+      notionUrl: "https://simpleseedorganizer.app/",
+    });
     expect(labels(groups)).toEqual([
       ["Site", ["Live site"]],
       ["Search", ["Search Console"]],
@@ -118,7 +86,10 @@ describe("resolvePropertyLinks", () => {
   });
 
   it("1.2 gives Peace Love & Compost WordPress admin and IONOS, and no Ads group", () => {
-    const groups = resolvePropertyLinks("plc", { ...deps, notionUrl: "https://peaceloveandcompost.com" });
+    const groups = resolvePropertyLinks("peace-love-and-compost", {
+      ...deps,
+      notionUrl: "https://peaceloveandcompost.com",
+    });
     expect(labels(groups).find(([g]) => g === "Hosting & admin")).toEqual([
       "Hosting & admin",
       ["WordPress admin", "IONOS"],
@@ -128,7 +99,7 @@ describe("resolvePropertyLinks", () => {
   });
 
   it("1.3 links Search Console to the property itself", () => {
-    const groups = resolvePropertyLinks("plc", deps);
+    const groups = resolvePropertyLinks("peace-love-and-compost", deps);
     expect(link(groups, "Search Console")).toMatchObject({
       detail: "peaceloveandcompost.com",
       href: searchConsoleUrl("https://peaceloveandcompost.com/"),
@@ -136,24 +107,23 @@ describe("resolvePropertyLinks", () => {
   });
 
   it("1.4 lists Dither's previous Search Console property with a badge", () => {
-    const groups = resolvePropertyLinks("dither", deps);
+    const groups = resolvePropertyLinks("image-dithering", deps);
     const search = groups.find((g) => g.group === "Search")?.links ?? [];
     expect(search.map((l) => [l.detail, l.badge])).toEqual([
       ["dither.beckharrisdesign.com", undefined],
       ["dither-halftone-generator.vercel.app", "previous"],
     ]);
-    expect(link(groups, "Vercel Web Analytics")?.href).toBe(
-      "https://vercel.com/katy-beckharrisdes-projects/dither-halftone-generator/analytics",
+    expect(link(groups, "Vercel Web Analytics")?.href).toMatch(
+      /^https:\/\/vercel\.com\/[^/]+\/dither-halftone-generator/,
     );
   });
 
   it("1.5 picks up a newly registered property with no component change", () => {
-    const groups = resolvePropertyLinks("new-site", {
-      organic: { "new-site": { searchConsole: { site: "https://example.org/" }, ga4: { propertyId: "1" } } },
-      extras: {},
-      ads: {},
-    });
-    expect(labels(groups)).toEqual([
+    const registry = registryWith("new-site", [
+      { hubUse: "Search Console property", identifier: "https://example.org/" },
+      { hubUse: "GA4 property", identifier: "1" },
+    ]);
+    expect(labels(resolvePropertyLinks("new-site", linkSources(registry)))).toEqual([
       ["Search", ["Search Console"]],
       ["Analytics", ["Google Analytics"]],
     ]);
@@ -165,23 +135,32 @@ describe("resolvePropertyLinks", () => {
     expect(link(groups, "GitHub")?.href).toBe(repoUrl("mvds"));
   });
 
-  it("1.8 resolves nothing for an experiment with no properties", () => {
-    expect(resolvePropertyLinks("nothing", deps)).toEqual([]);
+  it("1.8 resolves nothing for an experiment with no Assets rows", () => {
+    expect(resolvePropertyLinks("pomodoro-maker", deps)).toEqual([]);
+  });
+
+  it("links a campaign once when Notion and a plan file both name it", () => {
+    const [notionCampaign] = deps.extras["simple-seed-organizer"].campaigns ?? [];
+    const groups = resolvePropertyLinks("simple-seed-organizer", { ...deps, adsRuns: [notionCampaign] });
+    expect(groups.find((g) => g.group === "Ads")?.links).toHaveLength(1);
   });
 
   it("lists each Ads run that has a campaign, and the account when there is none", () => {
+    const kit = linkSources(
+      registryWith("kit", [{ hubUse: "Ads conversion action", identifier: "1", text: "Purchase" }]),
+    );
     const withRun = resolvePropertyLinks("kit", {
-      organic: {},
-      extras: {},
-      ads: { kit: {} },
+      ...kit,
       adsRuns: [{ id: "24579769133", name: "etsy-listing-kit-burst2" }],
     });
     expect(link(withRun, "Google Ads")).toMatchObject({
       detail: "etsy-listing-kit-burst2",
       href: adsCampaignUrl("24579769133"),
     });
-    const bare = resolvePropertyLinks("kit", { organic: {}, extras: {}, ads: { kit: {} } });
-    expect(link(bare, "Google Ads")).toMatchObject({ detail: "Account 671-160-6591", href: adsAccountUrl() });
+    expect(link(resolvePropertyLinks("kit", kit), "Google Ads")).toMatchObject({
+      detail: "Account 671-160-6591",
+      href: adsAccountUrl(),
+    });
   });
 });
 

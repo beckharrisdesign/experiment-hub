@@ -127,6 +127,11 @@ NOTION_TOKEN|op://BHD Labs/Notion/token|vercel,gh
 NOTION_INVENTORY_DB_ID|op://BHD Labs/Notion/inventory db id|gh
 NOTION_EXPERIMENTS_DATA_SOURCE_ID|op://BHD Labs/Notion/experiments data source id|vercel,gh
 NOTION_HISTORY_DATA_SOURCE_ID|op://BHD Labs/Notion/history data source id|vercel,gh
+# The experiment registry (notion-only-registry): the Links card reads Assets at
+# request time. Commands read both from Katy's terminal, so no GitHub copy.
+# Added 2026-12-02.
+NOTION_ASSETS_DATA_SOURCE_ID|op://BHD Labs/Notion/assets data source id|vercel
+NOTION_CHECKPOINTS_DATA_SOURCE_ID|op://BHD Labs/Notion/checkpoints data source id|vercel
 # PDF Organizer AI suggestions: the people and organisations tags are matched
 # against ("Entities", KBH Second Brain -> Databases). Not a secret; vaulted so
 # production config has one master copy. Absent on Vercel, Suggest metadata

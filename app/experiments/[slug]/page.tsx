@@ -9,7 +9,8 @@ import { getExperimentBySlug } from "@/lib/data";
 import ImpactScoresDisplay from "@/components/ImpactScores";
 import EtsySyncPanel from "@/components/EtsySyncPanel";
 import PropertyLinksPanel from "@/components/PropertyLinksPanel";
-import { readAdsRuns, resolvePropertyLinks } from "@/lib/property-links";
+import { linkSources, readAdsRuns, resolvePropertyLinks, type PropertyLinkGroup } from "@/lib/property-links";
+import { loadRegistry } from "@/lib/registry/load";
 import {
   getExperimentFieldsFromNotion,
   getImpactRationaleFromNotion,
@@ -63,14 +64,24 @@ export default async function ExperimentDetailPage({
   const editMode = await requireAdminCookie();
 
   // Links to the experiment's live site, Search Console, analytics, Ads and
-  // admin (experiment-property-links). Resolved only in edit mode, so no
-  // property ID or admin URL reaches a visitor's HTML.
-  const propertyLinks = editMode
-    ? resolvePropertyLinks(experiment.id, {
+  // admin (experiment-property-links), from the registry in Notion
+  // (notion-only-registry). Resolved only in edit mode, so no property ID or
+  // admin URL reaches a visitor's HTML. When the registry can't be read, the
+  // card isn't drawn and the server log says why; the page still loads.
+  let propertyLinks: PropertyLinkGroup[] = [];
+  if (editMode) {
+    try {
+      propertyLinks = resolvePropertyLinks(experiment.id, {
+        ...linkSources(await loadRegistry()),
         notionUrl: experiment.url,
         adsRuns: await readAdsRuns(experiment.id),
-      })
-    : [];
+      });
+    } catch (err) {
+      console.error(
+        `[property-links] No Links card for ${experiment.id}: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+  }
 
   // Private-by-default: a Notion row with Public unchecked (public === false)
   // never renders on a public route. Non-Notion rows (public === undefined)

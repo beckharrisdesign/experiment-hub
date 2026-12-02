@@ -21,7 +21,7 @@ reads what each idea and tool was actually for and proposes sharper themes.
 
 Companion to `skills/lineage-proposals/SKILL.md`, which covers the links
 between nodes. Read its **Sources** section: the same rules apply here
-(Notion first, git for dates, never `data/experiments.json`).
+(Notion first, git for dates; Notion is the only experiment registry).
 
 ## The artifact
 

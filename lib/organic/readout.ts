@@ -8,13 +8,8 @@ import { dirname, join } from "node:path";
 import { describeSourceError } from "./errors";
 import { readGa4, type Ga4Result } from "./ga4";
 import { accessToken, readoutCredentials, type Fetcher } from "./google";
-import {
-  ORGANIC_EXPERIMENTS,
-  checkpointRange,
-  organicExperiment,
-  type Checkpoint,
-  type OrganicExperiment,
-} from "./registry";
+import { loadRegistry, type Registry } from "../registry/load";
+import { checkpointRange, organicExperiment, type Checkpoint, type OrganicExperiment } from "./registry";
 import {
   SEARCH_CONSOLE_TIME_ZONE,
   combineSearchConsole,
@@ -48,7 +43,8 @@ export interface ReadoutDeps {
   fetcher?: Fetcher;
   env?: Record<string, string | undefined>;
   now?: Date;
-  registry?: Record<string, OrganicExperiment>;
+  /** The experiment registry; loaded from Notion when not given. Tests pass the snapshot. */
+  registry?: Registry;
 }
 
 export type ReadoutInput =
@@ -70,13 +66,15 @@ export async function buildReadout(input: ReadoutInput, deps: ReadoutDeps = {}):
   const fetcher = deps.fetcher ?? fetch;
   const env = deps.env ?? process.env;
   const now = deps.now ?? new Date();
-  const exp = organicExperiment(input.slug, deps.registry ?? ORGANIC_EXPERIMENTS);
+  // Loaded once, before any Google or Vercel call: if Notion doesn't answer,
+  // RegistryUnavailableError stops the run here (notion-only-registry spec).
+  const exp = organicExperiment(input.slug, deps.registry ?? (await loadRegistry()));
 
   let from: string;
   let to: string;
   let checkpoint: Checkpoint | null = null;
   if (input.checkpoint !== undefined) {
-    ({ from, to, checkpoint } = checkpointRange(exp, input.checkpoint));
+    ({ from, to, checkpoint } = checkpointRange(exp, input.checkpoint, input.slug));
   } else {
     ({ from, to } = input);
   }

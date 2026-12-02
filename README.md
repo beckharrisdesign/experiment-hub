@@ -137,7 +137,7 @@ experiment-hub/
 │   └── landing/                # Experiment landing pages (one per experiment)
 ├── agents/                     # AI agent instructions for the experiment workflow
 ├── components/                 # Shared UI components
-├── data/                       # experiments.json, prototypes.json
+├── data/                       # prototypes.json, documentation.json (experiments live in Notion)
 ├── experiments/{slug}/         # Per-experiment docs, prototypes, notes
 │   ├── docs/PRD.md
 │   ├── docs/market-research.md

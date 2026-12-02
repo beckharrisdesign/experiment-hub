@@ -1,14 +1,20 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { mkdir, mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-  ORGANIC_EXPERIMENTS,
   UnregisteredExperimentError,
   checkpointRange,
   organicExperiment,
   type OrganicExperiment,
 } from "../lib/organic/registry";
+import { RegistryUnavailableError } from "../lib/registry/load";
+import { toOrganic } from "../lib/registry/model";
+import { registrySnapshot, registryWith } from "./fixtures/registry";
+
+/** The registry as Notion held it, saved; tests never call Notion. */
+const REGISTRY = registrySnapshot();
+const ORGANIC = toOrganic(REGISTRY);
 import { GoogleApiError, readoutCredentials } from "../lib/organic/google";
 import { describeSourceError } from "../lib/organic/errors";
 import { combineSearchConsole, inspectUrls, propertyWindows, readSearchConsole } from "../lib/organic/search-console";
@@ -127,26 +133,26 @@ const NOW = new Date("2026-12-01T20:00:00Z");
 
 describe("registry", () => {
   it("knows Dither's sources without being told them", () => {
-    const exp = organicExperiment("image-dithering");
+    const exp = organicExperiment("image-dithering", REGISTRY);
     expect(exp.searchConsole?.site).toBe(SITE);
     expect(exp.vercel?.projectId).toBe("prj_zzPmzW4cVZnaGS67a4QzhQzqfOjU");
     expect(exp.keywordFamily).toHaveLength(6);
   });
 
   it("registers Seed Organizer's GA4 property", () => {
-    expect(organicExperiment("simple-seed-organizer").ga4?.propertyId).toBe("383008267");
+    expect(organicExperiment("simple-seed-organizer", REGISTRY).ga4?.propertyId).toBe("383008267");
   });
 
   it("registers all four sites with a Search Console property", () => {
     for (const slug of ["image-dithering", "simple-seed-organizer", "peace-love-and-compost", "mvds"]) {
-      expect(organicExperiment(slug).searchConsole?.site).toBeTruthy();
+      expect(organicExperiment(slug, REGISTRY).searchConsole?.site).toBeTruthy();
     }
-    expect(organicExperiment("peace-love-and-compost").ga4?.propertyId).toBe("388472804");
-    expect(organicExperiment("mvds").vercel?.projectId).toBe("prj_eo3CjqK3eJTd41bcfWicvQNs7ZPC");
+    expect(organicExperiment("peace-love-and-compost", REGISTRY).ga4?.propertyId).toBe("388472804");
+    expect(organicExperiment("mvds", REGISTRY).vercel?.projectId).toBe("prj_eo3CjqK3eJTd41bcfWicvQNs7ZPC");
   });
 
   it("every key URL sits inside its Search Console property, so URL Inspection accepts it", () => {
-    for (const exp of Object.values(ORGANIC_EXPERIMENTS) as OrganicExperiment[]) {
+    for (const exp of Object.values(ORGANIC) as OrganicExperiment[]) {
       const site = exp.searchConsole?.site;
       for (const url of exp.keyUrls ?? []) {
         expect(site).toBeTruthy();
@@ -161,23 +167,34 @@ describe("registry", () => {
     }
   });
 
-  it("refuses an unregistered slug and says where the registry is", () => {
-    expect(() => organicExperiment("not-an-experiment")).toThrow(UnregisteredExperimentError);
-    expect(() => organicExperiment("not-an-experiment")).toThrow(/lib\/organic\/registry\.ts/);
+  it("refuses a slug Notion doesn't have, naming the database", () => {
+    expect(() => organicExperiment("not-an-experiment", REGISTRY)).toThrow(UnregisteredExperimentError);
+    expect(() => organicExperiment("not-an-experiment", REGISTRY)).toThrow(
+      'No experiment has repo = "not-an-experiment" in the BHD Labs Database.',
+    );
+  });
+
+  it("refuses an experiment with no source to read, naming the Assets field to fill", () => {
+    // Etsy Listing Kit has a Notion row, but only Ads rows in Assets.
+    expect(() => organicExperiment("etsy-listing-kit", REGISTRY)).toThrow(
+      /\(repo = "etsy-listing-kit"\) has no BHD Labs Assets row with Hub use = Search Console property, GA4 property or Vercel project/,
+    );
   });
 
   it("turns a checkpoint name into a day-0-to-date range", () => {
-    const exp = organicExperiment("image-dithering");
+    const exp = organicExperiment("image-dithering", REGISTRY);
     expect(checkpointRange(exp, "Day 28")).toEqual({
       from: "2026-11-12",
       to: "2026-12-10",
       checkpoint: { name: "Day 28", date: "2026-12-10" },
     });
-    expect(() => checkpointRange(exp, "Day 99")).toThrow(/Day 7, Day 28, Week 6 \(decision\)/);
+    expect(() => checkpointRange(exp, "Day 99", "image-dithering")).toThrow(
+      /No checkpoint "Day 99" for image-dithering in BHD Labs Checkpoints\. Known checkpoints: Day 7, Day 28, Week 6 \(decision\)/,
+    );
   });
 
   it("every column key in the registry is one the formatter knows", () => {
-    for (const exp of Object.values(ORGANIC_EXPERIMENTS) as OrganicExperiment[]) {
+    for (const exp of Object.values(ORGANIC) as OrganicExperiment[]) {
       for (const col of exp.columns ?? []) {
         expect(col).toMatch(/^(sc\.(impressions|clicks|position)|index\.verdict|ga4\.sessions|vercel\.pageviews|vercel\.download:.+)$/);
       }
@@ -209,7 +226,7 @@ describe("credentials and errors", () => {
   it("maps a 403 on a property to naming the property", () => {
     const err = new GoogleApiError(403, "PERMISSION_DENIED", "User does not have sufficient permission for site.");
     expect(describeSourceError(err, { source: "Search Console", property: SITE })).toBe(
-      `Search Console: the Google account behind the readout can't read ${SITE}. Share it with that account, or fix the registry entry.`,
+      `Search Console: the Google account behind the readout can't read ${SITE}. Share it with that account, or fix its Resource identifier in the BHD Labs Assets row.`,
     );
   });
 });
@@ -352,7 +369,7 @@ const vercelEventsRoute: Route = {
 };
 
 describe("Vercel", () => {
-  const vercel = ORGANIC_EXPERIMENTS["image-dithering"].vercel;
+  const vercel = ORGANIC["image-dithering"].vercel!;
 
   it("splits page views from download paths when the API answers", async () => {
     const { fetcher, calls } = fakeFetch([...vercelRoutes(), vercelEventsRoute]);
@@ -378,7 +395,7 @@ describe("Vercel", () => {
     expect(total.get("filter")).toBe("environment eq 'production' and not startswith(requestPath, '/downloaded/')");
     expect(paths.getAll("by")).toEqual(["requestPath"]);
     expect(paths.get("filter")).toBe(
-      "environment eq 'production' and requestPath in ('/downloaded/screen-dither', '/downloaded/screen-halftone', '/downloaded/laser-dither', '/downloaded/laser-halftone')",
+      "environment eq 'production' and requestPath in ('/downloaded/laser-dither', '/downloaded/laser-halftone', '/downloaded/screen-dither', '/downloaded/screen-halftone')",
     );
     expect(events.get("filter")).toBe("environment eq 'production' and eventName eq 'png_downloaded'");
   });
@@ -429,16 +446,32 @@ describe("readout", () => {
   it("refuses an unregistered experiment before any call", async () => {
     const { fetcher, calls } = fakeFetch([]);
     await expect(
-      buildReadout({ slug: "nope", from: "2026-11-01", to: "2026-11-30" }, { fetcher, env: ENV, now: NOW }),
+      buildReadout({ slug: "nope", from: "2026-11-01", to: "2026-11-30" }, { fetcher, env: ENV, now: NOW, registry: REGISTRY }),
     ).rejects.toThrow(UnregisteredExperimentError);
     expect(calls).toHaveLength(0);
+  });
+
+  it("stops before any call when the registry can't be read from Notion", async () => {
+    vi.stubEnv("NOTION_TOKEN", "");
+    vi.stubEnv("NOTION_EXPERIMENTS_DATA_SOURCE_ID", "");
+    try {
+      const { fetcher, calls } = fakeFetch([]);
+      // No registry given, so the readout loads it, and Notion isn't reachable here.
+      const err = await buildReadout({ slug: "image-dithering", from: "2026-11-12", to: "2026-11-30" }, { fetcher, env: ENV, now: NOW }).catch(
+        (e: unknown) => e,
+      );
+      expect(err).toBeInstanceOf(RegistryUnavailableError);
+      expect(calls).toHaveLength(0);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("names its sources and prints the dashboard line when Vercel doesn't answer", async () => {
     const { fetcher } = dither(404);
     const readout = await buildReadout(
       { slug: "image-dithering", from: "2026-11-12", to: "2026-11-30" },
-      { fetcher, env: ENV, now: NOW },
+      { fetcher, env: ENV, now: NOW, registry: REGISTRY },
     );
     const md = formatReadout(readout);
     expect(md).toContain("## Organic readout: image-dithering, 2026-11-12 to 2026-11-30");
@@ -456,7 +489,7 @@ describe("readout", () => {
     const { fetcher } = dither(404);
     const readout = await buildReadout(
       { slug: "image-dithering", checkpoint: "Day 7" },
-      { fetcher, env: ENV, now: NOW },
+      { fetcher, env: ENV, now: NOW, registry: REGISTRY },
     );
     expect(checkpointRow(readout)).toBe("| Day 7 | 2026-11-19 | 4 | 1 | 115.3 | yes | — | — | — | — | — |");
   });
@@ -465,16 +498,16 @@ describe("readout", () => {
     const { fetcher } = dither(200);
     const readout = await buildReadout(
       { slug: "image-dithering", checkpoint: "Day 7" },
-      { fetcher, env: ENV, now: NOW },
+      { fetcher, env: ENV, now: NOW, registry: REGISTRY },
     );
-    expect(checkpointRow(readout)).toBe("| Day 7 | 2026-11-19 | 4 | 1 | 115.3 | yes | 22 | 0 | 0 | 1 | 1 |");
+    expect(checkpointRow(readout)).toBe("| Day 7 | 2026-11-19 | 4 | 1 | 115.3 | yes | 22 | 1 | 1 | 0 | 0 |");
   });
 
   it("keeps printing other sources when Google sign-in fails", async () => {
     const { fetcher } = dither(404);
     const readout = await buildReadout(
       { slug: "image-dithering", from: "2026-11-12", to: "2026-11-30" },
-      { fetcher, env: { VERCEL_TOKEN: "v" }, now: NOW },
+      { fetcher, env: { VERCEL_TOKEN: "v" }, now: NOW, registry: REGISTRY },
     );
     const md = formatReadout(readout);
     expect(md).toMatch(/Search Console: GOOGLE_READOUT_CLIENT_ID, .* not set/);
@@ -482,9 +515,7 @@ describe("readout", () => {
   });
 
   it("says when an experiment has no site analytics registered", async () => {
-    const registry = {
-      "search-only": { searchConsole: { site: SITE }, keyUrls: [], keywordFamily: [] },
-    } satisfies Record<string, OrganicExperiment>;
+    const registry = registryWith("search-only", [{ hubUse: "Search Console property", identifier: SITE }]);
     const { fetcher } = fakeFetch([tokenRoute, ...searchRoutes()]);
     const readout = await buildReadout(
       { slug: "search-only", from: "2026-11-12", to: "2026-11-30" },
@@ -529,9 +560,15 @@ describe("a site that moved Search Console properties", () => {
 
   it("reads both properties for a range across the move and adds them up", async () => {
     const { fetcher, calls } = fakeFetch([tokenRoute, ...searchRoutes()]);
-    const registry = {
-      moved: { searchConsole: moved, keyUrls: [], keywordFamily: ["image dithering"] },
-    } satisfies Record<string, OrganicExperiment>;
+    // A site that moved: the old Search Console row is Retired, with its last day in Retired on.
+    const registry = registryWith(
+      "moved",
+      [
+        { hubUse: "Search Console property", identifier: SITE },
+        { hubUse: "Search Console property", identifier: OLD, retired: true, retiredOn: "2026-11-30" },
+      ],
+      { keywordFamily: ["image dithering"] },
+    );
     const readout = await buildReadout(
       { slug: "moved", from: "2026-11-12", to: "2026-12-10" },
       { fetcher, env: ENV, now: new Date("2026-12-12T20:00:00Z"), registry },

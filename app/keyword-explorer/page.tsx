@@ -33,8 +33,9 @@ export const dynamic = "force-dynamic";
  * Katy, 2026-09-18: "lets surface it at root ... and it might end up an
  * experiment but not today." It is a tool used while writing listings, not a
  * thing being tested, so it sits beside /prototypes and /documentation rather
- * than under /experiments/<slug>. Promotion later moves this file and a
- * data/experiments.json entry; nothing below knows where it is mounted.
+ * than under /experiments/<slug>. Promotion later means moving this file and
+ * adding its row to the Notion BHD Labs Database; nothing below knows where it
+ * is mounted.
  */
 export default async function KeywordExplorerPage() {
   const corpus = loadKeywordCorpus();
