@@ -53,10 +53,10 @@ find .site-map/experiment-hub -name manifest.json -mmin -1440 2>/dev/null | head
 
 If that returns a path, skip to Step 2.
 
-Otherwise, capture fresh screenshots:
+Otherwise, capture fresh screenshots. The experiment routes come from the Notion BHD Labs Database (rows with `Public` checked), so the run needs the Notion keys, which is why it goes through `op run` and `tsx`:
 
 ```bash
-node --experimental-strip-types scripts/site-map/capture.mjs \
+op run --env-file=.env.local -- pnpm exec tsx scripts/site-map/capture.mjs \
   --base-url=https://labs.beckharrisdesign.com \
   --height=900 \
   --delay-ms=2500 \

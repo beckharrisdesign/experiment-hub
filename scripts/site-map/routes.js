@@ -146,9 +146,29 @@ function getLandingSlugs(rootDir) {
     .sort((left, right) => left.localeCompare(right));
 }
 
-function loadExperiments(rootDir = process.cwd()) {
-  const experimentsPath = path.join(rootDir, "data", "experiments.json");
-  return JSON.parse(fs.readFileSync(experimentsPath, "utf8"));
+/**
+ * The experiments that get a site-map route: rows in the Notion BHD Labs
+ * Database with `Public` checked and a `repo` slug
+ * (openspec/changes/notion-only-registry, spec hub-mvds-integration).
+ */
+function publicExperiments(experiments) {
+  return experiments.filter((experiment) => experiment.public === true && experiment.id);
+}
+
+/**
+ * Reads Notion through the hub's own reader, so this needs a TypeScript runner
+ * (`pnpm exec tsx`) and NOTION_TOKEN plus NOTION_EXPERIMENTS_DATA_SOURCE_ID.
+ */
+async function loadExperiments() {
+  const { getExperimentsFromNotion, hasNotionExperiments } = await import(
+    "../../lib/notion-experiments"
+  );
+  if (!hasNotionExperiments()) {
+    throw new Error(
+      "The site map reads experiments from the Notion BHD Labs Database: set NOTION_TOKEN and NOTION_EXPERIMENTS_DATA_SOURCE_ID (op run --env-file=.env.local -- …).",
+    );
+  }
+  return publicExperiments(await getExperimentsFromNotion());
 }
 
 function finalizeRoute(route) {
@@ -189,7 +209,7 @@ function buildSiteMapRoutes(options = {}) {
   const experimentByLandingSlug = new Map();
 
   experiments.forEach((experiment, index) => {
-    const experimentSlug = slugify(experiment.name);
+    const experimentSlug = experiment.id;
     const experimentRouteId = `experiment:${experiment.id}`;
     const experimentSortIndex = 100 + index * 10;
     const landingSlug = getExperimentDirectorySlug(experiment);
@@ -257,9 +277,9 @@ function buildSiteMapRoutes(options = {}) {
   });
 }
 
-function getExperimentHubSiteMapRoutes(options = {}) {
+async function getExperimentHubSiteMapRoutes(options = {}) {
   const rootDir = options.rootDir || process.cwd();
-  const experiments = options.experiments || loadExperiments(rootDir);
+  const experiments = options.experiments || (await loadExperiments());
 
   return buildSiteMapRoutes({
     rootDir,
@@ -279,5 +299,6 @@ module.exports = {
   getScreenshotRelativePath,
   loadExperiments,
   normalizeRoutePath,
+  publicExperiments,
   slugify,
 };

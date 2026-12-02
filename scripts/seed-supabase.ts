@@ -1,115 +1,109 @@
 /**
- * One-time seed script: reads data/*.json and upserts into Supabase.
- * Run with: pnpm exec tsx scripts/seed-supabase.ts
+ * Seed Supabase, the copy the hub reads only when Notion doesn't answer, from
+ * the Notion BHD Labs Database (openspec/changes/notion-only-registry, D6).
+ * Experiments come from Notion. Prototypes and documentation come from
+ * `data/prototypes.json` and `data/documentation.json`, keeping only rows whose
+ * experiment is in Notion. A Supabase experiment Notion lacks is deleted when
+ * nothing still points at it. The rules are in `seed-supabase-plan.ts`.
  *
- * Requires SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in environment.
- * Safe to re-run — all operations are upserts on primary key.
+ * Shows the plan and writes nothing:
+ *   op run --env-file=.env.local -- pnpm exec tsx scripts/seed-supabase.ts
+ * Writes it:
+ *   op run --env-file=.env.local -- pnpm exec tsx scripts/seed-supabase.ts --apply
+ *
+ * Needs SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, a Notion token and
+ * NOTION_EXPERIMENTS_DATA_SOURCE_ID. Safe to re-run.
  */
-
 import { promises as fs } from "fs";
 import path from "path";
 import { createClient } from "@supabase/supabase-js";
+import { getExperimentsFromNotion, hasNotionExperiments } from "../lib/notion-experiments";
+import { planSeed, type Reference, type SeedDocumentation, type SeedPrototype } from "./seed-supabase-plan";
 
+const apply = process.argv.includes("--apply");
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 if (!url || !key) {
+  console.error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set in your environment.");
+  process.exit(1);
+}
+if (!hasNotionExperiments()) {
   console.error(
-    "SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set in your environment.",
+    "Notion isn't set up here: the seed reads experiments from the BHD Labs Database, so it needs a Notion token and NOTION_EXPERIMENTS_DATA_SOURCE_ID.",
   );
   process.exit(1);
 }
 
 const client = createClient(url, key);
-const DATA_DIR = path.join(process.cwd(), "data");
 
 async function readJson<T>(filename: string): Promise<T[]> {
-  const raw = await fs.readFile(path.join(DATA_DIR, filename), "utf8");
-  return JSON.parse(raw);
+  return JSON.parse(await fs.readFile(path.join(process.cwd(), "data", filename), "utf8")) as T[];
 }
 
-async function seedExperiments() {
-  const experiments =
-    await readJson<Record<string, unknown>>("experiments.json");
-  const rows = experiments.map((exp) => ({
-    id: exp.id,
-    name: exp.name,
-    statement: exp.statement,
-    type: exp.type ?? "commercial",
-    directory: exp.directory,
-    documentation_id: exp.documentationId ?? "",
-    prototype_id: exp.prototypeId ?? "",
-    status: exp.status,
-    created_date: exp.createdDate ?? null,
-    last_modified: exp.lastModified ?? null,
-    tags: exp.tags ?? [],
-    scores: exp.scores ?? null,
-    score_rationale: exp.scoreRationale ?? null,
-    validation: exp.validation ?? null,
-    openspec_change_id: exp.openspecChangeId ?? null,
-    openspec_schema: exp.openspecSchema ?? null,
-  }));
-
-  const { error } = await client
-    .from("experiments")
-    .upsert(rows, { onConflict: "id" });
-
+async function select<T>(table: string, columns: string): Promise<T[]> {
+  const { data, error } = await client.from(table).select(columns);
   if (error) throw error;
-  console.log(`✓ experiments: ${rows.length} rows`);
+  return (data ?? []) as T[];
 }
 
-async function seedPrototypes() {
-  const prototypes = await readJson<Record<string, unknown>>("prototypes.json");
-  const rows = prototypes.map((p) => ({
-    id: p.id,
-    title: p.title,
-    description: p.description ?? null,
-    link_path: p.linkPath ?? null,
-    experiment_id: p.experimentId ?? null,
-    status: p.status,
-    created_date: p.createdDate ?? null,
-    last_modified: p.lastModified ?? null,
-    tags: p.tags ?? [],
-    port: p.port ?? null,
-  }));
-
-  const { error } = await client
-    .from("prototypes")
-    .upsert(rows, { onConflict: "id" });
-
+async function upsert(table: string, rows: Record<string, unknown>[]): Promise<void> {
+  if (rows.length === 0) return;
+  const { error } = await client.from(table).upsert(rows, { onConflict: "id" });
   if (error) throw error;
-  console.log(`✓ prototypes: ${rows.length} rows`);
 }
 
-async function seedDocumentation() {
-  const docs = await readJson<Record<string, unknown>>("documentation.json");
-  const rows = docs.map((d) => ({
-    id: d.id,
-    title: d.title,
-    content: d.content ?? null,
-    experiment_id: d.experimentId ?? null,
-    created_date: d.createdDate ?? null,
-    last_modified: d.lastModified ?? null,
-    tags: d.tags ?? [],
-  }));
+async function main(): Promise<void> {
+  const [notion, prototypes, documentation, existing, protoRefs, docRefs, prRefs] = await Promise.all([
+    getExperimentsFromNotion(),
+    readJson<SeedPrototype>("prototypes.json"),
+    readJson<SeedDocumentation>("documentation.json"),
+    select<{ id: string }>("experiments", "id"),
+    select<{ id: string; experiment_id: string | null }>("prototypes", "id, experiment_id"),
+    select<{ id: string; experiment_id: string | null }>("documentation", "id, experiment_id"),
+    select<{ id: string; experiment_id: string | null }>("experiment_pull_requests", "id, experiment_id"),
+  ]);
+  const refs = (table: Reference["table"], rows: { id: string; experiment_id: string | null }[]): Reference[] =>
+    rows.flatMap((r) => (r.experiment_id ? [{ table, id: String(r.id), experimentId: r.experiment_id }] : []));
 
-  const { error } = await client
-    .from("documentation")
-    .upsert(rows, { onConflict: "id" });
+  const plan = planSeed({
+    notion,
+    prototypes,
+    documentation,
+    supabaseExperimentIds: existing.map((e) => e.id),
+    references: [
+      ...refs("prototypes", protoRefs),
+      ...refs("documentation", docRefs),
+      ...refs("experiment_pull_requests", prRefs),
+    ],
+  });
 
-  if (error) throw error;
-  console.log(`✓ documentation: ${rows.length} rows`);
+  console.log(`experiments: ${plan.experiments.length} from Notion`);
+  console.log(`prototypes: ${plan.prototypes.length}, documentation: ${plan.documentation.length}`);
+  for (const s of plan.skipped) {
+    console.log(`  skip ${s.table} ${s.id}: experiment "${s.experimentId}" isn't in the BHD Labs Database`);
+  }
+  console.log(`delete from experiments: ${plan.deletions.join(", ") || "none"}`);
+  for (const k of plan.kept) console.log(`  keep ${k.id}, not in Notion but ${k.reason}`);
+
+  if (!apply) {
+    console.log("\nNothing written. Run again with --apply to write this.");
+    return;
+  }
+
+  // Experiments first, so re-pointed prototype and documentation rows have
+  // their experiment; deletions last, once nothing points at them.
+  await upsert("experiments", plan.experiments);
+  await upsert("prototypes", plan.prototypes);
+  await upsert("documentation", plan.documentation);
+  if (plan.deletions.length > 0) {
+    const { error } = await client.from("experiments").delete().in("id", plan.deletions);
+    if (error) throw error;
+  }
+  console.log("\nWritten.");
 }
 
-async function main() {
-  console.log("Seeding Supabase from JSON files…\n");
-  await seedExperiments();
-  await seedPrototypes();
-  await seedDocumentation();
-  console.log("\nDone.");
-}
-
-main().catch((err) => {
-  console.error("Seed failed:", err);
+main().catch((err: unknown) => {
+  console.error("Seed failed:", err instanceof Error ? err.message : err);
   process.exit(1);
 });
