@@ -1,13 +1,21 @@
 /**
- * Which hub experiment reads organic search and analytics from where
- * (openspec/changes/organic-readout, design Decision 8).
+ * The organic readout's view of an experiment (openspec/changes/organic-readout,
+ * design Decision 8). The facts live in Notion since notion-only-registry: the
+ * experiment's BHD Labs Database row and its Assets rows with Hub use set.
+ * `organicExperiment` turns them into this shape and refuses, naming the row
+ * and field, when something the readout needs is missing.
  *
- * Code rather than JSON so a mistyped slug or column is a type error. An
- * experiment that isn't listed here can't be read: the readout refuses it
- * before calling anything.
+ * `ORGANIC_EXPERIMENTS` below is the code copy the parity test checks Notion
+ * against; task 3.7 removes it.
  */
 
-export const REGISTRY_PATH = "lib/organic/registry.ts";
+import {
+  ASSETS_DB,
+  CHECKPOINTS_DB,
+  EXPERIMENTS_DB,
+  toOrganic,
+  type Registry,
+} from "../registry/model";
 
 /**
  * A checkpoint-table column. The formatter maps each key to a value; the
@@ -163,18 +171,30 @@ export const ORGANIC_EXPERIMENTS = {
 } as const satisfies Record<string, OrganicExperiment>;
 
 export class UnregisteredExperimentError extends Error {
-  constructor(slug: string) {
-    super(`"${slug}" isn't registered for the organic readout. Add it to ${REGISTRY_PATH}.`);
+  constructor(message: string) {
+    super(message);
     this.name = "UnregisteredExperimentError";
   }
 }
 
-export function organicExperiment(
-  slug: string,
-  registry: Record<string, OrganicExperiment> = ORGANIC_EXPERIMENTS,
-): OrganicExperiment {
-  const exp = registry[slug];
-  if (!exp) throw new UnregisteredExperimentError(slug);
+/**
+ * One experiment's organic sources, from the registry loaded from Notion.
+ * Refuses, naming the Notion row and field, before anything calls Google or
+ * Vercel (notion-only-registry, spec: "A missing row or value is refused").
+ */
+export function organicExperiment(slug: string, registry: Registry): OrganicExperiment {
+  const facts = registry.experiments[slug];
+  if (!facts) {
+    throw new UnregisteredExperimentError(
+      `No experiment has repo = "${slug}" in the ${EXPERIMENTS_DB}. Check the slug, or add the experiment's row there.`,
+    );
+  }
+  const exp = toOrganic({ experiments: { [slug]: facts } })[slug];
+  if (!exp) {
+    throw new UnregisteredExperimentError(
+      `${EXPERIMENTS_DB} row "${facts.name}" (repo = "${slug}") has no ${ASSETS_DB} row with Hub use = Search Console property, GA4 property or Vercel project, so the readout has nothing to read. Add one, linked to the experiment in Product.`,
+    );
+  }
   return exp;
 }
 
@@ -182,12 +202,15 @@ export function organicExperiment(
 export function checkpointRange(
   exp: OrganicExperiment,
   name: string,
+  slug = "this experiment",
 ): { from: string; to: string; checkpoint: Checkpoint } {
   const checkpoints = exp.checkpoints ?? [];
   const checkpoint = checkpoints.find((c) => c.name === name);
   if (!checkpoint || !exp.day0) {
     const known = checkpoints.map((c) => c.name).join(", ") || "none";
-    throw new Error(`No checkpoint "${name}" in the registry. Known checkpoints: ${known}.`);
+    throw new Error(
+      `No checkpoint "${name}" for ${slug} in ${CHECKPOINTS_DB}. Known checkpoints: ${known}. Add it there, linked to the experiment, with Day 0 set on its ${EXPERIMENTS_DB} row.`,
+    );
   }
   return { from: exp.day0, to: checkpoint.date, checkpoint: { name: checkpoint.name, date: checkpoint.date } };
 }
