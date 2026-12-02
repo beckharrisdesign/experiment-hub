@@ -872,3 +872,52 @@
     start();
   }
 })();
+
+/*
+ * Skip link (2026-12-02).
+ *
+ * Not part of the lightbox; same reason as the blocks above. Keyboard
+ * users had to tab through the whole navbar on every page. A "Skip to
+ * content" link is the first thing in the page; it stays off-screen until
+ * focused (site.css §12) and moves focus to <main>.
+ */
+(function () {
+  "use strict";
+  if (window.__bhdSkip) return;
+  window.__bhdSkip = true;
+
+  function patch() {
+    if (document.querySelector(".bhd-skip")) return;
+    var main = document.querySelector("main");
+    if (!main) return;
+    var a = document.createElement("a");
+    a.className = "bhd-skip";
+    a.href = "#" + (main.id || "");
+    a.textContent = "Skip to content";
+    a.addEventListener("click", function (e) {
+      var target = document.querySelector("main");
+      if (!target) return;
+      e.preventDefault();
+      if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
+      target.scrollIntoView();
+    });
+    document.body.insertBefore(a, document.body.firstChild);
+  }
+
+  function start() {
+    patch();
+    var pending = false;
+    new MutationObserver(function () {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(function () { pending = false; patch(); });
+    }).observe(document.body, { childList: true });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();

@@ -1995,3 +1995,28 @@ html.bhd-lb-open {
     display: none !important;
   }
 }
+/* Skip link (#26): off-screen until a keyboard user tabs to it, then an
+   aqua pill matching the navbar CTA. Added by lightbox.js. */
+.bhd-skip {
+  position: fixed;
+  top: .75rem;
+  left: .75rem;
+  z-index: 10000;
+  padding: .6rem 1.1rem;
+  border-radius: var(--navbar-button-border-radii, 50px);
+  background: var(--navbar-button-background-color);
+  color: var(--navbar-button-text-color);
+  font-family: var(--secondary-font);
+  font-weight: 400;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.bhd-skip:focus,
+.bhd-skip:focus-visible {
+  transform: none;
+  outline: 2px solid var(--navbar-button-text-color);
+  outline-offset: 2px;
+}
+main[tabindex="-1"]:focus {
+  outline: none;   /* programmatic focus target only */
+}
