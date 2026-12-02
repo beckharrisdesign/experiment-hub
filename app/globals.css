@@ -159,6 +159,50 @@
 }
 
 /* ---------------------------------------------------------------------------
+ * Plain-MVDS light surface — one component, not a route.
+ *
+ * The edit-mode Links panel on an experiment page is a white MVDS card on the
+ * dark hero (experiment-property-links, Figma 02.2; Katy, 2026-12-02: "Make it
+ * white"). The hub skin above paints every MVDS card dark green, so this scope
+ * re-declares MVDS's own light colour tokens for its subtree.
+ *
+ * Values are MVDS 0.5.0's `:root` colour and elevation tokens verbatim. Only
+ * tokens: the hub puts `dark` on <html>, so a component's `dark:` utilities
+ * still apply in here. Card and Badge `variant="muted"` have none.
+ * ------------------------------------------------------------------------ */
+.mvds-light {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.505 0.213 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --success: oklch(0.52 0.14 150);
+  --success-foreground: oklch(0.985 0 0);
+  --neutral: oklch(0.55 0 0);
+  --neutral-foreground: oklch(0.985 0 0);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --elevation-sm: 0 1px 2px 0 oklch(0 0 0 / 0.05);
+  --elevation-md: 0 2px 4px -1px oklch(0 0 0 / 0.06), 0 4px 8px -2px oklch(0 0 0 / 0.08);
+  --elevation-lg: 0 4px 8px -4px oklch(0 0 0 / 0.08), 0 12px 24px -4px oklch(0 0 0 / 0.14);
+
+  /* The hub's @theme pins --color-border to a literal green; relink it. */
+  --color-border: var(--border);
+}
+
+/* ---------------------------------------------------------------------------
  * Estate Sale Planner brand (sold-comps design D20; founder, 2026-10-27:
  * "this is super boring so far", then "#F0905D"). A soft coral-orange primary
  * on warm near-blacks, layered on `.mvds-theme` the way MVDS expects to be

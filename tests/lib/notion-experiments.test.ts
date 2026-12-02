@@ -39,6 +39,7 @@ import {
   renderBlocksToText,
   IMPACT_SCORE_COLUMNS,
   IMPACT_WHY_PAGE_TITLES,
+  PUBLIC_FIELD_ALLOWLIST,
 } from "@/lib/notion-experiments";
 
 // ---------------------------------------------------------------------------
@@ -165,6 +166,19 @@ describe("mapNotionPageToExperiment", () => {
     expect(
       mapNotionPageToExperiment(makePage({ Public: { checkbox: true } }))?.public,
     ).toBe(true);
+  });
+
+  // experiment-property-links 3.1: the live site's address, for the edit-mode Links panel.
+  it("reads the URL property into url, and leaves it out when empty", () => {
+    expect(
+      mapNotionPageToExperiment(makePage({ URL: { url: "https://simpleseedorganizer.app/" } }))?.url,
+    ).toBe("https://simpleseedorganizer.app/");
+    expect(mapNotionPageToExperiment(makePage({ URL: { url: null } }))).not.toHaveProperty("url");
+    expect(mapNotionPageToExperiment(makePage())).not.toHaveProperty("url");
+  });
+
+  it("keeps URL off the public allowlist", () => {
+    expect(PUBLIC_FIELD_ALLOWLIST).toEqual(["Why this matters", "Hypothesis", "Exec Summary"]);
   });
 
   it("returns null for rows without a repo slug", () => {

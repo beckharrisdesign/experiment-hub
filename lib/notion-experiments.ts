@@ -182,12 +182,16 @@ export function mapNotionPageToExperiment(page: NotionPage): Experiment | null {
     richTextToPlain(properties["Tagline"]) ||
     richTextToPlain(properties["Exec Summary"]);
   const type = TYPE_MAP[selectName(properties["Type"])];
+  // The live site's address. Only the edit-mode Links panel reads it
+  // (experiment-property-links); it is not on the public allowlist.
+  const url = typeof properties["URL"]?.url === "string" ? properties["URL"].url.trim() : "";
 
   return {
     id: slug,
     name,
     statement,
     ...(type ? { type } : {}),
+    ...(url ? { url } : {}),
     directory: `experiments/${slug}`,
     documentationId: "",
     prototypeId: "",

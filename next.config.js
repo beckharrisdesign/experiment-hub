@@ -32,6 +32,9 @@ const nextConfig = {
     // follow it. Without it the deployed runtime has no history at all and the
     // pages render every date as a dash (change-history-manifest).
     '/changes/**': ['data/change-history.json'],
+    // The edit-mode Links panel reads each Ads run's campaign ID by a runtime
+    // path (lib/property-links.ts readAdsRuns, experiment-property-links).
+    '/experiments/**': ['experiments/*/ads/*.json'],
     // AI suggestions read the tag vocabulary by a runtime path (lib/pdf-taxonomy.ts).
     // pdf.js's standard fonts are read by a runtime path (lib/pdf-render.ts).
     // (Its worker is imported by name there, so tracing finds that by itself.)
