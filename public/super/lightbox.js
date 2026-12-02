@@ -54,7 +54,8 @@
     window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  var root, stage, img, caption, counter, btnPrev, btnNext, btnClose, btnZoom;
+  var root, stage, img, caption, counter, announcer, btnPrev, btnNext, btnClose, btnZoom;
+  var inerted = []; // page siblings made inert while the viewer is open
   var items = [];
   var index = 0;
   var opener = null;
@@ -163,10 +164,16 @@
     stage.appendChild(img);
 
     var bar = el("div", "bhd-lb__bar");
-    counter = el("p", "bhd-lb__count", { "aria-live": "polite" });
+    // The visible "3 / 7" is for sighted users; the announcer below says
+    // "Image 3 of 7: <caption>" for screen readers instead.
+    counter = el("p", "bhd-lb__count", { "aria-hidden": "true" });
+    announcer = el("p", "bhd-lb__sr", { "aria-live": "polite", "aria-atomic": "true" });
+    announcer.style.cssText = "position:absolute;width:1px;height:1px;padding:0;margin:-1px;" +
+      "overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0";
     caption = el("p", "bhd-lb__caption");
     bar.appendChild(counter);
     bar.appendChild(caption);
+    bar.appendChild(announcer);
 
     btnClose = button("bhd-lb__btn bhd-lb__close", "Close image viewer (Esc)", "×");
     btnPrev = button("bhd-lb__btn bhd-lb__prev", "Previous image (←)", "‹");
@@ -208,6 +215,15 @@
 
     root.hidden = false;
     document.documentElement.classList.add("bhd-lb-open");
+    // Everything behind the dialog is inert: no focus, clicks or virtual-
+    // cursor reading (aria-modal alone isn't honoured by every reader).
+    inerted = [];
+    Array.prototype.forEach.call(document.body.children, function (c) {
+      if (c !== root && !c.inert && c.tagName !== "SCRIPT") {
+        c.inert = true;
+        inerted.push(c);
+      }
+    });
     isOpen = true;
     show(index);
     // next frame so the fade-in transition runs
@@ -228,6 +244,8 @@
       }
     };
     if (reduceMotion) done(); else setTimeout(done, 200);
+    inerted.forEach(function (c) { c.inert = false; });
+    inerted = [];
     if (opener && opener.isConnected) opener.focus({ preventScroll: true });
   }
 
@@ -261,6 +279,12 @@
     counter.textContent = multi ? i + 1 + " / " + items.length : "";
     counter.hidden = !multi;
     btnPrev.hidden = btnNext.hidden = !multi;
+
+    // Cleared then set on the next frame so a repeat still announces.
+    var said = (multi ? "Image " + (i + 1) + " of " + items.length : "Image") +
+      (text || img.alt ? ": " + (text || img.alt) : "");
+    announcer.textContent = "";
+    requestAnimationFrame(function () { if (token === loadToken) announcer.textContent = said; });
 
     preload(i + 1);
     preload(i - 1);
