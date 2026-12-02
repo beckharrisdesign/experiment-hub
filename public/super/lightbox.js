@@ -767,3 +767,56 @@
     start();
   }
 })();
+
+/*
+ * Heading outline (2026-12-02).
+ *
+ * Not part of the lightbox; same reason as the blocks above. Notion's only
+ * large-text style is a heading, so the site uses headings for looks:
+ *   1. Stat numbers (Consulting's "20+ / 2 / 1 / ∞") are H1s, giving the
+ *      page five H1s. A short numeric H1 inside a column loses its heading
+ *      role (role="none"); it still reads in order with its label.
+ *   2. Home's section heads are H4s directly under the H1. On a page with
+ *      no H2 or H3, H4s are announced as level 2 (aria-level).
+ * Nothing changes visually.
+ */
+(function () {
+  "use strict";
+  if (window.__bhdHeadings) return;
+  window.__bhdHeadings = true;
+
+  var STAT = /^[\d∞][\d∞.,+%×xkKmMbB$]*\+?$/;
+
+  function patch() {
+    var root = document.querySelector("main .notion-root");
+    if (!root) return;
+    root.querySelectorAll(".notion-column h1:not([data-bhd-stat])").forEach(function (h) {
+      if (STAT.test(h.textContent.trim())) {
+        h.setAttribute("role", "none");
+        h.setAttribute("data-bhd-stat", "");
+      }
+    });
+    if (!root.querySelector("h2, h3")) {
+      root.querySelectorAll("h4:not([aria-level])").forEach(function (h) {
+        h.setAttribute("role", "heading");
+        h.setAttribute("aria-level", "2");
+      });
+    }
+  }
+
+  function start() {
+    patch();
+    var pending = false;
+    new MutationObserver(function () {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(function () { pending = false; patch(); });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();
