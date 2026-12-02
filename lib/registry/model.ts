@@ -8,9 +8,9 @@
  * Google or Vercel call (design Risks), and the adapters give each reader the
  * shape it already uses, so readers change their source, not their logic.
  */
-import type { AdsCampaign, PropertyLinkExtras } from "@/lib/property-links";
-import type { ExperimentAds } from "@/lib/google-ads/registry";
-import type { Checkpoint, ColumnKey, OrganicExperiment, VercelSource } from "@/lib/organic/registry";
+import type { AdsCampaign, PropertyLinkExtras } from "../property-links";
+import type { ExperimentAds } from "../google-ads/registry";
+import type { Checkpoint, ColumnKey, OrganicExperiment, VercelSource } from "../organic/registry";
 
 /** Facts about the one Vercel team and GitHub owner, not about experiments (design D1). */
 export const VERCEL_TEAM_ID = "team_UhPjDkhxW0b4JX399pdc4iYs";
@@ -33,6 +33,20 @@ export const HUB_USES = [
   "Repository",
 ] as const;
 export type HubUse = (typeof HUB_USES)[number];
+
+/** The Assets fields the hub reads for each Hub use; the rest never leave Notion. */
+const READS: Record<HubUse, readonly (keyof RegistryAsset)[]> = {
+  "Search Console property": ["identifier", "retiredOn"],
+  "GA4 property": ["identifier"],
+  "Vercel project": ["identifier", "url"],
+  "Tracked download": ["identifier"],
+  "Tracked event": ["identifier"],
+  "Ads conversion action": ["identifier", "text"],
+  "Ads campaign": ["identifier", "text"],
+  "Site admin": ["url"],
+  Hosting: ["provider", "url"],
+  Repository: ["identifier"],
+};
 
 /** Hosting providers the Links card can link to. */
 const HOSTING_PROVIDERS = ["Vercel", "IONOS"] as const;
@@ -285,7 +299,12 @@ export function parseRegistry(raw: RawRegistry): Registry {
       retired: selectName(p["Readiness"]) === "Retired",
       retiredOn: dateStart(p["Retired on"]),
     };
-    for (const key of Object.keys(a) as (keyof RegistryAsset)[]) if (a[key] === undefined) delete a[key];
+    // Keep only what the hub reads for this Hub use. Assets is private, and the
+    // snapshot of this registry is checked in (design Risks).
+    const keep = READS[a.hubUse];
+    for (const key of Object.keys(a) as (keyof RegistryAsset)[]) {
+      if (a[key] === undefined || !(key === "row" || key === "hubUse" || key === "retired" || keep.includes(key))) delete a[key];
+    }
     problems.push(...checkAsset(a));
     const slugs = relationIds(p["Product"])
       .map((id) => slugByPage.get(id))

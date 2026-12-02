@@ -191,6 +191,21 @@ describe("parseRegistry", () => {
     expect(() => parseRegistry(raw)).not.toThrow();
   });
 
+  it("keeps only the Assets fields the hub reads, since the snapshot is checked in", () => {
+    const raw = liveRows();
+    raw.assets.push(
+      asset("PLC · admin", "Site admin", PLC, {
+        identifier: "WP 7.1.4 · theme Riverbank",
+        url: "https://peaceloveandcompost.com/wp-admin/",
+        provider: "WordPress (self-hosted)",
+        text: "notes",
+      }),
+    );
+    raw.assets = raw.assets.filter((a) => nameOf(a) !== "Peace Love & Compost · WordPress install");
+    const admin = parseRegistry(raw).experiments["peace-love-and-compost"].assets.find((a) => a.hubUse === "Site admin");
+    expect(admin).toEqual({ row: "PLC · admin", hubUse: "Site admin", url: "https://peaceloveandcompost.com/wp-admin/", retired: false });
+  });
+
   it("refuses two experiments with the same slug", () => {
     expect(refusal((raw) => raw.experiments.push(experiment("dup", "mvds")))).toMatch(
       /2 rows in the BHD Labs Database have repo = "mvds"/,

@@ -8,7 +8,7 @@
  * nothing guesses"): commands stop, the Links card isn't drawn.
  */
 import { hasNotionAuth } from "@experiment-hub/notion-auth";
-import { getUncachableNotionClient } from "@/lib/notion";
+import { getUncachableNotionClient } from "../notion";
 import { parseRegistry, type NotionRow, type RawRegistry, type Registry } from "./model";
 
 export * from "./model";
