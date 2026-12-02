@@ -78,8 +78,9 @@ changes until she taps *Yes*.
    purchase or a meeting. Use them only when they settle a question the first
    three can't.
 
-**Never use `data/experiments.json` as evidence.** It is a stale legacy seed
-(see #544). When Notion and the repo disagree, Notion wins, and the
+**Notion is the only experiment registry.** The old `data/experiments.json` seed
+(see #544) was deleted on 2026-12-02 by notion-only-registry; never cite it from
+git history as evidence. When Notion and the repo disagree, Notion wins, and the
 disagreement is worth reporting.
 
 ## Method

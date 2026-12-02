@@ -68,7 +68,18 @@ The commands below run from Katy's terminal (`op run --env-file=.env.local -- �
   `scripts/site-map/routes.js`: `getExperimentHubSiteMapRoutes` is async and loads experiments through `lib/notion-experiments`, keeping rows with `Public` checked (`publicExperiments`). Experiment routes now use the `repo` slug, not the slugified name. `capture.mjs` awaits it, and the sitemap skill's command is now `op run … pnpm exec tsx`, because plain `node` can't load the TypeScript reader. The routes test reads the snapshot: every public row has its route (`etsy-listing-kit` and `openspec-change-visualizer` included), and there is none for private rows or `keyword-explorer`. Both scripts stop with a setup message when keys are missing. Whole suite: 2,718 pass. The failures are `pdf-tracing` (no `node_modules`), plus `KeywordTable` and a change-visualizer manifest test that time out under full-suite load and pass 55/55 on their own.*
 - [x] 3.10 Delete `data/experiments.json`, along with the stale comment in `app/keyword-explorer/page.tsx`.
   *2026-12-02: `data/experiments.json` is deleted. No code read it any more: the seed and the site map moved to Notion in 3.9, and both spec scenarios that run them with the file gone were already met by the 3.9 dry run and route test. The keyword-explorer comment now says promotion means adding a row to the Notion BHD Labs Database. Type check clean. Whole suite: 2,722 pass; the only failure is `pdf-tracing` (no `node_modules`). Mentions still left for 3.11, outside the listed docs: `CLAUDE.md`, `README.md`, `PRD.md`, `docs/SELECTION.md`, `experiments/pdf-metadata-viewer/README.md`, and the `skills/lineage-proposals`, `market-research` and `theme-proposals` notes. Other changes' records and the archived specs keep their mentions as history; the main specs change at archive through §5's deltas.*
-- [ ] 3.11 Docs and skills: `docs/ADS.md`, `docs/ORGANIC_READOUT.md`, `skills/experiment-creator`, `skills/openspec-propose`, `rules/scoring-criteria.mdc`, and `.env.example`'s Notion section. Any "add it to the registry" line points to Notion instead.
+- [x] 3.11 Docs and skills: `docs/ADS.md`, `docs/ORGANIC_READOUT.md`, `skills/experiment-creator`, `skills/openspec-propose`, `rules/scoring-criteria.mdc`, and `.env.example`'s Notion section. Any "add it to the registry" line points to Notion instead.
+  *2026-12-02:
+  - `docs/ADS.md`: "The registry" now names the Assets fields for a conversion action (Hub use, Resource identifier, Text, Product) and for an older campaign. It says the commands read Notion first and stop if it doesn't answer. `lib/google-ads/registry.ts` keeps only the name rules.
+  - `docs/ORGANIC_READOUT.md`: a table of where each fact lives in Notion, replacing the code table. It also explains retiring a moved Search Console property with Readiness and Retired on (Dither's example).
+  - `skills/experiment-creator`: says Notion is the only registry, and that live properties go in BHD Labs Assets rows.
+  - `skills/openspec-propose`, `market-research`, `lineage-proposals` and `theme-proposals`: the "legacy seed file" lines now say Notion is the only registry.
+  - `rules/scoring-criteria.mdc`: v1 scores now point at the Notion columns and Supabase's copy.
+  - `CLAUDE.md`: the rule index line.
+  - `.env.example`: the Notion section states the rule: Supabase only when Notion fails; a miss is not found; the seed and site map read it; there's no JSON file.
+  - Also from 3.10's list: `README.md`'s tree, `PRD.md`, `docs/SELECTION.md` (marks the file deleted), and the pdf-metadata-viewer README.
+
+  The mentions still in the repo either say the file is gone, or are history (the case study, an old business case, other changes' records). Whole suite: 2,721 pass. The failures are `pdf-tracing` (no `node_modules`) and one `KeywordTable` test that times out under full-suite load.*
 
 ## 4. QA
 

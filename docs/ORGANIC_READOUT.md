@@ -40,28 +40,36 @@ the numbers.
 
 ## The registry
 
-[`lib/organic/registry.ts`](../lib/organic/registry.ts) maps each experiment to its sources:
+An experiment's sources live in Notion, not in code. The readout loads them once per run, before
+calling Google or Vercel. If Notion doesn't answer, it stops there.
 
-- day 0 and checkpoints
-- Search Console property
-- key URLs and keyword family
-- GA4 property
-- Vercel project
-- checkpoint-table columns
+| What | Where in Notion |
+| --- | --- |
+| The slug | **BHD Labs Database** row, `repo` |
+| Day 0, key URLs, keyword family | the same row: **Day 0**, **Key URLs** (one per line), **Keyword family** |
+| Checkpoints | **BHD Labs Checkpoints** rows (**Name**, **Date**), related through **Experiment** |
+| Search Console property | **BHD Labs Assets** row, **Hub use** = *Search Console property*, value in **Resource identifier** |
+| GA4 property | Assets row, **Hub use** = *GA4 property*, the property ID |
+| Vercel project | Assets row, **Hub use** = *Vercel project*: the `prj_` ID, and the project's page in **URL** |
+| Downloads and custom event | Assets rows, **Hub use** = *Tracked download* (a path such as `/downloaded/laser-dither`) and *Tracked event* |
 
-| Experiment | Search Console | GA4 | Vercel |
-| --- | --- | --- | --- |
-| `image-dithering` | `https://dither.beckharrisdesign.com/` (since 2026-12-01; days through Nov 30 come from the old `https://dither-halftone-generator.vercel.app/` property, registered as `previous`, and a range across the move combines both) | — | `dither-halftone-generator` |
-| `simple-seed-organizer` | `sc-domain:simpleseedorganizer.app` | 383008267 | — |
-| `peace-love-and-compost` | `https://peaceloveandcompost.com/` | 388472804 | — |
-| `mvds` | `https://mvds-roan.vercel.app/` | — | `mvds` |
+Assets rows relate to their experiment through **Product**. An experiment is in the readout once it
+has a Search Console, GA4 or Vercel project row. The checkpoint-table columns follow from those rows
+when the experiment has checkpoints: downloads in path order.
+
+When a site moves to a new Search Console property, set the old row's **Readiness** to *Retired*
+and its **Retired on** to the last day it served. The readout reads days through that date from the
+old property, later days from the new one, and combines a range that spans the move.
+Dither works this way: its `dither-halftone-generator.vercel.app` row is retired on 2026-11-30.
 
 `peace-love-and-compost` and `mvds` aren't hub experiment directories: one is the WordPress site, the
 other the linked repo's site. Every registered site lists its sitemap's URLs as key URLs, so URL
 Inspection covers each page the site asks Google to index.
 
 The Search Console value must match the property exactly. A URL-prefix property ends in `/`; a domain
-property is `sc-domain:example.com`. `scripts/organic/sites.ts` prints them in that form.
+property is `sc-domain:example.com`. `scripts/organic/sites.ts` prints them in that form, beside the
+Assets row that uses each one. A malformed value is refused with the row and field named.
+`scripts/registry/snapshot.ts` saves what the tests read (`tests/fixtures/registry-snapshot.json`).
 
 ## One-time setup
 
@@ -90,7 +98,8 @@ property is `sc-domain:example.com`. `scripts/organic/sites.ts` prints them in t
    VERCEL_TOKEN="op://BHD Labs/Vercel/token"
    ```
 
-6. List the Search Console properties the account can read, and fill in any the registry is missing:
+6. List the Search Console properties the account can read, and add an Assets row for any experiment
+   that's missing one:
 
    ```bash
    op run --env-file=.env.local -- pnpm tsx scripts/organic/sites.ts

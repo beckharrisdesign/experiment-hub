@@ -92,7 +92,7 @@ The application manages three types of content. Experiments have a one-to-one re
 
 ### 4. Data Persistence
 - **File System**: Experiments stored in `experiments/` directory, metadata in `data/` directory
-- **JSON Storage**: Metadata stored in JSON files (`data/experiments.json`, etc.)
+- **Experiment registry**: The Notion BHD Labs Database is the only experiment registry; Supabase holds a copy the site reads only when Notion doesn't answer (notion-only-registry, 2026-12-02)
 - **API Routes**: Next.js API routes read from file system for web interface
 - **Read-Only Web**: Web interface displays data but doesn't modify it
 - **CLI Creation**: Experiments created via CLI script, not web interface

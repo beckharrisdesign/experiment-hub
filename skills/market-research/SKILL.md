@@ -77,7 +77,7 @@ This agent conducts research and opportunity analysis for product experiments. T
 
 ### Step 0: Check Experiment Type
 
-Before doing anything else, look up the experiment's row in the Notion BHD Labs Database and read its type. (`data/experiments.json` is a legacy seed file, not the source of truth — do not read or update it.)
+Before doing anything else, look up the experiment's row in the Notion BHD Labs Database and read its type. (Notion is the only experiment registry; there is no repo file.)
 
 - **`commercial`** → continue with Steps 1–9 below
 - **`tool`** → skip to [Tool: Problem & Value Assessment](#tool-problem--value-assessment)

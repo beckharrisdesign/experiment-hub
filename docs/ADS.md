@@ -41,16 +41,23 @@ on; it never changes account settings itself.
 
 ## The registry
 
-[`lib/google-ads/registry.ts`](../lib/google-ads/registry.ts) maps each experiment to its conversion
-action, and lists the campaigns made before the convention as legacy.
+Which conversion action belongs to which experiment lives in Notion, not in code. Each experiment has
+a row in the **BHD Labs Database** (its `repo` field is the slug). It also has a **BHD Labs Assets**
+row with **Hub use** = *Ads conversion action*, related to the experiment through **Product**:
 
-| Experiment | Conversion action | ID |
-| --- | --- | --- |
-| `etsy-listing-kit` | Etsy Listing Kit purchase | 7917701953 |
-| `simple-seed-organizer` | Sign-up | 7659388987 |
+- **Resource identifier**: the conversion action's ID, digits only
+- **Text**: its name as Google Ads shows it
 
-An experiment that isn't listed can't create campaigns. Add its conversion action in Google Ads
-first, then register it.
+An Assets row with **Hub use** = *Ads campaign* (ID in Resource identifier, name in Text) links a
+campaign made before plan files on the experiment's Links card.
+
+`create`, `start` and `readout` read Notion once per run, before calling Google. An experiment with no
+Ads conversion action row can't create campaigns: add the action in Google Ads first, then add its
+Assets row. If Notion doesn't answer, the commands stop before any Google call.
+`scripts/registry/snapshot.ts` saves what the tests read (`tests/fixtures/registry-snapshot.json`).
+
+[`lib/google-ads/registry.ts`](../lib/google-ads/registry.ts) keeps the two rules about names:
+`LEGACY_CAMPAIGNS`, the campaigns made before the convention, and `RUN_ID`.
 
 ## Plans
 

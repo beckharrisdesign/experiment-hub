@@ -45,10 +45,17 @@ This agent helps refine experiment ideas and creates structured experiment entri
   - `Public` checkbox — **leave unchecked unless the user asks**; the hub is
     private-by-default and an unchecked row 404s on public routes
 
-> **Notion is the source of truth.** `data/experiments.json` is a legacy seed file
-> (it feeds `scripts/seed-supabase.ts` and the site-map tooling) and is **not read
-> at runtime** — `lib/data.ts` reads Notion, then Supabase. Do not add rows to it
-> and do not keep it in sync.
+> **Notion is the only experiment registry.** The BHD Labs Database row is the
+> experiment: the hub's pages, the Supabase seed (`scripts/seed-supabase.ts`) and
+> the site map all read it, and Supabase stands in only when Notion doesn't
+> answer. There is no repo file to keep in sync.
+>
+> When the experiment gets a live property (a Search Console or GA4 property, a
+> Vercel project, an Ads conversion action, a site admin, hosting or a repo),
+> record it as a **BHD Labs Assets** row with **Hub use** set, related to this row
+> through **Product**. The organic readout, the Ads service and the edit-mode
+> Links card read those rows. `docs/ORGANIC_READOUT.md` and `docs/ADS.md` list
+> the fields.
 
 > **Never create a Notion row without explicit approval.** Re-query for an existing
 > row immediately before inserting.
