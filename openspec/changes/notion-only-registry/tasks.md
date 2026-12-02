@@ -112,7 +112,8 @@ The commands below run from Katy's terminal (`op run --env-file=.env.local -- â€
   - **Before:** 15 experiments, 8 prototypes, 6 docs, 0 `experiment_pull_requests` rows.
   - **Run:** a fresh dry run first. The script applied only if it still deleted exactly `ai-event-landing-zone` and `web-to-figma-grabber`, and it did. `--apply` printed "Written." The run upserted 26 experiments, 10 prototypes and 7 docs, then deleted those two experiments.
   - **After:** 26 experiments. Their ids equal the 26 `repo` slugs in the BHD Labs Database (queried separately through the Notion connector), one for one. The 10 prototypes and 8 docs all point at an existing experiment (0 orphans). `proto-` and `doc-web-to-figma-grabber` now point at `figma-grabber`.
-  - **Left alone:** the eighth doc row, `doc-etsy-embroidery`, which the seed file no longer lists. The seed upserts rows and never deletes prototype or doc rows. That row still points at `etsy-listing-manager`, which is in Notion, so it's harmless.*
+  - **Left alone:** the eighth doc row, `doc-etsy-embroidery`, which the seed file no longer lists. The seed upserts rows and never deletes prototype or doc rows. That row still points at `etsy-listing-manager`, which is in Notion, so it's harmless.
+  - **Found later, in Copilot's review:** an `experiment_content` row (business case, updated 2026-06-28) still names `ai-event-landing-zone`. Nothing deleted it, because the column has no foreign key, but it now points at no experiment. `landing-zone` already has its own business case (2026-04-23). Katy: "Leave it as is." The seed now checks all ten slug columns before deleting (`SLUG_REFERENCES`, `81e475e0`).*
 
 ## 5. After the three open changes are archived
 
