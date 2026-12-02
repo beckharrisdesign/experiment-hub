@@ -4,21 +4,21 @@ The panel shows only in edit mode, which needs the `hub-edit` cookie. Locally th
 
 ## 1. User outcomes (from spec scenarios)
 
-- [ ] 1.1 **Seed Organizer shows its five links.** In edit mode, Seed Organizer's page lists:
+- [x] 1.1 **Seed Organizer shows its five links.** In edit mode, Seed Organizer's page lists:
   - Live site
   - Search Console
   - Google Analytics
   - Google Ads
   - Vercel
 
-  Each shows its property's name or ID alongside it.
-- [ ] 1.2 **Peace Love & Compost shows its admin links.** Its Hosting & admin group lists WordPress admin and IONOS, and there's no Ads group.
-- [ ] 1.3 **Search Console link opens the property, not the picker.** Following the Search Console link lands on that property's overview. Check both a URL-prefix property (Peace Love & Compost) and a domain property (Seed Organizer).
-- [ ] 1.4 **Dither shows its current and previous Search Console property.** Both are listed, and the old `vercel.app` one carries a `previous` badge.
-- [ ] 1.5 **A newly registered property appears with no component change.** A test registry that gives an experiment a Search Console and a GA4 property resolves both links, with no component edited.
-- [ ] 1.6 **Live site falls back to the first key URL.** With the Notion `URL` empty (MVDS today), the Live site link uses the experiment's first key URL.
-- [ ] 1.7 **A visitor sees no Links panel or admin URL.** Without the edit-mode cookie, a public experiment's page shows no panel, and its HTML contains no Search Console, GA4, Google Ads, Vercel dashboard or `wp-admin` URL.
-- [ ] 1.8 **An experiment with no properties shows no panel.** In edit mode, an experiment with nothing registered and no Notion `URL` shows no Links heading.
+  Each shows its property's name or ID alongside it. *(2026-12-02, production in edit mode, after #690 deployed it: all five rows, each with its detail: `simpleseedorganizer.app`, `sc-domain:simpleseedorganizer.app`, `GA4 · 383008267`, `SSO-validation-phase1`, `simple-seed-organizer`.)*
+- [x] 1.2 **Peace Love & Compost shows its admin links.** Its Hosting & admin group lists WordPress admin and IONOS, and there's no Ads group. *(2026-12-02, production in edit mode: Hosting & admin lists WordPress admin (`peaceloveandcompost.com/wp-admin/`) and IONOS. Groups are Site, Search, Analytics and Hosting & admin, with no Ads group.)*
+- [x] 1.3 **Search Console link opens the property, not the picker.** Following the Search Console link lands on that property's overview. Check both a URL-prefix property (Peace Love & Compost) and a domain property (Seed Organizer). *(2026-12-02, production, clicked in Katy's signed-in Chrome: both opened a Search Console tab titled "Overview" on `resource_id=https://peaceloveandcompost.com/` and `resource_id=sc-domain:simpleseedorganizer.app`. No picker.)*
+- [x] 1.4 **Dither shows its current and previous Search Console property.** Both are listed, and the old `vercel.app` one carries a `previous` badge. *(2026-12-02, production in edit mode: Search lists `dither.beckharrisdesign.com` and `dither-halftone-generator.vercel.app` with a `previous` badge.)*
+- [x] 1.5 **A newly registered property appears with no component change.** A test registry that gives an experiment a Search Console and a GA4 property resolves both links, with no component edited. *(2026-12-02: `tests/lib/property-links.test.ts` "1.5 picks up a newly registered property with no component change" passes on main at `a4d4e5c1`.)*
+- [x] 1.6 **Live site falls back to the first key URL.** With the Notion `URL` empty (MVDS today), the Live site link uses the experiment's first key URL. *(2026-12-02: "1.6 falls back to the first key URL when the Notion URL is empty" passes on main at `a4d4e5c1`. Production can no longer show it: 2.3 set MVDS's `URL` to `https://mvds-roan.vercel.app/`, which is also its first key URL.)*
+- [x] 1.7 **A visitor sees no Links panel or admin URL.** Without the edit-mode cookie, a public experiment's page shows no panel, and its HTML contains no Search Console, GA4, Google Ads, Vercel dashboard or `wp-admin` URL. *(2026-12-02, production fetched with no cookie: `/experiments/simple-seed-organizer` and `/experiments/mvds` (both public, both with properties) return 200 with no Links heading and no `search.google.com/search-console`, `analytics.google.com`, `ads.google.com`, `vercel.com/katy…`, `wp-admin` or `my.ionos` string. The 1.7 page test passes on main too.)*
+- [x] 1.8 **An experiment with no properties shows no panel.** In edit mode, an experiment with nothing registered and no Notion `URL` shows no Links heading. *(2026-12-02, production in edit mode: Micro Pomodoro (`pomodoro-maker`: public, no Notion `URL`, no key URLs, nothing registered) shows no Links heading. The 1.8 tests pass on main.)*
 
 ## 2. Data
 
