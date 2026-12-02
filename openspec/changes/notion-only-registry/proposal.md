@@ -9,19 +9,20 @@
 ## Outcomes
 
 - **Who:** Katy, running several experiments at once. Also the agents that set up readouts, campaigns and links for her.
-- **Job:** Record a fact about an experiment once, in Notion, and have every hub service use it: its sites, analytics properties, Ads conversion action and dates.
+- **Job:** Record a fact about an experiment once, in Notion, and have every hub service use it.
 - **Done when:**
-  - To give an experiment a Search Console property, a GA4 property, a Vercel project, an Ads conversion action or an admin link, she adds or edits a row in Notion. The organic readout, the Ads commands and the Links card pick it up with no code change and no deploy.
-  - The code holds no per-experiment list. `lib/google-ads/registry.ts`, `lib/organic/registry.ts` and `PROPERTY_LINK_EXTRAS` keep their types and rules but no rows, and `data/experiments.json` is deleted (#544).
-  - A command given an experiment that has no Notion row, or is missing a value the command needs, refuses before it calls Google or Vercel. Its message names the row and the field to fill in.
-  - Tests and CI run without reaching Notion.
-  - The Supabase fallback catalog and the site map are built from Notion.
-  - If Notion is down, an experiment page still loads. The Links card says it couldn't reach Notion instead of breaking the page.
+  - She edits Notion, and the change shows up with no code change and no deploy: on the next run of a command, or within a minute on the site. That covers an experiment's Search Console property (and the one before a move), GA4 property, Vercel project, Ads conversion action, key URLs, admin links, day 0, checkpoint dates and keyword family.
+  - A command given an experiment with no Notion row, or with a value it needs left empty, stops before it calls Google or Vercel. The message names the row and the field to fill in.
+  - If Notion doesn't answer, the Ads and organic commands stop before calling Google and say so. The experiment page still loads, as it does today, from the Supabase fallback.
+  - With `NOTION_TOKEN` unset, the test suite passes using a saved snapshot of the Notion values.
+  - With `data/experiments.json` gone, the Supabase seed and the site map have one entry per Notion row.
 - **Not doing:**
   - Locking campaign rules before launch, or one joined readout per campaign. Those are the next change, and they build on this one.
   - Moving secrets. Keys and tokens stay in the 1Password vault. Notion holds only IDs and URLs, which the Assets database already requires ("Never store passwords, API keys, or secret values").
+  - Moving run records. Each campaign's plan file (`experiments/<slug>/ads/<run>.json`) stays the record of that run, campaign ID included. Moving it would turn every `create` into a Notion write.
+  - Moving the old campaign-name rule. The nine campaign names from before the naming convention stay in code as a rule about names. Seven of them belong to no experiment.
   - Renaming or changing what the main database's existing fields mean. The slug stays in `repo`.
-  - Watermark & Hue, the Etsy shop. Its own syncs are outside the experiment registry.
+  - Watermark & Hue, the Etsy shop. Its syncs are outside the experiment registry.
 
 ## Why
 
@@ -31,33 +32,38 @@ The campaign-rigor work that comes next needs one place to read an experiment's 
 
 ## What changes
 
-- **The main database stays the list of experiments.** Every service resolves an experiment by its `repo` slug.
-- **The BHD Labs Assets database holds each experiment's external IDs and URLs.** It is already linked to experiments and has 37 rows sorted by Category, Provider and Resource identifier. New rows cover what the code lists hold today: Search Console properties, including Dither's earlier one; GA4 properties; Vercel projects; Ads conversion actions; the two campaigns from before the naming convention; and the PLC and MVDS admin links. That's about 20 rows. Katy sees the full list before any is written.
-- **Day 0, checkpoint dates and keyword families move to Notion too.** Design settles where: properties on the experiment's row, or a small related database.
-- **Each code registry becomes a reader.** It keeps its types and rules (run IDs, the campaign naming convention, the refuse-before-calling checks), loads its values from Notion by slug, and checks them at run time instead of when the code is built.
-- **Tests read a saved snapshot of the Notion values** instead of calling Notion.
-- **`data/experiments.json` goes.** Its three readers (`scripts/seed-supabase.ts`, `scripts/site-map/routes.js`, `app/keyword-explorer/page.tsx`) read Notion instead. The nine slugs found only in the file are each either given a Notion row (with `Public` unchecked) or dropped. Katy decides which, row by row, in design.
-- **No visual change.** The one new screen state is the Links card's "couldn't reach Notion" line. As a behaviour state it's exempt from a Figma round and gets specified in design.md.
+- **The main database stays the list of experiments.** Every service finds an experiment by its `repo` slug.
+- **The BHD Labs Assets database holds each experiment's external IDs and URLs.** It is already linked to experiments and has 37 rows sorted by Category, Provider and Resource identifier. New rows cover what the code lists hold today: Search Console properties, GA4 properties, Vercel projects, Ads conversion actions, key URLs, the two old campaigns the Links card shows, and the PLC and MVDS admin links. That's about 20 rows. Katy sees the full list before any is written.
+- **Dates and readout settings move too.** These are day 0, checkpoints, keyword families, and the readout's per-site settings (which table columns to show, which download kinds to count, which custom event to check). Design settles the shape: properties on the experiment's row, or fields on its Assets rows. A new database only with Katy's OK.
+- **The registry is loaded once per run.** One call reads the main database and Assets and returns what the code lists hold today. Commands and the Links card take that object instead of importing a list. The Ads readout needs every experiment at once to tell which campaign belongs to which, so a per-slug lookup won't do. The code keeps its rules (run IDs, the naming convention, refuse before calling) and checks values when it runs instead of when it builds.
+- **Tests read a saved copy of that object** instead of calling Notion.
+- **`data/experiments.json` goes.** Its two readers, `scripts/seed-supabase.ts` and `scripts/site-map/routes.js`, read Notion instead (`app/keyword-explorer/page.tsx` only mentions it in a comment). The nine slugs found only in the file are each given a Notion row (`Public` unchecked) or dropped. Katy decides which, row by row, in design, along with the seed's prototype and documentation rows that point at them.
+- **Open: what the Links card shows when Notion doesn't answer.** Today the card isn't drawn when it has nothing to show. Either it stays hidden then too (no visual change), or it shows a "couldn't reach Notion" state. That's a new card composition, so it would need a Figma round with this proposal.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `experiment-registry`: Notion (the main database plus Assets) is the only source of experiment facts. Covers lookup by slug, run-time checks with refusal messages that name the missing row or field, the test snapshot, and what each reader does when Notion doesn't answer.
+- `experiment-registry`: Notion (the main database plus Assets) is the only source of experiment facts. Covers the once-per-run load, run-time checks with messages that name the missing row or field, the test snapshot, and what each reader does when Notion doesn't answer. At most five requirements.
 
 ### Modified Capabilities
 
-- `experiments-catalog`: drop the filesystem read of `data/experiments.json`, which the code already abandoned (#528), and state that the catalog comes from Notion, with Supabase as a fallback seeded from Notion.
-- `hub-mvds-integration`: retire "The registry seed lists every real experiment", since the seed file goes away.
-- The registry requirements in three changes that are still open: `google-ads-campaign-service` (`ad-plan-campaigns`), `organic-readout` (`organic-search-readout`, `site-analytics-readout`) and `experiment-property-links`. This change lands after they're archived and modifies their promoted specs. Ads waits for burst 2's readout after Dec 4.
+- `experiments-catalog`: drop the filesystem read of `data/experiments.json`, which the code already abandoned. Also change "Stable experiment identifiers" and "Slug resolution for names", which name the JSON `id` where the catalog now uses `repo`.
+- `hub-mvds-integration`: change "The registry seed lists every real experiment" to say the site map lists every Notion row. This keeps its two guarantees (every experiment is in the site map, keyword-explorer stays out) without the file.
+- Deltas in three changes that are still open, written in a later, separate step once they're archived, using the titles they're archived under:
+  - `google-ads-campaign-service`: `ad-plan-campaigns` (conversion actions read from Notion) and `ad-campaign-readout`, whose old-campaign rule stays decided by name.
+  - `organic-readout`: `organic-search-readout`.
+  - `experiment-property-links`: "No empty panel", if Katy picks the visible Notion-down state.
+
+  Each delta is one requirement. `site-analytics-readout` reads the same way under either source and needs no change.
 
 ## Impact
 
-- **Code:** `lib/google-ads/{registry,plan,service,index}.ts`, `lib/organic/{registry,readout}.ts`, `lib/property-links.ts`, `scripts/ads/check-dates.ts`, `scripts/organic/sites.ts`, `scripts/seed-supabase.ts`, `scripts/site-map/routes.js`, `app/keyword-explorer/page.tsx`, and their tests (`tests/google-ads-service.test.ts`, `tests/organic-readout.test.ts`, `tests/lib/property-links.test.ts`). `next.config.js` stops tracing campaign IDs out of plan files for the Links card, if those IDs move to Notion.
-- **Notion:** about 20 new rows in BHD Labs Assets, and maybe new properties or a related database for dates. All of it is listed for Katy's OK first.
-- **Docs and skills:** ADS.md, ORGANIC_READOUT.md, `skills/experiment-creator`, `skills/openspec-propose` (its step 4b already calls `experiments.json` legacy) and `rules/scoring-criteria.mdc` stop telling anyone to edit a code list.
-- **Running:** the Ads and organic commands make one extra Notion read from Katy's terminal. The token already resolves there (`NOTION_TOKEN`).
-- **Order:** after `organic-readout`, `experiment-property-links` and `google-ads-campaign-service` are archived. The campaign-rigor change comes after this one.
+- **Code:** `lib/google-ads/{registry,plan,service,index}.ts`, `lib/organic/{registry,readout}.ts` (already takes its registry as an input), `lib/property-links.ts`, `components/PropertyLinksPanel.tsx`, `app/experiments/[slug]/page.tsx`, `scripts/ads/check-dates.ts`, `scripts/organic/sites.ts`, `scripts/seed-supabase.ts`, `scripts/site-map/routes.js` (synchronous today, so it becomes async), the stale comment in `app/keyword-explorer/page.tsx`, and their tests.
+- **Configuration:** Assets needs its own data-source ID next to `NOTION_EXPERIMENTS_DATA_SOURCE_ID`, set in four places: `.env.example`, the vault, `deploy-hub.yml` (its env block and the preview `--env` loop), and `sitemap-capture.yml`, which has no Notion values today. The Notion integration also has to be shared with the Assets database.
+- **Notion:** about 20 new Assets rows, and perhaps new properties for dates and readout settings. All of it is listed for Katy's OK first.
+- **Docs and skills:** `docs/ADS.md`, `docs/ORGANIC_READOUT.md`, `skills/experiment-creator`, `skills/openspec-propose` and `rules/scoring-criteria.mdc` stop telling anyone to edit a code list.
+- **Order:** after `organic-readout`, `experiment-property-links` and `google-ads-campaign-service` are archived. The Ads service waits for the end-of-run readout of `etsy-listing-kit-burst2`, which runs Dec 1–4. The campaign-rigor change comes after this one.
 
 ## Optional links
 
