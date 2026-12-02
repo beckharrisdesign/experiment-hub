@@ -8,8 +8,9 @@
  * nothing guesses"): commands stop, the Links card isn't drawn.
  */
 import { hasNotionAuth } from "@experiment-hub/notion-auth";
+import type { QueryDataSourceParameters } from "@notionhq/client";
 import { getUncachableNotionClient } from "../notion";
-import { parseRegistry, type NotionRow, type RawRegistry, type Registry } from "./model";
+import { isNotionRow, parseRegistry, type NotionRow, type RawRegistry, type Registry } from "./model";
 
 export * from "./model";
 
@@ -53,16 +54,18 @@ export async function loadRegistry(): Promise<Registry> {
   let raw: RawRegistry;
   try {
     const notion = await getUncachableNotionClient();
-    const all = async (dataSourceId: string, filter?: object): Promise<NotionRow[]> => {
+    const all = async (dataSourceId: string, filter?: QueryDataSourceParameters["filter"]): Promise<NotionRow[]> => {
       const rows: NotionRow[] = [];
       let cursor: string | undefined;
       do {
-        const response: any = await notion.dataSources.query({
+        const response = await notion.dataSources.query({
           data_source_id: dataSourceId,
           ...(filter ? { filter } : {}),
           ...(cursor ? { start_cursor: cursor } : {}),
-        } as any);
-        rows.push(...(response.results ?? []));
+        });
+        // Narrowed here, so a result without an id or properties never reaches the parser.
+        const results: unknown[] = response.results ?? [];
+        rows.push(...results.filter(isNotionRow));
         cursor = response.has_more ? (response.next_cursor ?? undefined) : undefined;
       } while (cursor);
       return rows;

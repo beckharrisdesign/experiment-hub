@@ -8,10 +8,12 @@
  *   `score_rationale` and the OpenSpec columns as they are.
  * - A prototype or documentation row from `data/*.json` whose experiment isn't
  *   in Notion is skipped, and the skip is listed.
- * - A Supabase experiment that Notion lacks is deleted, unless something still
- *   points at it: a prototype or documentation row left behind, or an
- *   `experiment_pull_requests` row (that table deletes its rows along with the
- *   experiment). Those are kept and listed with the reason.
+ * - A Supabase experiment that Notion lacks is deleted, unless any row in
+ *   Supabase still names it: a prototype or documentation row left behind, or a
+ *   row in any table that stores an experiment slug (`SLUG_REFERENCES`). Only
+ *   three of those tables have a foreign key, and `experiment_pull_requests`
+ *   deletes its rows along with the experiment; the rest would be left pointing
+ *   at nothing. Those experiments are kept and listed with the reason.
  */
 import type { Experiment } from "../types";
 
@@ -38,9 +40,29 @@ export interface SeedDocumentation {
   tags?: string[];
 }
 
-/** A row in a Supabase table that points at an experiment. */
+/**
+ * Every Supabase column that holds an experiment slug, checked 2026-12-02
+ * against the hub project. Only prototypes, documentation and
+ * experiment_pull_requests have a foreign key to `experiments`; the others are
+ * plain text, so nothing in the database stops a delete from orphaning them.
+ * A new table that stores a slug belongs here.
+ */
+export const SLUG_REFERENCES = [
+  { table: "prototypes", column: "experiment_id" },
+  { table: "documentation", column: "experiment_id" },
+  { table: "experiment_pull_requests", column: "experiment_id" },
+  { table: "notes", column: "experiment_id" },
+  { table: "experiment_content", column: "experiment_id" },
+  { table: "experiment_submissions", column: "experiment" },
+  { table: "elk_orders", column: "experiment_id" },
+  { table: "esp_costs", column: "experiment_id" },
+  { table: "esp_events", column: "experiment_id" },
+  { table: "esp_sheets", column: "experiment_id" },
+] as const;
+
+/** A row in a Supabase table that names an experiment. */
 export interface Reference {
-  table: "prototypes" | "documentation" | "experiment_pull_requests";
+  table: (typeof SLUG_REFERENCES)[number]["table"];
   id: string;
   experimentId: string;
 }
@@ -51,7 +73,7 @@ export interface SeedInput {
   documentation: SeedDocumentation[];
   /** Every id in Supabase's experiments table today. */
   supabaseExperimentIds: string[];
-  /** Every Supabase row that points at an experiment today. */
+  /** Every Supabase row that names an experiment Notion lacks, from every table in `SLUG_REFERENCES`. */
   references: Reference[];
 }
 

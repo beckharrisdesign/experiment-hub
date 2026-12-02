@@ -83,11 +83,19 @@ export interface Registry {
 
 // --- Notion rows ----------------------------------------------------------------
 
-type NotionProperty = Record<string, any>;
+/** One property value on a Notion page. Unchecked: the readers below narrow it. */
+type NotionProperty = Record<string, unknown>;
 export interface NotionRow {
   id: string;
   properties?: Record<string, NotionProperty>;
 }
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** A query result the parser can read: an object with a string `id` and, if any, a properties object. */
+export const isNotionRow = (value: unknown): value is NotionRow =>
+  isRecord(value) && typeof value.id === "string" && (value.properties === undefined || isRecord(value.properties));
 
 /** The three data sources' rows, as the Notion API returns them. */
 export interface RawRegistry {
@@ -96,19 +104,32 @@ export interface RawRegistry {
   checkpoints: NotionRow[];
 }
 
-const plain = (prop: NotionProperty | undefined): string => {
-  const fragments = prop?.title ?? prop?.rich_text;
-  if (!Array.isArray(fragments)) return "";
-  return fragments.map((f: { plain_text?: string }) => f.plain_text ?? "").join("").trim();
+const text = (value: unknown): string => (typeof value === "string" ? value : "");
+const field = (value: unknown, key: string): unknown => (isRecord(value) ? value[key] : undefined);
+const records = (value: unknown): Record<string, unknown>[] => (Array.isArray(value) ? value.filter(isRecord) : []);
+
+const plain = (prop: NotionProperty | undefined): string =>
+  records(prop?.title ?? prop?.rich_text)
+    .map((f) => text(f.plain_text))
+    .join("")
+    .trim();
+const selectName = (prop: NotionProperty | undefined): string => {
+  const select = field(prop?.select, "name");
+  return typeof select === "string" ? select : text(field(prop?.status, "name"));
 };
-const selectName = (prop: NotionProperty | undefined): string => prop?.select?.name ?? prop?.status?.name ?? "";
-const dateStart = (prop: NotionProperty | undefined): string | undefined => prop?.date?.start ?? undefined;
-const urlValue = (prop: NotionProperty | undefined): string | undefined =>
-  typeof prop?.url === "string" && prop.url.trim() ? prop.url.trim() : undefined;
+const dateStart = (prop: NotionProperty | undefined): string | undefined => {
+  const start = field(prop?.date, "start");
+  return typeof start === "string" ? start : undefined;
+};
+const urlValue = (prop: NotionProperty | undefined): string | undefined => text(prop?.url).trim() || undefined;
 const relationIds = (prop: NotionProperty | undefined): string[] =>
-  Array.isArray(prop?.relation) ? prop.relation.map((r: { id?: string }) => normalizeId(r.id ?? "")).filter(Boolean) : [];
+  records(prop?.relation)
+    .map((r) => normalizeId(text(r.id)))
+    .filter(Boolean);
 const multiNames = (prop: NotionProperty | undefined): string[] =>
-  Array.isArray(prop?.multi_select) ? prop.multi_select.map((o: { name?: string }) => o.name ?? "").filter(Boolean) : [];
+  records(prop?.multi_select)
+    .map((o) => text(o.name))
+    .filter(Boolean);
 const optional = (s: string): string | undefined => (s ? s : undefined);
 
 /** Notion sends page IDs with and without dashes; compare them without. */

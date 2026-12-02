@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import type { Experiment } from "@/types";
 import {
   planSeed,
+  SLUG_REFERENCES,
   type Reference,
   type SeedDocumentation,
   type SeedPrototype,
@@ -116,6 +117,35 @@ describe("planSeed", () => {
     expect(plan.kept).toEqual([
       { id: "old", reason: "still pointed at by experiment_pull_requests pr-1" },
       { id: "older", reason: "still pointed at by prototypes proto-older" },
+    ]);
+  });
+
+  it("keeps an old experiment named only by a table with no foreign key", () => {
+    // ai-event-landing-zone's experiment_content row, 2026-12-02: nothing in the
+    // database would have stopped the delete, so the plan has to.
+    const plan = planSeed({
+      notion: [experiment("mvds")],
+      prototypes: [],
+      documentation: [],
+      supabaseExperimentIds: ["mvds", "old"],
+      references: [{ table: "experiment_content", id: "content-1", experimentId: "old" }],
+    });
+    expect(plan.deletions).toEqual([]);
+    expect(plan.kept).toEqual([{ id: "old", reason: "still pointed at by experiment_content content-1" }]);
+  });
+
+  it("lists every table that stores an experiment slug, so the seed checks them all", () => {
+    expect(SLUG_REFERENCES.map((r) => `${r.table}.${r.column}`)).toEqual([
+      "prototypes.experiment_id",
+      "documentation.experiment_id",
+      "experiment_pull_requests.experiment_id",
+      "notes.experiment_id",
+      "experiment_content.experiment_id",
+      "experiment_submissions.experiment",
+      "elk_orders.experiment_id",
+      "esp_costs.experiment_id",
+      "esp_events.experiment_id",
+      "esp_sheets.experiment_id",
     ]);
   });
 });

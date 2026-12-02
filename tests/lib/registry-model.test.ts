@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import {
+  isNotionRow,
   parseRegistry,
   RegistryFormatError,
   toAds,
@@ -15,7 +16,10 @@ import {
   type RawRegistry,
 } from "@/lib/registry/model";
 
-const nameOf = (r: NotionRow): string => r.properties?.Name?.title?.[0]?.plain_text ?? "";
+const nameOf = (r: NotionRow): string => {
+  const title = r.properties?.Name?.title;
+  return Array.isArray(title) ? String(title[0]?.plain_text ?? "") : "";
+};
 
 // --- Notion property builders ------------------------------------------------
 
@@ -154,6 +158,36 @@ function refusal(change: (raw: RawRegistry) => void): string {
 const withAsset = (...rows: ReturnType<typeof asset>[]) => (raw: RawRegistry) => raw.assets.push(...rows);
 
 // --- parseRegistry -----------------------------------------------------------
+
+describe("isNotionRow", () => {
+  it("lets through a result with a string id and a properties object, and nothing else", () => {
+    expect(isNotionRow({ id: "p-1", properties: { Name: { title: [] } } })).toBe(true);
+    expect(isNotionRow({ id: "p-1" })).toBe(true);
+    expect(isNotionRow({ properties: {} })).toBe(false);
+    expect(isNotionRow({ id: 7, properties: {} })).toBe(false);
+    expect(isNotionRow({ id: "p-1", properties: "Name" })).toBe(false);
+    expect(isNotionRow(null)).toBe(false);
+  });
+
+  it("reads a malformed property as empty instead of throwing", () => {
+    const registry = parseRegistry({
+      experiments: [
+        {
+          id: "e-1",
+          properties: {
+            Name: { title: "not a list" },
+            repo: { rich_text: [{ plain_text: "mvds" }, "junk", null] },
+            "Day 0": { date: { start: 20261201 } },
+          },
+        },
+      ],
+      assets: [],
+      checkpoints: [],
+    });
+    expect(registry.experiments.mvds).toMatchObject({ slug: "mvds", name: "mvds" });
+    expect(registry.experiments.mvds.day0).toBeUndefined();
+  });
+});
 
 describe("parseRegistry", () => {
   it("keys experiments by their repo slug and skips rows without one", () => {

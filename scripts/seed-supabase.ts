@@ -4,7 +4,7 @@
  * Experiments come from Notion. Prototypes and documentation come from
  * `data/prototypes.json` and `data/documentation.json`, keeping only rows whose
  * experiment is in Notion. A Supabase experiment Notion lacks is deleted when
- * nothing still points at it. The rules are in `seed-supabase-plan.ts`.
+ * no row in any table still names it. The rules are in `seed-supabase-plan.ts`.
  *
  * Shows the plan and writes nothing:
  *   op run --env-file=.env.local -- pnpm exec tsx scripts/seed-supabase.ts
@@ -18,7 +18,7 @@ import { promises as fs } from "fs";
 import path from "path";
 import { createClient } from "@supabase/supabase-js";
 import { getExperimentsFromNotion, hasNotionExperiments } from "../lib/notion-experiments";
-import { planSeed, type Reference, type SeedDocumentation, type SeedPrototype } from "./seed-supabase-plan";
+import { planSeed, SLUG_REFERENCES, type Reference, type SeedDocumentation, type SeedPrototype } from "./seed-supabase-plan";
 
 const apply = process.argv.includes("--apply");
 const url = process.env.SUPABASE_URL;
@@ -53,29 +53,43 @@ async function upsert(table: string, rows: Record<string, unknown>[]): Promise<v
   if (error) throw error;
 }
 
+/**
+ * Every row, in every table that stores an experiment slug, naming one of
+ * `ids`. Asked per table with an `in` filter, so a large table isn't read
+ * whole and no row is missed past a page limit.
+ */
+async function referencesTo(ids: string[]): Promise<Reference[]> {
+  if (ids.length === 0) return [];
+  const found = await Promise.all(
+    SLUG_REFERENCES.map(async ({ table, column }) => {
+      const { data, error } = await client.from(table).select(`id, ${column}`).in(column, ids);
+      if (error) throw new Error(`Couldn't check ${table}.${column} for rows naming an experiment: ${error.message}`);
+      return ((data ?? []) as unknown as Record<string, unknown>[]).map((row) => ({
+        table,
+        id: String(row.id),
+        experimentId: String(row[column]),
+      }));
+    }),
+  );
+  return found.flat();
+}
+
 async function main(): Promise<void> {
-  const [notion, prototypes, documentation, existing, protoRefs, docRefs, prRefs] = await Promise.all([
+  const [notion, prototypes, documentation, existing] = await Promise.all([
     getExperimentsFromNotion(),
     readJson<SeedPrototype>("prototypes.json"),
     readJson<SeedDocumentation>("documentation.json"),
     select<{ id: string }>("experiments", "id"),
-    select<{ id: string; experiment_id: string | null }>("prototypes", "id, experiment_id"),
-    select<{ id: string; experiment_id: string | null }>("documentation", "id, experiment_id"),
-    select<{ id: string; experiment_id: string | null }>("experiment_pull_requests", "id, experiment_id"),
   ]);
-  const refs = (table: Reference["table"], rows: { id: string; experiment_id: string | null }[]): Reference[] =>
-    rows.flatMap((r) => (r.experiment_id ? [{ table, id: String(r.id), experimentId: r.experiment_id }] : []));
+  const inNotion = new Set(notion.map((e) => e.id));
+  const stale = existing.map((e) => e.id).filter((id) => !inNotion.has(id));
 
   const plan = planSeed({
     notion,
     prototypes,
     documentation,
     supabaseExperimentIds: existing.map((e) => e.id),
-    references: [
-      ...refs("prototypes", protoRefs),
-      ...refs("documentation", docRefs),
-      ...refs("experiment_pull_requests", prRefs),
-    ],
+    references: await referencesTo(stale),
   });
 
   console.log(`experiments: ${plan.experiments.length} from Notion`);
