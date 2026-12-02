@@ -107,7 +107,10 @@ export interface ResolveOptions {
 }
 
 export function resolvePropertyLinks(slug: string, options: ResolveOptions = {}): PropertyLinkGroup[] {
-  const organic = (options.organic ?? ORGANIC_EXPERIMENTS)[slug];
+  // Widened before indexing: the registry is `as const`, so a plain string key
+  // fails `next build`'s type check (the deploy of #688 broke on this).
+  const organicRegistry: Record<string, OrganicExperiment> = options.organic ?? ORGANIC_EXPERIMENTS;
+  const organic = organicRegistry[slug];
   const extras = (options.extras ?? PROPERTY_LINK_EXTRAS)[slug] ?? {};
   const hasAds = slug in (options.ads ?? EXPERIMENT_ADS);
   const byGroup = new Map<LinkGroupName, PropertyLink[]>();
