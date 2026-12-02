@@ -5,7 +5,7 @@ this. Other channels (Meta, TikTok, Instagram, Pinterest) come later and aren't 
 
 Organic search and site analytics have their own readout: [ORGANIC_READOUT.md](ORGANIC_READOUT.md).
 
-Change: [`openspec/changes/google-ads-campaign-service/`](../openspec/changes/google-ads-campaign-service/).
+Specs: [ad-plan-campaigns](../openspec/specs/ad-plan-campaigns/spec.md) and [ad-campaign-readout](../openspec/specs/ad-campaign-readout/spec.md). The change that built it is archived: [`2026-12-02-google-ads-campaign-service`](../openspec/changes/archive/2026-12-02-google-ads-campaign-service/).
 Setup and credentials: [GOOGLE_ADS_SETUP.md](GOOGLE_ADS_SETUP.md). The kit's own campaign history:
 [AD_CAMPAIGN_GOOGLE.md](AD_CAMPAIGN_GOOGLE.md).
 

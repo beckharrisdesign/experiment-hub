@@ -1,6 +1,6 @@
 /**
  * Find which part of a plan's campaign Google Ads refuses, without creating
- * anything (openspec/changes/google-ads-campaign-service, task 4.1). Each
+ * anything (openspec/changes/archive/2026-12-02-google-ads-campaign-service, task 4.1). Each
  * variant is sent with validate_only, so Google checks the full request and
  * writes nothing:
  *

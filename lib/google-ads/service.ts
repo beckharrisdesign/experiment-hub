@@ -1,6 +1,6 @@
 /**
  * The hub's Google Ads campaign service
- * (openspec/changes/google-ads-campaign-service): create a paused, capped
+ * (openspec/changes/archive/2026-12-02-google-ads-campaign-service): create a paused, capped
  * campaign from an experiment's ad plan, start a run, and read out every
  * campaign in the account.
  *

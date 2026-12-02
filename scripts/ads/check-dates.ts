@@ -1,5 +1,5 @@
 /**
- * Walkthrough check (openspec/changes/google-ads-campaign-service, task
+ * Walkthrough check (openspec/changes/archive/2026-12-02-google-ads-campaign-service, task
  * 4.1): move a PAUSED service campaign's run dates to today through today
  * plus the plan's days, then read them back. Answers whether Google lets a
  * paused total-budget campaign's dates move. Never enables anything:

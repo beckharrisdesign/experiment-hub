@@ -1,6 +1,6 @@
 /**
  * Shared Google Ads module (openspec/specs/google-ads-client), with the
- * hub campaign service on top (openspec/changes/google-ads-campaign-service).
+ * hub campaign service on top (openspec/changes/archive/2026-12-02-google-ads-campaign-service).
  *
  * Callers import verbs from here and never touch the underlying
  * google-ads-api library — the wrapper is the public surface, so the pinned

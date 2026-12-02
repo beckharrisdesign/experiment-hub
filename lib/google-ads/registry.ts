@@ -1,7 +1,7 @@
 /**
  * Which hub experiment owns which Google Ads conversion action, and which
  * campaigns predate the naming convention
- * (openspec/changes/google-ads-campaign-service, design: "The registry").
+ * (openspec/changes/archive/2026-12-02-google-ads-campaign-service, design: "The registry").
  *
  * Since notion-only-registry, conversion actions live in Notion: an Assets
  * row with Hub use = Ads conversion action. Every function here takes the

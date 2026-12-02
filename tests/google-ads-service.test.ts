@@ -1,6 +1,6 @@
 /**
  * Unit tests for the hub's Google Ads campaign service
- * (openspec/changes/google-ads-campaign-service). Google calls are faked
+ * (openspec/changes/archive/2026-12-02-google-ads-campaign-service). Google calls are faked
  * through AdsOps; module payload tests mock the google-ads-api customer.
  * Test names cite the tasks.md §1 outcome they cover.
  */
