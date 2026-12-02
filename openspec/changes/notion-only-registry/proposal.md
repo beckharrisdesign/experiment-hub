@@ -23,6 +23,7 @@
   - Moving the old campaign-name rule. The nine campaign names from before the naming convention stay in code as a rule about names. Seven of them belong to no experiment.
   - Renaming or changing what the main database's existing fields mean. The slug stays in `repo`.
   - Watermark & Hue, the Etsy shop. Its syncs are outside the experiment registry.
+  - Moving conversion tracking into Tag Manager. Conversions keep firing from code, where tests check the IDs. No site uses a Tag Manager container today; the campaign-rigor change can revisit this if a site without a code path (the PLC WordPress site) needs one.
 
 ## Why
 
@@ -33,7 +34,7 @@ The campaign-rigor work that comes next needs one place to read an experiment's 
 ## What changes
 
 - **The main database stays the list of experiments.** Every service finds an experiment by its `repo` slug.
-- **The BHD Labs Assets database holds each experiment's external IDs and URLs.** It is already linked to experiments and has 37 rows sorted by Category, Provider and Resource identifier. New rows cover what the code lists hold today: Search Console properties, GA4 properties, Vercel projects, Ads conversion actions, key URLs, the two old campaigns the Links card shows, and the PLC and MVDS admin links. That's about 20 rows. Katy sees the full list before any is written.
+- **The BHD Labs Assets database holds each experiment's external IDs and URLs.** It is already linked to experiments and has 37 rows sorted by Category, Provider and Resource identifier. New rows cover what the code lists hold today: Search Console properties, GA4 properties, Vercel projects, Ads conversion actions, key URLs, the two old campaigns the Links card shows, and the PLC and MVDS admin links. That's about 20 rows. Katy sees the full list before any is written. Each site's Google tag ID (`G-…`, `GT-…`, or a `GTM-…` container if one is ever installed) also gets an Assets row, so which tag is on which site is in Notion. The hub doesn't read these rows (Hub use stays empty).
 - **Dates and readout settings move too.** These are day 0, checkpoints, keyword families, and the readout's per-site settings (which table columns to show, which download kinds to count, which custom event to check). Design settles the shape: properties on the experiment's row, or fields on its Assets rows. A new database only with Katy's OK.
 - **The registry is loaded once per run.** One call reads the main database and Assets and returns what the code lists hold today. Commands and the Links card take that object instead of importing a list. The Ads readout needs every experiment at once to tell which campaign belongs to which, so a per-slug lookup won't do. The code keeps its rules (run IDs, the naming convention, refuse before calling) and checks values when it runs instead of when it builds.
 - **Tests read a saved copy of that object** instead of calling Notion.
