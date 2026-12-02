@@ -22,7 +22,8 @@ The commands below run from Katy's terminal (`op run --env-file=.env.local -- â€
 
 - [x] 2.1 Schema (design D1). Add to the BHD Labs Database: Day 0 (date), Key URLs (text), Keyword family (multi-select). Add to BHD Labs Assets: Hub use (select, ten options) and Retired on (date). Create the BHD Labs Checkpoints database: Name, Date, and Experiment (a relation to the BHD Labs Database).
   *2026-12-02: all five fields added, each with a description in Notion. BHD Labs Checkpoints created under "Beck Harris Design", data source `42ab908d-7b37-814c-9578-000b6d852a89`. Its Experiment relation is one-way, so the BHD Labs Database gets no extra column. The Assets data source is `391a8a04-744f-4161-9878-582d6a8a9372` (both IDs go into task 2.5's configuration).*
-- [ ] 2.2 Katy shares the "BHD Portfolio" integration with BHD Labs Assets and BHD Labs Checkpoints (Notion's Connections menu).
+- [x] 2.2 Katy shares the "BHD Portfolio" integration with BHD Labs Assets and BHD Labs Checkpoints (Notion's Connections menu).
+  *2026-12-02: both shared by Katy. The first integration-token read is the snapshot run in task 3.2.*
 - [ ] 2.3 Rows (design D2). Re-query Assets for each experiment, show Katy the final list, then write the 18 new Assets rows, set Hub use on the 4 existing ones, fill SSO Â· Vercel's project ID and URL, fill Day 0, Key URLs and Keyword family on the 4 experiment rows, and add Dither's 3 checkpoints.
 - [ ] 2.4 The nine file-only slugs (design D6). Show Katy the per-slug list, then set Snap Issue's `repo`, and add the Generative Sandbox row and the five Sunset rows, all with `Public` unchecked.
 - [ ] 2.5 Configuration (design D7). Add `NOTION_ASSETS_DATA_SOURCE_ID` and `NOTION_CHECKPOINTS_DATA_SOURCE_ID` to `.env.example` and the vault (Katy), to `deploy-hub.yml` (the env block and the preview `--env` loop), and to `sitemap-capture.yml` along with `NOTION_TOKEN` and `NOTION_EXPERIMENTS_DATA_SOURCE_ID`.
