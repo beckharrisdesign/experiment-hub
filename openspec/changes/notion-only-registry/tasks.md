@@ -104,7 +104,12 @@ The commands below run from Katy's terminal (`op run --env-file=.env.local -- â€
   - The same suite locally with `NOTION_TOKEN` and all three data-source IDs unset: 2,720 pass. The 3 failures are worktree-only: `pdf-tracing` needs `node_modules`, and two `KeywordTable` tests time out under full-suite load.
   - `next build`: the Deploy Hub run for the same head ran `vercel build` â†’ `next build`. It compiled, generated all 127 static pages, and deployed the preview. That's the step `tsc` alone missed on #688.
   - All 11 PR checks are green.*
-- [ ] 4.4 `scripts/seed-supabase.ts` against the hub project (`ulqdjuiffpazzixnwwso`): experiment rows equal Notion rows with a slug.
+- [x] 4.4 `scripts/seed-supabase.ts` against the hub project (`ulqdjuiffpazzixnwwso`): experiment rows equal Notion rows with a slug.
+  *2026-12-02, on Katy's "Yes, run 4.4", from her terminal through `op run`:
+  - **Before:** 15 experiments, 8 prototypes, 6 docs, 0 `experiment_pull_requests` rows.
+  - **Run:** a fresh dry run first. The script applied only if it still deleted exactly `ai-event-landing-zone` and `web-to-figma-grabber`, and it did. `--apply` printed "Written." The run upserted 26 experiments, 10 prototypes and 7 docs, then deleted those two experiments.
+  - **After:** 26 experiments. Their ids equal the 26 `repo` slugs in the BHD Labs Database (queried separately through the Notion connector), one for one. The 10 prototypes and 8 docs all point at an existing experiment (0 orphans). `proto-` and `doc-web-to-figma-grabber` now point at `figma-grabber`.
+  - **Left alone:** the eighth doc row, `doc-etsy-embroidery`, which the seed file no longer lists. The seed upserts rows and never deletes prototype or doc rows. That row still points at `etsy-listing-manager`, which is in Notion, so it's harmless.*
 
 ## 5. After the three open changes are archived
 
