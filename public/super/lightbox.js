@@ -820,3 +820,55 @@
     start();
   }
 })();
+
+/*
+ * New-tab links say so (2026-12-02).
+ *
+ * Not part of the lightbox; same reason as the blocks above. The booking
+ * links, footer social icons and some press links open a new tab with no
+ * warning. Each target="_blank" link gets a visually hidden
+ * " (opens in new tab)" at the end of its accessible name. Nothing
+ * changes on screen. The span is re-added if another patch (the booking
+ * label rewrite) replaces the link's text.
+ */
+(function () {
+  "use strict";
+  if (window.__bhdNewTab) return;
+  window.__bhdNewTab = true;
+
+  var NOTE = " (opens in new tab)";
+  var HIDDEN = "position:absolute;width:1px;height:1px;padding:0;margin:-1px;" +
+    "overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0";
+
+  function patch() {
+    document.querySelectorAll('a[target="_blank"]').forEach(function (a) {
+      var label = a.getAttribute("aria-label");
+      if (label !== null) {
+        if (label.indexOf(NOTE.trim()) === -1) a.setAttribute("aria-label", label + NOTE);
+        return;
+      }
+      if (a.querySelector(".bhd-newtab")) return;
+      var s = document.createElement("span");
+      s.className = "bhd-newtab";
+      s.style.cssText = HIDDEN;
+      s.textContent = NOTE;
+      a.appendChild(s);
+    });
+  }
+
+  function start() {
+    patch();
+    var pending = false;
+    new MutationObserver(function () {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(function () { pending = false; patch(); });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();
