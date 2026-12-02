@@ -921,3 +921,68 @@
     start();
   }
 })();
+
+/*
+ * Wide tables scroll accessibly (2026-12-02).
+ *
+ * Not part of the lightbox; same reason as the blocks above. On phones a
+ * Notion table (Labs: 732px in a 354px screen) scrolls sideways with no
+ * name and no hint. Each overflowing table wrapper becomes a named,
+ * focusable region (arrow keys scroll it), and gets .bhd-more-right while
+ * content remains off to the right; site.css fades that edge.
+ */
+(function () {
+  "use strict";
+  if (window.__bhdTableScroll) return;
+  window.__bhdTableScroll = true;
+
+  function title(wrap) {
+    var col = wrap.closest(".notion-collection");
+    var t = col && col.querySelector(".notion-collection__header-title, .notion-collection-header__title");
+    if (t && t.textContent.trim()) return t.textContent.trim();
+    // No visible title: name it by its columns ("Table: Name, Tagline, …").
+    var cols = [];
+    wrap.querySelectorAll(".notion-collection-table__head *, thead th").forEach(function (el) {
+      if (el.children.length) return;
+      var s = el.textContent.trim();
+      if (s && cols.indexOf(s) === -1) cols.push(s);
+    });
+    return cols.length ? "Table: " + cols.slice(0, 5).join(", ") : "Table";
+  }
+
+  function update(wrap) {
+    var more = wrap.scrollWidth - wrap.clientWidth - wrap.scrollLeft > 2;
+    wrap.classList.toggle("bhd-more-right", more);
+  }
+
+  function patch() {
+    document.querySelectorAll(".notion-collection-table__wrapper").forEach(function (wrap) {
+      var overflows = wrap.scrollWidth > wrap.clientWidth + 2;
+      if (overflows && !wrap.hasAttribute("data-bhd-scroll")) {
+        wrap.setAttribute("data-bhd-scroll", "");
+        wrap.setAttribute("role", "region");
+        wrap.setAttribute("tabindex", "0");
+        wrap.setAttribute("aria-label", title(wrap) + " (scrolls sideways)");
+        wrap.addEventListener("scroll", function () { update(wrap); }, { passive: true });
+      }
+      if (wrap.hasAttribute("data-bhd-scroll")) update(wrap);
+    });
+  }
+
+  function start() {
+    patch();
+    window.addEventListener("resize", patch, { passive: true });
+    var pending = false;
+    new MutationObserver(function () {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(function () { pending = false; patch(); });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();

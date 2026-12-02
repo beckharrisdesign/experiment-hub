@@ -2020,3 +2020,14 @@ html.bhd-lb-open {
 main[tabindex="-1"]:focus {
   outline: none;   /* programmatic focus target only */
 }
+/* Wide tables (#27): soft right-edge fade while more columns are off-screen
+   (lightbox.js toggles .bhd-more-right), and a visible focus ring on the
+   now-focusable scroller. */
+.notion-collection-table__wrapper.bhd-more-right {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+}
+.notion-collection-table__wrapper[data-bhd-scroll]:focus-visible {
+  outline: 2px solid rgb(var(--accent-rgb));
+  outline-offset: 2px;
+}
