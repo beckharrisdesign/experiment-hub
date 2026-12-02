@@ -30,7 +30,6 @@ export {
 } from "./campaigns";
 export { getPerformance, type PerformanceRow, type PerformanceQuery } from "./reporting";
 export {
-  EXPERIMENT_ADS,
   LEGACY_CAMPAIGNS,
   adsRefusal,
   attributeCampaign,

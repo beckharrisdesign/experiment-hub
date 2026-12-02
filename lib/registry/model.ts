@@ -348,7 +348,7 @@ export function parseRegistry(raw: RawRegistry): Registry {
 
 const of = (exp: ExperimentFacts, use: HubUse) => exp.assets.filter((a) => a.hubUse === use);
 
-/** The organic readout's registry (today's `ORGANIC_EXPERIMENTS`). */
+/** The organic readout's view: experiments with a Search Console, GA4 or Vercel row. */
 export function toOrganic(reg: Registry): Record<string, OrganicExperiment> {
   const out: Record<string, OrganicExperiment> = {};
   for (const exp of Object.values(reg.experiments)) {
@@ -409,7 +409,7 @@ function columns(o: OrganicExperiment): ColumnKey[] {
   return cols;
 }
 
-/** The Ads service's registry (today's `EXPERIMENT_ADS`). */
+/** The Ads service's view: experiments with an Ads conversion action row. */
 export function toAds(reg: Registry): Record<string, ExperimentAds> {
   const out: Record<string, ExperimentAds> = {};
   for (const exp of Object.values(reg.experiments)) {
@@ -419,7 +419,7 @@ export function toAds(reg: Registry): Record<string, ExperimentAds> {
   return out;
 }
 
-/** The Links card's extras (today's `PROPERTY_LINK_EXTRAS`). */
+/** The Links card's extras: hosting, site admin, repo and Ads campaign rows. */
 export function toLinkExtras(reg: Registry): Record<string, PropertyLinkExtras> {
   const out: Record<string, PropertyLinkExtras> = {};
   for (const exp of Object.values(reg.experiments)) {

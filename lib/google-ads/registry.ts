@@ -7,9 +7,7 @@
  * row with Hub use = Ads conversion action. Every function here takes the
  * loaded registry as an argument. An experiment without that row can't create
  * campaigns: its plan is refused until it has its own conversion action.
- * `EXPERIMENT_ADS` is the code copy the parity test checks Notion against;
- * task 3.7 removes it. `LEGACY_CAMPAIGNS` and `RUN_ID` are rules about names
- * and stay here.
+ * `LEGACY_CAMPAIGNS` and `RUN_ID` are rules about names and stay here.
  */
 import { ASSETS_DB, EXPERIMENTS_DB, toAds, type Registry } from "../registry/model";
 
@@ -19,19 +17,6 @@ export interface ExperimentAds {
   /** The action's name as Google Ads shows it, for messages and goal names. */
   conversionActionName: string;
 }
-
-export const EXPERIMENT_ADS = {
-  "etsy-listing-kit": {
-    conversionActionId: "7917701953",
-    conversionActionName: "Etsy Listing Kit purchase",
-  },
-  "simple-seed-organizer": {
-    conversionActionId: "7659388987",
-    conversionActionName: "Sign-up",
-  },
-} as const satisfies Record<string, ExperimentAds>;
-
-export type RegisteredExperiment = keyof typeof EXPERIMENT_ADS;
 
 /**
  * Campaigns created before the convention, by exact name. Checked before the

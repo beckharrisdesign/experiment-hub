@@ -73,20 +73,6 @@ export interface AdsCampaign {
   name: string;
 }
 
-/** The code copy the parity test checks Notion against; task 3.7 removes it. */
-export const PROPERTY_LINK_EXTRAS: Record<string, PropertyLinkExtras> = {
-  "simple-seed-organizer": {
-    vercelProject: "simple-seed-organizer",
-    // Read from the Ads API, 2026-12-02.
-    campaigns: [{ id: "23959912764", name: "SSO-validation-phase1" }],
-  },
-  "etsy-listing-kit": {
-    campaigns: [{ id: "24091208777", name: "etsy-listing-kit-test1" }],
-  },
-  "peace-love-and-compost": { wordpress: "https://peaceloveandcompost.com/", ionos: true },
-  mvds: { repo: "mvds" },
-};
-
 /** A URL without its protocol and trailing slash, for the detail column. */
 function displayUrl(url: string): string {
   return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
