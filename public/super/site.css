@@ -1960,3 +1960,38 @@ html.bhd-lb-open {
 .notion-button:has(a[href$="/undefined"]) {
   display: none !important;
 }
+/* Home on phones (#22): shorter case-study covers, and Lagniappe folds
+   behind lightbox.js's "Show extras" button. Wider screens unchanged. */
+.bhd-extras-toggle {
+  display: none;
+}
+@media (max-width: 600px) {
+  #page-index .notion-collection-gallery.large .notion-collection-card__cover {
+    height: auto !important;
+    min-height: 0 !important;   /* Super sets 200px */
+    aspect-ratio: 3 / 1;
+    object-fit: cover;
+  }
+  .bhd-extras-toggle {
+    display: inline-block;
+    align-self: flex-start;   /* .notion-root is a flex column; don't stretch */
+    width: auto;
+    margin: .25rem 0 1rem;
+    padding: .5rem 1rem;
+    min-height: 44px;
+    border: 1px solid rgb(var(--accent-rgb));
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 400;
+    cursor: pointer;
+  }
+  .bhd-extras-toggle:focus-visible {
+    outline: 2px solid rgb(var(--accent-rgb));
+    outline-offset: 2px;
+  }
+  #bhd-lagniappe.bhd-folded {
+    display: none !important;
+  }
+}

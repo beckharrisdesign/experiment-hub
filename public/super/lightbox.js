@@ -703,3 +703,67 @@
     start();
   }
 })();
+
+/*
+ * Home on phones: Lagniappe folds away (2026-12-02).
+ *
+ * Not part of the lightbox; same reason as the blocks above. Home ran
+ * 15.5 phone screens, and the 13 Lagniappe extras alone took about 3.
+ * A "Show extras" button after the heading toggles them. The button and
+ * the folding only apply at 600px and below (site.css §12); on wider
+ * screens the button is hidden and the extras always show.
+ */
+(function () {
+  "use strict";
+  if (window.__bhdLagniappe) return;
+  window.__bhdLagniappe = true;
+
+  var PANEL_ID = "bhd-lagniappe";
+
+  function label(btn, panel) {
+    var open = !panel.classList.contains("bhd-folded");
+    var n = panel.querySelectorAll(".notion-collection-card").length;
+    btn.setAttribute("aria-expanded", String(open));
+    btn.textContent = (open ? "Hide extras" : "Show extras") + (n ? " (" + n + ")" : "");
+  }
+
+  function patch() {
+    var root = document.querySelector("#page-index .notion-root");
+    if (!root || root.querySelector(".bhd-extras-toggle")) return;
+    var heading = null;
+    for (var i = 0; i < root.children.length; i++) {
+      var el = root.children[i];
+      if (el.classList.contains("notion-heading") && el.textContent.trim() === "Lagniappe") { heading = el; break; }
+    }
+    var panel = heading && heading.nextElementSibling;
+    if (!panel || !panel.classList.contains("notion-column-list")) return;
+    panel.id = PANEL_ID;
+    panel.classList.add("bhd-folded");
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "bhd-extras-toggle";
+    btn.setAttribute("aria-controls", PANEL_ID);
+    btn.addEventListener("click", function () {
+      panel.classList.toggle("bhd-folded");
+      label(btn, panel);
+    });
+    heading.insertAdjacentElement("afterend", btn);
+    label(btn, panel);
+  }
+
+  function start() {
+    patch();
+    var pending = false;
+    new MutationObserver(function () {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(function () { pending = false; patch(); });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();
