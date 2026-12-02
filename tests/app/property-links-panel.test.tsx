@@ -1,17 +1,26 @@
 /**
  * The edit-mode Links panel on an experiment's page
- * (openspec/changes/experiment-property-links, spec scenarios 1.1, 1.4, 1.7, 1.8).
- * Uses the real registries, so these read the actual sites' properties.
+ * (openspec/changes/experiment-property-links, spec scenarios 1.1, 1.4, 1.7, 1.8;
+ * notion-only-registry task 3.6). Reads the saved Notion registry, so these
+ * read the actual sites' properties.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import type { Experiment } from "@/types";
+import type { Registry } from "@/lib/registry/model";
+import { RegistryUnavailableError } from "@/lib/registry/load";
+import { registrySnapshot } from "../fixtures/registry";
 
 const requireAdminCookie = vi.fn<() => Promise<boolean>>();
 const getExperimentBySlug = vi.fn<(slug: string) => Promise<Experiment | null>>();
+const { loadRegistry } = vi.hoisted(() => ({ loadRegistry: vi.fn<() => Promise<Registry>>() }));
 
 vi.mock("@/lib/admin-auth", () => ({ requireAdminCookie }));
 vi.mock("@/lib/data", () => ({ getExperimentBySlug, getExperiments: async () => [] }));
+vi.mock("@/lib/registry/load", async (actual) => ({
+  ...(await actual<typeof import("@/lib/registry/load")>()),
+  loadRegistry,
+}));
 vi.mock("@/components/EtsySyncPanel", () => ({ default: () => null }));
 vi.mock("@/components/Header", () => ({ default: () => null }));
 vi.mock("@/components/Footer", () => ({ default: () => null }));
@@ -60,6 +69,8 @@ async function renderPage(slug: string) {
 beforeEach(() => {
   requireAdminCookie.mockReset();
   getExperimentBySlug.mockReset();
+  loadRegistry.mockReset();
+  loadRegistry.mockResolvedValue(registrySnapshot());
 });
 
 describe("Links panel", () => {
@@ -115,5 +126,27 @@ describe("Links panel", () => {
 
     expect(screen.queryByTestId("property-links-panel")).not.toBeInTheDocument();
     expect(screen.queryByText("Links")).not.toBeInTheDocument();
+  });
+
+  it("draws no card and logs why when Notion can't be read, and the page still loads", async () => {
+    requireAdminCookie.mockResolvedValue(true);
+    getExperimentBySlug.mockResolvedValue(SSO);
+    loadRegistry.mockRejectedValue(new RegistryUnavailableError("Notion didn't answer (timeout)."));
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    await renderPage("simple-seed-organizer");
+
+    expect(screen.queryByTestId("property-links-panel")).not.toBeInTheDocument();
+    expect(screen.getAllByText("Simple Seed Organizer").length).toBeGreaterThan(0);
+    expect(log).toHaveBeenCalledWith(
+      "[property-links] No Links card for simple-seed-organizer: Notion didn't answer (timeout).",
+    );
+    log.mockRestore();
+  });
+
+  it("never reads Notion for a visitor", async () => {
+    requireAdminCookie.mockResolvedValue(false);
+    getExperimentBySlug.mockResolvedValue(SSO);
+    await renderPage("simple-seed-organizer");
+    expect(loadRegistry).not.toHaveBeenCalled();
   });
 });

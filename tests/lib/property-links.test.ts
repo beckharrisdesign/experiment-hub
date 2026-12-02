@@ -8,12 +8,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { OrganicExperiment } from "@/lib/organic/registry";
+import { registrySnapshot } from "../fixtures/registry";
 import {
   adsAccountUrl,
   adsCampaignUrl,
   ga4Url,
   readAdsRuns,
   repoUrl,
+  linkSources,
   resolvePropertyLinks,
   searchConsoleUrl,
   vercelProjectUrl,
@@ -182,6 +184,34 @@ describe("resolvePropertyLinks", () => {
     });
     const bare = resolvePropertyLinks("kit", { organic: {}, extras: {}, ads: { kit: {} } });
     expect(link(bare, "Google Ads")).toMatchObject({ detail: "Account 671-160-6591", href: adsAccountUrl() });
+  });
+});
+
+describe("linkSources (the registry in Notion)", () => {
+  const sources = linkSources(registrySnapshot());
+
+  it("gives Seed Organizer its five links from the saved registry", () => {
+    const groups = resolvePropertyLinks("simple-seed-organizer", {
+      ...sources,
+      notionUrl: "https://simpleseedorganizer.app/",
+    });
+    expect(labels(groups)).toEqual([
+      ["Site", ["Live site"]],
+      ["Search", ["Search Console"]],
+      ["Analytics", ["Google Analytics"]],
+      ["Ads", ["Google Ads"]],
+      ["Hosting & admin", ["Vercel"]],
+    ]);
+  });
+
+  it("links a campaign once when Notion and a plan file both name it", () => {
+    const [notionCampaign] = sources.extras["simple-seed-organizer"].campaigns ?? [];
+    const groups = resolvePropertyLinks("simple-seed-organizer", { ...sources, adsRuns: [notionCampaign] });
+    expect(groups.find((g) => g.group === "Ads")?.links).toHaveLength(1);
+  });
+
+  it("gives an experiment with no Assets rows no card", () => {
+    expect(resolvePropertyLinks("pomodoro-maker", sources)).toEqual([]);
   });
 });
 
