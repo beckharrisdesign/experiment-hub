@@ -1,6 +1,6 @@
 /**
  * Create a paused Google Ads campaign from an experiment's ad plan
- * (openspec/changes/google-ads-campaign-service). Run from Katy's terminal:
+ * (openspec/changes/archive/2026-12-02-google-ads-campaign-service). Run from Katy's terminal:
  *
  *   op run --env-file=.env.local -- pnpm tsx scripts/ads/create.ts <experiment-slug> <run>
  *

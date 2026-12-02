@@ -128,7 +128,7 @@ None. `google-ads-client` and the ads readout are untouched. This change reuses 
 
 ## Optional links
 
-- Paid counterpart: `docs/ADS.md`, `scripts/ads/readout.ts`, `lib/google-ads/registry.ts`, `openspec/changes/google-ads-campaign-service/`
+- Paid counterpart: `docs/ADS.md`, `scripts/ads/readout.ts`, `lib/google-ads/registry.ts`, `openspec/changes/archive/2026-12-02-google-ads-campaign-service/`
 - Dither checkpoints and analytics notes: `experiments/image-dithering/README.md` (Status, Analytics sections)
 - Experiment directory: `experiments/image-dithering/`
 - Google client and consent screen: `docs/GOOGLE_ADS_SETUP.md` (shared client section)

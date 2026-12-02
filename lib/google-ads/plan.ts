@@ -1,5 +1,5 @@
 /**
- * Ad plan files (openspec/changes/google-ads-campaign-service, spec
+ * Ad plan files (openspec/changes/archive/2026-12-02-google-ads-campaign-service, spec
  * ad-plan-campaigns): one JSON file per run at
  * `experiments/<slug>/ads/<run>.json`, checked against the hub convention
  * before anything reaches Google Ads.
