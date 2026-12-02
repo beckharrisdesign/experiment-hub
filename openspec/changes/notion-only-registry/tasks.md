@@ -1,0 +1,55 @@
+# Tasks — notion-only-registry
+
+The commands below run from Katy's terminal (`op run --env-file=.env.local -- …`), where the Notion and Google keys resolve. Nothing in Notion gets created or changed without Katy's OK on the exact list, re-queried just before writing (design D1, D2, D6).
+
+## 1. User outcomes (from spec scenarios)
+
+- [ ] 1.1 **A new Assets row is used on the next run.** Katy adds an experiment's GA4 property as an Assets row, runs the organic readout, and it reads sessions from that property. Nothing is committed in between.
+- [ ] 1.2 **An edit shows on the site within a minute.** Katy changes an experiment's Search Console property in Notion, and within a minute the Links card (in edit mode) links to the new one.
+- [ ] 1.3 **An unknown experiment is refused.** An Ads or organic command run for a slug with no Notion row stops before calling Google or Vercel and says no experiment has that `repo` slug.
+- [ ] 1.4 **A missing value names its field.** Ads `create` for an experiment with no conversion-action row stops before calling Google, and names the experiment and the missing conversion action.
+- [ ] 1.5 **Commands stop before calling Google.** When Notion doesn't answer, Ads and organic commands exit before any Google or Vercel call, saying Notion didn't answer.
+- [ ] 1.6 **The Links card stays hidden and the miss is logged.** When Notion doesn't answer, an experiment page in edit mode loads with no Links card, and the server log records the miss.
+- [ ] 1.7 **Tests pass with no Notion token.** With `NOTION_TOKEN` and the Notion data-source IDs unset, every Ads, organic and Links-card test passes from the saved snapshot.
+- [ ] 1.8 **One seed row per Notion row.** With `data/experiments.json` gone, the seed script fills Supabase with exactly one experiment per Notion row that has a `repo` slug.
+- [ ] 1.9 **A Notion miss is a miss.** While Notion answers, a slug Notion lacks shows not found, even if Supabase still has it.
+- [ ] 1.10 **Supabase stands in when Notion is down.** When the Notion read fails, the hub lists and finds experiments from Supabase and logs the fallback.
+- [ ] 1.11 **Lookup by id.** Looking an experiment up by id finds the Notion row whose `repo` slug matches, or nothing.
+- [ ] 1.12 **Every public Notion experiment has a route.** The site map lists `/experiments/<slug>` for every Notion row with `Public` checked, `etsy-listing-kit` and `openspec-change-visualizer` included, and nothing for slugs Notion lacks.
+- [ ] 1.13 **keyword-explorer stays out by prior decision.** The site map has no experiment route for `keyword-explorer`.
+
+## 2. Notion (each step on Katy's OK)
+
+- [ ] 2.1 Schema (design D1). Add to the BHD Labs Database: Day 0 (date), Key URLs (text), Keyword family (multi-select). Add to BHD Labs Assets: Hub use (select, ten options) and Retired on (date). Create the BHD Labs Checkpoints database: Name, Date, and Experiment (a relation to the BHD Labs Database).
+- [ ] 2.2 Katy shares the "BHD Portfolio" integration with BHD Labs Assets and BHD Labs Checkpoints (Notion's Connections menu).
+- [ ] 2.3 Rows (design D2). Re-query Assets for each experiment, show Katy the final list, then write the 18 new Assets rows, set Hub use on the 4 existing ones, fill SSO · Vercel's project ID and URL, fill Day 0, Key URLs and Keyword family on the 4 experiment rows, and add Dither's 3 checkpoints.
+- [ ] 2.4 The nine file-only slugs (design D6). Show Katy the per-slug list, then set Snap Issue's `repo`, and add the Generative Sandbox row and the five Sunset rows, all with `Public` unchecked.
+- [ ] 2.5 Configuration (design D7). Add `NOTION_ASSETS_DATA_SOURCE_ID` and `NOTION_CHECKPOINTS_DATA_SOURCE_ID` to `.env.example` and the vault (Katy), to `deploy-hub.yml` (the env block and the preview `--env` loop), and to `sitemap-capture.yml` along with `NOTION_TOKEN` and `NOTION_EXPERIMENTS_DATA_SOURCE_ID`.
+
+## 3. Implementation
+
+- [ ] 3.1 `lib/registry/load.ts`: `loadRegistry()` with the 60-second cache, `RegistryUnavailableError`, the format checks (design Risks), and the adapters `toOrganic()`, `toAds()` and `toLinkExtras()`. Tests for each adapter and each format check, written first.
+- [ ] 3.2 `scripts/registry/snapshot.ts` writes `tests/fixtures/registry-snapshot.json`. Katy runs it once task 2.3 is done.
+- [ ] 3.3 Parity test: the snapshot's adapters equal today's `ORGANIC_EXPERIMENTS`, `EXPERIMENT_ADS` and `PROPERTY_LINK_EXTRAS`, field for field. Green before 3.7.
+- [ ] 3.4 Organic readout and `scripts/organic/sites.ts` load the registry. Refusals name the Notion row and field. Columns are derived from the sources an experiment has (design D1).
+- [ ] 3.5 Ads: `experimentAds`, `attributeCampaign` and `plan.ts` take the registry as an argument. `create`, `start`, `readout` and `scripts/ads/check-dates.ts` load it once per run. `LEGACY_CAMPAIGNS` and `RUN_ID` stay.
+- [ ] 3.6 The Links card: `app/experiments/[slug]/page.tsx` passes the loaded registry to `resolvePropertyLinks`. On `RegistryUnavailableError` it draws no card and logs the miss.
+- [ ] 3.7 Remove the per-experiment rows from `lib/organic/registry.ts`, `lib/google-ads/registry.ts` and `PROPERTY_LINK_EXTRAS`. Point every test at the snapshot, and turn the parity test into a shape test.
+- [ ] 3.8 `lib/data.ts`: fall back to Supabase only when the Notion read throws (design D5).
+- [ ] 3.9 `scripts/seed-supabase.ts` seeds experiments from Notion, and re-points or drops the prototype and documentation rows for the dropped slugs (design D6). `scripts/site-map/routes.js` becomes async and reads Notion, and `sitemap-capture.yml` awaits it.
+- [ ] 3.10 Delete `data/experiments.json`, along with the stale comment in `app/keyword-explorer/page.tsx`.
+- [ ] 3.11 Docs and skills: `docs/ADS.md`, `docs/ORGANIC_READOUT.md`, `skills/experiment-creator`, `skills/openspec-propose`, `rules/scoring-criteria.mdc`, and `.env.example`'s Notion section. Any "add it to the registry" line points to Notion instead.
+
+## 4. QA
+
+- [ ] 4.1 Manual walkthrough from Katy's terminal, against live Notion:
+  - the organic readout for Dither's Day 28 checkpoint matches the last saved readout's columns
+  - Ads `readout` for 2026-12-01 to today attributes `etsy-listing-kit-burst2` to the kit
+  - a made-up slug is refused, naming the database
+- [ ] 4.2 In edit mode, Seed Organizer's and Dither's Links cards match their production versions before this change, link for link.
+- [ ] 4.3 Automated: `pnpm test` with `NOTION_TOKEN` unset, plus `pnpm build`. Check `next build` separately, because `tsc` alone stopped short on the #688 deploy.
+- [ ] 4.4 `scripts/seed-supabase.ts` against the hub project (`ulqdjuiffpazzixnwwso`): experiment rows equal Notion rows with a slug.
+
+## 5. After the three open changes are archived
+
+- [ ] 5.1 Deltas against the promoted specs, one requirement each, using the archived titles: `ad-plan-campaigns`, `ad-campaign-readout` (old campaigns still decided by name), `organic-search-readout`, and `experiment-property-links` (where the panel's data comes from). `site-analytics-readout` needs none.
