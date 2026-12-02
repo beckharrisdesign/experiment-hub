@@ -24,11 +24,13 @@ The panel shows only in edit mode, which needs the `hub-edit` cookie. Locally th
 
 - [x] 2.1 Read Google Ads campaign IDs for `SSO-validation-phase1` and `etsy-listing-kit-test1` (the latter is 24091208777 per `docs/AD_CAMPAIGN_GOOGLE.md`). Use the Ads service's list command from Katy's terminal, or the Ads UI. Record both in the extras table. *(2026-12-02, from the Ads API: `SSO-validation-phase1` 23959912764, `etsy-listing-kit-test1` 24091208777; `etsy-listing-kit-burst2` 24579769133 comes from its plan file.)*
 - [x] 2.2 Open one campaign by hand at `https://ads.google.com/aw/overview?ocid=917273027&campaignId=<id>` and record whether it lands on that campaign (design Decision 2). If it doesn't, campaign rows use the account link. *(2026-12-02: opens `SSO-validation-phase1`'s Overview directly, no account picker. GA4 `#/p388472804/reports/intelligenthome` and Search Console `?resource_id=sc-domain%3A…` also land on the property.)*
-- [ ] 2.3 Propose the two Notion row edits, and make them only on Katy's OK:
+- [x] 2.3 Propose the two Notion row edits, and make them only on Katy's OK:
   - Dither's `URL` → `https://dither.beckharrisdesign.com/`
   - MVDS's `URL` → `https://mvds-roan.vercel.app/`
 
   Neither blocks the build. 1.6 covers the empty case.
+
+  *(2026-12-02, on Katy's OK ("Yes, edit both"): both set and read back from Notion.)*
 
 ## 3. Implementation (tests first, no live calls in CI)
 
