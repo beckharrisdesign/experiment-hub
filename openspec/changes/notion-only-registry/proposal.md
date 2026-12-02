@@ -13,7 +13,7 @@
 - **Done when:**
   - She edits Notion, and the change shows up with no code change and no deploy: on the next run of a command, or within a minute on the site. That covers an experiment's Search Console property (and the one before a move), GA4 property, Vercel project, Ads conversion action, key URLs, admin links, day 0, checkpoint dates and keyword family.
   - A command given an experiment with no Notion row, or with a value it needs left empty, stops before it calls Google or Vercel. The message names the row and the field to fill in.
-  - If Notion doesn't answer, the Ads and organic commands stop before calling Google and say so. The experiment page still loads, as it does today, from the Supabase fallback.
+  - If Notion doesn't answer, the Ads and organic commands stop before calling Google and say so. The experiment page still loads, as it does today, from the Supabase fallback, and its Links card stays hidden.
   - With `NOTION_TOKEN` unset, the test suite passes using a saved snapshot of the Notion values.
   - With `data/experiments.json` gone, the Supabase seed and the site map have one entry per Notion row.
 - **Not doing:**
@@ -38,7 +38,7 @@ The campaign-rigor work that comes next needs one place to read an experiment's 
 - **The registry is loaded once per run.** One call reads the main database and Assets and returns what the code lists hold today. Commands and the Links card take that object instead of importing a list. The Ads readout needs every experiment at once to tell which campaign belongs to which, so a per-slug lookup won't do. The code keeps its rules (run IDs, the naming convention, refuse before calling) and checks values when it runs instead of when it builds.
 - **Tests read a saved copy of that object** instead of calling Notion.
 - **`data/experiments.json` goes.** Its two readers, `scripts/seed-supabase.ts` and `scripts/site-map/routes.js`, read Notion instead (`app/keyword-explorer/page.tsx` only mentions it in a comment). The nine slugs found only in the file are each given a Notion row (`Public` unchecked) or dropped. Katy decides which, row by row, in design, along with the seed's prototype and documentation rows that point at them.
-- **Open: what the Links card shows when Notion doesn't answer.** Today the card isn't drawn when it has nothing to show. Either it stays hidden then too (no visual change), or it shows a "couldn't reach Notion" state. That's a new card composition, so it would need a Figma round with this proposal.
+- **When Notion doesn't answer, the Links card stays hidden,** exactly as it does today when it has nothing to show. The server logs that Notion didn't answer. No visual change, so no Figma round (Katy, 2026-12-02: "Keep it hidden").
 
 ## Capabilities
 
@@ -53,7 +53,7 @@ The campaign-rigor work that comes next needs one place to read an experiment's 
 - Deltas in three changes that are still open, written in a later, separate step once they're archived, using the titles they're archived under:
   - `google-ads-campaign-service`: `ad-plan-campaigns` (conversion actions read from Notion) and `ad-campaign-readout`, whose old-campaign rule stays decided by name.
   - `organic-readout`: `organic-search-readout`.
-  - `experiment-property-links`: "No empty panel", if Katy picks the visible Notion-down state.
+  - `experiment-property-links`: where the panel's data comes from. "No empty panel" stays as it is, since a Notion outage now looks the same as having nothing to show.
 
   Each delta is one requirement. `site-analytics-readout` reads the same way under either source and needs no change.
 
