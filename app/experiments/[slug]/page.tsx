@@ -8,6 +8,8 @@ import { resolveOpenSpecChangeId } from "@/lib/openspec-shared";
 import { getExperimentBySlug } from "@/lib/data";
 import ImpactScoresDisplay from "@/components/ImpactScores";
 import EtsySyncPanel from "@/components/EtsySyncPanel";
+import PropertyLinksPanel from "@/components/PropertyLinksPanel";
+import { readAdsRuns, resolvePropertyLinks } from "@/lib/property-links";
 import {
   getExperimentFieldsFromNotion,
   getImpactRationaleFromNotion,
@@ -59,6 +61,16 @@ export default async function ExperimentDetailPage({
   // Admin edit mode (the `hub-edit` cookie) may view private rows and sees
   // ghost prompts; anonymous visitors get neither.
   const editMode = await requireAdminCookie();
+
+  // Links to the experiment's live site, Search Console, analytics, Ads and
+  // admin (experiment-property-links). Resolved only in edit mode, so no
+  // property ID or admin URL reaches a visitor's HTML.
+  const propertyLinks = editMode
+    ? resolvePropertyLinks(experiment.id, {
+        notionUrl: experiment.url,
+        adsRuns: await readAdsRuns(experiment.id),
+      })
+    : [];
 
   // Private-by-default: a Notion row with Public unchecked (public === false)
   // never renders on a public route. Non-Notion rows (public === undefined)
@@ -146,6 +158,11 @@ export default async function ExperimentDetailPage({
           {editMode && experiment.id === "etsy-notion-sync" && (
             <div className="pt-8">
               <EtsySyncPanel />
+            </div>
+          )}
+          {editMode && propertyLinks.length > 0 && (
+            <div className="pt-8">
+              <PropertyLinksPanel groups={propertyLinks} />
             </div>
           )}
         </div>
