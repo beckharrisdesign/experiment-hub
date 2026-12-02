@@ -98,6 +98,9 @@ The commands below run from Katy's terminal (`op run --env-file=.env.local -- â€
   - This PR's preview has no `ADMIN_SECRET`, by design, so it has no edit mode.
   - So "before" is #688's resolver on `origin/main` (`14076533`), reading the code lists. "After" is this branch's resolver reading live Notion through `loadRegistry` â†’ `linkSources`, from Katy's terminal through `op run`. Both make the same calls as the experiment page, with the same Live site input and the same plan-file Ads runs.
   - Result: identical (`diff` is empty). Seed Organizer has 5 links: Live site, Search Console `sc-domain:simpleseedorganizer.app`, GA4 383008267, Google Ads SSO-validation-phase1 (campaign 23959912764), and Vercel. Dither has 4: Live site, Search Console for the custom domain plus the vercel.app property marked previous, and Vercel Web Analytics. Labels, details, badges and URLs all match.*
+  *Later on 2026-12-02: #690 merged and deployed to production (Deploy Hub run for `a4d4e5c1`, green at 20:42 UTC). In edit mode, production's cards now match the same list:
+  - Dither: all 4 links read from the page, each with the same URL.
+  - Seed Organizer: all 5 rows read from the page, with the same labels and details. The browser tool blocked reading the hrefs off the page, because they carry query strings.*
 - [x] 4.3 Automated: `pnpm test` with `NOTION_TOKEN` unset, plus `pnpm build`. Check `next build` separately, because `tsc` alone stopped short on the #688 deploy.
   *2026-12-02, head `0b142bd9`:
   - Tests with no Notion keys: CI's Feature tests job sets no Notion variable (`ci.yml` names none). That run: 2,720 pass, 3 skipped, 0 fail.
