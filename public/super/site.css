@@ -1953,3 +1953,10 @@ html.bhd-lb-open {
 .super-footer__logo-text {
   font-family: var(--primary-font);
 }
+/* A Notion button whose target page is no longer published renders with
+   href="/undefined" (Consulting's "View all projects", after the All
+   Projects page was dropped). Hide any such dead button rather than ship
+   a link to a 404. */
+.notion-button:has(a[href$="/undefined"]) {
+  display: none !important;
+}
