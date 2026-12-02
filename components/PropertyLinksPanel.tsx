@@ -24,7 +24,12 @@ import {
 } from "@beckharrisdesign/mvds";
 import type { PropertyLinkGroup } from "@/lib/property-links";
 
-export default function PropertyLinksPanel({ groups }: { groups: PropertyLinkGroup[] }) {
+export interface PropertyLinksPanelProps {
+  /** Resolved by `resolvePropertyLinks`, in the panel's fixed group order. */
+  groups: PropertyLinkGroup[];
+}
+
+export default function PropertyLinksPanel({ groups }: PropertyLinksPanelProps) {
   if (groups.length === 0) return null;
   return (
     // mvds-light (app/globals.css): a white MVDS card on the dark hero, per Figma 02.2.
