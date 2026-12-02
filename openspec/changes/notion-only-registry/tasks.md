@@ -88,7 +88,12 @@ The commands below run from Katy's terminal (`op run --env-file=.env.local -- â€
   - Ads `readout` for 2026-12-01 to today attributes `etsy-listing-kit-burst2` to the kit
   - a made-up slug is refused, naming the database
 - [ ] 4.2 In edit mode, Seed Organizer's and Dither's Links cards match their production versions before this change, link for link.
-- [ ] 4.3 Automated: `pnpm test` with `NOTION_TOKEN` unset, plus `pnpm build`. Check `next build` separately, because `tsc` alone stopped short on the #688 deploy.
+- [x] 4.3 Automated: `pnpm test` with `NOTION_TOKEN` unset, plus `pnpm build`. Check `next build` separately, because `tsc` alone stopped short on the #688 deploy.
+  *2026-12-02, head `0b142bd9`:
+  - Tests with no Notion keys: CI's Feature tests job sets no Notion variable (`ci.yml` names none). That run: 2,720 pass, 3 skipped, 0 fail.
+  - The same suite locally with `NOTION_TOKEN` and all three data-source IDs unset: 2,720 pass. The 3 failures are worktree-only: `pdf-tracing` needs `node_modules`, and two `KeywordTable` tests time out under full-suite load.
+  - `next build`: the Deploy Hub run for the same head ran `vercel build` â†’ `next build`. It compiled, generated all 127 static pages, and deployed the preview. That's the step `tsc` alone missed on #688.
+  - All 11 PR checks are green.*
 - [ ] 4.4 `scripts/seed-supabase.ts` against the hub project (`ulqdjuiffpazzixnwwso`): experiment rows equal Notion rows with a slug.
 
 ## 5. After the three open changes are archived
