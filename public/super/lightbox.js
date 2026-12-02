@@ -849,45 +849,74 @@
  * New-tab links say so (2026-12-02).
  *
  * Not part of the lightbox; same reason as the blocks above. The booking
- * links, footer social icons and some press links open a new tab with no
- * warning. Each target="_blank" link gets a visually hidden
- * " (opens in new tab)" at the end of its accessible name. Nothing
- * changes on screen. The span is re-added if another patch (the booking
- * label rewrite) replaces the link's text.
+ * links, footer social icons and press/patent links open a new tab with no
+ * warning. Each target="_blank" link is described by a hidden
+ * "Opens in a new tab" note (aria-describedby), so its name and visible
+ * text are untouched. That matters: components.js builds ::links rows from
+ * the original link's textContent, and the booking patch rewrites link
+ * text, so adding words to the link itself leaked into visible titles.
+ * Links inside components' open shadow roots ([data-bhd] hosts) get a note
+ * in their own root (IDs don't cross shadow boundaries), and each root is
+ * observed for later changes.
  */
 (function () {
   "use strict";
   if (window.__bhdNewTab) return;
   window.__bhdNewTab = true;
 
-  var NOTE = " (opens in new tab)";
-  var HIDDEN = "position:absolute;width:1px;height:1px;padding:0;margin:-1px;" +
-    "overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0";
+  var NOTE_ID = "bhd-newtab-note";
+  var watched = typeof WeakSet === "function" ? new WeakSet() : null;
+  var schedule = function () {};
 
-  function patch() {
-    document.querySelectorAll('a[target="_blank"]').forEach(function (a) {
-      var label = a.getAttribute("aria-label");
-      if (label !== null) {
-        if (label.indexOf(NOTE.trim()) === -1) a.setAttribute("aria-label", label + NOTE);
-        return;
+  function roots() {
+    var list = [document];
+    document.querySelectorAll("[data-bhd]").forEach(function (host) {
+      var r = host.shadowRoot;
+      if (!r) return;
+      list.push(r);
+      if (watched && !watched.has(r)) {
+        watched.add(r);
+        new MutationObserver(function () { schedule(); }).observe(r, { childList: true, subtree: true });
       }
-      if (a.querySelector(".bhd-newtab")) return;
-      var s = document.createElement("span");
-      s.className = "bhd-newtab";
-      s.style.cssText = HIDDEN;
-      s.textContent = NOTE;
-      a.appendChild(s);
+    });
+    return list;
+  }
+
+  function ensureNote(root) {
+    if (root.getElementById(NOTE_ID)) return;
+    var n = document.createElement("span");
+    n.id = NOTE_ID;
+    n.hidden = true;
+    n.textContent = "Opens in a new tab";
+    (root === document ? document.body : root).appendChild(n);
+  }
+
+  function patchIn(root) {
+    var links = root.querySelectorAll('a[target="_blank"]');
+    if (!links.length) return;
+    ensureNote(root);
+    links.forEach(function (a) {
+      var ids = (a.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+      if (ids.indexOf(NOTE_ID) === -1) {
+        ids.push(NOTE_ID);
+        a.setAttribute("aria-describedby", ids.join(" "));
+      }
     });
   }
 
+  function patch() {
+    roots().forEach(patchIn);
+  }
+
   function start() {
-    patch();
     var pending = false;
-    new MutationObserver(function () {
+    schedule = function () {
       if (pending) return;
       pending = true;
       requestAnimationFrame(function () { pending = false; patch(); });
-    }).observe(document.body, { childList: true, subtree: true });
+    };
+    patch();
+    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
   }
 
   if (document.readyState === "loading") {
