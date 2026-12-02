@@ -92,7 +92,12 @@ The commands below run from Katy's terminal (`op run --env-file=.env.local -- �
   - **Day 7**, against the saved row, as an extra check: impressions 3, clicks 1, position 146.7 (saved rounded to 147), indexed, page views 22, laser-dither 1, screen 0 and 0, all as saved. laser-halftone reads 1 where the saved row says "0 (3 test events subtracted)". That's the by-hand test-traffic adjustment the readout leaves to Katy (docs/ORGANIC_READOUT.md), not a registry difference: the 3.3 parity test proved Notion gives the readout the same config the code list did.
   - **Ads** `readout.ts 2026-12-01 2026-12-02`: `etsy-listing-kit-burst2` → etsy-listing-kit (ENABLED). `etsy-listing-kit-walkthrough` → the kit too. The nine old campaigns read as legacy.
   - **Made-up slug** (`readout.ts not-a-real-experiment`): exit 1 with "No experiment has repo = "not-a-real-experiment" in the BHD Labs Database. Check the slug, or add the experiment's row there."*
-- [ ] 4.2 In edit mode, Seed Organizer's and Dither's Links cards match their production versions before this change, link for link.
+- [x] 4.2 In edit mode, Seed Organizer's and Dither's Links cards match their production versions before this change, link for link.
+  *2026-12-02. The planned comparison wasn't possible:
+  - Production never drew a Links card. #688's Deploy Hub run on main failed (the type error #690 fixes), so labs.beckharrisdesign.com still runs the build from before #688. Katy signed in to edit mode there herself, and neither page shows a card.
+  - This PR's preview has no `ADMIN_SECRET`, by design, so it has no edit mode.
+  - So "before" is #688's resolver on `origin/main` (`14076533`), reading the code lists. "After" is this branch's resolver reading live Notion through `loadRegistry` → `linkSources`, from Katy's terminal through `op run`. Both make the same calls as the experiment page, with the same Live site input and the same plan-file Ads runs.
+  - Result: identical (`diff` is empty). Seed Organizer has 5 links: Live site, Search Console `sc-domain:simpleseedorganizer.app`, GA4 383008267, Google Ads SSO-validation-phase1 (campaign 23959912764), and Vercel. Dither has 4: Live site, Search Console for the custom domain plus the vercel.app property marked previous, and Vercel Web Analytics. Labels, details, badges and URLs all match.*
 - [x] 4.3 Automated: `pnpm test` with `NOTION_TOKEN` unset, plus `pnpm build`. Check `next build` separately, because `tsc` alone stopped short on the #688 deploy.
   *2026-12-02, head `0b142bd9`:
   - Tests with no Notion keys: CI's Feature tests job sets no Notion variable (`ci.yml` names none). That run: 2,720 pass, 3 skipped, 0 fail.
