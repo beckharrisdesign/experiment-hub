@@ -137,9 +137,9 @@ The seed's prototype and documentation rows that point at a dropped slug get re-
 
 ### D7. Configuration
 
-- **New key** `NOTION_ASSETS_DATA_SOURCE_ID` (`collection://391a8a04-…`), and `NOTION_CHECKPOINTS_DATA_SOURCE_ID` once that database exists. Each goes into `.env.example`, the vault (`op://BHD Labs/Notion/…`), `deploy-hub.yml` (the env block and the preview `--env` loop) and `sitemap-capture.yml`. `sitemap-capture.yml` also needs `NOTION_TOKEN` and `NOTION_EXPERIMENTS_DATA_SOURCE_ID`, which it has never had.
+- **New key** `NOTION_ASSETS_DATA_SOURCE_ID` (`collection://391a8a04-…`), and `NOTION_CHECKPOINTS_DATA_SOURCE_ID` once that database exists. Each goes into `.env.example`, the vault (`op://BHD Labs/Notion/…`), `scripts/sync-secrets.sh` (target `vercel`, which is how production gets it) and `deploy-hub.yml` (the preview env block and the preview `--env` loop). *Corrected 2026-12-02 during apply: an earlier draft named `sitemap-capture.yml`, but no workflow runs `routes.js`, and it left out `sync-secrets.sh`.*
 - **Notion sharing:** the "BHD Portfolio" integration is shared with BHD Labs Assets and the new Checkpoints database. Katy does this in Notion's Connections menu.
-- **`scripts/site-map/routes.js`:** becomes async and reads Notion through the same loader. Its caller in `sitemap-capture.yml` awaits it.
+- **`scripts/site-map/routes.js`:** becomes async and reads Notion through the same loader. It's run by hand, and its test reads the snapshot.
 
 ### D8. Order of work
 

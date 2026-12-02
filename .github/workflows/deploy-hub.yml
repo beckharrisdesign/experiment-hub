@@ -158,6 +158,8 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: op://BHD Labs/Supabase experiment-hub/service role key
           NOTION_EXPERIMENTS_DATA_SOURCE_ID: op://BHD Labs/Notion/experiments data source id
           NOTION_HISTORY_DATA_SOURCE_ID: op://BHD Labs/Notion/history data source id
+          NOTION_ASSETS_DATA_SOURCE_ID: op://BHD Labs/Notion/assets data source id
+          NOTION_CHECKPOINTS_DATA_SOURCE_ID: op://BHD Labs/Notion/checkpoints data source id
 
       - name: Pull Vercel project settings
         if: steps.guard.outputs.skip != 'true'
@@ -180,7 +182,8 @@ jobs:
           env_args=()
           if [ "${{ steps.target.outputs.env }}" = "preview" ]; then
             for name in SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY \
-                        NOTION_EXPERIMENTS_DATA_SOURCE_ID NOTION_HISTORY_DATA_SOURCE_ID; do
+                        NOTION_EXPERIMENTS_DATA_SOURCE_ID NOTION_HISTORY_DATA_SOURCE_ID \
+                        NOTION_ASSETS_DATA_SOURCE_ID NOTION_CHECKPOINTS_DATA_SOURCE_ID; do
               value="${!name:-}"
               if [ -n "$value" ]; then
                 env_args+=( --env "$name=$value" )

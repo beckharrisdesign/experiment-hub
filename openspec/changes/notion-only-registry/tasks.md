@@ -29,8 +29,10 @@ The commands below run from Katy's terminal (`op run --env-file=.env.local -- â€
   - *SSO Â· Vercel is **Hosting**, not Vercel project. Today SSO has no Vercel analytics, only the Links card's hosting link, so this keeps the readout and the card unchanged and needs no project ID. Hosting rows carry the link in URL (IONOS: `https://my.ionos.com/`).*
   - *Ads rows keep the Google-side name in **Text**, not in the row's Name, so the loader never parses a title.*
   - *Keyword family's six phrases were added as options first; Notion refuses a multi-select value that isn't an option.*
-- [ ] 2.4 The nine file-only slugs (design D6). Show Katy the per-slug list, then set Snap Issue's `repo`, and add the Generative Sandbox row and the five Sunset rows, all with `Public` unchecked.
-- [ ] 2.5 Configuration (design D7). Add `NOTION_ASSETS_DATA_SOURCE_ID` and `NOTION_CHECKPOINTS_DATA_SOURCE_ID` to `.env.example` and the vault (Katy), to `deploy-hub.yml` (the env block and the preview `--env` loop), and to `sitemap-capture.yml` along with `NOTION_TOKEN` and `NOTION_EXPERIMENTS_DATA_SOURCE_ID`.
+- [x] 2.4 The nine file-only slugs (design D6). Show Katy the per-slug list, then set Snap Issue's `repo`, and add the Generative Sandbox row and the five Sunset rows, all with `Public` unchecked.
+  *2026-12-02, on Katy's OK, re-queried just before writing: Snap Issue's `repo` set to `snap-issue`; Generative Sandbox (Dogfooding) and five Sunset rows added, each with `Public` unchecked and its Tagline copied from `data/experiments.json`. Verified: 26 rows, every one with a slug, all slugs unique, 14 public. Generative Sandbox is not the Sunset "Photo Filters Sandbox" row: separate prototypes (`photo-filters-banner`, May; `generative-sandbox`, August). The two renamed slugs need no Notion change; their file rows go with the file (3.9, 3.10).*
+- [ ] 2.5 Configuration (design D7). Add `NOTION_ASSETS_DATA_SOURCE_ID` and `NOTION_CHECKPOINTS_DATA_SOURCE_ID` to `.env.example`, the vault (Katy), `scripts/sync-secrets.sh` (target `vercel`; production gets its values from this script), and `deploy-hub.yml` (the preview env block and the preview `--env` loop). Then Katy runs `./scripts/sync-secrets.sh --apply` from her terminal to push both to Vercel.
+  *2026-12-02: the three file edits are made; `tests/ci` passes. Corrections to D7, found by reading the repo: `sync-secrets.sh` was missing from the list, and `sitemap-capture.yml` needs nothing, because no workflow runs `scripts/site-map/routes.js` (Katy runs it by hand, and `tests/site-map/routes.test.ts` will read the snapshot). No GitHub copy either: no workflow runs a registry reader. Waiting on: the two vault fields, then the sync.*
 
 ## 3. Implementation
 
@@ -42,7 +44,7 @@ The commands below run from Katy's terminal (`op run --env-file=.env.local -- â€
 - [ ] 3.6 The Links card: `app/experiments/[slug]/page.tsx` passes the loaded registry to `resolvePropertyLinks`. On `RegistryUnavailableError` it draws no card and logs the miss.
 - [ ] 3.7 Remove the per-experiment rows from `lib/organic/registry.ts`, `lib/google-ads/registry.ts` and `PROPERTY_LINK_EXTRAS`. Point every test at the snapshot, and turn the parity test into a shape test.
 - [ ] 3.8 `lib/data.ts`: fall back to Supabase only when the Notion read throws (design D5).
-- [ ] 3.9 `scripts/seed-supabase.ts` seeds experiments from Notion, and re-points or drops the prototype and documentation rows for the dropped slugs (design D6). `scripts/site-map/routes.js` becomes async and reads Notion, and `sitemap-capture.yml` awaits it.
+- [ ] 3.9 `scripts/seed-supabase.ts` seeds experiments from Notion, and re-points or drops the prototype and documentation rows for the dropped slugs (design D6). `scripts/site-map/routes.js` becomes async and reads Notion, and its test reads the snapshot.
 - [ ] 3.10 Delete `data/experiments.json`, along with the stale comment in `app/keyword-explorer/page.tsx`.
 - [ ] 3.11 Docs and skills: `docs/ADS.md`, `docs/ORGANIC_READOUT.md`, `skills/experiment-creator`, `skills/openspec-propose`, `rules/scoring-criteria.mdc`, and `.env.example`'s Notion section. Any "add it to the registry" line points to Notion instead.
 
