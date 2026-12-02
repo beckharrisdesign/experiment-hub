@@ -132,9 +132,9 @@ otherwise the readout prints the dashboard link and leaves those columns as "—
 It counts the `/downloaded/*` page views as they are, test runs included, so subtract known test
 runs by hand, as the Day 7 row does.
 
-| Checkpoint | Date | Impressions | Clicks | Avg position | Indexed | Page views (excl. /downloaded) | screen-dither | screen-halftone | laser-dither | laser-halftone |
+| Checkpoint | Date | Impressions | Clicks | Avg position | Indexed | Page views (excl. /downloaded) | laser-dither | laser-halftone | screen-dither | screen-halftone |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Day 7 | 2026-11-19 | 3 | 1 | 147 | yes | 22 (includes launch-day testing) | 0 | 0 | 1 | 0 (3 test events subtracted) |
+| Day 7 | 2026-11-19 | 3 | 1 | 147 | yes | 22 (includes launch-day testing) | 1 | 0 (3 test events subtracted) | 0 | 0 |
 | Day 28 | 2026-12-10 | — | — | — | — | — | — | — | — | — |
 | Week 6 (decision) | 2026-12-24 | — | — | — | — | — | — | — | — | — |
 

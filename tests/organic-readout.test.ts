@@ -378,7 +378,7 @@ describe("Vercel", () => {
     expect(total.get("filter")).toBe("environment eq 'production' and not startswith(requestPath, '/downloaded/')");
     expect(paths.getAll("by")).toEqual(["requestPath"]);
     expect(paths.get("filter")).toBe(
-      "environment eq 'production' and requestPath in ('/downloaded/screen-dither', '/downloaded/screen-halftone', '/downloaded/laser-dither', '/downloaded/laser-halftone')",
+      "environment eq 'production' and requestPath in ('/downloaded/laser-dither', '/downloaded/laser-halftone', '/downloaded/screen-dither', '/downloaded/screen-halftone')",
     );
     expect(events.get("filter")).toBe("environment eq 'production' and eventName eq 'png_downloaded'");
   });
@@ -467,7 +467,7 @@ describe("readout", () => {
       { slug: "image-dithering", checkpoint: "Day 7" },
       { fetcher, env: ENV, now: NOW },
     );
-    expect(checkpointRow(readout)).toBe("| Day 7 | 2026-11-19 | 4 | 1 | 115.3 | yes | 22 | 0 | 0 | 1 | 1 |");
+    expect(checkpointRow(readout)).toBe("| Day 7 | 2026-11-19 | 4 | 1 | 115.3 | yes | 22 | 1 | 1 | 0 | 0 |");
   });
 
   it("keeps printing other sources when Google sign-in fails", async () => {

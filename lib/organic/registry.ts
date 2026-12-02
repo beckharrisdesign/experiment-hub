@@ -103,7 +103,7 @@ export const ORGANIC_EXPERIMENTS = {
       projectName: "dither-halftone-generator",
       dashboard: "https://vercel.com/katy-beckharrisdes-projects/dither-halftone-generator/analytics",
       excludePathPrefix: "/downloaded/",
-      downloads: ["screen-dither", "screen-halftone", "laser-dither", "laser-halftone"],
+      downloads: ["laser-dither", "laser-halftone", "screen-dither", "screen-halftone"],
       customEvent: "png_downloaded",
     },
     columns: [
@@ -112,10 +112,10 @@ export const ORGANIC_EXPERIMENTS = {
       "sc.position",
       "index.verdict",
       "vercel.pageviews",
-      "vercel.download:screen-dither",
-      "vercel.download:screen-halftone",
       "vercel.download:laser-dither",
       "vercel.download:laser-halftone",
+      "vercel.download:screen-dither",
+      "vercel.download:screen-halftone",
     ],
   },
   "simple-seed-organizer": {
