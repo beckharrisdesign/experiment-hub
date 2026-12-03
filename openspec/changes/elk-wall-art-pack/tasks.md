@@ -114,6 +114,9 @@ From `kit-product-types`:
 - [ ] 4.1 **Manual walkthrough per PR** on the Vercel preview: PR 1 with the embroidery flow
   (upload → preview → checkout cancel → back with the file kept); PR 2 with both types, a
   type switch after preview, a portrait, a landscape and a square print, and `?type=wall-art`.
+  *PR 1, 2026-12-03:* upload → six-image preview passed on the Vercel preview. Checkout can't run
+  there: previews carry no payment keys by design (`deploy-hub.yml`). Katy chose to rely on 4.4's
+  live purchase for checkout instead of a local test-mode run.
 - [ ] 4.2 **Automated:** the `tests/etsy-listing-kit` suite green, including the reference,
   ratio, border, route and landing tests.
 - [ ] 4.3 **Matches Figma:** screenshots of the built landing page at 1024 and 480, put next to
