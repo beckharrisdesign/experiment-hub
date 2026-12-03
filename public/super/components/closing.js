@@ -155,6 +155,20 @@ export const FOOTER = {
   legal: (year) => `© ${year} Beck Harris Design, Austin TX`,
 };
 
+/**
+ * The BHD mark (Katy's Icon / BHD.svg), redrawn as primitives: a disc in
+ * the footer's aqua (currentColor) with two half-moons cut out in the
+ * footer ground, each holding a small aqua dot.
+ */
+const MARK =
+  `<svg class="bhd-footer__mark" viewBox="0 0 500 500" aria-hidden="true" focusable="false">` +
+  `<circle cx="250" cy="250" r="250" fill="currentColor"/>` +
+  `<path class="bhd-footer__mark-cut" d="M95.58 124.2a154.42 154.42 0 0 0 308.84 0Z"/>` +
+  `<path class="bhd-footer__mark-cut" d="M95.58 275.38a154.42 154.42 0 0 0 308.84 0Z"/>` +
+  `<circle cx="250" cy="198.57" r="33.4" fill="currentColor"/>` +
+  `<circle cx="250" cy="343.43" r="33.4" fill="currentColor"/>` +
+  `</svg>`;
+
 /** @param {Document} doc */
 export function footerElement(doc, year = new Date().getFullYear()) {
   const el = doc.createElement('div');
@@ -174,7 +188,7 @@ export function footerElement(doc, year = new Date().getFullYear()) {
     .join('');
   el.innerHTML =
     `<a class="bhd-footer__brand" href="/">` +
-    `<svg class="bhd-footer__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>` +
+    MARK +
     `<span>${FOOTER.name}</span></a>` +
     groups +
     `<p class="bhd-footer__legal">${FOOTER.legal(year)}</p>`;

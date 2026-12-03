@@ -2241,9 +2241,12 @@ main[tabindex="-1"]:focus {
   text-decoration: none;
 }
 .bhd-footer__mark {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 2rem;
+  height: 2rem;
   flex: none;
+}
+.bhd-footer__mark-cut {
+  fill: var(--close-ink);              /* the footer ground shows through */
 }
 .bhd-footer__label {
   margin: 0 0 var(--close-space-2);
