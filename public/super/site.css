@@ -2347,8 +2347,10 @@ main[tabindex="-1"]:focus {
    block of any other kind. A block is in that run when no other kind
    of block comes before it — the `:not(… ~ *)` below.
 
-   Hero: no grey card. Title, paragraphs and facts sit top-left, ~560px
-   wide, on the ground colour; the page's Notion cover sits behind them
+   Hero: no grey card. Title, paragraphs and facts sit top-left on the
+   ground colour, about half the window wide (560px to 960px; the lede
+   stops at 44rem). Katy, 2026-12-03: a third "feels timid when I open at
+   larger breakpoints"; the page's Notion cover sits behind them
    on the right, faded in from the left (no cover: hero/generic.png).
    The facts row is the first block in Notion; `order` moves it under
    the paragraphs (the .notion-root is a flex column). Screen readers
@@ -2371,7 +2373,8 @@ main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__kat
   --rb-32: 32px;
   --rb-64: 64px;
   --rb-96: 96px;
-  --rb-measure: 560px;
+  --rb-measure: clamp(560px, 50vw, 960px);  /* about half the window (Katy, 2026-12-03) */
+  --rb-lede: min(var(--rb-measure), 44rem); /* a readable line for the lede */
   --rb-band: 320px;              /* the art band, 960px and below */
   --bhd-hero: card;
   position: relative;
@@ -2415,7 +2418,7 @@ main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__kat
    hero comes before the facts; two paragraphs sit 16px apart. */
 main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-root > :is(.notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) {
   order: -2;
-  max-width: var(--rb-measure) !important;
+  max-width: var(--rb-lede) !important;
   padding: 0 0 var(--rb-32) !important;     /* lede to facts */
 }
 main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-root > .notion-text__content:not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) {
@@ -2489,7 +2492,9 @@ main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__kat
   right: 0;
   left: auto;
   transform: none;
-  width: min(62%, 960px);
+  /* From the right edge to three quarters across the text, so the art
+     grows with the window and its faded left edge sits under the text. */
+  width: calc(100% - max(0px, (100% - var(--site-max-width)) / 2) - var(--rb-measure) * .75);
   height: calc(var(--hero-top, 0px) + var(--hero-h, 0px)) !important;
   max-height: none !important;
   aspect-ratio: auto;
