@@ -310,13 +310,17 @@ async function main() {
         }
       });
       await dp.waitForTimeout(800);
+      // The art box (site.css §14) holds the default art where the cover
+      // would be: on the right, as tall as the hero.
       const plain = await dp.evaluate(() => {
         const main = document.querySelector('main.super-content');
         const c = document.querySelector('.notion-header__cover');
-        const before = getComputedStyle(main, '::before');
-        return { h: c ? Math.round(c.getBoundingClientRect().height) : 0, state: main.dataset.bhdHero ?? 'none', layerH: parseFloat(before.height) || 0, layerBg: before.backgroundImage, layerSize: before.backgroundSize };
+        const r = c.getBoundingClientRect();
+        const runs = [...document.querySelectorAll('.notion-root > :is(.notion-page__properties-layout, .notion-text__content)')];
+        const textBottom = Math.max(document.querySelector('.notion-header__title').getBoundingClientRect().bottom, ...runs.slice(0, 2).map((e) => e.getBoundingClientRect().bottom));
+        return { h: r.height, right: r.right, b: r.bottom, textBottom, vw: document.documentElement.clientWidth, state: main.dataset.bhdHero ?? 'none', bg: getComputedStyle(c).backgroundImage };
       });
-      // On a phone the default art stands in for the cover: 39:20 above the title.
+      // On a phone the default art is a band across the top, the title under it.
       const phoneNoCover = await openContext(browser, VIEWPORTS.phone, { local });
       const np = await phoneNoCover.newPage();
       await visit(np, PAGES.caseStudy);
@@ -332,59 +336,55 @@ async function main() {
       });
       await phoneNoCover.close();
       const generic = (bg) => /hero\/generic\.png/.test(bg);
-      const stripOk = generic(strip.bg) && near(strip.w, strip.vw, 1) && near(strip.h, (strip.w * 20) / 39, 1.5) && strip.b <= strip.titleTop && strip.titleTop - strip.b <= 24;
-      const plainOk = plain.h <= 1 && plain.state === 'plain' && plain.layerH >= 479 && generic(plain.layerBg) && stripOk;
+      // 240px band at 576px and below (--rb-band).
+      const stripOk = generic(strip.bg) && near(strip.w, strip.vw, 1) && near(strip.h, 240, 1) && strip.b <= strip.titleTop + 1;
+      const plainOk = generic(plain.bg) && near(plain.right, plain.vw, 1) && plain.b >= plain.textBottom && stripOk;
       record('1.17', 'Case study without a cover shows the default art', plainOk ? 'pass' : 'fail',
-        `cover box ${plain.h}px; ${plain.state}; ${generic(plain.layerBg) ? 'generic.png' : 'NO default art'} ${Math.round(plain.layerH)}px tall, tile ${plain.layerSize}; @390: ${generic(strip.bg) ? 'generic.png' : 'NO default art'} ${Math.round(strip.w)}×${Math.round(strip.h)}, ${Math.round(strip.titleTop - strip.b)}px to the title`);
+        `${plain.state}; art box ${generic(plain.bg) ? 'generic.png' : 'NO default art'} ${Math.round(plain.h)}px tall, right edge ${Math.round(plain.right)} of ${plain.vw}, ${Math.round(plain.b - plain.textBottom)}px past the text; @390: ${generic(strip.bg) ? 'generic.png' : 'NO default art'} ${Math.round(strip.w)}×${Math.round(strip.h)}, title ${Math.round(strip.titleTop - strip.b)}px below`);
 
       // 1.16: give the case study a cover, the way Super marks one, and measure.
       await visit(dp, PAGES.caseStudy);
       await giveCover(dp);
       await dp.waitForTimeout(1200);
-      const cover = await dp.evaluate(() => {
+      // The art box (site.css §14): from the right edge to three quarters
+      // across the text measure, as tall as the hero, the cover inside it.
+      const artBox = () => {
         const main = document.querySelector('main.super-content');
-        const box = (el) => el.getBoundingClientRect();
-        const c = box(document.querySelector('.notion-header__cover'));
-        const img = getComputedStyle(document.querySelector('.notion-header__cover img'));
-        const head = document.querySelector('.notion-header__content');
-        const root = [...document.querySelectorAll('.notion-root > *')];
-        // The hero's run: details, paragraphs and buttons (heading anchors
-        // pass), ending at the first block of any other kind (design.md 14).
-        const kinds = '.notion-page__properties-layout, .notion-text__content, .notion-button';
-        const end = root.findIndex((el) => !el.matches(kinds) && !el.matches('.notion-heading__anchor'));
-        const cardBlocks = root.slice(0, end < 0 ? root.length : end).filter((el) => el.matches(kinds));
-        const cardTop = box(head).top;
-        const cardBottom = Math.max(...cardBlocks.map((b) => box(b).bottom));
-        const title = box(document.querySelector('.notion-header__title'));
+        const el = document.querySelector('.notion-header__cover');
+        const c = el.getBoundingClientRect();
+        const img = el.querySelector('img');
+        const cs = getComputedStyle(el);
+        const vw = document.documentElement.clientWidth;
+        const site = parseFloat(getComputedStyle(main).getPropertyValue('--site-max-width')) || 1200;
+        const measure = Math.min(960, Math.max(560, vw / 2));
+        const runs = [...document.querySelectorAll('.notion-root > :is(.notion-page__properties-layout, .notion-text__content)')];
+        const textBottom = Math.max(document.querySelector('.notion-header__title').getBoundingClientRect().bottom, ...runs.slice(0, 2).map((e) => e.getBoundingClientRect().bottom));
+        // The art: the Notion image filling the box, or a page's own art
+        // drawn as the box's background (Rebuilding's re-cropped crosses).
+        const art = (img && getComputedStyle(img).visibility === 'visible' && getComputedStyle(img).objectFit === 'cover') || cs.backgroundImage.startsWith('url(');
         return {
-          state: main.dataset.bhdHero, vw: document.documentElement.clientWidth,
-          c: { l: c.left, w: c.width, t: c.top, b: c.bottom, h: c.height }, fit: img.objectFit,
-          cardTop, cardBottom, painted: getComputedStyle(head).backgroundImage !== 'none' && cardBlocks.every((b) => getComputedStyle(b).borderImageSource !== 'none'),
-          textLeft: title.left, titleTop: title.top + window.scrollY,
+          state: main.dataset.bhdHero, vw, l: c.left, r: c.right, w: c.width, t: c.top, b: c.bottom,
+          want: vw - Math.max(0, (vw - site) / 2) - measure * 0.75, textBottom, art,
+          tiled: cs.backgroundRepeat.startsWith('repeat-x'), titleView: document.querySelector('.notion-header__title').getBoundingClientRect().top,
+          titleTop: document.querySelector('.notion-header__title').getBoundingClientRect().top + window.scrollY,
         };
-      });
-      // Full width up to 1920px, centred (design.md decision 15).
-      const coverW = Math.min(cover.vw, 1920);
-      const coverOk = cover.state === 'cover' && near(cover.c.w, coverW, 1) && near(cover.c.l, (cover.vw - coverW) / 2, 1) && cover.c.h >= 479
-        && cover.c.t <= cover.cardTop && cover.c.b >= cover.cardBottom && cover.fit === 'cover' && cover.painted && cover.titleTop < 900;
-      // The 1920px cap only shows on a wider screen: measure it at 2560.
+      };
+      const boxOk = (x) => x.state === 'cover' && near(x.r, x.vw, 1) && near(x.w, x.want, 2) && x.t <= x.titleView && x.b >= x.textBottom && x.art && !x.tiled;
+      const cover = await dp.evaluate(artBox);
+      const coverOk = boxOk(cover) && cover.titleTop < 900;
+      // Past 1920px the box still grows from the right; no tiling.
       const wide = await openContext(browser, { width: 2560, height: 900 }, { local });
       const wp = await wide.newPage();
       await visit(wp, PAGES.caseStudy);
       await giveCover(wp);
       await wp.waitForTimeout(1200);
-      const w = await wp.evaluate(() => {
-        const el = document.querySelector('.notion-header__cover');
-        const c = el.getBoundingClientRect(); const cs = getComputedStyle(el);
-        return { l: c.left, w: c.width, vw: document.documentElement.clientWidth, bg: cs.backgroundImage, size: cs.backgroundSize, repeat: cs.backgroundRepeat, img: getComputedStyle(el.querySelector('img')).visibility };
-      });
+      const w = await wp.evaluate(artBox);
       await wide.close();
-      // Past 1920px: full width, the image tiled sideways at 1920px a tile.
-      const capOk = near(w.w, w.vw, 1) && near(w.l, 0, 1) && w.bg.startsWith('url(') && w.size.startsWith('1920px') && w.repeat.startsWith('repeat-x') && w.img === 'hidden';
-      record('1.16', 'Case study cover fills the hero behind a text card', coverOk && capOk ? 'pass' : 'fail',
-        `${cover.state ?? 'not measured'}; cover ${Math.round(cover.c.w)}×${Math.round(cover.c.h)} at x ${Math.round(cover.c.l)} (${cover.fit}), card ${Math.round(cover.cardBottom - cover.cardTop)}px ${cover.painted ? 'painted' : 'NOT painted'}, title at ${Math.round(cover.titleTop)}px; at 2560: ${Math.round(w.w)}px at x ${Math.round(w.l)}, ${w.bg.startsWith('url(') ? `tiled ${w.size} ${w.repeat}` : 'NOT tiled'}`);
+      const capOk = boxOk(w);
+      record('1.16', 'Case study cover fills the art box beside the text', coverOk && capOk ? 'pass' : 'fail',
+        `${cover.state ?? 'not measured'}; box ${Math.round(cover.w)}px (want ${Math.round(cover.want)}) to x ${Math.round(cover.r)}, ${Math.round(cover.b - cover.textBottom)}px past the text, ${cover.art ? 'art drawn' : 'NO art'}, title at ${Math.round(cover.titleTop)}px; at 2560: ${Math.round(w.w)}px (want ${Math.round(w.want)}) to x ${Math.round(w.r)}${w.tiled ? ', TILED' : ''}`);
 
-      // 1.18: the same cover on a phone sits above the title at 39:20.
+      // 1.18: the same cover on a phone is a band above the title.
       await giveCover(pp);
       await pp.waitForTimeout(1200);
       const small = await pp.evaluate(() => {
@@ -392,10 +392,10 @@ async function main() {
         const t = document.querySelector('.notion-header__title').getBoundingClientRect();
         return { w: c.width, h: c.height, b: c.bottom, titleTop: t.top, vw: document.documentElement.clientWidth };
       });
-      // design.md decision 15: 16px from the cover to the title (Super adds 48px on its own).
-      const smallOk = near(small.w, small.vw, 1) && near(small.h, (small.w * 20) / 39, 1.5) && small.b <= small.titleTop && small.titleTop - small.b <= 24;
+      // site.css §14: a 240px band across the top at 576px and below, the title under it.
+      const smallOk = near(small.w, small.vw, 1) && near(small.h, 240, 1) && small.b <= small.titleTop + 1;
       record('1.18', 'Case study cover sits above the title on narrower screens', smallOk ? 'pass' : 'fail',
-        `cover ${Math.round(small.w)}×${Math.round(small.h)} (39:20 → ${Math.round((small.w * 20) / 39)}), ${Math.round(small.titleTop - small.b)}px to the title`);
+        `cover ${Math.round(small.w)}×${Math.round(small.h)} (band 240), title ${Math.round(small.titleTop - small.b)}px below`);
       await desk.close();
       await phone.close();
     }
