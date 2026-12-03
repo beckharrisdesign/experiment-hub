@@ -213,6 +213,15 @@ From `kit-product-types`:
   differences, listed on the page: the 44px headline wraps at 1024 because its column is 712px
   against 797px; content below the hero sits about 84px lower; the drop zone is 218px tall against
   159–183px; and the 480 subhead is 17px against 16px. Waiting on Katy's comparison.*
+  *Fixed the same day (Katy: "match Figma"), commits `87826c12` and `58f9861d`: the landing hero
+  gets its own 880px width, a 680px subhead column and Figma's line heights (the result and check
+  pages keep theirs); the content column is 840px; picker, card, drop-zone and trust spacing
+  follow the frames; at phone width the headline is 30px, the subhead 16px, the card gap 10px and
+  the drop zone padding 28px. Measured on the preview at 1024: the headline holds one line and
+  every section sits within 1–2px of its place in `4:8` and `31:3`; the 1024 captures on page 05
+  are the after-fix build. The 480 row there still shows the build from before the fix: the
+  Chrome window stopped resizing below 1024, so the phone-width values are set from `31:46` but
+  not yet re-measured.*
 - [ ] 4.4 **One live purchase per type** (Katy, after each PR merges), in a browser without the
   analytics opt-out, to confirm the order row's `product_type`, the email, the zip and the Ads
   purchase tag. Refund afterwards.
