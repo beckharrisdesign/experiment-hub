@@ -1,6 +1,6 @@
 /**
  * Find which part of a plan's campaign Google Ads refuses, without creating
- * anything (openspec/changes/google-ads-campaign-service, task 4.1). Each
+ * anything (openspec/changes/archive/2026-12-02-google-ads-campaign-service, task 4.1). Each
  * variant is sent with validate_only, so Google checks the full request and
  * writes nothing:
  *
@@ -10,6 +10,7 @@ import { createCampaign, getAccountTimeZone, type CreateCampaignInput } from "..
 import { describeAdsError } from "../../lib/google-ads/errors";
 import { loadPlan } from "../../lib/google-ads/plan";
 import { addDays, todayIn, toCampaignInput } from "../../lib/google-ads/service";
+import { loadRegistry } from "../../lib/registry/load";
 
 async function main(): Promise<void> {
   const [slug, run] = process.argv.slice(2);
@@ -17,7 +18,8 @@ async function main(): Promise<void> {
     console.error("Usage: scripts/ads/diagnose-create.ts <experiment-slug> <run>");
     process.exit(2);
   }
-  const checked = await loadPlan(slug, run);
+  // Loaded once, before any Google call; stops here if Notion doesn't answer.
+  const checked = await loadPlan(slug, run, await loadRegistry());
   if (!checked.ok) {
     console.error(checked.problems.join("\n"));
     process.exit(1);

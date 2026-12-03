@@ -1,8 +1,21 @@
 import { describe, expect, it } from "vitest";
 import {
   buildHubSiteMapRoutes,
+  getExperimentHubSiteMapRoutes,
   getScreenshotPath,
+  publicExperiments,
 } from "../../scripts/site-map/routes.js";
+import { registrySnapshot } from "../fixtures/registry";
+
+// Every row in the saved Notion snapshot, shaped the way the hub's Notion
+// reader returns it (the fields the site map reads).
+const notionRows = Object.values(registrySnapshot().experiments).map((e) => ({
+  id: e.slug,
+  name: e.name,
+  public: e.public,
+  status: "Active",
+  directory: `experiments/${e.slug}`,
+}));
 
 const experiments = [
   {
@@ -83,5 +96,37 @@ describe("buildHubSiteMapRoutes", () => {
     expect(getScreenshotPath("/landing/best-day-ever/")).toBe(
       "screenshots/landing--best-day-ever.png",
     );
+  });
+});
+
+describe("experiment routes from Notion (notion-only-registry)", () => {
+  async function experimentPaths() {
+    const routes = await getExperimentHubSiteMapRoutes({
+      experiments: publicExperiments(notionRows),
+      rootDir: "/tmp/does-not-exist",
+    });
+    return routes.filter((r: { pageType: string }) => r.pageType === "experiment").map((r: { path: string }) => r.path);
+  }
+
+  it("gives every public Notion experiment its /experiments/<slug> route, and nothing else", async () => {
+    const expected = notionRows.filter((e) => e.public).map((e) => `/experiments/${e.id}`);
+    expect((await experimentPaths()).sort()).toEqual(expected.sort());
+    expect(await experimentPaths()).toEqual(
+      expect.arrayContaining(["/experiments/etsy-listing-kit", "/experiments/openspec-change-visualizer"]),
+    );
+  });
+
+  it("leaves out private rows and keyword-explorer, which has no Notion row", async () => {
+    const paths = await experimentPaths();
+    for (const e of notionRows.filter((row) => !row.public)) expect(paths).not.toContain(`/experiments/${e.id}`);
+    expect(paths).not.toContain("/experiments/keyword-explorer");
+  });
+
+  it("routes by the repo slug, not the display name", async () => {
+    const routes = await getExperimentHubSiteMapRoutes({
+      experiments: [{ id: "mvds", name: "Minimum Viable Design System", public: true, status: "Active", directory: "experiments/mvds" }],
+      rootDir: "/tmp/does-not-exist",
+    });
+    expect(routes.map((r: { path: string }) => r.path)).toContain("/experiments/mvds");
   });
 });

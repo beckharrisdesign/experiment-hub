@@ -1,5 +1,5 @@
 /**
- * Ad plan files (openspec/changes/google-ads-campaign-service, spec
+ * Ad plan files (openspec/changes/archive/2026-12-02-google-ads-campaign-service, spec
  * ad-plan-campaigns): one JSON file per run at
  * `experiments/<slug>/ads/<run>.json`, checked against the hub convention
  * before anything reaches Google Ads.
@@ -11,7 +11,8 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
-import { campaignName, experimentAds, RUN_ID } from "./registry";
+import type { Registry } from "../registry/model";
+import { adsRefusal, campaignName, RUN_ID } from "./registry";
 
 /**
  * Run length, in days. A run ends at 23:59:59 on start date + days, so it
@@ -80,16 +81,13 @@ export function planPath(slug: string, run: string, root = process.cwd()): strin
  * Check a parsed plan against every convention rule that needs no network.
  * All problems are collected, so one run shows everything that's wrong.
  */
-export function checkPlan(raw: unknown, slug: string, run: string): PlanCheck {
+export function checkPlan(raw: unknown, slug: string, run: string, registry: Registry): PlanCheck {
   const problems: string[] = [];
   if (!RUN_ID.test(run)) {
     problems.push(`Run "${run}" isn't a valid run ID: use lowercase letters and digits, like burst2.`);
   }
-  if (!experimentAds(slug)) {
-    problems.push(
-      `Experiment "${slug}" has no conversion action in lib/google-ads/registry.ts, so its campaign would have no goal. Create its conversion action in Google Ads and register it first.`,
-    );
-  }
+  const refusal = adsRefusal(slug, registry);
+  if (refusal) problems.push(refusal);
   const parsed = planSchema.safeParse(raw);
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {
@@ -109,13 +107,21 @@ export function checkPlan(raw: unknown, slug: string, run: string): PlanCheck {
   return problems.length ? { ok: false, problems } : { ok: true, plan: parsed.data! };
 }
 
-export async function loadPlan(slug: string, run: string, root = process.cwd()): Promise<PlanCheck> {
+export async function loadPlan(
+  slug: string,
+  run: string,
+  registry: Registry,
+  root = process.cwd(),
+): Promise<PlanCheck> {
+  // An experiment Notion doesn't know, or one with no conversion action, is
+  // the problem to name first: a plan file wouldn't help it.
+  const refusal = adsRefusal(slug, registry);
   const path = planPath(slug, run, root);
   let text: string;
   try {
     text = await readFile(path, "utf8");
   } catch {
-    return { ok: false, problems: [`No plan file at ${path}.`] };
+    return { ok: false, problems: [...(refusal ? [refusal] : []), `No plan file at ${path}.`] };
   }
   let raw: unknown;
   try {
@@ -123,7 +129,7 @@ export async function loadPlan(slug: string, run: string, root = process.cwd()):
   } catch (err) {
     return { ok: false, problems: [`${path} isn't valid JSON: ${(err as Error).message}`] };
   }
-  return checkPlan(raw, slug, run);
+  return checkPlan(raw, slug, run, registry);
 }
 
 /** Record the created campaign's ID in the plan file, keeping its formatting style. */

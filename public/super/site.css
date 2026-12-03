@@ -1110,6 +1110,18 @@ h2.notion-heading {
   font-size: .9rem;
   padding: 0;
 }
+/* Home case-study cards: the "Card outcome" property is the second text
+   property after the description. Set it apart as the result line, a
+   step heavier with a little space above, so it doesn't read as a
+   continuation of the description (2026-11-10). Home only; other
+   galleries have no Card outcome. */
+#page-index .notion-collection-card .notion-property__text
+  + .notion-property__text {
+  display: block;
+  margin-top: .5rem;
+  font-weight: 500;
+  color: rgb(var(--accent-rgb));
+}
 /* Tighter gap between multi-select tags on cards */
 .notion-property__select.wrap {
   gap: .1rem;
@@ -1940,4 +1952,82 @@ html.bhd-lb-open {
 /* Footer wordmark matches the header's (display font, not body Roboto). */
 .super-footer__logo-text {
   font-family: var(--primary-font);
+}
+/* A Notion button whose target page is no longer published renders with
+   href="/undefined" (Consulting's "View all projects", after the All
+   Projects page was dropped). Hide any such dead button rather than ship
+   a link to a 404. */
+.notion-button:has(a[href$="/undefined"]) {
+  display: none !important;
+}
+/* Home on phones (#22): shorter case-study covers, and Lagniappe folds
+   behind lightbox.js's "Show extras" button. Wider screens unchanged. */
+.bhd-extras-toggle {
+  display: none;
+}
+@media (max-width: 600px) {
+  #page-index .notion-collection-gallery.large .notion-collection-card__cover {
+    height: auto !important;
+    min-height: 0 !important;   /* Super sets 200px */
+    aspect-ratio: 3 / 1;
+    object-fit: cover;
+  }
+  .bhd-extras-toggle {
+    display: inline-block;
+    align-self: flex-start;   /* .notion-root is a flex column; don't stretch */
+    width: auto;
+    margin: .25rem 0 1rem;
+    padding: .5rem 1rem;
+    min-height: 44px;
+    border: 1px solid rgb(var(--accent-rgb));
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 400;
+    cursor: pointer;
+  }
+  .bhd-extras-toggle:focus-visible {
+    outline: 2px solid rgb(var(--accent-rgb));
+    outline-offset: 2px;
+  }
+  #bhd-lagniappe.bhd-folded {
+    display: none !important;
+  }
+}
+/* Skip link (#26): off-screen until a keyboard user tabs to it, then an
+   aqua pill matching the navbar CTA. Added by lightbox.js. */
+.bhd-skip {
+  position: fixed;
+  top: .75rem;
+  left: .75rem;
+  z-index: 10000;
+  padding: .6rem 1.1rem;
+  border-radius: var(--navbar-button-border-radii, 50px);
+  background: var(--navbar-button-background-color);
+  color: var(--navbar-button-text-color);
+  font-family: var(--secondary-font);
+  font-weight: 400;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.bhd-skip:focus,
+.bhd-skip:focus-visible {
+  transform: none;
+  outline: 2px solid var(--navbar-button-text-color);
+  outline-offset: 2px;
+}
+main[tabindex="-1"]:focus {
+  outline: none;   /* programmatic focus target only */
+}
+/* Wide tables (#27): soft right-edge fade while more columns are off-screen
+   (lightbox.js toggles .bhd-more-right), and a visible focus ring on the
+   now-focusable scroller. */
+.notion-collection-table__wrapper.bhd-more-right {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+}
+.notion-collection-table__wrapper[data-bhd-scroll]:focus-visible {
+  outline: 2px solid rgb(var(--accent-rgb));
+  outline-offset: 2px;
 }

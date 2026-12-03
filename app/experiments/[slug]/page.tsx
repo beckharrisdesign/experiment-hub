@@ -7,6 +7,10 @@ import { listChangeArtifacts } from "@/lib/change-visualizer/artifacts";
 import { resolveOpenSpecChangeId } from "@/lib/openspec-shared";
 import { getExperimentBySlug } from "@/lib/data";
 import ImpactScoresDisplay from "@/components/ImpactScores";
+import EtsySyncPanel from "@/components/EtsySyncPanel";
+import PropertyLinksPanel from "@/components/PropertyLinksPanel";
+import { linkSources, readAdsRuns, resolvePropertyLinks, type PropertyLinkGroup } from "@/lib/property-links";
+import { loadRegistry } from "@/lib/registry/load";
 import {
   getExperimentFieldsFromNotion,
   getImpactRationaleFromNotion,
@@ -58,6 +62,26 @@ export default async function ExperimentDetailPage({
   // Admin edit mode (the `hub-edit` cookie) may view private rows and sees
   // ghost prompts; anonymous visitors get neither.
   const editMode = await requireAdminCookie();
+
+  // Links to the experiment's live site, Search Console, analytics, Ads and
+  // admin (experiment-property-links), from the registry in Notion
+  // (notion-only-registry). Resolved only in edit mode, so no property ID or
+  // admin URL reaches a visitor's HTML. When the registry can't be read, the
+  // card isn't drawn and the server log says why; the page still loads.
+  let propertyLinks: PropertyLinkGroup[] = [];
+  if (editMode) {
+    try {
+      propertyLinks = resolvePropertyLinks(experiment.id, {
+        ...linkSources(await loadRegistry()),
+        notionUrl: experiment.url,
+        adsRuns: await readAdsRuns(experiment.id),
+      });
+    } catch (err) {
+      console.error(
+        `[property-links] No Links card for ${experiment.id}: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+  }
 
   // Private-by-default: a Notion row with Public unchecked (public === false)
   // never renders on a public route. Non-Notion rows (public === undefined)
@@ -138,6 +162,19 @@ export default async function ExperimentDetailPage({
             <p className="mt-2 text-sm text-text-secondary">
               {experiment.statement}
             </p>
+          )}
+          {/* Operational readout for the etsy-notion-sync experiment
+              (etsy-notion-sync-build 3.5). Admin only: "Sync now" dispatches
+              a live run, and the public page stays free of it (issue #291). */}
+          {editMode && experiment.id === "etsy-notion-sync" && (
+            <div className="pt-8">
+              <EtsySyncPanel />
+            </div>
+          )}
+          {editMode && propertyLinks.length > 0 && (
+            <div className="pt-8">
+              <PropertyLinksPanel groups={propertyLinks} />
+            </div>
           )}
         </div>
       </section>

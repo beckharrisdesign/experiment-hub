@@ -118,5 +118,5 @@ prototype/
   is the largest remaining gap — see [docs/FEATURE_STATUS.md](docs/FEATURE_STATUS.md).
 
 Migration into the hub is otherwise complete: docs rewritten against the
-source, and the experiment registered in `data/experiments.json`,
-`data/prototypes.json`, and `data/documentation.json`.
+source, and the experiment registered in the Notion BHD Labs Database, with
+its prototype and docs in `data/prototypes.json` and `data/documentation.json`.

@@ -63,8 +63,8 @@ three with what you now know, one line in `archive.md`:
 
 - **v1 (five dimensions):** scores under the old keys (`businessOpportunity`,
   `personalImpact`, `competitiveAdvantage`, `platformCost`, `socialImpact`) in
-  `data/experiments.json` and the `Score:B/P/C/D/S` Notion columns are a
-  historical record — do not backfill, convert, or delete them. The hub shows
+  the `Score:B/P/C/D/S` Notion columns (and the Supabase `scores` column the
+  seed copies them into) are a historical record — do not backfill, convert, or delete them. The hub shows
   their `n/25` totals labeled as v1 history.
 - **v2 (Mission/Pull/Speed):** superseded same-day 2026-08-14, never applied to
   any experiment's data; see PR #372 for its text.

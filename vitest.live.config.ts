@@ -15,6 +15,9 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "."),
+      // Mirrors the tsconfig path mapping and vitest.config.ts. The Ads live
+      // test reaches lib/registry/load.ts, which imports this.
+      "@experiment-hub/notion-auth": path.resolve(__dirname, "packages/notion-auth/src/index.js"),
     },
   },
 });

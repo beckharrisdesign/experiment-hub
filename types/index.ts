@@ -76,6 +76,11 @@ export interface Experiment {
    * stay visible — only an explicit `false` hides a row.
    */
   public?: boolean;
+  /**
+   * The live site's address, from the Notion `URL` property. Read only by
+   * the edit-mode Links panel; never rendered on a public route.
+   */
+  url?: string;
   scores?: ExperimentScores; // v1 scoring, read-only history (1-5 for each of five dimensions)
   scoreRationale?: ScoreRationale; // Optional rationale for Business Opportunity, Personal Impact, Social Impact
   impactScores?: ImpactScores; // v3 impact-proxy scores; wins over `scores` when both exist

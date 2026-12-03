@@ -30,6 +30,25 @@ describe("URL state", () => {
     expect(stateFromSearch("").material).toBeNull();
   });
 
+  // image-dithering-material-pages 1.2: a material page hands over its material as page data.
+  it("with no query, a page material applies its full preset", () => {
+    const s = stateFromSearch("", "slate");
+    expect(s.exportFor).toBe("laser");
+    expect(s.material).toBe("slate");
+    expect(s.settings.invert).toBe(true);
+    expect(s.settings.contrast).toBe(25);
+  });
+
+  it("a ?material= query still wins over the page material", () => {
+    expect(stateFromSearch("?material=wood", "slate").material).toBe("wood");
+  });
+
+  it("an unknown page material falls back to the defaults", () => {
+    const s = stateFromSearch("", "unobtainium");
+    expect(s.material).toBeNull();
+    expect(s.settings).toEqual(DEFAULT_SETTINGS);
+  });
+
   it("writes the material back, and drops it when there is none", () => {
     expect(searchFor({ material: "slate" })).toBe("?material=slate");
     expect(searchFor({ material: null })).toBe("");

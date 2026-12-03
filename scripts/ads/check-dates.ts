@@ -1,5 +1,5 @@
 /**
- * Walkthrough check (openspec/changes/google-ads-campaign-service, task
+ * Walkthrough check (openspec/changes/archive/2026-12-02-google-ads-campaign-service, task
  * 4.1): move a PAUSED service campaign's run dates to today through today
  * plus the plan's days, then read them back. Answers whether Google lets a
  * paused total-budget campaign's dates move. Never enables anything:
@@ -14,6 +14,7 @@ import {
 } from "../../lib/google-ads/campaigns";
 import { loadPlan } from "../../lib/google-ads/plan";
 import { attributeCampaign } from "../../lib/google-ads/registry";
+import { loadRegistry } from "../../lib/registry/load";
 import { describeAdsError } from "../../lib/google-ads/errors";
 
 async function main(): Promise<void> {
@@ -22,12 +23,14 @@ async function main(): Promise<void> {
     console.error("Usage: scripts/ads/check-dates.ts <campaign-name>");
     process.exit(2);
   }
-  const who = attributeCampaign(name);
+  // Loaded once, before any Google call; stops here if Notion doesn't answer.
+  const registry = await loadRegistry();
+  const who = attributeCampaign(name, registry);
   if (who.kind !== "experiment") {
     console.error(`${name} has no plan (it's ${who.kind}). check-dates only touches service campaigns.`);
     process.exit(1);
   }
-  const plan = await loadPlan(who.slug, who.run);
+  const plan = await loadPlan(who.slug, who.run, registry);
   if (!plan.ok) {
     console.error(plan.problems.join("\n"));
     process.exit(1);

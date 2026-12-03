@@ -57,6 +57,7 @@ STRIPE_SECRET_KEY_LIVE|op://BHD Labs/Stripe/secret key live|vercel
 STRIPE_SECRET_KEY_TEST|op://BHD Labs/Stripe/secret key test|vercel
 STRIPE_WEBHOOK_SECRET_LIVE|op://BHD Labs/Stripe/webhook secret live|vercel
 STRIPE_WEBHOOK_SECRET_TEST|op://BHD Labs/Stripe/webhook secret test|vercel
+ESP_STRIPE_WEBHOOK_SECRET_LIVE|op://BHD Labs/Stripe/esp webhook secret live|vercel
 SUPABASE_URL|op://BHD Labs/Supabase experiment-hub/url|vercel,gh,gh-env:Production – experiment-hub
 SUPABASE_SERVICE_ROLE_KEY|op://BHD Labs/Supabase experiment-hub/service role key|vercel,gh,gh-env:Production – experiment-hub
 # Publishable key is safe-by-design (RLS still applies) but ci.yml's live tests
@@ -111,9 +112,10 @@ ETSY_SHARED_SECRET|op://BHD Labs/Etsy/shared secret|gh
 ETSY_SHOP_ID|op://BHD Labs/Etsy/shop id|gh
 # Notion: four databases, names that do not disambiguate themselves. See the
 # "which database is which" table in docs/SECRETS_RUNBOOK.md before changing any
-# of these — two of them render parts of labs.beckharrisdesign.com.
+# of these — one of them renders parts of labs.beckharrisdesign.com.
 #   experiments data source -> "BHD Labs Database"  : hub experiment list + detail pages
-#   history data source     -> "BHD Labs History"   : History band on detail pages
+#   history data source     -> "BHD Labs History"   : draft milestones from history-accumulate;
+#                                                     not rendered since #541 (2026-10-16)
 #   inventory db            -> Etsy listings        : etsy-notion-sync only, not the website
 # One token can serve all three, but only if every database is shared with that
 # same integration — Notion grants access per page, not per workspace.
@@ -125,6 +127,11 @@ NOTION_TOKEN|op://BHD Labs/Notion/token|vercel,gh
 NOTION_INVENTORY_DB_ID|op://BHD Labs/Notion/inventory db id|gh
 NOTION_EXPERIMENTS_DATA_SOURCE_ID|op://BHD Labs/Notion/experiments data source id|vercel,gh
 NOTION_HISTORY_DATA_SOURCE_ID|op://BHD Labs/Notion/history data source id|vercel,gh
+# The experiment registry (notion-only-registry): the Links card reads Assets at
+# request time. Commands read both from Katy's terminal, so no GitHub copy.
+# Added 2026-12-02.
+NOTION_ASSETS_DATA_SOURCE_ID|op://BHD Labs/Notion/assets data source id|vercel
+NOTION_CHECKPOINTS_DATA_SOURCE_ID|op://BHD Labs/Notion/checkpoints data source id|vercel
 # PDF Organizer AI suggestions: the people and organisations tags are matched
 # against ("Entities", KBH Second Brain -> Databases). Not a secret; vaulted so
 # production config has one master copy. Absent on Vercel, Suggest metadata
@@ -151,6 +158,10 @@ VERCEL_PROJECT_ID|op://BHD Labs/Vercel/project id|gh
 # GOOGLE_ADS_REFRESH_TOKEN|op://BHD Labs/Google Ads API/refresh token|<target when deployed>
 # GOOGLE_ADS_LOGIN_CUSTOMER_ID|op://BHD Labs/Google Ads API/login customer id|<target when deployed>
 # GOOGLE_ADS_CUSTOMER_ID|op://BHD Labs/Google Ads API/customer id|<target when deployed>
+# Organic readout (organic-readout): local only via op run, same as Google Ads.
+# GOOGLE_READOUT_CLIENT_ID|op://BHD Labs/Google OAuth bhd-experiment-hub/client id|<target when deployed>
+# GOOGLE_READOUT_CLIENT_SECRET|op://BHD Labs/Google OAuth bhd-experiment-hub/client secret|<target when deployed>
+# GOOGLE_READOUT_REFRESH_TOKEN|op://BHD Labs/Google Readout API/refresh token|<target when deployed>
 EOF
 )
 

@@ -1,0 +1,13 @@
+---
+// One page per material preset with a `page` block (image-dithering-material-pages).
+import ToolPage from "../components/ToolPage.astro";
+import { MATERIALS, type Material } from "../lib/presets";
+
+export function getStaticPaths() {
+  return MATERIALS.filter((m) => m.page).map((m) => ({ params: { material: m.page.slug }, props: { material: m } }));
+}
+
+interface Props { material: Material }
+const { material } = Astro.props;
+---
+<ToolPage material={material} />

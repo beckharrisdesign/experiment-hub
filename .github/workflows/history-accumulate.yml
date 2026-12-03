@@ -1,8 +1,8 @@
 name: Accumulate experiment history
 
 # Appends month-grained DRAFT History milestones to the "BHD Labs History"
-# Notion database. Every appended row is UNAPPROVED — nothing renders publicly
-# until Katy checks Approved in Notion.
+# Notion database. Every appended row is UNAPPROVED until Katy checks Approved
+# in Notion. Nothing on the site renders History rows since #541 (2026-10-16).
 #
 # ⚠️ MANUAL TRIGGER ONLY, for now. The monthly `schedule` below is intentionally
 # commented out until the first live run is reviewed and approved. To turn on

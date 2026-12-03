@@ -54,7 +54,8 @@
     window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  var root, stage, img, caption, counter, btnPrev, btnNext, btnClose, btnZoom;
+  var root, stage, img, caption, counter, announcer, btnPrev, btnNext, btnClose, btnZoom;
+  var inerted = []; // page siblings made inert while the viewer is open
   var items = [];
   var index = 0;
   var opener = null;
@@ -163,10 +164,16 @@
     stage.appendChild(img);
 
     var bar = el("div", "bhd-lb__bar");
-    counter = el("p", "bhd-lb__count", { "aria-live": "polite" });
+    // The visible "3 / 7" is for sighted users; the announcer below says
+    // "Image 3 of 7: <caption>" for screen readers instead.
+    counter = el("p", "bhd-lb__count", { "aria-hidden": "true" });
+    announcer = el("p", "bhd-lb__sr", { "aria-live": "polite", "aria-atomic": "true" });
+    announcer.style.cssText = "position:absolute;width:1px;height:1px;padding:0;margin:-1px;" +
+      "overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0";
     caption = el("p", "bhd-lb__caption");
     bar.appendChild(counter);
     bar.appendChild(caption);
+    bar.appendChild(announcer);
 
     btnClose = button("bhd-lb__btn bhd-lb__close", "Close image viewer (Esc)", "×");
     btnPrev = button("bhd-lb__btn bhd-lb__prev", "Previous image (←)", "‹");
@@ -208,6 +215,15 @@
 
     root.hidden = false;
     document.documentElement.classList.add("bhd-lb-open");
+    // Everything behind the dialog is inert: no focus, clicks or virtual-
+    // cursor reading (aria-modal alone isn't honoured by every reader).
+    inerted = [];
+    Array.prototype.forEach.call(document.body.children, function (c) {
+      if (c !== root && !c.inert && c.tagName !== "SCRIPT") {
+        c.inert = true;
+        inerted.push(c);
+      }
+    });
     isOpen = true;
     show(index);
     // next frame so the fade-in transition runs
@@ -228,6 +244,8 @@
       }
     };
     if (reduceMotion) done(); else setTimeout(done, 200);
+    inerted.forEach(function (c) { c.inert = false; });
+    inerted = [];
     if (opener && opener.isConnected) opener.focus({ preventScroll: true });
   }
 
@@ -261,6 +279,12 @@
     counter.textContent = multi ? i + 1 + " / " + items.length : "";
     counter.hidden = !multi;
     btnPrev.hidden = btnNext.hidden = !multi;
+
+    // Cleared then set on the next frame so a repeat still announces.
+    var said = (multi ? "Image " + (i + 1) + " of " + items.length : "Image") +
+      (text || img.alt ? ": " + (text || img.alt) : "");
+    announcer.textContent = "";
+    requestAnimationFrame(function () { if (token === loadToken) announcer.textContent = said; });
 
     preload(i + 1);
     preload(i - 1);
@@ -641,6 +665,366 @@
 
   function start() {
     patch();
+    var pending = false;
+    new MutationObserver(function () {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(function () { pending = false; patch(); });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();
+
+/*
+ * Footer email is a link (2026-11-11).
+ *
+ * Not part of the lightbox; same reason as the blocks above. The address
+ * lives in Super's footer "footnote" setting, which renders plain text.
+ * Wrap an email address found there in a mailto: link so it can be tapped.
+ * Change the address in Super (Navigation > Footer), not here.
+ */
+(function () {
+  "use strict";
+  if (window.__bhdFooterEmail) return;
+  window.__bhdFooterEmail = true;
+
+  var EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
+
+  function patch() {
+    var note = document.querySelector(".super-footer__footnote");
+    if (!note || note.querySelector("a")) return;
+    var match = note.textContent.match(EMAIL);
+    if (!match) return;
+    var link = document.createElement("a");
+    link.href = "mailto:" + match[0];
+    link.textContent = match[0];
+    var before = note.textContent.slice(0, match.index);
+    var after = note.textContent.slice(match.index + match[0].length);
+    note.textContent = "";
+    if (before) note.appendChild(document.createTextNode(before));
+    note.appendChild(link);
+    if (after) note.appendChild(document.createTextNode(after));
+  }
+
+  function start() {
+    patch();
+    var pending = false;
+    new MutationObserver(function () {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(function () { pending = false; patch(); });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();
+
+/*
+ * Home on phones: Lagniappe folds away (2026-12-02).
+ *
+ * Not part of the lightbox; same reason as the blocks above. Home ran
+ * 15.5 phone screens, and the 13 Lagniappe extras alone took about 3.
+ * A "Show extras" button after the heading toggles them. The button and
+ * the folding only apply at 600px and below (site.css §12); on wider
+ * screens the button is hidden and the extras always show.
+ */
+(function () {
+  "use strict";
+  if (window.__bhdLagniappe) return;
+  window.__bhdLagniappe = true;
+
+  var PANEL_ID = "bhd-lagniappe";
+
+  function label(btn, panel) {
+    var open = !panel.classList.contains("bhd-folded");
+    var n = panel.querySelectorAll(".notion-collection-card").length;
+    btn.setAttribute("aria-expanded", String(open));
+    btn.textContent = (open ? "Hide extras" : "Show extras") + (n ? " (" + n + ")" : "");
+  }
+
+  function patch() {
+    var root = document.querySelector("#page-index .notion-root");
+    if (!root || root.querySelector(".bhd-extras-toggle")) return;
+    var heading = null;
+    for (var i = 0; i < root.children.length; i++) {
+      var el = root.children[i];
+      if (el.classList.contains("notion-heading") && el.textContent.trim() === "Lagniappe") { heading = el; break; }
+    }
+    var panel = heading && heading.nextElementSibling;
+    if (!panel || !panel.classList.contains("notion-column-list")) return;
+    panel.id = PANEL_ID;
+    panel.classList.add("bhd-folded");
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "bhd-extras-toggle";
+    btn.setAttribute("aria-controls", PANEL_ID);
+    btn.addEventListener("click", function () {
+      panel.classList.toggle("bhd-folded");
+      label(btn, panel);
+    });
+    heading.insertAdjacentElement("afterend", btn);
+    label(btn, panel);
+  }
+
+  function start() {
+    patch();
+    var pending = false;
+    new MutationObserver(function () {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(function () { pending = false; patch(); });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();
+
+/*
+ * Heading outline (2026-12-02).
+ *
+ * Not part of the lightbox; same reason as the blocks above. Notion's only
+ * large-text style is a heading, so the site uses headings for looks:
+ *   1. Stat numbers (Consulting's "20+ / 2 / 1 / ∞") are H1s, giving the
+ *      page five H1s. A short numeric H1 inside a column loses its heading
+ *      role (role="none"); it still reads in order with its label.
+ *   2. Home's section heads are H4s directly under the H1. On a page with
+ *      no H2 or H3, H4s are announced as level 2 (aria-level).
+ * Nothing changes visually.
+ */
+(function () {
+  "use strict";
+  if (window.__bhdHeadings) return;
+  window.__bhdHeadings = true;
+
+  var STAT = /^[\d∞][\d∞.,+%×xkKmMbB$]*\+?$/;
+
+  function patch() {
+    var root = document.querySelector("main .notion-root");
+    if (!root) return;
+    root.querySelectorAll(".notion-column h1:not([data-bhd-stat])").forEach(function (h) {
+      if (STAT.test(h.textContent.trim())) {
+        h.setAttribute("role", "none");
+        h.setAttribute("data-bhd-stat", "");
+      }
+    });
+    if (!root.querySelector("h2, h3")) {
+      root.querySelectorAll("h4:not([aria-level])").forEach(function (h) {
+        h.setAttribute("role", "heading");
+        h.setAttribute("aria-level", "2");
+      });
+    }
+  }
+
+  function start() {
+    patch();
+    var pending = false;
+    new MutationObserver(function () {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(function () { pending = false; patch(); });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();
+
+/*
+ * New-tab links say so (2026-12-02).
+ *
+ * Not part of the lightbox; same reason as the blocks above. The booking
+ * links, footer social icons and press/patent links open a new tab with no
+ * warning. Each target="_blank" link is described by a hidden
+ * "Opens in a new tab" note (aria-describedby), so its name and visible
+ * text are untouched. That matters: components.js builds ::links rows from
+ * the original link's textContent, and the booking patch rewrites link
+ * text, so adding words to the link itself leaked into visible titles.
+ * Links inside components' open shadow roots ([data-bhd] hosts) get a note
+ * in their own root (IDs don't cross shadow boundaries), and each root is
+ * observed for later changes.
+ */
+(function () {
+  "use strict";
+  if (window.__bhdNewTab) return;
+  window.__bhdNewTab = true;
+
+  var NOTE_ID = "bhd-newtab-note";
+  var watched = typeof WeakSet === "function" ? new WeakSet() : null;
+  var schedule = function () {};
+
+  function roots() {
+    var list = [document];
+    document.querySelectorAll("[data-bhd]").forEach(function (host) {
+      var r = host.shadowRoot;
+      if (!r) return;
+      list.push(r);
+      if (watched && !watched.has(r)) {
+        watched.add(r);
+        new MutationObserver(function () { schedule(); }).observe(r, { childList: true, subtree: true });
+      }
+    });
+    return list;
+  }
+
+  function ensureNote(root) {
+    if (root.getElementById(NOTE_ID)) return;
+    var n = document.createElement("span");
+    n.id = NOTE_ID;
+    n.hidden = true;
+    n.textContent = "Opens in a new tab";
+    (root === document ? document.body : root).appendChild(n);
+  }
+
+  function patchIn(root) {
+    var links = root.querySelectorAll('a[target="_blank"]');
+    if (!links.length) return;
+    ensureNote(root);
+    links.forEach(function (a) {
+      var ids = (a.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+      if (ids.indexOf(NOTE_ID) === -1) {
+        ids.push(NOTE_ID);
+        a.setAttribute("aria-describedby", ids.join(" "));
+      }
+    });
+  }
+
+  function patch() {
+    roots().forEach(patchIn);
+  }
+
+  function start() {
+    var pending = false;
+    schedule = function () {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(function () { pending = false; patch(); });
+    };
+    patch();
+    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();
+
+/*
+ * Skip link (2026-12-02).
+ *
+ * Not part of the lightbox; same reason as the blocks above. Keyboard
+ * users had to tab through the whole navbar on every page. A "Skip to
+ * content" link is the first thing in the page; it stays off-screen until
+ * focused (site.css §12) and moves focus to <main>.
+ */
+(function () {
+  "use strict";
+  if (window.__bhdSkip) return;
+  window.__bhdSkip = true;
+
+  function patch() {
+    if (document.querySelector(".bhd-skip")) return;
+    var main = document.querySelector("main");
+    if (!main) return;
+    var a = document.createElement("a");
+    a.className = "bhd-skip";
+    a.href = "#" + (main.id || "");
+    a.textContent = "Skip to content";
+    a.addEventListener("click", function (e) {
+      var target = document.querySelector("main");
+      if (!target) return;
+      e.preventDefault();
+      if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
+      target.scrollIntoView();
+    });
+    document.body.insertBefore(a, document.body.firstChild);
+  }
+
+  function start() {
+    patch();
+    var pending = false;
+    new MutationObserver(function () {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(function () { pending = false; patch(); });
+    }).observe(document.body, { childList: true });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();
+
+/*
+ * Wide tables scroll accessibly (2026-12-02).
+ *
+ * Not part of the lightbox; same reason as the blocks above. On phones a
+ * Notion table (Labs: 732px in a 354px screen) scrolls sideways with no
+ * name and no hint. Each overflowing table wrapper becomes a named,
+ * focusable region (arrow keys scroll it), and gets .bhd-more-right while
+ * content remains off to the right; site.css fades that edge.
+ */
+(function () {
+  "use strict";
+  if (window.__bhdTableScroll) return;
+  window.__bhdTableScroll = true;
+
+  function title(wrap) {
+    var col = wrap.closest(".notion-collection");
+    var t = col && col.querySelector(".notion-collection__header-title, .notion-collection-header__title");
+    if (t && t.textContent.trim()) return t.textContent.trim();
+    // No visible title: name it by its columns ("Table: Name, Tagline, …").
+    var cols = [];
+    wrap.querySelectorAll(".notion-collection-table__head *, thead th").forEach(function (el) {
+      if (el.children.length) return;
+      var s = el.textContent.trim();
+      if (s && cols.indexOf(s) === -1) cols.push(s);
+    });
+    return cols.length ? "Table: " + cols.slice(0, 5).join(", ") : "Table";
+  }
+
+  function update(wrap) {
+    var more = wrap.scrollWidth - wrap.clientWidth - wrap.scrollLeft > 2;
+    wrap.classList.toggle("bhd-more-right", more);
+  }
+
+  function patch() {
+    document.querySelectorAll(".notion-collection-table__wrapper").forEach(function (wrap) {
+      var overflows = wrap.scrollWidth > wrap.clientWidth + 2;
+      if (overflows && !wrap.hasAttribute("data-bhd-scroll")) {
+        wrap.setAttribute("data-bhd-scroll", "");
+        wrap.setAttribute("role", "region");
+        wrap.setAttribute("tabindex", "0");
+        wrap.setAttribute("aria-label", title(wrap) + " (scrolls sideways)");
+        wrap.addEventListener("scroll", function () { update(wrap); }, { passive: true });
+      }
+      if (wrap.hasAttribute("data-bhd-scroll")) update(wrap);
+    });
+  }
+
+  function start() {
+    patch();
+    window.addEventListener("resize", patch, { passive: true });
     var pending = false;
     new MutationObserver(function () {
       if (pending) return;

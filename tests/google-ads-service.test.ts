@@ -1,6 +1,6 @@
 /**
  * Unit tests for the hub's Google Ads campaign service
- * (openspec/changes/google-ads-campaign-service). Google calls are faked
+ * (openspec/changes/archive/2026-12-02-google-ads-campaign-service). Google calls are faked
  * through AdsOps; module payload tests mock the google-ads-api customer.
  * Test names cite the tasks.md §1 outcome they cover.
  */
@@ -30,7 +30,12 @@ vi.mock("google-ads-api", async (importOriginal) => {
   };
 });
 
-import { attributeCampaign, campaignName } from "@/lib/google-ads/registry";
+import { adsRefusal, attributeCampaign, campaignName } from "@/lib/google-ads/registry";
+import { RegistryUnavailableError } from "@/lib/registry/load";
+import { registrySnapshot } from "./fixtures/registry";
+
+/** The registry as Notion held it, saved; tests never call Notion. */
+const REGISTRY = registrySnapshot();
 import { checkPlan, utmSuffix } from "@/lib/google-ads/plan";
 import {
   createCampaign,
@@ -125,7 +130,7 @@ describe("registry", () => {
   });
 
   it("maps a conventional name to its experiment by the longest slug", () => {
-    expect(attributeCampaign("etsy-listing-kit-burst2")).toEqual({
+    expect(attributeCampaign("etsy-listing-kit-burst2", REGISTRY)).toEqual({
       kind: "experiment",
       slug: "etsy-listing-kit",
       run: "burst2",
@@ -133,19 +138,19 @@ describe("registry", () => {
   });
 
   it("reads pre-convention campaigns as legacy before matching a slug (1.8)", () => {
-    expect(attributeCampaign("etsy-listing-kit-test1")).toEqual({ kind: "legacy" });
-    expect(attributeCampaign("SSO-validation-phase1")).toEqual({ kind: "legacy" });
+    expect(attributeCampaign("etsy-listing-kit-test1", REGISTRY)).toEqual({ kind: "legacy" });
+    expect(attributeCampaign("SSO-validation-phase1", REGISTRY)).toEqual({ kind: "legacy" });
   });
 
   it("reads a renamed or hand-made campaign as unattributed", () => {
-    expect(attributeCampaign("my new campaign")).toEqual({ kind: "unattributed" });
-    expect(attributeCampaign("etsy-listing-kit-Burst 2")).toEqual({ kind: "unattributed" });
+    expect(attributeCampaign("my new campaign", REGISTRY)).toEqual({ kind: "unattributed" });
+    expect(attributeCampaign("etsy-listing-kit-Burst 2", REGISTRY)).toEqual({ kind: "unattributed" });
   });
 });
 
 describe("plan checks (1.3, 1.4)", () => {
   it("accepts a plan that follows the convention", () => {
-    expect(checkPlan(VALID_PLAN, "etsy-listing-kit", "burst2")).toMatchObject({ ok: true });
+    expect(checkPlan(VALID_PLAN, "etsy-listing-kit", "burst2", REGISTRY)).toMatchObject({ ok: true });
   });
 
   it("refuses a plan with no cap, no locations, too many days and a broad keyword, naming each", () => {
@@ -159,6 +164,7 @@ describe("plan checks (1.3, 1.4)", () => {
       },
       "etsy-listing-kit",
       "burst2",
+      REGISTRY,
     );
     expect(result.ok).toBe(false);
     const problems = (result as { problems: string[] }).problems.join("\n");
@@ -169,15 +175,23 @@ describe("plan checks (1.3, 1.4)", () => {
   });
 
   it("refuses a run shorter than Google's 3-day minimum for a total budget", () => {
-    const result = checkPlan({ ...VALID_PLAN, days: 2 }, "etsy-listing-kit", "burst2");
+    const result = checkPlan({ ...VALID_PLAN, days: 2 }, "etsy-listing-kit", "burst2", REGISTRY);
     expect((result as { problems: string[] }).problems.join("\n")).toMatch(/at least 3 days/);
   });
 
-  it("refuses an experiment with no registered conversion action", () => {
-    const result = checkPlan(VALID_PLAN, "estate-sale-planner", "burst1");
-    expect((result as { problems: string[] }).problems.join("\n")).toMatch(
-      /estate-sale-planner.*no conversion action/,
+  it("refuses an experiment with no conversion action, naming the Assets field to fill (spec 1.4)", () => {
+    // estate-sale-planner has a Notion row, but no Ads conversion action row.
+    const result = checkPlan(VALID_PLAN, "estate-sale-planner", "burst1", REGISTRY);
+    expect((result as { problems: string[] }).problems.join("\n")).toContain(
+      "estate-sale-planner has no BHD Labs Assets row with Hub use = Ads conversion action",
     );
+  });
+
+  it("refuses a slug Notion doesn't have, naming the database (spec 1.3)", () => {
+    expect(adsRefusal("not-an-experiment", REGISTRY)).toBe(
+      'No experiment has repo = "not-an-experiment" in the BHD Labs Database. Check the slug, or add the experiment\'s row there.',
+    );
+    expect(adsRefusal("etsy-listing-kit", REGISTRY)).toBeNull();
   });
 
   it("refuses a landing URL that already carries UTM tags", () => {
@@ -185,21 +199,50 @@ describe("plan checks (1.3, 1.4)", () => {
       { ...VALID_PLAN, landingUrl: "https://example.com/?utm_source=google" },
       "etsy-listing-kit",
       "burst2",
+      REGISTRY,
     );
     expect((result as { problems: string[] }).problems.join("\n")).toMatch(/already carries utm_source/);
   });
 
   it("refuses a draft plan", () => {
-    const result = checkPlan({ ...VALID_PLAN, draft: true }, "etsy-listing-kit", "burst2");
+    const result = checkPlan({ ...VALID_PLAN, draft: true }, "etsy-listing-kit", "burst2", REGISTRY);
     expect((result as { problems: string[] }).problems.join("\n")).toMatch(/marked draft/);
   });
 });
 
 describe("createFromPlan (1.1–1.5)", () => {
+  it("stops before any Google call when the registry can't be read from Notion (spec 1.5)", async () => {
+    vi.stubEnv("NOTION_TOKEN", "");
+    vi.stubEnv("NOTION_EXPERIMENTS_DATA_SOURCE_ID", "");
+    try {
+      await writePlan("etsy-listing-kit", "burst2", VALID_PLAN);
+      const ops = fakeOps();
+      // No registry given, so create loads it, and Notion isn't reachable here.
+      await expect(createFromPlan("etsy-listing-kit", "burst2", { ops, root, fetcher: ok200 })).rejects.toBeInstanceOf(
+        RegistryUnavailableError,
+      );
+      await expect(startRun("etsy-listing-kit-burst2", { ops, root })).rejects.toBeInstanceOf(RegistryUnavailableError);
+      await expect(buildReadout("2026-12-01", "2026-12-04", { ops })).rejects.toBeInstanceOf(RegistryUnavailableError);
+      for (const fn of Object.values(ops)) expect(fn).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("refuses a slug with no Notion row before any Google call (spec 1.3)", async () => {
+    const ops = fakeOps();
+    const outcome = await createFromPlan("not-an-experiment", "burst2", { registry: REGISTRY, ops, root, fetcher: ok200 });
+    expect(outcome.ok).toBe(false);
+    expect((outcome as { problems: string[] }).problems[0]).toBe(
+      'No experiment has repo = "not-an-experiment" in the BHD Labs Database. Check the slug, or add the experiment\'s row there.',
+    );
+    for (const fn of Object.values(ops)) expect(fn).not.toHaveBeenCalled();
+  });
+
   it("creates a paused, capped campaign with the convention and sets its goal (1.1, 1.2)", async () => {
     await writePlan("etsy-listing-kit", "burst2", VALID_PLAN);
     const ops = fakeOps();
-    const outcome = await createFromPlan("etsy-listing-kit", "burst2", { ops, root, fetcher: ok200, now: NOW });
+    const outcome = await createFromPlan("etsy-listing-kit", "burst2", { registry: REGISTRY, ops, root, fetcher: ok200, now: NOW });
 
     expect(outcome.ok).toBe(true);
     expect(ops.createCampaign).toHaveBeenCalledWith(
@@ -222,7 +265,7 @@ describe("createFromPlan (1.1–1.5)", () => {
   it("refuses a landing page that doesn't load, before any write (1.4)", async () => {
     await writePlan("etsy-listing-kit", "burst2", VALID_PLAN);
     const ops = fakeOps();
-    const outcome = await createFromPlan("etsy-listing-kit", "burst2", {
+    const outcome = await createFromPlan("etsy-listing-kit", "burst2", { registry: REGISTRY,
       ops,
       root,
       fetcher: async () => ({ status: 404 }),
@@ -235,7 +278,7 @@ describe("createFromPlan (1.1–1.5)", () => {
   it("refuses when keyword auto-apply is on, naming the types (1.5)", async () => {
     await writePlan("etsy-listing-kit", "burst2", VALID_PLAN);
     const ops = fakeOps({ getEnabledKeywordAutoApply: vi.fn(async () => ["KEYWORD", "USE_BROAD_MATCH_KEYWORD"]) });
-    const outcome = await createFromPlan("etsy-listing-kit", "burst2", { ops, root, fetcher: ok200 });
+    const outcome = await createFromPlan("etsy-listing-kit", "burst2", { registry: REGISTRY, ops, root, fetcher: ok200 });
     expect((outcome as { problems: string[] }).problems.join("\n")).toMatch(/KEYWORD, USE_BROAD_MATCH_KEYWORD/);
     expect(ops.createCampaign).not.toHaveBeenCalled();
   });
@@ -245,7 +288,7 @@ describe("createFromPlan (1.1–1.5)", () => {
     const ops = fakeOps({
       listCampaignDetails: vi.fn(async () => [detail({ name: "etsy-listing-kit-burst2" })]),
     });
-    const outcome = await createFromPlan("etsy-listing-kit", "burst2", { ops, root, fetcher: ok200 });
+    const outcome = await createFromPlan("etsy-listing-kit", "burst2", { registry: REGISTRY, ops, root, fetcher: ok200 });
     expect((outcome as { problems: string[] }).problems.join("\n")).toMatch(/already exists/);
     expect(ops.createCampaign).not.toHaveBeenCalled();
   });
@@ -253,12 +296,12 @@ describe("createFromPlan (1.1–1.5)", () => {
   it("reports a failed goal step with the campaign still paused, and finishes it on re-run", async () => {
     await writePlan("etsy-listing-kit", "burst2", VALID_PLAN);
     const failing = fakeOps({ setCampaignGoal: vi.fn(async () => { throw new Error("quota"); }) });
-    const first = await createFromPlan("etsy-listing-kit", "burst2", { ops: failing, root, fetcher: ok200, now: NOW });
+    const first = await createFromPlan("etsy-listing-kit", "burst2", { registry: REGISTRY, ops: failing, root, fetcher: ok200, now: NOW });
     expect(first.ok).toBe(false);
     expect((first as { problems: string[] }).problems[0]).toMatch(/exists and is paused.*Run create again/);
 
     const retry = fakeOps({ getCampaignGoal: vi.fn(async () => ({ campaignLevel: false, customGoalResourceName: null, standardGoalsCounting: 5 })) });
-    const second = await createFromPlan("etsy-listing-kit", "burst2", { ops: retry, root, fetcher: ok200 });
+    const second = await createFromPlan("etsy-listing-kit", "burst2", { registry: REGISTRY, ops: retry, root, fetcher: ok200 });
     expect(second.ok).toBe(true);
     expect(retry.createCampaign).not.toHaveBeenCalled();
     expect(retry.setCampaignGoal).toHaveBeenCalledWith("555", "7917701953", "etsy-listing-kit goal");
@@ -273,7 +316,7 @@ describe("startRun (1.6, 1.7)", () => {
         detail({ id: "555", name: "etsy-listing-kit-burst2", totalBudgetUsd: 15, budgetPeriod: "CUSTOM_PERIOD" }),
       ]),
     });
-    const outcome = await startRun("etsy-listing-kit-burst2", { ops, root, now: NOW });
+    const outcome = await startRun("etsy-listing-kit-burst2", { registry: REGISTRY, ops, root, now: NOW });
     expect(outcome.ok).toBe(true);
     expect(ops.setCampaignDates).toHaveBeenCalledWith("555", "2026-12-01", "2026-12-04");
     expect(ops.enableCampaign).toHaveBeenCalledWith("555");
@@ -282,7 +325,7 @@ describe("startRun (1.6, 1.7)", () => {
 
   it("refuses a legacy campaign and changes nothing (1.7)", async () => {
     const ops = fakeOps();
-    const outcome = await startRun("SSO-validation-phase1", { ops, root });
+    const outcome = await startRun("SSO-validation-phase1", { registry: REGISTRY, ops, root });
     expect((outcome as { problems: string[] }).problems[0]).toMatch(/has no plan/);
     expect(ops.enableCampaign).not.toHaveBeenCalled();
   });
@@ -293,7 +336,7 @@ describe("startRun (1.6, 1.7)", () => {
       listCampaignDetails: vi.fn(async () => [detail({ id: "555", name: "etsy-listing-kit-burst2" })]),
       getCampaignGoal: vi.fn(async () => ({ campaignLevel: false, customGoalResourceName: null, standardGoalsCounting: 5 })),
     });
-    const outcome = await startRun("etsy-listing-kit-burst2", { ops, root });
+    const outcome = await startRun("etsy-listing-kit-burst2", { registry: REGISTRY, ops, root });
     expect((outcome as { problems: string[] }).problems.join("\n")).toMatch(/no goal of its own/);
     expect(ops.enableCampaign).not.toHaveBeenCalled();
   });
@@ -304,7 +347,7 @@ describe("startRun (1.6, 1.7)", () => {
       listCampaignDetails: vi.fn(async () => [detail({ id: "555", name: "etsy-listing-kit-burst2" })]),
       getCampaignGoal: vi.fn(async () => ({ campaignLevel: true, customGoalResourceName: "g", standardGoalsCounting: 5 })),
     });
-    const outcome = await startRun("etsy-listing-kit-burst2", { ops, root });
+    const outcome = await startRun("etsy-listing-kit-burst2", { registry: REGISTRY, ops, root });
     expect((outcome as { problems: string[] }).problems.join("\n")).toMatch(/still counts 5 account-wide goal/);
     expect(ops.enableCampaign).not.toHaveBeenCalled();
   });
@@ -314,7 +357,7 @@ describe("startRun (1.6, 1.7)", () => {
     const ops = fakeOps({
       listCampaignDetails: vi.fn(async () => [detail({ id: "555", name: "etsy-listing-kit-burst2", status: "ENABLED" })]),
     });
-    const outcome = await startRun("etsy-listing-kit-burst2", { ops, root });
+    const outcome = await startRun("etsy-listing-kit-burst2", { registry: REGISTRY, ops, root });
     expect((outcome as { problems: string[] }).problems.join("\n")).toMatch(/ENABLED, not PAUSED/);
   });
 });
@@ -332,7 +375,7 @@ describe("readout (1.8, 1.9, 1.11)", () => {
         { campaignId: "2", campaignName: "etsy-listing-kit-burst2", impressions: 100, clicks: 4, costUsd: 7.25, conversions: 1 },
       ]),
     });
-    const rows = await buildReadout("2026-12-01", "2026-12-04", { ops });
+    const rows = await buildReadout("2026-12-01", "2026-12-04", { registry: REGISTRY, ops });
     expect(rows.map((r) => [r.campaign, r.experiment, r.capUsd])).toEqual([
       ["etsy-listing-kit-test1", "legacy", null],
       ["etsy-listing-kit-burst2", "etsy-listing-kit", 15],
@@ -538,7 +581,7 @@ describe("createFromPlan reports a refused campaign without throwing", () => {
         throw { errors: [{ message: "Resource was not found." }] };
       }),
     });
-    const outcome = await createFromPlan("etsy-listing-kit", "burst2", { ops, root, fetcher: ok200, now: NOW });
+    const outcome = await createFromPlan("etsy-listing-kit", "burst2", { registry: REGISTRY, ops, root, fetcher: ok200, now: NOW });
     expect(outcome.ok).toBe(false);
     expect((outcome as { problems: string[] }).problems.join("\n")).toMatch(/nothing was created[\s\S]*Resource was not found/);
     const saved = JSON.parse(await readFile(join(root, "experiments/etsy-listing-kit/ads/burst2.json"), "utf8"));

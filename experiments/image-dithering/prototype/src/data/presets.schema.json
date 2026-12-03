@@ -35,12 +35,24 @@
         },
         "page": {
           "type": "object",
-          "required": ["slug", "title", "description"],
+          "required": ["slug", "title", "description", "advice", "faq"],
           "additionalProperties": false,
           "properties": {
             "slug": { "type": "string", "pattern": "^[a-z0-9-]+$" },
             "title": { "type": "string", "minLength": 1, "maxLength": 60 },
-            "description": { "type": "string", "minLength": 1, "maxLength": 160 }
+            "description": { "type": "string", "minLength": 120, "maxLength": 160 },
+            "advice": { "type": "string", "minLength": 80, "description": "Material advice beyond `why`, shown on the material page." },
+            "faq": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "required": ["q", "a"],
+                "additionalProperties": false,
+                "properties": { "q": { "type": "string", "minLength": 1 }, "a": { "type": "string", "minLength": 1 } }
+              }
+            }
           }
         }
       }

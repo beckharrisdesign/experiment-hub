@@ -2,11 +2,12 @@ import { execSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
+import presets from "../../src/data/presets.json";
 
 const root = new URL("../..", import.meta.url).pathname;
 const read = (dir: string, file: string) => readFileSync(join(root, dir, file), "utf8");
 const attr = (html: string, re: RegExp) => html.match(re)?.[1] ?? null;
-const SITE = "https://dither-halftone-generator.vercel.app";
+const SITE = "https://dither.beckharrisdesign.com";
 const decode = (s: string) => s.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 
 let html = "";
@@ -36,8 +37,10 @@ describe("built page (test 19)", () => {
     expect(attr(html, /<link rel="canonical" href="([^"]*)"/)).toBe(`${SITE}/`);
   });
 
-  it("carries the Google Search Console verification tag", () => {
-    expect(attr(html, /<meta name="google-site-verification" content="([^"]*)"/)).toBe("y0u7rG7N01At5V2n3n1Irv9RH1kfNjQSewYY_MtzX2Q");
+  it("carries the Search Console verification tags for both properties", () => {
+    const tags = [...html.matchAll(/<meta name="google-site-verification" content="([^"]*)"/g)].map((m) => m[1]);
+    expect(tags).toContain("y0u7rG7N01At5V2n3n1Irv9RH1kfNjQSewYY_MtzX2Q"); // https://dither-halftone-generator.vercel.app/
+    expect(tags).toContain("Cw_AweXLDnkE0-1aCV_RhxqeItzpWdOMqlNpawtkEY8"); // https://dither.beckharrisdesign.com/
   });
 
   it("has exactly one H1", () => {
@@ -80,6 +83,12 @@ describe("sitemap and robots (test 20)", () => {
   it("sitemap.xml includes the page URL", () => {
     expect(read("dist", "sitemap.xml")).toContain(`<loc>${SITE}/</loc>`);
   });
+  it("sitemap.xml lists every material page (image-dithering-material-pages 1.6)", () => {
+    const xml = read("dist", "sitemap.xml");
+    const slugs = presets.materials.map((m: { page: { slug: string } }) => m.page.slug);
+    for (const s of slugs) expect(xml).toContain(`<loc>${SITE}/${s}/</loc>`);
+    expect(xml.match(/<loc>/g)?.length).toBe(1 + slugs.length);
+  });
   it("robots.txt references the sitemap", () => {
     expect(read("dist", "robots.txt")).toMatch(new RegExp(`^Sitemap: ${SITE}/sitemap.xml$`, "m"));
   });
@@ -92,5 +101,54 @@ describe("configurable base path", () => {
     expect(read("dist-base", "sitemap.xml")).toContain(`<loc>${SITE}/dither/</loc>`);
     expect(read("dist-base", "robots.txt")).toContain(`Sitemap: ${SITE}/dither/sitemap.xml`);
     expect(existsSync(join(root, "dist-base", "og.png"))).toBe(true);
+  });
+
+  it("material pages, their links and the sitemap follow BASE_PATH", () => {
+    const s = read("dist-base", "slate/index.html");
+    expect(attr(s, /<link rel="canonical" href="([^"]*)"/)).toBe(`${SITE}/dither/slate/`);
+    expect(read("dist-base", "sitemap.xml")).toContain(`<loc>${SITE}/dither/slate/</loc>`);
+    expect(read("dist-base", "index.html")).toContain('href="/dither/slate/"');
+  });
+});
+
+describe("main page leads to the material pages (image-dithering-material-pages 1.8)", () => {
+  it("each heading in Settings by material is a plain link to its page", () => {
+    const section = html.match(/<h2[^>]*>Settings by material[\s\S]*?<\/section>/)?.[0] ?? "";
+    expect(section).not.toBe("");
+    for (const m of presets.materials as { label: string; page: { slug: string } }[]) {
+      expect(section).toMatch(new RegExp(`<a [^>]*href="/${m.page.slug}/"[^>]*>[^<]*${m.label}`));
+    }
+  });
+
+  it("the main page hands the island no page material", () => {
+    expect(html).not.toContain("data-page-material");
+  });
+});
+
+describe("custom domain (dither.beckharrisdesign.com)", () => {
+  it("vercel.json permanently redirects the old vercel.app host, path kept", () => {
+    const cfg = JSON.parse(readFileSync(join(root, "vercel.json"), "utf8"));
+    const r = cfg.redirects.find((x: { has?: { type: string; value: string }[] }) =>
+      x.has?.some((h) => h.type === "host"));
+    expect(r).toBeTruthy();
+    // Vercel reads `has.value` as a regular expression: dots escaped and anchored, so only the
+    // exact old host matches, not preview URLs or look-alikes (Copilot review, PR #687).
+    const host = new RegExp(r.has[0].value);
+    expect(r.has[0].value).toBe("^dither-halftone-generator\\.vercel\\.app$");
+    expect(host.test("dither-halftone-generator.vercel.app")).toBe(true);
+    for (const other of ["dither-halftone-generatorXvercelXapp", "dither-halftone-generator-abc123-katy-beckharrisdes-projects.vercel.app", "x.dither-halftone-generator.vercel.app.evil.com"]) {
+      expect(host.test(other)).toBe(false);
+    }
+    // `/:path*` skipped paths ending in "/" (every page here: "/", "/slate/"), so they stayed on the
+    // old host while files redirected; checked live 2026-12-01. The regex form matches every path.
+    expect(r.source).toBe("/(.*)");
+    expect(r.destination).toBe("https://dither.beckharrisdesign.com/$1");
+    const src = new RegExp(`^${r.source}$`);
+    for (const path of ["/", "/slate/", "/sitemap.xml", "/og.png"]) {
+      const m = path.match(src);
+      expect(m).toBeTruthy();
+      expect(r.destination.replace("$1", m![1])).toBe(`https://dither.beckharrisdesign.com${path}`);
+    }
+    expect(r.permanent).toBe(true);
   });
 });

@@ -29,6 +29,10 @@ function hasSupabase() {
 // 2026-08-21 because a nine-month-stale file silently standing in for live data
 // is worse than an outage you can see. Experiment statuses and visibility are
 // edited in Notion and nowhere else.
+//
+// Supabase stands in only when the Notion read throws. When Notion answers
+// without a match, that's the answer: the experiment doesn't exist
+// (notion-only-registry, design D5).
 function logNotionFallback(source: string, error: unknown) {
   console.error(
     `[data] Notion read failed in ${source}; falling back to Supabase:`,
@@ -101,9 +105,7 @@ export async function getExperimentById(
 ): Promise<Experiment | null> {
   if (hasNotionExperiments()) {
     try {
-      // On a miss, fall through so experiments not yet in Notion still resolve.
-      const fromNotion = await getExperimentBySlugFromNotion(id);
-      if (fromNotion) return fromNotion;
+      return (await getExperimentBySlugFromNotion(id)) ?? null;
     } catch (error) {
       logNotionFallback("getExperimentById", error);
     }
@@ -124,12 +126,10 @@ export async function getExperimentBySlug(
 ): Promise<Experiment | null> {
   if (hasNotionExperiments()) {
     try {
-      // On a miss, fall through so experiments not yet in Notion still resolve.
       const bySlug = await getExperimentBySlugFromNotion(slug);
       if (bySlug) return bySlug;
       const all = await getExperimentsFromNotion();
-      const byName = all.find((exp) => slugify(exp.name) === slug);
-      if (byName) return byName;
+      return all.find((exp) => slugify(exp.name) === slug) ?? null;
     } catch (error) {
       logNotionFallback("getExperimentBySlug", error);
     }

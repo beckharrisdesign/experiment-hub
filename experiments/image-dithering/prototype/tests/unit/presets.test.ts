@@ -37,4 +37,26 @@ describe("presets.json", () => {
       expect(m.page.description.length).toBeGreaterThan(0);
     }
   });
+
+  // image-dithering-material-pages: each page block carries its own copy.
+  it("gives every page advice beyond its why and exactly three questions", () => {
+    for (const m of presets.materials as any[]) {
+      expect(typeof m.page.advice).toBe("string");
+      expect(m.page.advice.length).toBeGreaterThanOrEqual(80);
+      expect(m.page.advice).not.toBe(m.why);
+      expect(m.page.faq).toHaveLength(3);
+      for (const f of m.page.faq) {
+        expect(f.q.length).toBeGreaterThan(0);
+        expect(f.a.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("the schema rejects a page block without advice or questions", () => {
+    const validate = new Ajv({ allErrors: true }).compile(schema);
+    const broken = structuredClone(presets) as any;
+    delete broken.materials[0].page.advice;
+    delete broken.materials[0].page.faq;
+    expect(validate(broken)).toBe(false);
+  });
 });

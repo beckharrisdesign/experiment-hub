@@ -422,7 +422,7 @@ async function main() {
   const options = parseArgs(process.argv.slice(2));
   const routesModule = await importRoutesModule();
 
-  let routes = routesModule.getExperimentHubSiteMapRoutes({
+  let routes = await routesModule.getExperimentHubSiteMapRoutes({
     rootDir: ROOT_DIR,
   });
   if (!options.includeInactive) {

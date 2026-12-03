@@ -1,6 +1,6 @@
 /**
  * The hub's Google Ads campaign service
- * (openspec/changes/google-ads-campaign-service): create a paused, capped
+ * (openspec/changes/archive/2026-12-02-google-ads-campaign-service): create a paused, capped
  * campaign from an experiment's ad plan, start a run, and read out every
  * campaign in the account.
  *
@@ -19,6 +19,7 @@ import * as module from "./campaigns";
 import { getPerformance, type PerformanceRow } from "./reporting";
 import { checkPlan, loadPlan, planPath, recordCampaignId, utmSuffix, type AdPlan } from "./plan";
 import { attributeCampaign, campaignName, experimentAds } from "./registry";
+import { loadRegistry, type Registry } from "../registry/load";
 import { describeAdsError } from "./errors";
 
 export interface AdsOps {
@@ -53,6 +54,11 @@ export interface ServiceDeps {
   fetcher?: (url: string) => Promise<{ status: number }>;
   /** "Now", for tests. */
   now?: () => Date;
+  /**
+   * The experiment registry; loaded from Notion once per command when not
+   * given, before any Google call. Tests pass the snapshot.
+   */
+  registry?: Registry;
 }
 
 export type Outcome =
@@ -103,12 +109,13 @@ export async function createFromPlan(
   run: string,
   deps: ServiceDeps = {},
 ): Promise<Outcome> {
+  const registry = deps.registry ?? (await loadRegistry());
   const ops = deps.ops ?? realOps;
   const root = deps.root ?? process.cwd();
-  const checked = await loadPlan(slug, run, root);
+  const checked = await loadPlan(slug, run, registry, root);
   if (!checked.ok) return { ok: false, problems: checked.problems };
   const plan = checked.plan;
-  const ads = experimentAds(slug)!;
+  const ads = experimentAds(slug, registry)!;
   const name = campaignName(slug, run);
   // One custom goal per experiment: Google allows only one per conversion action.
   const goalName = `${slug} goal`;
@@ -206,9 +213,10 @@ export function toCampaignInput(
 
 /** Start a paused run: date it from today, then enable it. */
 export async function startRun(campaign: string, deps: ServiceDeps = {}): Promise<Outcome> {
+  const registry = deps.registry ?? (await loadRegistry());
   const ops = deps.ops ?? realOps;
   const root = deps.root ?? process.cwd();
-  const who = attributeCampaign(campaign);
+  const who = attributeCampaign(campaign, registry);
   if (who.kind !== "experiment") {
     return {
       ok: false,
@@ -219,7 +227,7 @@ export async function startRun(campaign: string, deps: ServiceDeps = {}): Promis
   if (!(await exists(path))) {
     return { ok: false, problems: [`${campaign} has no plan at ${path}, so start won't touch it.`] };
   }
-  const checked = await loadPlan(who.slug, who.run, root);
+  const checked = await loadPlan(who.slug, who.run, registry, root);
   if (!checked.ok) return { ok: false, problems: checked.problems };
   const plan = checked.plan;
 
@@ -267,6 +275,7 @@ export async function buildReadout(
   to: string,
   deps: ServiceDeps = {},
 ): Promise<ReadoutRow[]> {
+  const registry = deps.registry ?? (await loadRegistry());
   const ops = deps.ops ?? realOps;
   const [campaigns, performance] = await Promise.all([
     ops.listCampaignDetails(),
@@ -275,7 +284,7 @@ export async function buildReadout(
   const byId = new Map<string, PerformanceRow>();
   for (const row of performance) byId.set(row.campaignId, row);
   return campaigns.map((c) => {
-    const who = attributeCampaign(c.name);
+    const who = attributeCampaign(c.name, registry);
     const perf = byId.get(c.id);
     return {
       campaign: c.name,
