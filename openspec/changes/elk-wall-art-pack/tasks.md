@@ -115,13 +115,13 @@ From `kit-product-types`:
   through the same checks.* *Real scenes use `mountPrint`, which cuts a bevelled window to the
   print's ratio in the filled mat (or lays it on the sheet) and multiplies the scene's own light
   over it in place of a glare layer; the same checks now pass on all 36 templates (1.6, 1.7).*
-- [ ] 3.9a **Vibe on the order.** Migration `037_elk_orders_vibe.sql` (`vibe text` nullable; apply
+- [x] 3.9a **Vibe on the order.** Migration `037_elk_orders_vibe.sql` (`vibe text` nullable; apply
   after Katy's OK), `VIBES` in config with a `parseVibe` helper, `vibe` required on wall-art
   preview and checkout, and fulfillment, `/api/order` and `/api/download` render the stored vibe.
   Route tests. (1.14, 1.15)
-  *Code done 2026-12-03; open only for applying 037 to the hub project, which needs Katy's OK.
-  Until then a wall-art checkout fails to insert its order; embroidery is unaffected (it sends no
-  vibe). A stored wall-art order with no vibe renders in Japandi.*
+  *Done 2026-12-03. 037 applied to the hub project (`ulqdjuiffpazzixnwwso`) on Katy's OK.
+  Verified: nullable `text` column with the three-vibe check; the 10 existing orders stay null.
+  A stored wall-art order with no vibe renders in Japandi.*
 - [x] 3.11 **The six scenes.** Wall, room, close-up (rendered at 2× and cropped to 2000px), size
   guide (frames drawn to scale on the wall photo), print on paper, and the digital-download card
   (drawn in code). Each is 2000px square and under 1 MB, in clean and watermarked versions.
