@@ -73,12 +73,14 @@ import { chromePass, startChrome } from './chrome.js';
 import { closingPass } from './closing.js';
 import { captionsPass } from './captions.js';
 
-export const VERSION = '14';
+export const VERSION = '15';
 
 /** Marker name → module file in this directory. Add new components here. */
 export const REGISTRY = {
   links: 'links.js',
   patents: 'links.js', // alias: the first callout shipped under this name
+  checklist: 'checklist.js',
+  diagram: 'diagram.js',
 };
 
 /** Own entries only: `::constructor` or `::__proto__` must not resolve. */
@@ -96,7 +98,7 @@ const CANDIDATE_SELECTOR = '.notion-callout, .notion-text, p';
 
 /**
  * @typedef {{ href: string, text: string }} Link
- * @typedef {{ raw: string, fields: string[], links: Link[], images: string[] }} Item
+ * @typedef {{ raw: string, fields: string[], links: Link[], images: string[], node?: Element }} Item
  * @typedef {{ name: string, title: string, items: Item[] }} Spec
  * @typedef {{ render: (el: Element, opts: Spec & { css: string }) => Element }} ComponentModule
  */
@@ -131,7 +133,9 @@ export function parseItem(li) {
     .filter((l) => /^https?:\/\//i.test(l.href));
   const raw = normalize(own.textContent);
   const fields = raw.split('|').map((f) => f.trim()).filter(Boolean);
-  return { raw, fields, links, images };
+  // `node`: the bullet's own content, for components that keep inline
+  // formatting (bold, italics) rather than plain text.
+  return { raw, fields, links, images, node: own };
 }
 
 /**

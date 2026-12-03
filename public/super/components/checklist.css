@@ -1,0 +1,46 @@
+/* ::checklist — see checklist.js. Lives in the component's shadow root. */
+:host { display: block; }
+.wrap { container-type: inline-size; }
+.list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+li {
+  margin: 0;
+  padding: 0 12px 0 0;
+}
+.bhd-checklist__mark {
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: 0 0 8px;
+  overflow: visible;
+}
+.bhd-checklist__mark circle { fill: none; stroke: #a9bfbd; stroke-width: 1; }
+.bhd-checklist__mark path {
+  fill: none;
+  stroke: #d6e6e4;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.text {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  text-wrap: pretty;
+}
+.text strong, .text b { font-weight: 600; }
+.text a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.text a:hover { text-decoration-thickness: 2px; }
+@container (min-width: 70rem) {
+  .list { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; }
+  .text { font-size: 15px; line-height: 22px; }
+}
+@container (max-width: 52rem) {
+  .list { grid-template-columns: minmax(0, 1fr); }
+}
