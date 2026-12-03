@@ -272,7 +272,7 @@ export default function EtsyListingKitLanding() {
         </div>
       )}
 
-      <section className={styles.hero}>
+      <section className={`${styles.hero} ${styles.heroLanding}`}>
         <span className={styles.eyebrow}>FOR ETSY SELLERS</span>
         <h1 className={styles.h1}>Six listing photos from one design file</h1>
         <p className={styles.sub}>
