@@ -17,6 +17,22 @@ async function readReply<T extends object>(res: Response): Promise<Partial<T> & 
 const priceLabel = `$${(PRICE_CENTS / 100).toFixed(PRICE_CENTS % 100 ? 2 : 0)}`;
 const acceptAttr = UPLOAD.acceptedMime.join(',');
 
+/** Hero and upload wording per type (wall art from Figma 02.1, frame 4:35). */
+const COPY: Record<ProductType, { sub: string; drop: string; hint: string; thing: string }> = {
+  embroidery: {
+    sub: 'Upload your embroidery design and get six styled hoop photos, 2000px and Etsy-ready.',
+    drop: 'Drop your embroidery design here (or paste it)',
+    hint: '',
+    thing: 'design',
+  },
+  'wall-art': {
+    sub: 'Upload your print and get six styled wall-art photos, 2000px and Etsy-ready.',
+    drop: 'Drop your print here (or paste it)',
+    hint: ' · any shape, kept whole',
+    thing: 'print',
+  },
+};
+
 export default function EtsyListingKitLanding() {
   const [dragging, setDragging] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -199,8 +215,7 @@ export default function EtsyListingKitLanding() {
         <span className={styles.eyebrow}>FOR ETSY SELLERS</span>
         <h1 className={styles.h1}>Six listing photos from one design file</h1>
         <p className={styles.sub}>
-          Upload your embroidery design and get six styled hoop photos, 2000px and Etsy-ready. See every
-          one before you pay &mdash; {priceLabel}, one time.
+          {COPY[productType].sub} See every one before you pay &mdash; {priceLabel}, one time.
         </p>
       </section>
 
@@ -217,13 +232,13 @@ export default function EtsyListingKitLanding() {
           {preview ? (
             <div className={styles.thumbRow}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={preview} alt="Your uploaded design" className={styles.thumb} />
+              <img src={preview} alt={`Your uploaded ${COPY[productType].thing}`} className={styles.thumb} />
               <span className={styles.fileName}>{file?.name} looks good. Next: preview your pack.</span>
             </div>
           ) : (
             <>
-              <span className={styles.dropTitle}>Drop your embroidery design here (or paste it)</span>
-              <span className={styles.dropHint}>PNG · JPG · SVG · up to {uploadMaxMb} MB</span>
+              <span className={styles.dropTitle}>{COPY[productType].drop}</span>
+              <span className={styles.dropHint}>PNG · JPG · SVG · up to {uploadMaxMb} MB{COPY[productType].hint}</span>
             </>
           )}
           <button className={styles.button} type="button" onClick={(e) => { e.stopPropagation(); openPicker(); }}>

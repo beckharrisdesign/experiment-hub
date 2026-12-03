@@ -37,10 +37,23 @@ describe('Landing page offers only the pack', () => {
     expect(String(metadata.title)).toMatch(/six listing photos/i);
   });
 
-  it('names embroidery in the hero and the upload while it is the only type', () => {
+  it('names embroidery in the hero and the upload by default', () => {
     render(<Landing />);
     expect(screen.getByText(/upload your embroidery design/i)).toBeInTheDocument();
     expect(screen.getByText(/drop your embroidery design here/i)).toBeInTheDocument();
+  });
+
+  it('speaks to wall art when the link asks for it, with no embroidery or hoop wording', async () => {
+    window.history.replaceState(null, '', '/etsy-listing-kit?type=wall-art');
+    try {
+      const { container } = render(<Landing />);
+      expect(await screen.findByText(/upload your print and get six styled wall-art photos/i)).toBeInTheDocument();
+      expect(screen.getByText(/drop your print here/i)).toBeInTheDocument();
+      expect(screen.getByText(/any shape, kept whole/i)).toBeInTheDocument();
+      expect(container.textContent).not.toMatch(/embroider|hoop/i);
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
   });
 
   it('uses a native button as the keyboard/AT upload control (no nested interactive)', () => {
