@@ -5,6 +5,14 @@ import styles from './elk.module.css';
 import { PRICE_CENTS, UPLOAD, type ProductType } from '../../lib/etsy-listing-kit/config';
 import { track, trackFormSubmit, attributionFromLocation } from '../../lib/etsy-listing-kit/analytics';
 import { validateUpload, uploadMaxMb, landingProductType } from '../../lib/etsy-listing-kit/upload';
+import { prepareUpload } from '../../lib/etsy-listing-kit/shrink';
+
+/** A reply the route sent, or the platform's plain-text refusal turned into a plain message. */
+async function readReply<T extends object>(res: Response): Promise<Partial<T> & { error?: string }> {
+  const json = (await res.json().catch(() => null)) as (Partial<T> & { error?: string }) | null;
+  if (json) return json;
+  return { error: res.status === 413 ? 'That file is too big to send. Please try one under 4 MB.' : 'Something went wrong. Please try again.' } as Partial<T> & { error?: string };
+}
 
 const priceLabel = `$${(PRICE_CENTS / 100).toFixed(PRICE_CENTS % 100 ? 2 : 0)}`;
 const acceptAttr = UPLOAD.acceptedMime.join(',');
@@ -27,6 +35,13 @@ export default function EtsyListingKitLanding() {
   // GA4 can't derive this reliably from event timestamps alone.
   const pickerOpenedAt = useRef<number | null>(null);
   const previewStartedAt = useRef<number | null>(null);
+  // The file as sent: shrunk once in the browser if it's over the platform's
+  // request limit (lib/etsy-listing-kit/shrink.ts), reused by preview and checkout.
+  const sendable = useRef<{ from: File; file: Promise<File> } | null>(null);
+  const fileToSend = (f: File) => {
+    if (sendable.current?.from !== f) sendable.current = { from: f, file: prepareUpload(f) };
+    return sendable.current.file;
+  };
   const elapsed = (from: React.RefObject<number | null>) =>
     from.current === null ? undefined : Math.round(performance.now() - from.current);
 
@@ -65,14 +80,14 @@ export default function EtsyListingKitLanding() {
     try {
       const fd = new FormData();
       fd.append('type', productType);
-      fd.append('design', file);
+      fd.append('design', await fileToSend(file));
       // carry ad attribution through Checkout (kept for the visit, so a
       // return from a cancelled Stripe checkout is still tagged)
       for (const [k, v] of Object.entries(attributionFromLocation())) {
         if (v) fd.append(k, v);
       }
       const res = await fetch('/etsy-listing-kit/api/checkout', { method: 'POST', body: fd });
-      const json = await res.json();
+      const json = await readReply<{ url: string }>(res);
       if (!res.ok || !json.url) throw new Error(json.error || 'Could not start checkout.');
       window.location.href = json.url;
     } catch (e) {
@@ -96,10 +111,10 @@ export default function EtsyListingKitLanding() {
     try {
       const fd = new FormData();
       fd.append('type', productType);
-      fd.append('design', file);
+      fd.append('design', await fileToSend(file));
       const res = await fetch('/etsy-listing-kit/api/preview', { method: 'POST', body: fd });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Preview failed');
+      const json = await readReply<{ previews: { id: string; label: string; dataUrl: string }[] }>(res);
+      if (!res.ok || !json.previews) throw new Error(json.error || 'Preview failed');
       setPreviews(json.previews);
       setGenStatus('Your 6 preview images are ready.');
       track('preview_viewed', {
