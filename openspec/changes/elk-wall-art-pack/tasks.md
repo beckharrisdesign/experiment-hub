@@ -222,6 +222,12 @@ From `kit-product-types`:
   are the after-fix build. The 480 row there still shows the build from before the fix: the
   Chrome window stopped resizing below 1024, so the phone-width values are set from `31:46` but
   not yet re-measured.*
+  *480 measured the same day through a 23-hour Vercel share link (Katy's OK): the subhead wrapped
+  to three lines in a 432px column, putting everything below it 22px low. Commit `76b0d964` gives
+  the landing hero 20px side padding on phones (Figma's 440px column); re-measured on that preview,
+  every section sits within 1–3px of `31:46` (page 1099 against 1096). The 480 row on page 05 is now
+  the after-fix build. One small difference left: the "For Etsy sellers" pill is 8px wider (0.5px
+  letter spacing). Waiting on Katy's comparison.*
 - [ ] 4.4 **One live purchase per type** (Katy, after each PR merges), in a browser without the
   analytics opt-out, to confirm the order row's `product_type`, the email, the zip and the Ads
   purchase tag. Refund afterwards.
