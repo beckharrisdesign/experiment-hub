@@ -18,23 +18,28 @@ From `paid-asset-pack` (edited in `openspec/changes/etsy-listing-kit/`):
 
 From `kit-product-types`:
 
-- [ ] 1.3 **Seller picks a type.** With no `type` in the link, a seller picks one, sees it
-  selected, and the upload turns on with wording for that type. *(PR 2)*
-- [ ] 1.4 **Link preselects a type.** A seller opening `?type=wall-art` finds Wall art &
-  printables already selected and the upload on. *(PR 2)*
-- [ ] 1.5 **Upload waits for a type.** With no type set, an upload attempt takes no file and asks
-  the seller to choose what they're selling first. *(PR 2)*
+- [x] 1.3 **Seller picks a type.** With no `type` in the link, a seller picks one, sees it
+  selected, and the upload turns on with wording for that type. *(PR 2)* *`type-vibe-picker.test.tsx`,
+  and on the preview deploy 2026-12-03 (arrow keys move and choose).*
+- [x] 1.4 **Link preselects a type.** A seller opening `?type=wall-art` finds Wall art &
+  printables already selected and the upload on. *(PR 2)* *Same test file; also `&vibe=` on the
+  preview deploy. A cancelled checkout now returns with `type` and `vibe` in the link.*
+- [x] 1.5 **Upload waits for a type.** With no type set, an upload attempt takes no file and asks
+  the seller to choose what they're selling first. *(PR 2)* *Button and file input disabled;
+  paste and drop show "Choose what you're selling first: wall art or embroidery."*
 - [x] 1.6 **Print keeps its shape.** For test prints at 2:3, 3:4, 4:5, 11:14 and 1:√2 in portrait
   and landscape, plus 1:1, every wall-art scene shows the whole print within 1% of its ratio.
   *(PR 2)* *`wall-art-scenes.test.ts`, over all 36 real templates in the three vibes.*
 - [x] 1.7 **White border stays white.** A test print with a white border keeps that border, at
   its original relative width and not made transparent. *(PR 2)* *Same file: on every template
   the border reads as bright as the mat or sheet beside it, in that room's light.*
-- [ ] 1.8 **Seller previews the wall-art pack.** A seller with Wall art chosen uploads a print and
+- [x] 1.8 **Seller previews the wall-art pack.** A seller with Wall art chosen uploads a print and
   sees six watermarked images labelled with the six wall-art scene names, with price and contents
-  stated. *(PR 2)*
-- [ ] 1.13 **Seller switches vibe after a preview.** The preview re-renders from the held file,
-  every photo scene in the new vibe. *(PR 2)*
+  stated. *(PR 2)* *Preview deploy 2026-12-03, a 1200×1800 print: six images labelled with the
+  wall-art scene names, price panel beside them, ~15s.*
+- [x] 1.13 **Seller switches vibe after a preview.** The preview re-renders from the held file,
+  every photo scene in the new vibe. *(PR 2)* *Test, plus Japandi → Dark academia on the preview
+  deploy: all six rebuilt in ~15s from the held file. A late reply from the earlier room is dropped.*
 - [ ] 1.14 **Order keeps its vibe.** The order row stores the vibe; the result page and zip show
   that vibe's scenes. *(PR 2)*
 - [x] 1.15 **Unknown vibe is refused** with a plain error and no order. *(PR 2)* *Preview and
@@ -150,7 +155,7 @@ From `kit-product-types`:
   10.1s on the server). A 12 MB transparent PNG of pure noise can't get under 4 MB at 2000px and
   gets "That file is too detailed to send" without any request; real artwork compresses far
   better.*
-- [ ] 3.13 **Type choice on the page** (Figma 02.1, frames `4:8`, `4:35`, `4:62`). Build the two
+- [x] 3.13 **Type choice on the page** (Figma 02.1, frames `4:8`, `4:35`, `4:62`). Build the two
   cards as a `radiogroup` with arrow keys and nothing preselected. Upload and paste stay off until
   a type is set. `?type=wall-art` preselects. Switching type after a preview re-runs it from the
   held file. Show a small-file warning when the long side is under 2000px. Under the cards, once Wall
@@ -160,6 +165,11 @@ From `kit-product-types`:
   desktop `31:3` and mobile `31:46`. Three cards with a room thumbnail, Japandi preselected, a
   one-line description on desktop (name only at 480), and "Change it any time — your preview
   re-runs in the new room." under them.*
+  *Built 2026-12-03: native radios in two fieldsets (one tab stop each, arrow keys from the
+  browser), vibe thumbnails in `public/etsy-listing-kit/vibes/`, small-file warning for raster
+  wall art under 2000px. The hero line no longer names a type, matching frames `4:8` and `31:3`;
+  the drop zone carries the type wording. Mobile layout is styled to `31:46` but not yet seen at
+  phone width (left for 4.1).*
 - [x] 3.14 **Burst 3 plan.** Rewrite `experiments/etsy-listing-kit/ads/burst3.json` with a wall-art
   ad group landing on `?type=wall-art`, using keywords and max bid from Katy's Keyword Planner
   pull. Still `draft: true`. Starting the run is Katy's call, after this ships.
