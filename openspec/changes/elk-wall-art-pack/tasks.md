@@ -156,6 +156,10 @@ From `kit-product-types`:
   held file. Show a small-file warning when the long side is under 2000px. Under the cards, once Wall
   art is picked, a vibe choice with the first vibe preselected; switching re-runs the preview
   (needs a Figma frame first). Component tests for each state. (1.3, 1.4, 1.5, 1.13)
+  *Vibe picker frame passed 2026-12-03 (Katy): Figma page `02.2 Proposed — vibe picker` (`31:2`),
+  desktop `31:3` and mobile `31:46`. Three cards with a room thumbnail, Japandi preselected, a
+  one-line description on desktop (name only at 480), and "Change it any time — your preview
+  re-runs in the new room." under them.*
 - [x] 3.14 **Burst 3 plan.** Rewrite `experiments/etsy-listing-kit/ads/burst3.json` with a wall-art
   ad group landing on `?type=wall-art`, using keywords and max bid from Katy's Keyword Planner
   pull. Still `draft: true`. Starting the run is Katy's call, after this ships.
