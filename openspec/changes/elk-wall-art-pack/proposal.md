@@ -84,6 +84,14 @@ generator the kit already has, not a new product.
 - **Orders record the product type** (`elk_orders`), next to the UTM and click id they already
   carry.
 
+**Two PRs** (approved by Katy, 2026-12-03):
+
+1. **Landing page and product type.** Lead with the pack, take the free check off the page, add
+   the type link and `elk_orders.product_type`, and carry the type through preview, checkout,
+   fulfillment, result and zip. Embroidery is the only type offered, so this ships on its own.
+2. **Wall-art scenes.** The second placement path, the six scenes and their templates, and the
+   Wall art & printables choice on the page.
+
 ## Capabilities
 
 ### New Capabilities

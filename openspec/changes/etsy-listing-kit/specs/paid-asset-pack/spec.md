@@ -2,23 +2,19 @@
 
 ## Outcomes
 
-- **Who:** An embroidery / craft seller with one finished design file who wants Etsy-ready listing assets without hand-prepping them.
+- **Who:** An Etsy seller of embroidery or of wall art & printables, with one finished design file, who wants Etsy-ready listing assets without hand-prepping them. *(Widened from embroidery only by change `elk-wall-art-pack`.)*
 - **Job:** One design file → a curated pack of Etsy-ready listing images, paid once, downloaded immediately.
 - **Done when:** Upload → watermarked preview → one-time Stripe payment → webhook-verified un-watermarked download + confirmation email, no account.
 - **Not doing:** Subscriptions, accounts, editor, multi-file/bulk, Etsy API write-back, AI generation, **video (v1)**, alt-size exports or a "hero" concept (Etsy handles display sizing; all images ship as ~2000px squares).
 
-## Pack composition (v1)
+## Pack composition
 
-All outputs are **~2000px square** (Etsy recommends ≥2000px; keeps first-photo ≥635px), delivered as web-optimized JPG/PNG under Etsy's 1MB-per-image guidance. The pack is a **curated set of ~6 distinct listing images** (not padded toward Etsy's 20 ceiling), generated from the single uploaded design:
+All outputs are **2000px square** JPGs under Etsy's 1MB-per-image guidance: a curated set of **six** listing images from the single uploaded design. Which six depends on the product type the seller chose (spec `kit-product-types` in change `elk-wall-art-pack`):
 
-1. **Flat product render** — design cleaned and centered on a neutral background
-2. **Framed / wall mockup** — design shown framed in a styled interior
-3. **On-fabric / in-hoop mockup** — embroidery context (hoop or garment)
-4. **Detail crop** — close zoom emphasizing stitch/texture detail
-5. **Scale / context shot** — design shown at size against a reference object
-6. **"What you get" info card** — text overlay stating format, dimensions, and contents
+- **Embroidery:** hoop on linen, styled hoop photo, in-hoop mockup, hoop on terracotta, hoop with floss, stitched preview (`PACK_ITEMS` in `lib/etsy-listing-kit/config.ts`; composition per #335, Figma page 02.4).
+- **Wall art & printables:** framed on a wall, in a room, frame close-up, size guide, print on paper, digital download card.
 
-Exact mockup backgrounds/props are reviewable defaults (see REVIEW_QUEUE #11); the *set* above is the v1 contract.
+*(This section replaced the v1 list of flat render, framed mockup, in-hoop mockup, detail crop, scale shot and info card, which #335 had already changed. Updated by change `elk-wall-art-pack`.)*
 
 ## ADDED Requirements
 
@@ -26,11 +22,11 @@ Exact mockup backgrounds/props are reviewable defaults (see REVIEW_QUEUE #11); t
 
 A visitor can upload a single design image and see it accepted, with clear format and size limits.
 
-**Fails until:** the landing route accepts a PNG/JPG/SVG upload and rejects unsupported/oversized files with a readable message.
+**Fails until:** the landing route accepts a PNG/JPG/SVG upload, once a product type is set, and rejects unsupported/oversized files with a readable message.
 
 #### Scenario: Visitor uploads a valid design file
 
-- **WHEN** a visitor selects or drops a PNG/JPG/SVG within the size limit
+- **WHEN** a visitor with a product type set selects or drops a PNG/JPG/SVG within the size limit
 - **THEN** the file is accepted, a thumbnail is shown, and the "generate preview" action becomes available
 
 #### Scenario: Visitor uploads an unsupported or oversized file
@@ -100,3 +96,14 @@ Fulfillment happens only after a signature-verified webhook confirms payment, ex
 
 - **WHEN** a paid buyer revisits their signed download link before it expires
 - **THEN** they can download the un-watermarked pack again without an account
+
+### Requirement: The landing page leads with the pack
+
+The page a visitor lands on offers the image pack first and only, for both product types. *(Added by change `elk-wall-art-pack`; the free listing check's code stays, but it is no longer on this page.)*
+
+**Fails until:** the landing page, its page title and its share text carry no listing-URL field and no free-check wording, and the hero names what the pack makes.
+
+#### Scenario: Landing page offers only the pack
+
+- **WHEN** a visitor opens the landing page, with or without a `type` in the link
+- **THEN** the hero offers six listing images from one design file for $3, the upload is the first action, and no listing-URL field or free-check wording appears anywhere on the page, its title or its share text
