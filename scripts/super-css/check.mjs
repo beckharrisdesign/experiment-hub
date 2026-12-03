@@ -87,6 +87,8 @@ const SELF_DEFINED = new Set([
   // (site.css §16): where the top hero starts and how tall it is.
   '--top-hero-top',
   '--top-hero-h',
+  '--about-top',
+  '--about-h',
 ]);
 
 const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -100,7 +102,8 @@ async function get(url) {
 function referencedVars(css) {
   const out = new Set();
   for (const m of strip(css).matchAll(/var\(\s*(--[\w-]+)/g)) out.add(m[1]);
-  return [...out].filter((v) => !SELF_DEFINED.has(v)).sort();
+  // site.css §17 declares its own --ab-* tokens on the About page's <main>.
+  return [...out].filter((v) => !SELF_DEFINED.has(v) && !v.startsWith('--ab-')).sort();
 }
 
 /** Every `.class` the library targets, plus `[class*="page__for-"]` prefixes. */

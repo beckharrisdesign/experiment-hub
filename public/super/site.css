@@ -18,6 +18,7 @@
    14. Case-study hero     — hero + Challenges/Approach/Outcomes callout
    15. Image captions      — below the image, on its own thirds
    16. Top heroes          — Home, Consulting, Labs (components/tophero.js)
+   17. About page          — role tracks, link blocks, career minimap (components/about.js)
    ============================================================ */
 /* ============================================================
    1. DESIGN TOKENS
@@ -3022,4 +3023,402 @@ main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-di
   main:is(.page__index, .page__bhd-consultation, .page__bhd-labs)[data-bhd-top] .notion-root > [data-bhd-top-first] { padding-top: 48px !important; }
   main:is(.page__index, .page__bhd-consultation, .page__bhd-labs)[data-bhd-top] .notion-root > [data-bhd-top-last] { padding-bottom: 96px !important; }
   .bhd-top__tag { right: 1rem; max-width: calc(100% - 2rem); overflow: clip; text-overflow: ellipsis; }
+}
+
+/* ============================================================
+   17. ABOUT PAGE (components/about.js)
+   ============================================================
+   /katy-harris, from Katy's mock (claude.ai artifact JBCs7nbdppArnSvL3iHiYD).
+   Notion keeps its two-column layout per company; here the role column
+   becomes a vertical track above the description, every block after the
+   hero moves into one text column beside the minimap, and "Label: link"
+   lines become link blocks. about.js marks the blocks (data-bhd-*) and adds
+   the map (aside.bhd-map), positioned from --about-top and --about-h. Every
+   rule is scoped to main[data-bhd-about] or the map's own classes, so
+   nothing here reaches the navbar or header, and the map takes nothing from
+   them: it is an <aside> with class-only rules and explicit type and colour.
+   ------------------------------------------------------------ */
+main.page__katy-harris[data-bhd-about] {
+  --ab-ink: #a3dadf;
+  --ab-body: #d6e6e4;
+  --ab-muted: #a9bfbd;
+  --ab-line: #6b8a8b;
+  --ab-rule: #2c5458;
+  --ab-panel: #1d4044;
+  --ab-panel-hover: #224a4e;
+  --ab-marker: .75rem;
+  --ab-mgap: 1rem;
+  --ab-nudge: .625rem;                    /* (32px title line - marker) / 2 */
+  --ab-indent: calc(var(--ab-marker) + var(--ab-mgap));
+  --ab-text: 44rem;
+  --ab-map: 17rem;
+  --ab-map-gap: 3rem;
+  --ab-edge: max(1rem, (100% - var(--site-max-width)) / 2 + 1rem);
+  position: relative;
+}
+
+/* --- One text column beside the map: every block after the hero --- */
+main.page__katy-harris[data-bhd-about] .notion-root > .notion-divider ~ :is(h2, .notion-column-list, .notion-divider) {
+  margin-left: calc(var(--ab-map) + var(--ab-map-gap)) !important;
+  max-width: calc(var(--ab-text) + var(--ab-indent)) !important;
+}
+main.page__katy-harris[data-bhd-about] .notion-root > .notion-divider ~ .notion-text:not(.notion-text__content) {
+  display: none;                          /* empty spacer paragraphs */
+}
+main.page__katy-harris[data-bhd-about] .notion-root > .notion-divider ~ .notion-divider {
+  margin-block: 3rem !important;
+  border: 0;
+  border-top: 1px solid var(--ab-rule);
+}
+main.page__katy-harris[data-bhd-about] .notion-root > .notion-divider ~ .notion-divider > * {
+  display: none;
+}
+
+/* --- Company name --- */
+main.page__katy-harris[data-bhd-about] .notion-root > h2[data-bhd-xp-name] {
+  margin-top: 0 !important;
+  margin-bottom: 1rem !important;
+  padding: 0 !important;
+  color: var(--ab-ink);
+  font-family: var(--primary-font);
+  font-size: 1.75rem !important;
+  font-weight: 400 !important;
+  line-height: 2rem !important;
+  text-wrap: balance;
+  scroll-margin-top: 6rem;
+}
+
+/* --- The two Notion columns, stacked: roles first, then the story --- */
+main.page__katy-harris[data-bhd-about] .notion-column-list[data-bhd-xp] {
+  display: flex !important;
+  flex-direction: column;
+  gap: 0 !important;
+  margin: 0 !important;
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-xp] > .notion-column {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-xp] > [data-bhd-track] {
+  order: -1;
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-track] > :not([data-bhd-role], [data-bhd-when]),
+main.page__katy-harris[data-bhd-about] [data-bhd-xp-body] > .notion-text:not(.notion-text__content) {
+  display: none;
+}
+
+/* --- The track: a hollow circle per role, centred on the title's line,
+   joined by a line; only the current role is filled --- */
+main.page__katy-harris[data-bhd-about] [data-bhd-role],
+main.page__katy-harris[data-bhd-about] [data-bhd-when] {
+  position: relative;
+  margin: 0 !important;
+  padding: 0 0 0 var(--ab-indent) !important;
+  white-space: normal !important;
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-role] {
+  color: var(--ab-body);
+  font-family: var(--secondary-font, Roboto, sans-serif);
+  font-size: 1.125rem !important;
+  font-weight: 500 !important;
+  line-height: 2rem !important;
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-role] :is(strong, b) {
+  font-weight: inherit;
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-role] br {
+  display: none;
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-when] {
+  padding-bottom: 2rem !important;
+  color: var(--ab-muted);
+  font-size: 1rem !important;
+  font-weight: 400 !important;
+  line-height: 1.5rem !important;
+  white-space: nowrap !important;
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-when][data-bhd-last] {
+  padding-bottom: 0 !important;
+}
+main.page__katy-harris[data-bhd-about] .bhd-dur {
+  display: none;
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-role]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: var(--ab-nudge);
+  box-sizing: border-box;
+  width: var(--ab-marker);
+  height: var(--ab-marker);
+  border: 2px solid var(--ab-line);
+  border-radius: 50%;
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-role][data-bhd-now]::before {
+  background: var(--ab-line);
+}
+/* The line: from under each circle to the top of the next. */
+main.page__katy-harris[data-bhd-about] :is([data-bhd-role], [data-bhd-when]):not([data-bhd-last])::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--ab-marker) / 2 - 1px);
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--ab-line);
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-role]:not([data-bhd-last])::after {
+  top: calc(var(--ab-nudge) + var(--ab-marker));
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-role]:not([data-bhd-first]) {
+  background: linear-gradient(var(--ab-line), var(--ab-line)) no-repeat calc(var(--ab-marker) / 2 - 1px) 0 / 2px var(--ab-nudge);
+}
+/* Degrees are separate credentials, not a progression: circles, no line. */
+main.page__katy-harris[data-bhd-about] [data-bhd-school] :is([data-bhd-role], [data-bhd-when])::after {
+  content: none;
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-school] [data-bhd-role] {
+  background: none;
+}
+
+/* --- The story under the track, at the track's text indent --- */
+main.page__katy-harris[data-bhd-about] [data-bhd-xp-body] {
+  padding-left: var(--ab-indent) !important;
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-xp-body] > .notion-text__content {
+  max-width: var(--ab-text) !important;
+  margin: 1rem 0 0 !important;
+  padding: 0 !important;
+  color: var(--ab-body);
+  text-wrap: pretty;
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-xp-body] > .notion-text__content + .notion-text__content {
+  margin-top: .5rem !important;
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-xp-body] > ul:not([data-bhd-lks]) {
+  max-width: var(--ab-text) !important;
+  margin: 1rem 0 0 !important;
+  padding: 0 !important;
+  list-style: none;
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-xp-body] > ul:not([data-bhd-lks]) > li {
+  position: relative;
+  margin: 0 !important;
+  padding: 0 0 0 2rem !important;
+  list-style: none;
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-xp-body] > ul:not([data-bhd-lks]) > li + li {
+  margin-top: .5rem !important;
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-xp-body] > ul:not([data-bhd-lks]) > li::marker {
+  content: none;
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-xp-body] > ul:not([data-bhd-lks]) > li::before {
+  content: "\203A";
+  position: absolute;
+  left: .75rem;
+  top: 0;
+  color: var(--ab-muted);
+  font-weight: 400;
+}
+
+/* --- Related work: one block per item, label in a 6rem column --- */
+main.page__katy-harris[data-bhd-about] [data-bhd-xp-body] > ul[data-bhd-lks] {
+  display: grid;
+  gap: .5rem;
+  margin: 2rem 0 0 !important;
+  padding: 0 !important;
+  list-style: none;
+}
+/* Beats the body-paragraph rule above (same weight, later). */
+main.page__katy-harris[data-bhd-about] [data-bhd-xp-body] [data-bhd-lk] {
+  position: relative;
+  display: grid !important;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  column-gap: 1rem;
+  align-items: baseline;
+  max-width: var(--ab-text);
+  margin: .5rem 0 0 !important;
+  padding: 1rem !important;
+  border-radius: .5rem;
+  background: var(--ab-panel);
+  list-style: none;
+}
+main.page__katy-harris[data-bhd-about] ul[data-bhd-lks] > [data-bhd-lk] {
+  margin: 0 !important;
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-xp-body] > p[data-bhd-lk]:not([data-bhd-lk] + [data-bhd-lk]) {
+  margin-top: 2rem !important;
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-lk]::marker,
+main.page__katy-harris[data-bhd-about] [data-bhd-lk]::before {
+  content: none !important;
+}
+main.page__katy-harris[data-bhd-about] .bhd-lk__k {
+  color: var(--ab-muted);
+  font-size: .875rem;
+  font-weight: 400;
+  line-height: 1.25rem;
+  white-space: nowrap;
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-lk] a {
+  color: var(--ab-ink) !important;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .2em;
+  text-wrap: pretty;
+}
+/* The whole block is the link's target. */
+main.page__katy-harris[data-bhd-about] [data-bhd-lk] a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-lk]:hover {
+  background: var(--ab-panel-hover);
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-lk]:hover a {
+  text-decoration-thickness: 2px;
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-lk] a:focus-visible {
+  outline: none;
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-lk]:has(a:focus-visible) {
+  outline: 2px solid var(--ab-ink);
+  outline-offset: 3px;
+}
+
+/* --- The minimap: a year spine, a bar per company in its own lane --- */
+.bhd-map {
+  position: absolute;
+  z-index: 1;
+  top: var(--about-top, 0px);
+  left: var(--ab-edge);
+  width: var(--ab-map);
+  height: var(--about-h, 0px);
+  margin: 0;
+  padding: 0;
+  color: var(--ab-muted);
+  font-family: var(--secondary-font, Roboto, sans-serif);
+  font-size: .8125rem;
+  font-weight: 400;
+  line-height: 1.25rem;
+}
+.bhd-map__plot {
+  position: sticky;
+  top: 6rem;                              /* clears the sticky navbar */
+  height: clamp(28rem, 78vh, 44rem);
+}
+.bhd-map__spine {
+  position: absolute;
+  left: 2.75rem;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--ab-rule);
+}
+.bhd-map__year {
+  position: absolute;
+  left: calc(2.75rem - 2px);
+  width: 5px;
+  height: 5px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: var(--ab-line);
+}
+.bhd-map__yl {
+  position: absolute;
+  left: 0;
+  width: 2.25rem;
+  margin-top: -.625rem;
+  color: var(--ab-muted);
+}
+.bhd-map__bar {
+  position: absolute;
+  width: 3px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: var(--ab-line);
+}
+.bhd-map__bar--school {
+  background: repeating-linear-gradient(to bottom, var(--ab-line) 0 4px, transparent 4px 7px);
+}
+.bhd-map__bar--school[data-on] {
+  background: repeating-linear-gradient(to bottom, var(--ab-ink) 0 4px, transparent 4px 7px);
+}
+.bhd-map__dot {
+  position: absolute;
+  box-sizing: border-box;
+  width: .5rem;
+  height: .5rem;
+  margin: -.25rem 0 0 calc(-.25rem + .5px);
+  border: 2px solid var(--ab-line);
+  border-radius: 50%;
+  background: var(--page-bg-color, #143639);
+}
+.bhd-map__dot--now {
+  background: var(--ab-line);
+}
+.bhd-map__lead {
+  position: absolute;
+  height: 1px;
+  background: var(--ab-rule);
+}
+.bhd-map__label {
+  position: absolute;
+  left: 8.5rem;
+  margin-top: -.625rem;
+  color: var(--ab-muted) !important;
+  font: inherit;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+.bhd-map__label:hover,
+.bhd-map__label:focus-visible {
+  text-decoration: underline !important;
+}
+.bhd-map__label:focus-visible {
+  outline: 2px solid var(--ab-ink);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.bhd-map [data-on] {
+  color: var(--ab-ink) !important;
+}
+.bhd-map :is(.bhd-map__bar:not(.bhd-map__bar--school), .bhd-map__dot)[data-on] {
+  border-color: var(--ab-ink);
+  background: var(--ab-ink);
+}
+.bhd-map .bhd-map__dot[data-on]:not(.bhd-map__dot--now) {
+  background: var(--page-bg-color, #143639);
+}
+
+/* --- 900px and below: one column; the map sits above the list, not sticky --- */
+@media only screen and (max-width: 900px) {
+  main.page__katy-harris[data-bhd-about] .notion-root > .notion-divider ~ :is(h2, .notion-column-list, .notion-divider) {
+    margin-left: 0 !important;
+  }
+  main.page__katy-harris[data-bhd-about] .notion-root > h2[data-bhd-xp-name]:not(h2[data-bhd-xp-name] ~ h2) {
+    padding-top: calc(30rem + 3rem) !important;
+  }
+  .bhd-map {
+    width: min(20rem, calc(100% - 2rem));
+    height: 30rem;
+  }
+  .bhd-map__plot {
+    position: relative;
+    top: 0;
+    height: 30rem;
+  }
+}
+@media only screen and (max-width: 600px) {
+  main.page__katy-harris[data-bhd-about] {
+    --ab-mgap: .75rem;
+  }
 }
