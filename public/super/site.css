@@ -14,6 +14,7 @@
    10. Lightbox            — the image viewer (behaviour in lightbox.js)
    11. Components          — Notion-callout components (components.js)
    12. Review fixes        — focus, narrow screens, footer (2026-11-10)
+   13. Closing sections    — Related projects, call to action, footer
    ============================================================ */
 /* ============================================================
    1. DESIGN TOKENS
@@ -1949,7 +1950,8 @@ html.bhd-lb-open {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
-/* Footer wordmark matches the header's (display font, not body Roboto). */
+/* Footer wordmark matches the header's (display font, not body Roboto).
+   Only seen without the script: §13 replaces the footer's content. */
 .super-footer__logo-text {
   font-family: var(--primary-font);
 }
@@ -2030,4 +2032,263 @@ main[tabindex="-1"]:focus {
 .notion-collection-table__wrapper[data-bhd-scroll]:focus-visible {
   outline: 2px solid rgb(var(--accent-rgb));
   outline-offset: 2px;
+}
+/* ============================================================
+   13. CLOSING SECTIONS — Related projects, call to action, footer
+   ------------------------------------------------------------
+   components/closing.js marks the last blocks of a case study:
+     [data-bhd-related="head"]   the "Related projects" heading
+     [data-bhd-related="list"]   the bullet list under it
+     [data-bhd-cta]              the paragraph with the calendar link,
+                                 its words wrapped in .bhd-cta__heading
+   and adds .bhd-footer inside Super's footer. Without the script all of
+   this is inert and the page ends as it did before.
+
+   Three bands, top to bottom: pale mint, page green, footer green. Each
+   band is painted by its own blocks with §4's border-image outset, so it
+   runs full width without moving a block Super rendered. Inside a band,
+   spacing is padding, never margin: a margin is a gap the band can't paint.
+
+   One content width and left edge for all three: the .notion-root box
+   (§2), which the footer's inner box already matches (§3).
+   ============================================================ */
+:root {
+  --close-mint: #dcefef;
+  --close-ink: #112829;          /* brand green: mint-band text, footer */
+  --close-page: #163031;         /* the CTA band */
+  --close-aqua: #A3DADF;
+  --close-aqua-hover: #c4ebee;
+  --close-muted: #9fb7b5;        /* 7.3:1 on --close-ink */
+  --close-space-1: .25rem;
+  --close-space-2: .5rem;
+  --close-space-4: 1rem;
+  --close-space-8: 2rem;
+  --close-space-12: 3rem;
+  --close-band-top: 4.5rem;
+  --close-band-bottom: 5rem;
+  --close-ease: .15s ease;
+}
+@media (max-width: 600px) {
+  :root {
+    --close-band-top: var(--close-space-12);
+    --close-band-bottom: var(--close-space-12);
+  }
+}
+/* Shared heading: "Related projects" and "Want to talk about work like this?" */
+.notion-root > [data-bhd-related="head"],
+[data-bhd-cta] .bhd-cta__heading {
+  font-family: var(--primary-font);
+  font-weight: 600;
+  font-size: 1.75rem;
+  line-height: 2.25rem;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+/* --- Related projects: the mint band --------------------------- */
+.notion-root > [data-bhd-related] {
+  align-self: stretch;
+  max-width: none;
+  border-image: conic-gradient(var(--close-mint) 0 0) fill 0 / / 0 100vmax;
+  color: var(--close-ink);
+}
+.notion-root > [data-bhd-related="anchor"] {
+  display: block;
+  margin: var(--close-space-12) 0 0;   /* the dark gap above the band */
+}
+.notion-root > [data-bhd-related="head"] {
+  margin: 0;
+  padding: var(--close-band-top) 0 var(--close-space-8);
+  color: var(--close-ink);
+}
+.notion-root > [data-bhd-related="list"] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--close-space-12);
+  row-gap: var(--close-space-8);
+  align-items: start;
+  margin: 0;
+  padding: 0 0 var(--close-band-bottom);
+  list-style: none;
+}
+.notion-root > [data-bhd-related="list"] > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--close-space-1);
+  margin: 0;
+  padding: 0;
+  color: var(--close-ink);
+}
+.notion-root > [data-bhd-related="list"] > li::before,
+.notion-root > [data-bhd-related="list"] > li::marker {
+  content: none;                       /* no bullets */
+}
+.notion-root > [data-bhd-related="list"] > li:nth-child(n + 4),
+.notion-root > [data-bhd-related="list"] > li > :is(ul, ol) {
+  display: none;                       /* three at most; nested notes stay private */
+}
+.notion-root > [data-bhd-related="list"] > li > a {
+  font-weight: 400;
+  text-wrap: balance;
+}
+.bhd-related__desc {
+  display: block;
+  font-size: .875rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+/* Links in the band: thin translucent underline, full and 2px on hover. */
+.notion-root > [data-bhd-related] a.notion-link,
+.notion-root > [data-bhd-related] a {
+  color: var(--close-ink);
+  opacity: 1;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgb(17 40 41 / .45);
+  text-underline-offset: .25em;
+  transition: text-decoration-color var(--close-ease), text-decoration-thickness var(--close-ease);
+}
+.notion-root > [data-bhd-related] a:hover {
+  text-decoration-color: var(--close-ink);
+  text-decoration-thickness: 2px;
+}
+.notion-root > [data-bhd-related] :focus-visible {
+  outline-color: var(--close-ink);     /* §12's aqua ring vanishes on mint */
+}
+@media (max-width: 900px) {
+  .notion-root > [data-bhd-related="list"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --- Call to action: the page-green band ------------------------ */
+.notion-root > p[data-bhd-cta] {
+  align-self: stretch;
+  max-width: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--close-space-8);
+  margin: 0;
+  padding: var(--close-band-top) 0 var(--close-band-bottom);
+  border-image: conic-gradient(var(--close-page) 0 0) fill 0 / / 0 100vmax;
+}
+[data-bhd-cta] .bhd-cta__heading {
+  display: block;
+  color: var(--close-aqua);
+}
+.notion-root > p[data-bhd-cta] > a.notion-link {
+  display: inline-block;
+  padding: .625rem 1.25rem;
+  border-radius: 4px;
+  background: var(--close-aqua);
+  color: var(--close-ink);
+  font-weight: 400;
+  line-height: 1.5;
+  white-space: nowrap;
+  text-decoration: none;
+  opacity: 1;
+  transition: background-color var(--close-ease);
+}
+.notion-root > p[data-bhd-cta] > a.notion-link:hover {
+  background: var(--close-aqua-hover);
+}
+/* The bands meet the footer: no page-colour strip under the last one. */
+.super-content .notion-root:has(> :is(p[data-bhd-cta], [data-bhd-related="list"]):last-child) {
+  padding-bottom: 0;
+}
+
+/* --- Footer ------------------------------------------------------ */
+.super-footer:has(> .bhd-footer) {
+  background: var(--close-ink);
+  padding-block: var(--close-space-12) !important;
+}
+.super-footer:has(> .bhd-footer) > :not(.bhd-footer) {
+  display: none !important;            /* Super's logo + icons */
+}
+.bhd-footer {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  column-gap: var(--close-space-12);
+  row-gap: var(--close-space-8);
+  align-items: start;
+  max-width: var(--site-max-width);
+  margin-inline: auto;
+  padding: 0 1rem;                     /* = .notion-root, same left edge */
+  color: var(--close-aqua);
+  font-family: var(--secondary-font);
+  text-align: left;
+}
+.bhd-footer__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--close-space-2);
+  justify-self: start;
+  color: var(--close-aqua);
+  font-family: var(--primary-font);
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 2rem;
+  text-decoration: none;
+}
+.bhd-footer__mark {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+}
+.bhd-footer__label {
+  margin: 0 0 var(--close-space-2);
+  padding: 0;
+  color: var(--close-muted);
+  font-size: .875rem;
+  font-weight: 400;
+  line-height: 1.5rem;
+}
+.bhd-footer__group ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--close-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bhd-footer__group a {
+  color: var(--close-aqua);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgb(163 218 223 / .45);
+  text-underline-offset: .25em;
+  transition: text-decoration-color var(--close-ease), text-decoration-thickness var(--close-ease);
+}
+.bhd-footer__group a:hover {
+  text-decoration-color: var(--close-aqua);
+  text-decoration-thickness: 2px;
+}
+.bhd-footer__legal {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0;
+  color: var(--close-muted);
+  font-size: .875rem;
+  line-height: 1.5rem;
+}
+.bhd-footer :focus-visible {
+  outline: 2px solid var(--close-aqua);
+  outline-offset: 2px;
+}
+@media (max-width: 600px) {
+  .bhd-footer {
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--close-space-8);
+  }
+  .bhd-footer__brand {
+    grid-column: 1 / -1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notion-root > [data-bhd-related] a,
+  .notion-root > p[data-bhd-cta] > a,
+  .bhd-footer a {
+    transition: none;
+  }
 }

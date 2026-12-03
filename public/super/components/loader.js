@@ -64,12 +64,14 @@
  *
  * Navbar and hero behaviour (compact-on-scroll, the current nav link, and
  * case-study hero measurements) live in ./chrome.js and run on the same
- * passes; see that file.
+ * passes; see that file. The end of a case study (Related projects, the call
+ * to action) and the site footer are ./closing.js, on the same passes too.
  */
 
 import { chromePass, startChrome } from './chrome.js';
+import { closingPass } from './closing.js';
 
-export const VERSION = '12';
+export const VERSION = '13';
 
 /** Marker name → module file in this directory. Add new components here. */
 export const REGISTRY = {
@@ -384,9 +386,11 @@ export function boot() {
       scheduled = false;
       enhance();
       chromePass();
+      closingPass();
     });
   };
   new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
   startChrome(window);
+  closingPass();
   enhance().then(() => console.debug(`[bhd] components v${VERSION}: ${seen.length} block(s) seen — bhdComponents.report() for detail`));
 }

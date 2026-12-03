@@ -103,6 +103,8 @@ public/super/
     loader.js            registry, parser, observer, fallback
     links.js             one module per component
     links.css            its styles (loaded into the component's shadow root)
+    chrome.js            navbar + hero behaviour
+    closing.js           case-study ending + site footer (site.css §13)
 ```
 
 Two files for the loader because Super rebuilds its Head code field as React
@@ -179,6 +181,28 @@ Rules:
    what its fields mean.
 3. Bump `VERSION` in both `components.js` and `components/loader.js` when a
    shipped component changes.
+
+### Case-study ending and footer — `closing.js`
+
+Not a `::marker` component: it reads the blocks every case study already
+ends with and marks them for `site.css` §13.
+
+```
+## Related projects
+• [Title](/slug) — one-line description
+• …                                   (three shown at most)
+Want to talk about work like this? [Book a 30m call](calendar link)
+```
+
+- The heading is found by its text (`Related projects`); the list right
+  under it becomes a three-up grid on a full-bleed mint band.
+- **Description:** whatever follows the title link in the same bullet,
+  after an optional `—`, `–`, `-`, `|` or `:`. No text, no description line.
+- The last top-level paragraph with a `calendar.app.google` link becomes
+  the CTA band: its words the heading, its link the button ("30m" is
+  spelled out as "30-minute").
+- The footer is built in code (`FOOTER` in `closing.js`) and replaces
+  Super's footer content on every page.
 
 ### Gotchas specific to Super
 
