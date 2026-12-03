@@ -87,10 +87,11 @@ From `kit-product-types`:
 
 ### PR 2 — wall-art scenes
 
-- [ ] 3.9 **Katy: wall-art templates** (design decision 8). Front-on photos for scenes 1, 2, 3
-  and 5 in portrait, landscape and square, plus one wall photo for the size guide, on a "Wall Art
-  Templates" page in `ZZusgWsPM4Fz8YuhKxnD4R`. Export them to `assets/mockups/wall-art/` and
-  record each mat opening as a rectangle in 2000px space. **Blocks 3.10 onward.**
+- [ ] 3.9 **Wall-art templates, generated once** (design decision 8, amended 2026-12-03). Generate
+  front-on empty-frame scenes for 1, 2, 3 and 5 in portrait, landscape and square, plus one wall
+  for the size guide, on a templates page of the change's Figma file. Katy approves each against
+  the four bars in decision 8. Export to `assets/mockups/wall-art/`; code detects each magenta mat
+  window and records it as a rectangle in 2000px space. **Blocks 3.11 onward.**
 - [x] 3.10 **`placePrint`.** No trim and no knockout: `fit: contain` inside the mat opening,
   normal blend, then the glare layer. Each scene returns the rectangle it placed the print in.
   Ratio and border tests over the test prints. (1.6, 1.7)

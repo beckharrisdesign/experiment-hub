@@ -24,7 +24,7 @@ the pack from the stored file after the webhook.
 
 - Anything on the evaluation path (`/check`, listing-seeded checkout). It stays in code, unlinked
   from the landing page.
-- Angled room shots, sets of several prints, PDF or CMYK input, AI-made scenes.
+- Angled room shots, sets of several prints, PDF or CMYK input, any image generation at run time.
 
 ## User flow / IA
 
@@ -87,12 +87,28 @@ points there before then.
    code. The digital-download card (scene 6) is drawn in code, like the cards in `scenes.ts`.
    That makes 12 photo templates and 1 wall photo.
 7. **Files stay PNG, JPG and SVG up to 20 MB** in this change. PDF and CMYK are left for later.
-8. **Scene photos come from Katy, in Figma, like the hoops.** They go on a new "Wall Art
-   Templates" page in the W&H Listing Generator file (`ZZusgWsPM4Fz8YuhKxnD4R`) and are exported to
-   `assets/mockups/wall-art/`, each with its mat-opening rectangle written down the way the hoop
-   templates record their fabric circle. Stock is used only if its license allows the photo to be
-   part of images that are then sold. **PR 2 can't start until these exist.** PR 1 doesn't need
-   them.
+8. **Scene templates are generated once, reviewed in Figma, and stored.** *(Amended 2026-12-03,
+   Katy: "I don't want to produce template photos this time around … at least not manually";
+   "Generate once".)* An image model makes each empty-frame scene one time, on a page of this
+   change's Figma file; Katy approves them there before they ship. They are exported to
+   `assets/mockups/wall-art/`. Each is generated with the mat window filled flat magenta
+   (`#FF00FF`), which code finds to within a pixel and records as a rectangle, the way the hoop
+   templates record their fabric circle. At render time code fills that window with mat (shading
+   carried across from the surrounding mat, plus its grain) and cuts a new bevelled window to the
+   print's own ratio, so any print shape looks mounted rather than padded. The image models
+   return 1024px, so templates are upscaled to 2000px; the print itself is placed at 2000px and
+   stays sharp. *(Pilot 2026-12-03: gpt-image's window was flat and straight to 1px; Gemini's was
+   textured and dropped.)* Nothing is
+   generated per order: every buyer gets the same reviewed scenes, previews cost nothing extra,
+   and the print is still placed by `placePrint`, so the ratio and border guarantees hold.
+   A template is kept only if it meets Katy's four bars (2026-12-03):
+   - **Accurate to the source image:** the print shows exactly as uploaded. Guaranteed by code;
+     the template only supplies the frame and room.
+   - **Clear and simple:** front-on, one frame, uncluttered, nothing competing with the print.
+   - **Lawful:** no people, brands, logos, readable text, or recognisable artwork, furniture
+     designs or places in the scene.
+   - **Doesn't look AI-made:** ordinary daylight, real materials, small imperfections, no glow,
+     no impossible geometry. Any template that reads as generated is regenerated or dropped.
 9. **No extra tracing protection for prints.** Wall-art sellers already show the whole print on
    their listings, and the preview stays watermarked until payment. Scene 5 shows the print on
    paper on a desk, not as a crisp flat file.
@@ -107,7 +123,8 @@ points there before then.
   rule is the check.
 - **Render time.** Twelve composites, one of them at 2×, have to fit in the preview route's 60s
   limit on Vercel. Time it in PR 2 against a 20 MB file before wiring the UI.
-- **PR 2 waits on photos** (decision 8). If they slip, PR 1 still ships and burst 3 can't start.
+- **Generated templates can look generated** (decision 8). Katy's review in Figma is the gate,
+  and a scene that fails it is regenerated or left out of the pack.
 - **The first PR narrows the page to embroidery.** For the weeks between the two PRs, the landing
   page is more embroidery-specific than today's, which hasn't mattered so far because no ads are
   running.

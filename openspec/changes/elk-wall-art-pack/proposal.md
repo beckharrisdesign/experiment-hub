@@ -38,7 +38,10 @@
   - No angled room shots. Every template is photographed front-on, because the generator can't
     warp a print to a perspective without a new library.
   - No change to the price or to checkout.
-  - No AI-generated scenes. Scenes are real photo templates, like the hoops.
+  - No AI generation inside the kit. Scenes are fixed photo templates, like the hoops, and the
+  print is always placed by code, never by a model. *(Amended 2026-12-03, Katy: the templates
+  themselves are generated once with an image model and approved in Figma, instead of being
+  photographed. See design decision 8.)*
   - No ad spend inside this change. Burst 3 is planned in `experiments/etsy-listing-kit/ads/`
     and starts after this ships. The current `burst3.json` draft (embroidery keywords only) is
     superseded and gets a wall-art ad group.
