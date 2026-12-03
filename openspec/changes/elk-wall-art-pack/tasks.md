@@ -1,0 +1,131 @@
+# Tasks — elk-wall-art-pack
+
+Two PRs (proposal, approved 2026-12-03). PR 1 ships on its own; PR 2 waits on Katy's wall-art
+template photos (design decision 8). Tests run with
+`./node_modules/.bin/vitest run tests/etsy-listing-kit`; the app runs with `pnpm dev` at
+`http://localhost:3000/etsy-listing-kit`.
+
+## 1. User outcomes (from spec scenarios)
+
+From `paid-asset-pack` (edited in `openspec/changes/etsy-listing-kit/`):
+
+- [x] 1.1 **Landing page offers only the pack.** A visitor opening the landing page, with or
+  without a `type` in the link, sees six listing images from one design file for $3, with upload
+  as the first action. No listing-URL field or free-check wording appears on the page, in its
+  title or in its share text. *(PR 1)*
+- [x] 1.2 **Visitor uploads a valid design file.** With a type set, a visitor drops a PNG, JPG
+  or SVG under 20 MB and sees it accepted, with the preview action available. *(PR 1)*
+
+From `kit-product-types`:
+
+- [ ] 1.3 **Seller picks a type.** With no `type` in the link, a seller picks one, sees it
+  selected, and the upload turns on with wording for that type. *(PR 2)*
+- [ ] 1.4 **Link preselects a type.** A seller opening `?type=wall-art` finds Wall art &
+  printables already selected and the upload on. *(PR 2)*
+- [ ] 1.5 **Upload waits for a type.** With no type set, an upload attempt takes no file and asks
+  the seller to choose what they're selling first. *(PR 2)*
+- [ ] 1.6 **Print keeps its shape.** For test prints at 2:3, 3:4, 4:5, 11:14 and 1:√2 in portrait
+  and landscape, plus 1:1, every wall-art scene shows the whole print within 1% of its ratio.
+  *(PR 2)*
+- [ ] 1.7 **White border stays white.** A test print with a white border keeps that border, at
+  its original relative width and not made transparent. *(PR 2)*
+- [ ] 1.8 **Seller previews the wall-art pack.** A seller with Wall art chosen uploads a print and
+  sees six watermarked images labelled with the six wall-art scene names, with price and contents
+  stated. *(PR 2)*
+- [ ] 1.9 **Buyer gets six clean wall-art images.** A paid wall-art order's result page and zip
+  hold the six clean wall-art images and no hoop images. *(PR 2)*
+- [x] 1.10 **Order records its type.** A checkout stores the preview's type on the new
+  `elk_orders` row, and the paid order is fulfilled, shown and zipped as that type. *(PR 1)*
+- [x] 1.11 **Unknown type is refused.** A preview or checkout request with no type, or one that
+  isn't `embroidery` or `wall-art`, is refused with a plain error and creates no order. *(PR 1)*
+- [x] 1.12 **Embroidery images match their references.** The embroidery pack from each of 3 test
+  designs matches its 18 saved reference images within a mean pixel difference of 1, with no more
+  than 0.1% of pixels changed by more than 8 levels. *(PR 1)*
+
+## 2. Prototype shell
+
+- [x] 2.1 N/A. The kit already lives in the hub app (`app/etsy-listing-kit/`,
+  `lib/etsy-listing-kit/`); this change extends it in place.
+
+## 3. Implementation
+
+### PR 1 — landing page and product type
+
+- [x] 3.1 **Freeze embroidery first.** Before touching `generator.ts`, render the pack for 3 test
+  designs (line art on white, a transparent PNG, a filled colour design) and save the 18 images
+  under `tests/etsy-listing-kit/fixtures/reference/`. Add the reference test (mean pixel
+  difference ≤ 1). It passes on the unchanged generator. (1.12)
+  *Done 2026-12-03:* saved as 256px PNGs (2.3 MB in all). A sensitivity check showed the mean
+  alone missed a 43% larger shape in the design (mean 0.91), so the test also fails when more
+  than 0.1% of pixels move by more than 8 levels. An unchanged generator moves 0 pixels; a 2px
+  change moves 0.26%.
+- [x] 3.2 **Migration** `036_elk_orders_product_type.sql`: `product_type text` nullable, checked to
+  `embroidery` or `wall-art` (design decision 3). Apply to the hub project after Katy's OK.
+  *Applied to the hub project (`ulqdjuiffpazzixnwwso`) 2026-12-03 on Katy's OK. Verified:
+  nullable `text` column with the check constraint; the 9 existing orders stay null.*
+- [x] 3.3 **Types in config.** `PRODUCT_TYPES`, a `parseProductType` helper that returns null
+  for anything unknown, and `PACK_ITEMS` as a map from type to its six items. Unit tests for the
+  helper. *Also `AVAILABLE_PRODUCT_TYPES` (embroidery only until PR 2): the routes refuse a known
+  type the generator can't build yet, so no one can pay for a wall-art pack before it exists.*
+- [x] 3.4 **Generator takes a type.** `generatePack(design, type)`. `embroidery` runs today's
+  code unchanged, and any other value throws. The reference test from 3.1 still passes.
+- [x] 3.5 **Routes require the type.** `/api/preview` and `/api/checkout` read a `type` form field,
+  refuse a missing or unknown one with a plain 400, and checkout passes it to `createOrder`, which
+  stores it. Route tests for both refusals and for the stored value. (1.10, 1.11)
+- [x] 3.6 **The order is the source of truth.** Fulfillment, `/api/order` and `/api/download`
+  read `product_type` from the row and use that type's `PACK_ITEMS`. Rows with null (the evaluation
+  path) keep today's behaviour. (1.10)
+- [x] 3.7 **Landing page leads with the pack** (Figma 02.1, frame `4:89`). Remove the evaluation
+  section and every free-check line from `page.tsx`, including the header note. Change the
+  title, description and share text in `layout.tsx`. Use the embroidery hero wording, send
+  `type=embroidery` with preview and checkout, and read `?type` while accepting only `embroidery`.
+  Rewrite `landing.test.tsx` to check the new hero and the absence of a listing-URL field or
+  free-check text. (1.1, 1.2) *The link helper lives in `lib/etsy-listing-kit/upload.ts`
+  (`landingProductType`), because a Next page file may only export the page.*
+- [x] 3.8 **Reopen the experiment** in `experiments/etsy-listing-kit/README.md`: why it reopened,
+  the two PRs, and burst 3's keep-or-close rule from the proposal.
+
+### PR 2 — wall-art scenes
+
+- [ ] 3.9 **Katy: wall-art templates** (design decision 8). Front-on photos for scenes 1, 2, 3
+  and 5 in portrait, landscape and square, plus one wall photo for the size guide, on a "Wall Art
+  Templates" page in `ZZusgWsPM4Fz8YuhKxnD4R`. Export them to `assets/mockups/wall-art/` and
+  record each mat opening as a rectangle in 2000px space. **Blocks 3.10 onward.**
+- [ ] 3.10 **`placePrint`.** No trim and no knockout: `fit: contain` inside the mat opening,
+  normal blend, then the glare layer. Each scene returns the rectangle it placed the print in.
+  Ratio and border tests over the test prints. (1.6, 1.7)
+- [ ] 3.11 **The six scenes.** Wall, room, close-up (rendered at 2× and cropped to 2000px), size
+  guide (frames drawn to scale on the wall photo), print on paper, and the digital-download card
+  (drawn in code). Each is 2000px square and under 1 MB, in clean and watermarked versions.
+  (1.8, 1.9)
+- [ ] 3.12 **Render time.** Time a wall-art preview from a 20 MB file on a Vercel preview
+  deploy. It has to finish well inside the route's 60s limit before 3.13 starts.
+- [ ] 3.13 **Type choice on the page** (Figma 02.1, frames `4:8`, `4:35`, `4:62`). Build the two
+  cards as a `radiogroup` with arrow keys and nothing preselected. Upload and paste stay off until
+  a type is set. `?type=wall-art` preselects. Switching type after a preview re-runs it from the
+  held file. Show a small-file warning when the long side is under 2000px. Component tests for
+  each state. (1.3, 1.4, 1.5)
+- [x] 3.14 **Burst 3 plan.** Rewrite `experiments/etsy-listing-kit/ads/burst3.json` with a wall-art
+  ad group landing on `?type=wall-art`, using keywords and max bid from Katy's Keyword Planner
+  pull. Still `draft: true`. Starting the run is Katy's call, after this ships.
+  *Done early, in PR 1, 2026-12-03:* the plan format holds one ad group, so burst 3 is two
+  campaigns, `ads/burst3-wall-art.json` ($20, 7 exact keywords) and `ads/burst3-embroidery.json`
+  ($10, 4 exact keywords), both with a $1.40 max CPC. Numbers come from
+  `scripts/ads/keyword-research.ts` (Keyword Planner plus past search terms); the reasoning is in
+  each plan's `note`.
+
+## 4. QA
+
+- [ ] 4.1 **Manual walkthrough per PR** on the Vercel preview: PR 1 with the embroidery flow
+  (upload → preview → checkout cancel → back with the file kept); PR 2 with both types, a
+  type switch after preview, a portrait, a landscape and a square print, and `?type=wall-art`.
+  *PR 1, 2026-12-03:* upload → six-image preview passed on the Vercel preview. Checkout can't run
+  there: previews carry no payment keys by design (`deploy-hub.yml`). Katy chose to rely on 4.4's
+  live purchase for checkout instead of a local test-mode run.
+- [ ] 4.2 **Automated:** the `tests/etsy-listing-kit` suite green, including the reference,
+  ratio, border, route and landing tests.
+- [ ] 4.3 **Matches Figma:** screenshots of the built landing page at 1024 and 480, put next to
+  the 02.1 frames on a new numbered page for Katy to compare.
+- [ ] 4.4 **One live purchase per type** (Katy, after each PR merges), in a browser without the
+  analytics opt-out, to confirm the order row's `product_type`, the email, the zip and the Ads
+  purchase tag. Refund afterwards.

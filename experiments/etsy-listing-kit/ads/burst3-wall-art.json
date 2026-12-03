@@ -1,0 +1,95 @@
+{
+  "note": "Burst 3, wall-art ad group, DRAFT 2026-12-03 (elk-wall-art-pack task 3.14). Starts only after PR 2 ships the wall-art scenes; landing preselects Wall art & printables. Keywords from Keyword Planner 2026-12-03 (US, English; scripts/ads/keyword-research.ts): wall art mockup 210/mo, top-of-page $1.07-3.47; frame mockup 210, $1.19-3.99; picture frame mockup 260, $1.19-3.16; art print mockup 90, $1.37-4.78; poster on wall mockup 170, $1.21-5.88; wall art mockup generator 40, $1.30-4.27; frame mockup generator 20, $1.21-2.53. All EXACT: test1/burst2 search terms show phrase match spending on how-to and design-buyer queries ('embroidery designs', 'etsy listing photo size'). Left out 'poster mockup' (2,400/mo, $0.78-2.50): it would take the whole budget from designers wanting free PSDs. Max CPC $1.40 clears the low top-of-page bid on every keyword here. Keep-or-close: >=1 stranger paid order or >=5 upload starts from ad clicks.",
+  "draft": true,
+  "landingUrl": "https://etsy-listing-kit.vercel.app/?type=wall-art",
+  "totalBudgetUsd": 20,
+  "days": 3,
+  "maxCpcUsd": 1.4,
+  "locations": [
+    2840
+  ],
+  "languageId": 1000,
+  "keywords": [
+    {
+      "text": "wall art mockup",
+      "matchType": "EXACT"
+    },
+    {
+      "text": "frame mockup",
+      "matchType": "EXACT"
+    },
+    {
+      "text": "picture frame mockup",
+      "matchType": "EXACT"
+    },
+    {
+      "text": "art print mockup",
+      "matchType": "EXACT"
+    },
+    {
+      "text": "poster on wall mockup",
+      "matchType": "EXACT"
+    },
+    {
+      "text": "wall art mockup generator",
+      "matchType": "EXACT"
+    },
+    {
+      "text": "frame mockup generator",
+      "matchType": "EXACT"
+    }
+  ],
+  "negativeKeywords": [
+    "free",
+    "psd",
+    "photoshop",
+    "canva",
+    "tutorial",
+    "how",
+    "course",
+    "job",
+    "jobs",
+    "printful",
+    "printify",
+    "near me",
+    "logo",
+    "shirt",
+    "t shirt",
+    "hat",
+    "cap",
+    "patch",
+    "badge",
+    "hoodie",
+    "designs",
+    "pattern",
+    "patterns",
+    "size",
+    "movie",
+    "film",
+    "cinema",
+    "gallery wall"
+  ],
+  "headlines": [
+    "Wall Art Mockups From 1 File",
+    "6 Listing Photos for $3",
+    "Your Print, Framed & Hung",
+    "Frame & Room Mockups, $3",
+    "Upload a Print, Get 6 Photos",
+    "Size Guide Included",
+    "Any Ratio, Never Cropped",
+    "No Subscription. Just $3",
+    "See All 6 Before You Pay",
+    "2000px Listing Photos",
+    "For Printable Sellers",
+    "No Account Needed",
+    "Wall, Room & Close-Up Shots",
+    "Digital Download Card Too",
+    "Mockups Without Photoshop"
+  ],
+  "descriptions": [
+    "Upload one print file. Get six 2000px listing photos: framed, in a room, size guide.",
+    "Your print keeps its shape in every scene. Nothing cropped, stretched or trimmed.",
+    "See all six watermarked before you pay. $3 once, instant download, no account.",
+    "Made for sellers of wall art and printables. One file in, six listing photos out."
+  ]
+}

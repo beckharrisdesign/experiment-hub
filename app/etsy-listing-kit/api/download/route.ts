@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getOrder, downloadOutput } from '../../../../lib/etsy-listing-kit/orders';
 import { makeZip } from '../../../../lib/etsy-listing-kit/zip';
-import { PACK_ITEMS } from '../../../../lib/etsy-listing-kit/config';
+import { PACK_ITEMS, orderProductType } from '../../../../lib/etsy-listing-kit/config';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
         kitTextEntry = { name: 'title-tags-alt-text.txt', data: Buffer.from(text) };
       }
     } catch {
-      files = PACK_ITEMS.map((item) => ({ name: `${item.id}.jpg`, path: `${orderId}/${item.id}.jpg` }));
+      files = PACK_ITEMS[orderProductType(order.product_type)].map((item) => ({ name: `${item.id}.jpg`, path: `${orderId}/${item.id}.jpg` }));
     }
     const entries = await Promise.all(
       files.map(async (f) => ({ name: f.name, data: await downloadOutput(f.path) })),

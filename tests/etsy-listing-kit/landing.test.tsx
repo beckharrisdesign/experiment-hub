@@ -1,33 +1,52 @@
+/**
+ * elk-wall-art-pack (Figma 02.1, frame 4:89): the landing page offers only the
+ * pack. Upload is the first action; no listing-URL field or free-check wording
+ * on the page, in its title or in its share text.
+ */
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import Landing from '@/app/etsy-listing-kit/page';
+import { metadata } from '@/app/etsy-listing-kit/layout';
+import { landingProductType } from '@/lib/etsy-listing-kit/upload';
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
 }));
 
-describe('Landing page — accessibility basics', () => {
-  it('renders the promise, price, and named CTA', () => {
+const FREE_CHECK = /free|listing url|paste your listing|check my listing|actually finished/i;
+
+describe('Landing page offers only the pack', () => {
+  it('leads with the pack: hero, price, and upload as the first action', () => {
     render(<Landing />);
-    expect(screen.getByRole('heading', { name: /is your listing actually finished/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /check my listing/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /choose file/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /six listing photos from one design file/i })).toBeInTheDocument();
     expect(screen.getAllByText(/\$3/).length).toBeGreaterThan(0);
+    const buttons = screen.getAllByRole('button');
+    expect(buttons[0]).toHaveAccessibleName(/choose file/i);
   });
 
-  it('keeps the evaluation as the primary above-the-fold action with a kit skip link', () => {
+  it('has no listing-URL field and no free-check wording', () => {
+    const { container } = render(<Landing />);
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(container.textContent).not.toMatch(FREE_CHECK);
+  });
+
+  it('keeps free-check wording out of the title and share text', () => {
+    const shared = JSON.stringify([metadata.title, metadata.description, metadata.openGraph, metadata.twitter]);
+    expect(shared).not.toMatch(FREE_CHECK);
+    expect(String(metadata.title)).toMatch(/six listing photos/i);
+  });
+
+  it('names embroidery in the hero and the upload while it is the only type', () => {
     render(<Landing />);
-    expect(screen.getByRole('textbox', { name: /listing url/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /buy the whole kit now/i })).toBeInTheDocument();
+    expect(screen.getByText(/upload your embroidery design/i)).toBeInTheDocument();
+    expect(screen.getByText(/drop your embroidery design here/i)).toBeInTheDocument();
   });
 
   it('uses a native button as the keyboard/AT upload control (no nested interactive)', () => {
     render(<Landing />);
-    // exactly one control named "choose file" — a native <button>, keyboard-operable
     const btn = screen.getByRole('button', { name: /choose file/i });
     expect(btn.tagName).toBe('BUTTON');
-    expect(screen.getByText(/drop your design here/i)).toBeInTheDocument();
   });
 
   it('provides a file input scoped to the accepted image types', () => {
@@ -35,5 +54,14 @@ describe('Landing page — accessibility basics', () => {
     const input = container.querySelector('input[type="file"]');
     expect(input).not.toBeNull();
     expect(input!.getAttribute('accept')).toContain('image/png');
+  });
+});
+
+describe('landingProductType (?type in the link)', () => {
+  it('accepts only embroidery until wall art ships', () => {
+    expect(landingProductType('?type=embroidery')).toBe('embroidery');
+    expect(landingProductType('')).toBe('embroidery');
+    expect(landingProductType('?type=wall-art')).toBe('embroidery');
+    expect(landingProductType('?type=nonsense')).toBe('embroidery');
   });
 });

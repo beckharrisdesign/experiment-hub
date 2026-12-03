@@ -12,16 +12,68 @@ export const EXPERIMENT_ID = 'etsy-listing-kit' as const;
 export const PRICE_CENTS = 300;
 export const CURRENCY = 'usd' as const;
 
-/** Curated v1 pack — 6 images, all 2000px square (no video/hero/alt-sizes). */
+/**
+ * Product types (change elk-wall-art-pack, spec kit-product-types). A seller
+ * picks one before uploading; preview and checkout require it, and the order
+ * row stores it (`elk_orders.product_type`, migration 036).
+ */
+export const PRODUCT_TYPES = ['embroidery', 'wall-art'] as const;
+export type ProductType = (typeof PRODUCT_TYPES)[number];
+
+/**
+ * Types the generator can build today. Preview and checkout refuse a known
+ * type that isn't here, so no one can pay for a pack that can't be made.
+ * Wall art joins in PR 2, once its scenes exist.
+ */
+export const AVAILABLE_PRODUCT_TYPES: readonly ProductType[] = ['embroidery'];
+
+/** A product type from untrusted input (form field, link), or null if unknown. */
+export function parseProductType(value: unknown): ProductType | null {
+  return typeof value === 'string' && (PRODUCT_TYPES as readonly string[]).includes(value)
+    ? (value as ProductType)
+    : null;
+}
+
+/**
+ * The product type a preview or checkout request carries, or the plain error
+ * to refuse it with. Missing and unknown types are refused; so is a known type
+ * the generator can't build yet, so no one pays for a pack that can't be made.
+ */
+export function requireProductType(value: unknown): { type: ProductType } | { error: string } {
+  const type = parseProductType(value);
+  if (!type) return { error: 'Choose what you’re selling first: embroidery or wall art.' };
+  if (!AVAILABLE_PRODUCT_TYPES.includes(type)) return { error: 'That product type isn’t available yet.' };
+  return { type };
+}
+
+/** Six images per type, all 2000px square (no video/hero/alt-sizes). */
 export const PACK_IMAGE_PX = 2000;
-export const PACK_ITEMS = [
-  { id: 'flat', label: 'Hoop on linen' },
-  { id: 'framed', label: 'Styled hoop photo' },
-  { id: 'in-hoop', label: 'In-hoop mockup' },
-  { id: 'scale', label: 'Hoop on terracotta' },
-  { id: 'floss', label: 'Hoop with floss' },
-  { id: 'sewn', label: 'Stitched preview' },
-] as const;
+export const PACK_ITEMS = {
+  embroidery: [
+    { id: 'flat', label: 'Hoop on linen' },
+    { id: 'framed', label: 'Styled hoop photo' },
+    { id: 'in-hoop', label: 'In-hoop mockup' },
+    { id: 'scale', label: 'Hoop on terracotta' },
+    { id: 'floss', label: 'Hoop with floss' },
+    { id: 'sewn', label: 'Stitched preview' },
+  ],
+  'wall-art': [
+    { id: 'wall', label: 'Framed on a wall' },
+    { id: 'room', label: 'In a room' },
+    { id: 'close-up', label: 'Frame close-up' },
+    { id: 'size-guide', label: 'Size guide' },
+    { id: 'on-paper', label: 'Print on paper' },
+    { id: 'digital', label: 'Digital download card' },
+  ],
+} as const satisfies Record<ProductType, readonly { id: string; label: string }[]>;
+
+/**
+ * The type an existing order is fulfilled, shown and zipped as. Upload-era
+ * rows written before migration 036 have null and were all embroidery.
+ */
+export function orderProductType(value: unknown): ProductType {
+  return parseProductType(value) ?? 'embroidery';
+}
 
 /**
  * Business acceptance target. Starts RED and only turns green on real, live,

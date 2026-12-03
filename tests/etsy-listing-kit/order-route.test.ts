@@ -39,4 +39,10 @@ describe('GET /etsy-listing-kit/api/order', () => {
     expect(json.images).toHaveLength(6);
     expect(json.images[0].url).toMatch(/^https:\/\/signed\/ord_1\//);
   });
+
+  it('signs the images for the type stored on the order', async () => {
+    getOrder.mockResolvedValue({ status: 'fulfilled', output_ref: 'ord_1/', product_type: 'embroidery' });
+    const json = await (await GET(req('ord_1'))).json();
+    expect(json.images.map((i: { id: string }) => i.id)).toEqual(['flat', 'framed', 'in-hoop', 'scale', 'floss', 'sewn']);
+  });
 });

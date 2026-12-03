@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { stripe } from '../../../../lib/etsy-listing-kit/stripe';
 import { createOrder, createListingOrder, attachCheckoutSession } from '../../../../lib/etsy-listing-kit/orders';
 import { fetchListingRaw } from '../../../../lib/etsy-listing-kit/listing-fetch';
-import { EXPERIMENT_ID, PRICE_CENTS, CURRENCY, UPLOAD } from '../../../../lib/etsy-listing-kit/config';
+import { EXPERIMENT_ID, PRICE_CENTS, CURRENCY, UPLOAD, requireProductType } from '../../../../lib/etsy-listing-kit/config';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
@@ -13,8 +13,9 @@ export const maxDuration = 30;
  * - JSON { listing_id, ...attribution } — the evaluation-seeded path (3.4b):
  *   the listing is re-fetched to confirm it exists, its title rides on the
  *   order, and fulfillment builds the kit FROM the listing. No upload.
- * - multipart with a design file — the legacy upload path, unchanged until
- *   the de-niche pass retires it.
+ * - multipart with a design file and its product `type` — the upload path.
+ *   A missing or unknown type is refused before any order is created, and the
+ *   type is stored on the order (elk-wall-art-pack, migration 036).
  * Both create an internal order, then a one-time Stripe Checkout session
  * carrying experiment_id + order_id metadata. Returns { url }.
  */
@@ -31,6 +32,8 @@ export async function POST(request: NextRequest) {
   try { form = await request.formData(); }
   catch { return NextResponse.json({ error: 'Expected a file upload.' }, { status: 400 }); }
 
+  const product = requireProductType(form.get('type'));
+  if ('error' in product) return NextResponse.json({ error: product.error }, { status: 400 });
   const file = form.get('design');
   if (!(file instanceof File)) return NextResponse.json({ error: 'No design file provided.' }, { status: 400 });
   if (!(UPLOAD.acceptedMime as readonly string[]).includes(file.type))
@@ -49,7 +52,9 @@ export async function POST(request: NextRequest) {
 
   try {
     const design = Buffer.from(await file.arrayBuffer());
-    const orderId = await createOrder(design, file.type, { amountTotal: PRICE_CENTS, currency: CURRENCY, attribution });
+    const orderId = await createOrder(design, file.type, {
+      amountTotal: PRICE_CENTS, currency: CURRENCY, attribution, productType: product.type,
+    });
 
     const origin = request.headers.get('origin') || request.nextUrl.origin;
     const session = await stripe.checkout.sessions.create({
