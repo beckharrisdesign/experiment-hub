@@ -15,6 +15,7 @@
    11. Components          — Notion-callout components (components.js)
    12. Review fixes        — focus, narrow screens, footer (2026-11-10)
    13. Closing sections    — Related projects, call to action, footer
+   14. Page: Rebuilding    — /rebuilding-a-design-function hero + callout
    ============================================================ */
 /* ============================================================
    1. DESIGN TOKENS
@@ -2302,5 +2303,283 @@ main[tabindex="-1"]:focus {
   .notion-root > p[data-bhd-cta] > a,
   .bhd-footer a {
     transition: none;
+  }
+}
+
+/* ============================================================
+   14. PAGE: REBUILDING A DESIGN FUNCTION
+   ------------------------------------------------------------
+   /rebuilding-a-design-function only: a new hero and a new
+   Challenges / Approach / Outcomes callout. Everything is scoped to
+   the page class (doubled, to outrank §4's case-study card rules,
+   which this page opts out of).
+
+   Hero: no grey card. Title, lede and facts sit top-left, ~560px
+   wide, on the ground colour; the sabers cover sits behind them on the
+   right, faded in from the left. The facts row is the first block in
+   Notion; `order` moves it under the lede (the .notion-root is a flex
+   column). Screen readers still meet it first.
+
+   The ground and the art span the measured hero, so both need
+   components/chrome.js: --bhd-hero: card below makes it measure this
+   page at every width, and it writes --hero-top / --hero-h and
+   data-bhd-hero="cover". Without the script the text still loses the
+   card, and the cover stays where Super puts it.
+   ============================================================ */
+main.page__rebuilding-a-design-function {
+  --rb-ground: #112829;
+  --rb-panel: #173638;
+  --rb-ink: #e6eeed;
+  --rb-muted: #a2b8b7;           /* 7.6:1 on ground, 6.9:1 on panel */
+  --rb-title: #a3dadf;
+  --rb-8: 8px;
+  --rb-16: 16px;
+  --rb-32: 32px;
+  --rb-64: 64px;
+  --rb-96: 96px;
+  --rb-measure: 560px;
+  --rb-band: 320px;              /* the art band, 960px and below */
+  --bhd-hero: card;
+  position: relative;
+  isolation: isolate;
+}
+@media only screen and (max-width: 576px) {
+  main.page__rebuilding-a-design-function { --rb-band: 240px; }
+}
+
+/* --- Hero: drop the card, and §4's band ------------------------ */
+main.page__rebuilding-a-design-function.page__rebuilding-a-design-function :is(
+  .notion-header .notion-header__content,
+  .notion-root > .notion-page__properties-layout,
+  .notion-root > .notion-page__properties-layout + .notion-text__content
+) {
+  border-image: none !important;
+  background: none !important;
+  max-width: var(--site-max-width) !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .notion-header {
+  margin-bottom: 0 !important;
+}
+main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .notion-header .notion-header__content {
+  padding-top: var(--rb-64) !important;
+  padding-bottom: var(--rb-32) !important;  /* title to lede */
+}
+/* Title: light, 64/72. */
+main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .notion-header__title-wrapper {
+  max-width: var(--rb-measure);
+  margin: 0 !important;
+}
+main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .notion-header__title {
+  color: var(--rb-title);
+  font-size: 64px;
+  font-weight: 300;
+  line-height: 72px;
+  text-wrap: balance;
+}
+/* Lede: serif 21/32, first under the title. */
+main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .notion-root > .notion-page__properties-layout + .notion-text__content {
+  order: -2;
+  max-width: var(--rb-measure) !important;
+  padding: 0 0 var(--rb-32) !important;     /* lede to facts */
+  color: var(--rb-ink);
+  font-family: var(--primary-font);
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 32px;
+  text-wrap: pretty;
+  text-box: normal;
+}
+/* Facts: one wrapping row under the lede, label over value. */
+main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .notion-root > .notion-page__properties-layout {
+  order: -1;
+  display: flex !important;
+  flex-wrap: wrap;
+  column-gap: var(--rb-32) !important;
+  row-gap: var(--rb-16) !important;
+  max-width: var(--rb-measure) !important;
+  padding: 0 0 var(--rb-96) !important;     /* the hero's bottom padding */
+}
+main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .notion-page__properties-layout .notion-page__layout-property {
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 0 !important;
+  border: 0 !important;
+}
+main.page__rebuilding-a-design-function.page__rebuilding-a-design-function :is(.notion-page__property-name-wrapper, .notion-page__property) {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .notion-page__property-name,
+main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .notion-page__property-name span {
+  margin: 0 !important;
+  padding: 0 !important;
+  color: var(--rb-muted);
+  font-size: 17px !important;
+  font-weight: 400;
+  line-height: 24px !important;
+}
+main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .notion-page__property .notion-property,
+main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .notion-page__property .notion-pill {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;           /* Year is a select pill in Notion */
+  color: var(--rb-ink) !important;
+  font-size: 17px;
+  font-weight: 300;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+/* --- Hero: ground and art (needs chrome.js) -------------------- */
+main.page__rebuilding-a-design-function[data-bhd-hero]::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 auto;
+  height: calc(var(--hero-top, 0px) + var(--hero-h, 0px));
+  background: var(--rb-ground);
+  pointer-events: none;
+}
+/* The cover, behind the text on the right, cropped to the two right-hand
+   crosses: the image is drawn 182% of the box wide (the right 880 of its
+   1600px), right-aligned and centred vertically, but never so tall that
+   the crosses (the middle half of its height) leave the box. */
+main.page__rebuilding-a-design-function.page__rebuilding-a-design-function[data-bhd-hero="cover"] .notion-header__cover.has-cover {
+  --rb-art-h: calc(var(--hero-top, 0px) + var(--hero-h, 0px));
+  position: absolute !important;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  left: auto;
+  transform: none;
+  width: min(62%, 960px);
+  height: var(--rb-art-h) !important;
+  max-height: none;
+  aspect-ratio: auto;
+  margin: 0;
+  overflow: hidden;
+  background: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, rgba(0, 0, 0, .35) 22%, #000 48%);
+  mask-image: linear-gradient(to right, transparent 0, rgba(0, 0, 0, .35) 22%, #000 48%);
+  pointer-events: none;
+}
+main.page__rebuilding-a-design-function.page__rebuilding-a-design-function[data-bhd-hero="cover"] .notion-header__cover.has-cover img {
+  position: absolute !important;
+  inset: 50% 0 auto auto !important;
+  transform: translateY(-50%);
+  width: min(182%, calc(var(--rb-art-h) * 3.5)) !important;
+  height: auto !important;
+  max-width: none !important;
+  object-fit: fill !important;
+  visibility: visible !important;        /* §4 hides it to tile past 1920px */
+}
+/* 960px and below: the art is a band across the top, fading down, and the
+   title starts under it. */
+@media only screen and (max-width: 960px) {
+  main.page__rebuilding-a-design-function.page__rebuilding-a-design-function[data-bhd-hero="cover"] .notion-header__cover.has-cover {
+    --rb-art-h: var(--rb-band);
+    width: 100%;
+    -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent);
+    mask-image: linear-gradient(to bottom, #000 40%, transparent);
+  }
+  main.page__rebuilding-a-design-function.page__rebuilding-a-design-function[data-bhd-hero="cover"] .notion-header .notion-header__content {
+    padding-top: var(--rb-band) !important;
+  }
+  main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .notion-header__title {
+    font-size: 48px;
+    line-height: 56px;
+  }
+}
+@media only screen and (max-width: 576px) {
+  main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .notion-header__title {
+    font-size: 40px;
+    line-height: 48px;
+  }
+}
+
+/* --- Challenges / Approach / Outcomes -------------------------- */
+main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .notion-root > .notion-page__properties-layout + .notion-text__content + .notion-callout {
+  margin-top: 0 !important;              /* meets the hero's bottom edge */
+  padding-block: 0 !important;           /* Super's 27px would add to the 64 */
+  background: var(--rb-panel);
+}
+main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .notion-root > .notion-page__properties-layout + .notion-text__content + .notion-callout > .notion-callout__content {
+  padding-block: var(--rb-64);
+  font-size: 17px;
+  color: var(--rb-ink);
+}
+/* Three columns whose rows line up across: each column spans up to eight
+   rows of the list's grid (a head and seven items) and shares them through
+   subgrid; rows a column doesn't use collapse to nothing. The <ul> steps
+   aside (display: contents) so each item is a row of its own. */
+main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .notion-root > .notion-page__properties-layout + .notion-text__content + .notion-callout .notion-column-list {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--rb-32);
+  row-gap: 0;
+  margin: 0;
+}
+main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .notion-root > .notion-page__properties-layout + .notion-text__content + .notion-callout .notion-column {
+  display: grid !important;
+  grid-row: span 8;
+  grid-template-rows: subgrid;
+  align-content: start;
+  width: auto !important;
+  margin: 0 !important;                  /* Super writes the gutter inline */
+  padding: 0 !important;
+}
+main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .notion-root > .notion-page__properties-layout + .notion-text__content + .notion-callout .notion-column > .notion-text:empty {
+  display: none;
+}
+main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .notion-root > .notion-page__properties-layout + .notion-text__content + .notion-callout .notion-column > .notion-text__content {
+  min-height: 0;                         /* Super's 36px blank-line height */
+  margin: 0;
+  padding: 0 0 var(--rb-8);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 24px;
+  border: 0;
+}
+main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .notion-root > .notion-page__properties-layout + .notion-text__content + .notion-callout .notion-column > .notion-text__content strong {
+  font-weight: inherit;
+}
+main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .notion-root > .notion-page__properties-layout + .notion-text__content + .notion-callout .notion-column > ul {
+  display: contents;
+}
+main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .notion-root > .notion-page__properties-layout + .notion-text__content + .notion-callout .notion-column > ul > li {
+  position: relative;
+  margin: 0;
+  padding: var(--rb-8) 0 var(--rb-8) var(--rb-32);
+  color: var(--rb-ink);
+  font-size: 17px;
+  line-height: 24px;
+}
+main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .notion-root > .notion-page__properties-layout + .notion-text__content + .notion-callout .notion-column > ul > li * {
+  color: inherit !important;             /* a Notion text colour on one item */
+  background: none !important;
+}
+main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .notion-root > .notion-page__properties-layout + .notion-text__content + .notion-callout .notion-column > ul > li::before {
+  content: "\203A";                      /* › */
+  position: absolute;
+  left: 12px;
+  top: var(--rb-8);
+  color: var(--rb-muted);
+  line-height: 24px;
+}
+@media only screen and (max-width: 960px) {
+  main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .notion-root > .notion-page__properties-layout + .notion-text__content + .notion-callout .notion-column-list {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--rb-32);
+  }
+  main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .notion-root > .notion-page__properties-layout + .notion-text__content + .notion-callout .notion-column {
+    display: block !important;
+    grid-row: auto;
+  }
+  main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .notion-root > .notion-page__properties-layout + .notion-text__content + .notion-callout .notion-column > ul {
+    display: block;
+    margin: 0;
+    padding: 0;
   }
 }
