@@ -302,6 +302,17 @@ export function startTopHero(win = window) {
     win.requestAnimationFrame(() => { ticking = false; topHeroPass(win.document); });
   };
   win.addEventListener('resize', again, { passive: true });
+  // The arrows show while the pointer is over the band: by position, since
+  // the band is a layer that ignores the pointer.
+  const hover = (e) => {
+    const layer = win.document.querySelector('main.super-content > .bhd-top');
+    if (!layer) return;
+    const r = layer.getBoundingClientRect();
+    const inside = e.type !== 'pointerleave' && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    if (inside !== layer.hasAttribute('data-hover')) layer.toggleAttribute('data-hover', inside);
+  };
+  win.addEventListener('pointermove', hover, { passive: true });
+  win.document.documentElement.addEventListener('pointerleave', hover);
   win.addEventListener('load', again);
   if (win.document.fonts) win.document.fonts.ready.then(again);
   topHeroPass(win.document);

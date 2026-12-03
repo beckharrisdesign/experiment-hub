@@ -2973,9 +2973,12 @@ main[data-bhd-top-row] .bhd-top__dots {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* Shown while the pointer is over the hero, or on keyboard focus. */
-main[data-bhd-top]:has(.notion-root > :not(.notion-divider, .notion-divider ~ *):hover) .bhd-top__arrow,
-.bhd-top:has(:hover) .bhd-top__arrow,
+/* Shown while the pointer is anywhere over the hero band, or on keyboard
+   focus. tophero.js sets data-hover from the pointer's position: a CSS
+   :hover can't see the band, because most of it is the article's own box
+   (or, in the gutters, nothing at all), so the arrows faded out exactly as
+   the pointer moved toward them. */
+.bhd-top[data-hover] .bhd-top__arrow,
 .bhd-top .bhd-top__arrow:focus-visible {
   opacity: 1;
 }
