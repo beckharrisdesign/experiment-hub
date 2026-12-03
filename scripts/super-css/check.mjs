@@ -89,6 +89,7 @@ const SELF_DEFINED = new Set([
   '--top-hero-h',
   '--top-hero-cta-x',
   '--top-hero-cta-y',
+  '--top-hero-dots-w',
   '--about-top',
   '--about-h',
 ]);
