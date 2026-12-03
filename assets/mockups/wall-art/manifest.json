@@ -1,0 +1,413 @@
+{
+  "px": 2000,
+  "vibes": {
+    "japandi": {
+      "templates": {
+        "wall-portrait": {
+          "file": "japandi/wall-portrait.jpg",
+          "opening": {
+            "left": 842,
+            "top": 435,
+            "width": 312,
+            "height": 479
+          },
+          "mode": "mat"
+        },
+        "wall-landscape": {
+          "file": "japandi/wall-landscape.jpg",
+          "opening": {
+            "left": 758,
+            "top": 515,
+            "width": 569,
+            "height": 331
+          },
+          "mode": "mat"
+        },
+        "wall-square": {
+          "file": "japandi/wall-square.jpg",
+          "opening": {
+            "left": 762,
+            "top": 454,
+            "width": 478,
+            "height": 468
+          },
+          "mode": "mat"
+        },
+        "room-portrait": {
+          "file": "japandi/room-portrait.jpg",
+          "opening": {
+            "left": 886,
+            "top": 452,
+            "width": 359,
+            "height": 514
+          },
+          "mode": "mat"
+        },
+        "room-landscape": {
+          "file": "japandi/room-landscape.jpg",
+          "opening": {
+            "left": 778,
+            "top": 441,
+            "width": 536,
+            "height": 338
+          },
+          "mode": "mat"
+        },
+        "room-square": {
+          "file": "japandi/room-square.jpg",
+          "opening": {
+            "left": 780,
+            "top": 548,
+            "width": 436,
+            "height": 422
+          },
+          "mode": "mat"
+        },
+        "close-up-portrait": {
+          "file": "japandi/close-up-portrait.jpg",
+          "opening": {
+            "left": 545,
+            "top": 336,
+            "width": 910,
+            "height": 1293
+          },
+          "mode": "mat"
+        },
+        "close-up-landscape": {
+          "file": "japandi/close-up-landscape.jpg",
+          "opening": {
+            "left": 356,
+            "top": 559,
+            "width": 1286,
+            "height": 856
+          },
+          "mode": "mat"
+        },
+        "close-up-square": {
+          "file": "japandi/close-up-square.jpg",
+          "opening": {
+            "left": 458,
+            "top": 442,
+            "width": 1088,
+            "height": 1087
+          },
+          "mode": "mat"
+        },
+        "on-paper-portrait": {
+          "file": "japandi/on-paper-portrait.jpg",
+          "opening": {
+            "left": 600,
+            "top": 437,
+            "width": 800,
+            "height": 1079
+          },
+          "mode": "paper"
+        },
+        "on-paper-landscape": {
+          "file": "japandi/on-paper-landscape.jpg",
+          "opening": {
+            "left": 505,
+            "top": 619,
+            "width": 992,
+            "height": 727
+          },
+          "mode": "paper"
+        },
+        "on-paper-square": {
+          "file": "japandi/on-paper-square.jpg",
+          "opening": {
+            "left": 590,
+            "top": 560,
+            "width": 826,
+            "height": 851
+          },
+          "mode": "paper"
+        }
+      },
+      "sizeGuide": {
+        "file": "japandi/size-guide.jpg",
+        "pxPerInch": 25,
+        "area": {
+          "left": 620,
+          "right": 1900,
+          "top": 80,
+          "bottom": 1150
+        },
+        "frame": "#a8865f",
+        "label": "#4f463e"
+      }
+    },
+    "dark-academia": {
+      "templates": {
+        "wall-portrait": {
+          "file": "dark-academia/wall-portrait.jpg",
+          "opening": {
+            "left": 772,
+            "top": 299,
+            "width": 438,
+            "height": 613
+          },
+          "mode": "mat"
+        },
+        "wall-landscape": {
+          "file": "dark-academia/wall-landscape.jpg",
+          "opening": {
+            "left": 640,
+            "top": 343,
+            "width": 697,
+            "height": 447
+          },
+          "mode": "mat"
+        },
+        "wall-square": {
+          "file": "dark-academia/wall-square.jpg",
+          "opening": {
+            "left": 729,
+            "top": 321,
+            "width": 539,
+            "height": 526
+          },
+          "mode": "mat"
+        },
+        "room-portrait": {
+          "file": "dark-academia/room-portrait.jpg",
+          "opening": {
+            "left": 833,
+            "top": 426,
+            "width": 332,
+            "height": 485
+          },
+          "mode": "mat"
+        },
+        "room-landscape": {
+          "file": "dark-academia/room-landscape.jpg",
+          "opening": {
+            "left": 682,
+            "top": 420,
+            "width": 637,
+            "height": 406
+          },
+          "mode": "mat"
+        },
+        "room-square": {
+          "file": "dark-academia/room-square.jpg",
+          "opening": {
+            "left": 799,
+            "top": 369,
+            "width": 410,
+            "height": 400
+          },
+          "mode": "mat"
+        },
+        "close-up-portrait": {
+          "file": "dark-academia/close-up-portrait.jpg",
+          "opening": {
+            "left": 549,
+            "top": 376,
+            "width": 894,
+            "height": 1199
+          },
+          "mode": "mat"
+        },
+        "close-up-landscape": {
+          "file": "dark-academia/close-up-landscape.jpg",
+          "opening": {
+            "left": 404,
+            "top": 576,
+            "width": 1187,
+            "height": 770
+          },
+          "mode": "mat"
+        },
+        "close-up-square": {
+          "file": "dark-academia/close-up-square.jpg",
+          "opening": {
+            "left": 496,
+            "top": 471,
+            "width": 1008,
+            "height": 1012
+          },
+          "mode": "mat"
+        },
+        "on-paper-portrait": {
+          "file": "dark-academia/on-paper-portrait.jpg",
+          "opening": {
+            "left": 601,
+            "top": 456,
+            "width": 800,
+            "height": 1084
+          },
+          "mode": "paper"
+        },
+        "on-paper-landscape": {
+          "file": "dark-academia/on-paper-landscape.jpg",
+          "opening": {
+            "left": 489,
+            "top": 626,
+            "width": 1022,
+            "height": 716
+          },
+          "mode": "paper"
+        },
+        "on-paper-square": {
+          "file": "dark-academia/on-paper-square.jpg",
+          "opening": {
+            "left": 551,
+            "top": 509,
+            "width": 901,
+            "height": 899
+          },
+          "mode": "paper"
+        }
+      },
+      "sizeGuide": {
+        "file": "dark-academia/size-guide.jpg",
+        "pxPerInch": 25,
+        "area": {
+          "left": 120,
+          "right": 1880,
+          "top": 80,
+          "bottom": 1200
+        },
+        "frame": "#3a2416",
+        "label": "#eadfc8"
+      }
+    },
+    "woodsy-apothecary": {
+      "templates": {
+        "wall-portrait": {
+          "file": "woodsy-apothecary/wall-portrait.jpg",
+          "opening": {
+            "left": 801,
+            "top": 392,
+            "width": 397,
+            "height": 592
+          },
+          "mode": "mat"
+        },
+        "wall-landscape": {
+          "file": "woodsy-apothecary/wall-landscape.jpg",
+          "opening": {
+            "left": 696,
+            "top": 692,
+            "width": 608,
+            "height": 399
+          },
+          "mode": "mat"
+        },
+        "wall-square": {
+          "file": "woodsy-apothecary/wall-square.jpg",
+          "opening": {
+            "left": 760,
+            "top": 440,
+            "width": 481,
+            "height": 478
+          },
+          "mode": "mat"
+        },
+        "room-portrait": {
+          "file": "woodsy-apothecary/room-portrait.jpg",
+          "opening": {
+            "left": 819,
+            "top": 594,
+            "width": 364,
+            "height": 526
+          },
+          "mode": "mat"
+        },
+        "room-landscape": {
+          "file": "woodsy-apothecary/room-landscape.jpg",
+          "opening": {
+            "left": 740,
+            "top": 717,
+            "width": 522,
+            "height": 344
+          },
+          "mode": "mat"
+        },
+        "room-square": {
+          "file": "woodsy-apothecary/room-square.jpg",
+          "opening": {
+            "left": 809,
+            "top": 707,
+            "width": 383,
+            "height": 378
+          },
+          "mode": "mat"
+        },
+        "close-up-portrait": {
+          "file": "woodsy-apothecary/close-up-portrait.jpg",
+          "opening": {
+            "left": 613,
+            "top": 388,
+            "width": 784,
+            "height": 1125
+          },
+          "mode": "mat"
+        },
+        "close-up-landscape": {
+          "file": "woodsy-apothecary/close-up-landscape.jpg",
+          "opening": {
+            "left": 424,
+            "top": 613,
+            "width": 1149,
+            "height": 729
+          },
+          "mode": "mat"
+        },
+        "close-up-square": {
+          "file": "woodsy-apothecary/close-up-square.jpg",
+          "opening": {
+            "left": 586,
+            "top": 524,
+            "width": 835,
+            "height": 856
+          },
+          "mode": "mat"
+        },
+        "on-paper-portrait": {
+          "file": "woodsy-apothecary/on-paper-portrait.jpg",
+          "opening": {
+            "left": 569,
+            "top": 372,
+            "width": 861,
+            "height": 1224
+          },
+          "mode": "paper"
+        },
+        "on-paper-landscape": {
+          "file": "woodsy-apothecary/on-paper-landscape.jpg",
+          "opening": {
+            "left": 463,
+            "top": 584,
+            "width": 1078,
+            "height": 771
+          },
+          "mode": "paper"
+        },
+        "on-paper-square": {
+          "file": "woodsy-apothecary/on-paper-square.jpg",
+          "opening": {
+            "left": 573,
+            "top": 581,
+            "width": 855,
+            "height": 852
+          },
+          "mode": "paper"
+        }
+      },
+      "sizeGuide": {
+        "file": "woodsy-apothecary/size-guide.jpg",
+        "pxPerInch": 30,
+        "area": {
+          "left": 140,
+          "right": 1640,
+          "top": 80,
+          "bottom": 1150
+        },
+        "frame": "#4a3526",
+        "label": "#4f4033"
+      }
+    }
+  }
+}

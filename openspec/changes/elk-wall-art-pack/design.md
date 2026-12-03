@@ -77,9 +77,9 @@ points there before then.
    `fit: contain` and no crop, lets the mat absorb the leftover space, composites with normal
    blend, then lays the scene's glare image over the glass at low opacity. Each scene records the
    rectangle it placed the print in, which is what the ratio tests read.
-5. **The close-up is a crop of a larger render.** Scene 3 renders its frame corner at 2× and
-   crops to 2000px, so the paper and mat texture are real detail rather than an enlarged
-   thumbnail. A file under 2000px on its long side gets a warning, not a refusal: "This file is
+5. **The close-up is its own photo.** *(Amended 2026-12-03 by decision 8: the close-up is a
+   generated template where the frame fills most of the photo, so the paper and mat texture are
+   real detail. The earlier plan, a 2× render cropped to 2000px, is dropped.)* A file under 2000px on its long side gets a warning, not a refusal: "This file is
    small, so the close-up may look soft."
 6. **One template per orientation.** Scenes 1, 2, 3 and 5 each have a portrait, a landscape and a
    square template, chosen by the print's ratio. Any ratio fits by the mat, so there's no
@@ -144,7 +144,7 @@ points there before then.
 - **Free mockups.** Frame mockups are easy to find free, unlike hoop mockups, so the pack has to
   win on speed and on being six finished images rather than one template. Burst 3's keep-or-close
   rule is the check.
-- **Render time.** Twelve composites, one of them at 2×, have to fit in the preview route's 60s
+- **Render time.** Six composites per pack (about 2s locally) have to fit in the preview route's 60s
   limit on Vercel. Time it in PR 2 against a 20 MB file before wiring the UI.
 - **Generated templates can look generated** (decision 8). Katy's review in Figma is the gate,
   and a scene that fails it is regenerated or left out of the pack.

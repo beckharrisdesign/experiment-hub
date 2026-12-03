@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import styles from './elk.module.css';
-import { PRICE_CENTS, UPLOAD, type ProductType } from '../../lib/etsy-listing-kit/config';
+import { PRICE_CENTS, UPLOAD, VIBES, type ProductType, type Vibe } from '../../lib/etsy-listing-kit/config';
 import { track, trackFormSubmit, attributionFromLocation } from '../../lib/etsy-listing-kit/analytics';
-import { validateUpload, uploadMaxMb, landingProductType } from '../../lib/etsy-listing-kit/upload';
+import { validateUpload, uploadMaxMb, landingProductType, landingVibe } from '../../lib/etsy-listing-kit/upload';
 
 const priceLabel = `$${(PRICE_CENTS / 100).toFixed(PRICE_CENTS % 100 ? 2 : 0)}`;
 const acceptAttr = UPLOAD.acceptedMime.join(',');
@@ -20,6 +20,9 @@ export default function EtsyListingKitLanding() {
   const [canceled, setCanceled] = useState(false);
   const [genStatus, setGenStatus] = useState('');
   const [productType, setProductType] = useState<ProductType>('embroidery');
+  // No vibe picker yet (task 3.13): wall art renders in the preselected vibe,
+  // or the one a link names.
+  const [vibe, setVibe] = useState<Vibe>(VIBES[0]);
   const inputRef = useRef<HTMLInputElement>(null);
   const previewsRef = useRef<HTMLElement>(null);
   const previewHeadRef = useRef<HTMLHeadingElement>(null);
@@ -50,6 +53,7 @@ export default function EtsyListingKitLanding() {
   useEffect(() => {
     track('landing_view', attributionFromLocation());
     setProductType(landingProductType(window.location.search));
+    setVibe(landingVibe(window.location.search));
     if (new URLSearchParams(window.location.search).get('canceled')) {
       setCanceled(true);
       track('payment_cancelled');
@@ -65,6 +69,7 @@ export default function EtsyListingKitLanding() {
     try {
       const fd = new FormData();
       fd.append('type', productType);
+      if (productType === 'wall-art') fd.append('vibe', vibe);
       fd.append('design', file);
       // carry ad attribution through Checkout (kept for the visit, so a
       // return from a cancelled Stripe checkout is still tagged)
@@ -83,7 +88,7 @@ export default function EtsyListingKitLanding() {
       setError(message);
       setCheckingOut(false);
     }
-  }, [file, productType]);
+  }, [file, productType, vibe]);
 
   const generate = useCallback(async () => {
     if (!file) return;
@@ -96,6 +101,7 @@ export default function EtsyListingKitLanding() {
     try {
       const fd = new FormData();
       fd.append('type', productType);
+      if (productType === 'wall-art') fd.append('vibe', vibe);
       fd.append('design', file);
       const res = await fetch('/etsy-listing-kit/api/preview', { method: 'POST', body: fd });
       const json = await res.json();
@@ -114,7 +120,7 @@ export default function EtsyListingKitLanding() {
     } finally {
       setGenerating(false);
     }
-  }, [file, productType]);
+  }, [file, productType, vibe]);
 
   /** File picker opened (button or dropzone click) — the step *before* a file exists. */
   const openPicker = useCallback(() => {

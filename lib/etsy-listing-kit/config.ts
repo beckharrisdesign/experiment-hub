@@ -25,7 +25,41 @@ export type ProductType = (typeof PRODUCT_TYPES)[number];
  * type that isn't here, so no one can pay for a pack that can't be made.
  * Wall art joins in PR 2, once its scenes exist.
  */
-export const AVAILABLE_PRODUCT_TYPES: readonly ProductType[] = ['embroidery'];
+export const AVAILABLE_PRODUCT_TYPES: readonly ProductType[] = ['embroidery', 'wall-art'];
+
+/**
+ * Wall-art vibes (design decision 11): each is a room style with its own full
+ * template set in assets/mockups/wall-art/<vibe>/. The first is preselected on
+ * the page. A wall-art preview and checkout carry one; the order row stores it
+ * (`elk_orders.vibe`, migration 037).
+ */
+export const VIBES = ['japandi', 'dark-academia', 'woodsy-apothecary'] as const;
+export type Vibe = (typeof VIBES)[number];
+export const VIBE_LABELS: Record<Vibe, string> = {
+  japandi: 'Japandi',
+  'dark-academia': 'Dark academia',
+  'woodsy-apothecary': 'Woodsy apothecary',
+};
+
+/** A vibe from untrusted input, or null if unknown. */
+export function parseVibe(value: unknown): Vibe | null {
+  return typeof value === 'string' && (VIBES as readonly string[]).includes(value) ? (value as Vibe) : null;
+}
+
+/**
+ * The vibe a request carries for its type. Wall art needs a known vibe;
+ * embroidery has none, and any vibe sent with it is ignored.
+ */
+export function requireVibe(type: ProductType, value: unknown): { vibe: Vibe | null } | { error: string } {
+  if (type !== 'wall-art') return { vibe: null };
+  const vibe = parseVibe(value);
+  return vibe ? { vibe } : { error: 'Choose a room style for your wall-art photos.' };
+}
+
+/** The vibe a stored wall-art order renders in; a missing one falls back to the first. */
+export function orderVibe(value: unknown): Vibe {
+  return parseVibe(value) ?? VIBES[0];
+}
 
 /** A product type from untrusted input (form field, link), or null if unknown. */
 export function parseProductType(value: unknown): ProductType | null {

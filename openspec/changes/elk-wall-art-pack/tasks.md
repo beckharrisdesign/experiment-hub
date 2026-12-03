@@ -24,11 +24,12 @@ From `kit-product-types`:
   printables already selected and the upload on. *(PR 2)*
 - [ ] 1.5 **Upload waits for a type.** With no type set, an upload attempt takes no file and asks
   the seller to choose what they're selling first. *(PR 2)*
-- [ ] 1.6 **Print keeps its shape.** For test prints at 2:3, 3:4, 4:5, 11:14 and 1:√2 in portrait
+- [x] 1.6 **Print keeps its shape.** For test prints at 2:3, 3:4, 4:5, 11:14 and 1:√2 in portrait
   and landscape, plus 1:1, every wall-art scene shows the whole print within 1% of its ratio.
-  *(PR 2)*
-- [ ] 1.7 **White border stays white.** A test print with a white border keeps that border, at
-  its original relative width and not made transparent. *(PR 2)*
+  *(PR 2)* *`wall-art-scenes.test.ts`, over all 36 real templates in the three vibes.*
+- [x] 1.7 **White border stays white.** A test print with a white border keeps that border, at
+  its original relative width and not made transparent. *(PR 2)* *Same file: on every template
+  the border reads as bright as the mat or sheet beside it, in that room's light.*
 - [ ] 1.8 **Seller previews the wall-art pack.** A seller with Wall art chosen uploads a print and
   sees six watermarked images labelled with the six wall-art scene names, with price and contents
   stated. *(PR 2)*
@@ -36,7 +37,8 @@ From `kit-product-types`:
   every photo scene in the new vibe. *(PR 2)*
 - [ ] 1.14 **Order keeps its vibe.** The order row stores the vibe; the result page and zip show
   that vibe's scenes. *(PR 2)*
-- [ ] 1.15 **Unknown vibe is refused** with a plain error and no order. *(PR 2)*
+- [x] 1.15 **Unknown vibe is refused** with a plain error and no order. *(PR 2)* *Preview and
+  checkout route tests: a wall-art request with no vibe or an unknown one gets a 400 and no order.*
 - [ ] 1.9 **Buyer gets six clean wall-art images.** A paid wall-art order's result page and zip
   hold the six clean wall-art images and no hoop images. *(PR 2)*
 - [x] 1.10 **Order records its type.** A checkout stores the preview's type on the new
@@ -98,6 +100,11 @@ From `kit-product-types`:
   Figma file. Katy approves each against
   the four bars in decision 8. Export to `assets/mockups/wall-art/`; code detects each magenta mat
   window and records it as a rectangle in 2000px space. **Blocks 3.11 onward.**
+  *Done 2026-12-03:* Katy passed all three launch sets on Figma page `03` (`10:2`). The approved
+  PNGs run through `scripts/etsy-listing-kit/prepare-wall-art-templates.mts` (logic in
+  `lib/etsy-listing-kit/wall-art-templates.ts`, tested in `wall-art-templates.test.ts`), which
+  writes 39 JPEGs (16 MB) and `manifest.json` with each opening and each size-guide wall's scale
+  and free area. Close-ups carry the mat's real grain into the fill rather than noise.
 - [x] 3.10 **`placePrint`.** No trim and no knockout: `fit: contain` inside the mat opening,
   normal blend, then the glare layer. Each scene returns the rectangle it placed the print in.
   Ratio and border tests over the test prints. (1.6, 1.7)
@@ -105,15 +112,25 @@ From `kit-product-types`:
   templates (a flat mat with a known opening): 20 tests over all 11 ratios read the output pixels,
   not only the reported rectangle, and fail if the print is stretched 3% or the mat shows through.
   A transparent area prints on white. Outcomes 1.6 and 1.7 stay open until the real scenes run
-  through the same checks.*
+  through the same checks.* *Real scenes use `mountPrint`, which cuts a bevelled window to the
+  print's ratio in the filled mat (or lays it on the sheet) and multiplies the scene's own light
+  over it in place of a glare layer; the same checks now pass on all 36 templates (1.6, 1.7).*
 - [ ] 3.9a **Vibe on the order.** Migration `037_elk_orders_vibe.sql` (`vibe text` nullable; apply
   after Katy's OK), `VIBES` in config with a `parseVibe` helper, `vibe` required on wall-art
   preview and checkout, and fulfillment, `/api/order` and `/api/download` render the stored vibe.
   Route tests. (1.14, 1.15)
-- [ ] 3.11 **The six scenes.** Wall, room, close-up (rendered at 2× and cropped to 2000px), size
+  *Code done 2026-12-03; open only for applying 037 to the hub project, which needs Katy's OK.
+  Until then a wall-art checkout fails to insert its order; embroidery is unaffected (it sends no
+  vibe). A stored wall-art order with no vibe renders in Japandi.*
+- [x] 3.11 **The six scenes.** Wall, room, close-up (rendered at 2× and cropped to 2000px), size
   guide (frames drawn to scale on the wall photo), print on paper, and the digital-download card
   (drawn in code). Each is 2000px square and under 1 MB, in clean and watermarked versions.
   (1.8, 1.9)
+  *Done 2026-12-03 in `lib/etsy-listing-kit/wall-art-pack.ts`. The close-up is its own generated
+  template, not a 2× crop (design decision 5 amended). The size guide draws up to three standard
+  sizes for the print's ratio (inches, or A-sizes in cm) at true scale on the vibe's wall, toned
+  to the room. The digital card states what the buyer gets. A full pack renders in about 2s
+  locally. Until 3.13, the page sends the preselected vibe (or `?vibe=`) with `?type=wall-art`.*
 - [ ] 3.12 **Render time.** Time a wall-art preview from a 20 MB file on a Vercel preview
   deploy. It has to finish well inside the route's 60s limit before 3.13 starts.
 - [ ] 3.13 **Type choice on the page** (Figma 02.1, frames `4:8`, `4:35`, `4:62`). Build the two

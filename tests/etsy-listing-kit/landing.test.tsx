@@ -7,7 +7,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import Landing from '@/app/etsy-listing-kit/page';
 import { metadata } from '@/app/etsy-listing-kit/layout';
-import { landingProductType } from '@/lib/etsy-listing-kit/upload';
+import { landingProductType, landingVibe } from '@/lib/etsy-listing-kit/upload';
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
@@ -58,10 +58,18 @@ describe('Landing page offers only the pack', () => {
 });
 
 describe('landingProductType (?type in the link)', () => {
-  it('accepts only embroidery until wall art ships', () => {
+  it('accepts the types the kit can build, else embroidery', () => {
     expect(landingProductType('?type=embroidery')).toBe('embroidery');
     expect(landingProductType('')).toBe('embroidery');
-    expect(landingProductType('?type=wall-art')).toBe('embroidery');
+    expect(landingProductType('?type=wall-art')).toBe('wall-art');
     expect(landingProductType('?type=nonsense')).toBe('embroidery');
+  });
+});
+
+describe('landingVibe (?vibe in the link)', () => {
+  it('keeps a known vibe and otherwise preselects Japandi', () => {
+    expect(landingVibe('?type=wall-art&vibe=dark-academia')).toBe('dark-academia');
+    expect(landingVibe('?type=wall-art')).toBe('japandi');
+    expect(landingVibe('?vibe=boho')).toBe('japandi');
   });
 });
