@@ -3,7 +3,7 @@
  * The Stripe webhook is the payment source of truth; fulfillment is idempotent.
  */
 import { createAdminSupabaseClient } from './supabase-admin';
-import { EXPERIMENT_ID } from './config';
+import { EXPERIMENT_ID, type ProductType } from './config';
 
 const INPUT_BUCKET = 'elk-inputs';
 const OUTPUT_BUCKET = 'elk-outputs';
@@ -12,6 +12,8 @@ export interface NewOrder {
   amountTotal: number;
   currency: string;
   attribution?: Record<string, string | undefined>;
+  /** Upload path only; listing orders leave it null (migration 036). */
+  productType?: ProductType;
 }
 
 /** Create an order row + store the uploaded design privately. Returns order id. */
@@ -24,6 +26,7 @@ export async function createOrder(design: Buffer, mime: string, o: NewOrder): Pr
     .insert({
       experiment_id: EXPERIMENT_ID,
       status: 'created',
+      product_type: o.productType ?? null,
       amount_total: o.amountTotal,
       currency: o.currency,
       utm_source: a.utm_source, utm_medium: a.utm_medium, utm_campaign: a.utm_campaign,

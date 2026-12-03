@@ -1,0 +1,50 @@
+/**
+ * elk-wall-art-pack 3.6: fulfillment builds the pack for the type stored on
+ * the order row, never a guess. Null (pre-036 upload rows) stays embroidery.
+ */
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+
+const { order, generatePack } = vi.hoisted(() => ({
+  order: { current: {} as Record<string, unknown> },
+  generatePack: vi.fn(),
+}));
+
+vi.mock('@/lib/etsy-listing-kit/supabase-admin', () => ({
+  createAdminSupabaseClient: () => ({
+    from: () => ({
+      select: () => ({ eq: () => ({ single: () => Promise.resolve({ data: order.current }) }) }),
+      update: () => ({ eq: () => Promise.resolve({ data: null, error: null }) }),
+    }),
+  }),
+}));
+vi.mock('@/lib/etsy-listing-kit/orders', () => ({
+  downloadInput: vi.fn().mockResolvedValue(Buffer.from('design')),
+  storeOutput: vi.fn().mockResolvedValue(undefined),
+}));
+vi.mock('@/lib/etsy-listing-kit/generator', () => ({ generatePack }));
+vi.mock('@/lib/etsy-listing-kit/analytics', () => ({ trackPurchaseServer: vi.fn() }));
+vi.mock('@/lib/etsy-listing-kit/email', () => ({ sendResultEmail: vi.fn() }));
+
+import { fulfillOrder } from '@/lib/etsy-listing-kit/fulfillment';
+
+beforeEach(() => {
+  generatePack.mockReset().mockResolvedValue([
+    { id: 'flat', label: 'Hoop on linen', clean: Buffer.from('c'), watermarked: Buffer.from('w') },
+  ]);
+});
+
+function row(product_type: string | null) {
+  order.current = { id: 'o1', status: 'paid', input_ref: 'o1/design.png', product_type, amount_total: 300, currency: 'usd' };
+}
+
+describe('fulfillOrder uses the order’s product type', () => {
+  it.each([
+    ['embroidery', 'embroidery'],
+    ['wall-art', 'wall-art'],
+    [null, 'embroidery'],
+  ])('product_type %s → generatePack(…, %s)', async (stored, expected) => {
+    row(stored);
+    await fulfillOrder('o1');
+    expect(generatePack).toHaveBeenCalledWith(expect.any(Buffer), expected);
+  });
+});

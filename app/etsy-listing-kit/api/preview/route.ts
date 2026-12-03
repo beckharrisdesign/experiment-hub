@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { generatePack } from '../../../../lib/etsy-listing-kit/generator';
-import { UPLOAD } from '../../../../lib/etsy-listing-kit/config';
+import { UPLOAD, requireProductType } from '../../../../lib/etsy-listing-kit/config';
 
 // sharp requires the Node.js runtime (not edge).
 export const runtime = 'nodejs';
@@ -8,7 +8,8 @@ export const maxDuration = 60;
 
 /**
  * POST /etsy-listing-kit/api/preview
- * Accepts one design file (multipart), returns 6 WATERMARKED preview images
+ * Accepts one design file and its product `type` (multipart), returns 6
+ * WATERMARKED preview images for that type
  * as data URLs. Clean (un-watermarked) images are never returned here — they
  * are gated behind payment + webhook fulfillment (later task).
  */
@@ -19,6 +20,8 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json({ error: 'Expected a file upload.' }, { status: 400 });
   }
+  const product = requireProductType(form.get('type'));
+  if ('error' in product) return NextResponse.json({ error: product.error }, { status: 400 });
   const file = form.get('design');
   if (!(file instanceof File)) {
     return NextResponse.json({ error: 'No design file provided.' }, { status: 400 });
@@ -33,7 +36,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const input = Buffer.from(await file.arrayBuffer());
-    const pack = await generatePack(input);
+    const pack = await generatePack(input, product.type);
     const previews = pack.map((p) => ({
       id: p.id,
       label: p.label,

@@ -59,17 +59,20 @@ From `kit-product-types`:
   alone missed a 43% larger shape in the design (mean 0.91), so the test also fails when more
   than 0.1% of pixels move by more than 8 levels. An unchanged generator moves 0 pixels; a 2px
   change moves 0.26%.
-- [ ] 3.2 **Migration** `036_elk_orders_product_type.sql`: `product_type text` nullable, checked to
+- [x] 3.2 **Migration** `036_elk_orders_product_type.sql`: `product_type text` nullable, checked to
   `embroidery` or `wall-art` (design decision 3). Apply to the hub project after Katy's OK.
-- [ ] 3.3 **Types in config.** `PRODUCT_TYPES`, a `parseProductType` helper that returns null
+  *Written 2026-12-03, not yet applied. It must be applied before PR 1 deploys: checkout now
+  writes `product_type`, so it would fail on the old table.*
+- [x] 3.3 **Types in config.** `PRODUCT_TYPES`, a `parseProductType` helper that returns null
   for anything unknown, and `PACK_ITEMS` as a map from type to its six items. Unit tests for the
-  helper.
-- [ ] 3.4 **Generator takes a type.** `generatePack(design, type)`. `embroidery` runs today's
+  helper. *Also `AVAILABLE_PRODUCT_TYPES` (embroidery only until PR 2): the routes refuse a known
+  type the generator can't build yet, so no one can pay for a wall-art pack before it exists.*
+- [x] 3.4 **Generator takes a type.** `generatePack(design, type)`. `embroidery` runs today's
   code unchanged, and any other value throws. The reference test from 3.1 still passes.
-- [ ] 3.5 **Routes require the type.** `/api/preview` and `/api/checkout` read a `type` form field,
+- [x] 3.5 **Routes require the type.** `/api/preview` and `/api/checkout` read a `type` form field,
   refuse a missing or unknown one with a plain 400, and checkout passes it to `createOrder`, which
   stores it. Route tests for both refusals and for the stored value. (1.10, 1.11)
-- [ ] 3.6 **The order is the source of truth.** Fulfillment, `/api/order` and `/api/download`
+- [x] 3.6 **The order is the source of truth.** Fulfillment, `/api/order` and `/api/download`
   read `product_type` from the row and use that type's `PACK_ITEMS`. Rows with null (the evaluation
   path) keep today's behaviour. (1.10)
 - [ ] 3.7 **Landing page leads with the pack** (Figma 02.1, frame `4:89`). Remove the evaluation

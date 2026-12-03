@@ -8,8 +8,9 @@ import { POST } from '@/app/etsy-listing-kit/api/preview/route';
 function req(fd: FormData) {
   return { formData: async () => fd } as never;
 }
-function pngFd() {
+function pngFd(type: string | null = 'embroidery') {
   const fd = new FormData();
+  if (type !== null) fd.append('type', type);
   fd.append('design', new File([new Uint8Array([1, 2, 3])], 'd.png', { type: 'image/png' }));
   return fd;
 }
@@ -31,10 +32,24 @@ describe('POST /etsy-listing-kit/api/preview', () => {
     expect(json.previews[0].dataUrl).toMatch(/^data:image\/jpeg;base64,/);
     // watermarked 'wm' base64 present; clean 'c' must NOT be exposed
     expect(json.previews[0].dataUrl).toContain(Buffer.from('wm').toString('base64'));
+    expect(generatePack).toHaveBeenCalledWith(expect.any(Buffer), 'embroidery');
+  });
+
+  // elk-wall-art-pack: "Unknown type is refused"
+  it.each([
+    ['missing', null],
+    ['unknown', 'canvas'],
+    ['not available yet', 'wall-art'],
+  ])('refuses a %s type (400) without generating', async (_label, type) => {
+    const res = await POST(req(pngFd(type)));
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toBeTruthy();
+    expect(generatePack).not.toHaveBeenCalled();
   });
 
   it('rejects unsupported types (415) without generating', async () => {
     const fd = new FormData();
+    fd.append('type', 'embroidery');
     fd.append('design', new File(['x'], 'a.gif2', { type: 'image/tiff' }));
     const res = await POST(req(fd));
     expect(res.status).toBe(415);
@@ -42,7 +57,9 @@ describe('POST /etsy-listing-kit/api/preview', () => {
   });
 
   it('rejects a missing file (400)', async () => {
-    const res = await POST(req(new FormData()));
+    const fd = new FormData();
+    fd.append('type', 'embroidery');
+    const res = await POST(req(fd));
     expect(res.status).toBe(400);
   });
 

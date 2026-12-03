@@ -81,7 +81,7 @@ function compare(a: Buffer, b: Buffer): { mean: number; changedShare: number } {
 describe('embroidery pack matches its saved references', () => {
   for (const [name, make] of Object.entries(DESIGNS)) {
     it(`${name}: all six hoop images match`, async () => {
-      const pack = await generatePack(await make());
+      const pack = await generatePack(await make(), 'embroidery');
       expect(pack).toHaveLength(6);
       for (const img of pack) {
         const file = path.join(REF_DIR, `${name}--${img.id}.png`);

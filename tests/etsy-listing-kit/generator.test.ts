@@ -12,9 +12,9 @@ const DESIGN = Buffer.from(
 describe('generatePack', () => {
   it('produces the 6 recomposed items (no detail crop / info card) with clean + watermarked variants', async () => {
     const design = await sharp(DESIGN).png().toBuffer();
-    const pack = await generatePack(design);
+    const pack = await generatePack(design, 'embroidery');
 
-    expect(pack.map((p) => p.id)).toEqual(PACK_ITEMS.map((i) => i.id));
+    expect(pack.map((p) => p.id)).toEqual(PACK_ITEMS.embroidery.map((i) => i.id));
     expect(pack.map((p) => p.id)).toEqual(['flat', 'framed', 'in-hoop', 'scale', 'floss', 'sewn']);
 
     for (const img of pack) {
@@ -30,7 +30,7 @@ describe('generatePack', () => {
 
   it('outputs 2000px square images', async () => {
     const design = await sharp(DESIGN).png().toBuffer();
-    const pack = await generatePack(design);
+    const pack = await generatePack(design, 'embroidery');
     const meta = await sharp(pack[0].clean).metadata();
     expect(meta.width).toBe(PACK_IMAGE_PX);
     expect(meta.height).toBe(PACK_IMAGE_PX);
@@ -38,7 +38,7 @@ describe('generatePack', () => {
 
   it('centers the design in each scene’s fabric circle (new scenes included)', async () => {
     const design = await sharp(DESIGN).png().toBuffer();
-    const pack = await generatePack(design);
+    const pack = await generatePack(design, 'embroidery');
 
     // Fabric-circle centers must show the design (multiply darkens the fabric);
     // compare against the untouched template at the same coordinates.
@@ -69,7 +69,7 @@ describe('generatePack', () => {
     const ring = Buffer.from(
       `<svg width="800" height="800" xmlns="http://www.w3.org/2000/svg"><rect width="800" height="800" fill="#c9c9c9"/><circle cx="400" cy="400" r="300" fill="none" stroke="#2e2e2e" stroke-width="14"/></svg>`,
     );
-    const pack = await generatePack(await sharp(ring).jpeg({ quality: 92 }).toBuffer());
+    const pack = await generatePack(await sharp(ring).jpeg({ quality: 92 }).toBuffer(), 'embroidery');
     const terra = pack.find((p) => p.id === 'scale')!;
     const sample = async (buf: Buffer | string, cx: number, cy: number) => {
       const { data, info } = await sharp(buf).raw().toBuffer({ resolveWithObject: true });
@@ -85,7 +85,7 @@ describe('generatePack', () => {
   it('keeps opaque (white-background) uploads box-free — effects follow ink, and the 15% fabric buffer stays clean', async () => {
     // Real uploads are often JPEGs: opaque white canvas around the art.
     const opaque = await sharp(DESIGN).flatten({ background: '#ffffff' }).jpeg({ quality: 92 }).toBuffer();
-    const pack = await generatePack(opaque);
+    const pack = await generatePack(opaque, 'embroidery');
     const sewn = pack.find((p) => p.id === 'sewn')!;
 
     const sample = async (buf: Buffer | string, cx: number, cy: number) => {
@@ -125,7 +125,7 @@ describe('generatePack', () => {
       .jpeg({ quality: 92 })
       .toBuffer();
 
-    const pack = await generatePack(ring);
+    const pack = await generatePack(ring, 'embroidery');
     const sewn = pack.find((p) => p.id === 'sewn')!;
 
     const sample = async (buf: Buffer | string, cx: number, cy: number) => {

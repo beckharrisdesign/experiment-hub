@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getOrder, signedOutputUrl, downloadOutput } from '../../../../lib/etsy-listing-kit/orders';
-import { PACK_ITEMS, DOWNLOAD_TTL_DAYS } from '../../../../lib/etsy-listing-kit/config';
+import { PACK_ITEMS, DOWNLOAD_TTL_DAYS, orderProductType } from '../../../../lib/etsy-listing-kit/config';
 import type { KitManifest } from '../../../../lib/etsy-listing-kit/kit-fulfillment';
 
 /** Listing-kit orders store a manifest beside the images; upload-era orders don't. */
@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ status, images, kitText: manifest.kitText, listingTitle: order.listing_title ?? null });
   }
   const images = await Promise.all(
-    PACK_ITEMS.map(async (item) => ({
+    PACK_ITEMS[orderProductType(order.product_type)].map(async (item) => ({
       id: item.id,
       label: item.label,
       url: await signedOutputUrl(`${orderId}/${item.id}.jpg`, ttl),

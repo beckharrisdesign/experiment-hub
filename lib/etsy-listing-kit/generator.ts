@@ -14,7 +14,7 @@
  */
 import path from 'path';
 import sharp from 'sharp';
-import { PACK_IMAGE_PX } from './config';
+import { PACK_IMAGE_PX, type ProductType } from './config';
 
 // Serverless runtimes ship no fonts — point fontconfig at our bundled OFL
 // fonts (assets/fonts) BEFORE the first sharp text render, or SVG text comes
@@ -307,8 +307,13 @@ const COMPOSERS: { id: PackItemId; label: string; fn: (d: Buffer) => Promise<Buf
   { id: 'sewn', label: 'Stitched preview', fn: sewn },
 ];
 
-/** Generate the full 6-image pack (clean + watermarked) from one design buffer. */
-export async function generatePack(design: Buffer): Promise<GeneratedImage[]> {
+/**
+ * The six images for a product type. Embroidery runs the hoop composers,
+ * unchanged since the reference images were saved (embroidery-reference test).
+ * Any other type throws until its scenes exist.
+ */
+export async function generatePack(design: Buffer, type: ProductType): Promise<GeneratedImage[]> {
+  if (type !== 'embroidery') throw new Error(`No scenes for product type "${type}" yet.`);
   const out: GeneratedImage[] = [];
   for (const c of COMPOSERS) {
     const clean = await c.fn(design);

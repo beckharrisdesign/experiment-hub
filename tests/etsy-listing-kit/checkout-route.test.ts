@@ -40,6 +40,7 @@ beforeEach(() => {
 describe('POST /etsy-listing-kit/api/checkout', () => {
   it('creates an order + Stripe session and returns the url', async () => {
     const fd = new FormData();
+    fd.append('type', 'embroidery');
     fd.append('design', pngFile());
     fd.append('utm_source', 'meta');
     const res = await POST(req(fd));
@@ -47,6 +48,8 @@ describe('POST /etsy-listing-kit/api/checkout', () => {
     expect(await res.json()).toEqual({ url: 'https://stripe.test/cs_123' });
 
     expect(createOrder).toHaveBeenCalledOnce();
+    // "Order records its type": the preview's type rides onto the order row
+    expect(createOrder.mock.calls[0][2]).toMatchObject({ productType: 'embroidery' });
     // one-time payment session, scoped metadata
     const args = create.mock.calls[0][0];
     expect(args.mode).toBe('payment');
@@ -57,6 +60,7 @@ describe('POST /etsy-listing-kit/api/checkout', () => {
 
   it('rejects an unsupported file type (415) without creating an order', async () => {
     const fd = new FormData();
+    fd.append('type', 'embroidery');
     fd.append('design', new File(['x'], 'a.pdf', { type: 'application/pdf' }));
     const res = await POST(req(fd));
     expect(res.status).toBe(415);
@@ -64,8 +68,26 @@ describe('POST /etsy-listing-kit/api/checkout', () => {
   });
 
   it('rejects a missing file (400)', async () => {
-    const res = await POST(req(new FormData()));
+    const fd = new FormData();
+    fd.append('type', 'embroidery');
+    const res = await POST(req(fd));
     expect(res.status).toBe(400);
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  // elk-wall-art-pack: "Unknown type is refused" — and no order is created
+  it.each([
+    ['missing', null],
+    ['unknown', 'canvas'],
+    ['not available yet', 'wall-art'],
+  ])('refuses a %s type (400) and creates no order', async (_label, type) => {
+    const fd = new FormData();
+    if (type !== null) fd.append('type', type);
+    fd.append('design', pngFile());
+    const res = await POST(req(fd));
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toBeTruthy();
+    expect(createOrder).not.toHaveBeenCalled();
     expect(create).not.toHaveBeenCalled();
   });
 });
