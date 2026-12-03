@@ -68,6 +68,36 @@ describe('wrapDescription', () => {
   });
 });
 
+describe('older Super markup (notion-list, rich text in a wrapper span)', () => {
+  const W = (html: string) => `<span class="notion-semantic-string">${html}</span>`;
+  beforeEach(() => {
+    document.body.innerHTML =
+      `<main class="super-content"><article class="notion-root">` +
+      `<h2 class="notion-heading">${W('Related projects')}</h2>` +
+      `<ul class="notion-list notion-list-disc"><li>${W('<a href="/a">Alpha</a> — One line about alpha.')}</li></ul>` +
+      `<p class="notion-text">${W(`Want to talk? <a href="${CAL}" class="notion-link">Book a 30m call</a>`)}</p>` +
+      `</article></main>`;
+    markClosing(document);
+  });
+
+  it('marks the list and wraps the description inside the wrapper', () => {
+    expect(q('ul')!.getAttribute('data-bhd-related')).toBe('list');
+    expect(q('.bhd-related__desc')!.textContent).toBe('One line about alpha.');
+  });
+
+  it('marks the call to action and splits heading from button', () => {
+    expect(q('p')!.hasAttribute('data-bhd-cta')).toBe(true);
+    expect(q('.bhd-cta__heading')!.textContent).toBe('Want to talk?');
+    expect(q('p a')!.textContent).toBe('Book a 30-minute call');
+  });
+
+  it('is idempotent', () => {
+    const before = document.body.innerHTML;
+    markClosing(document);
+    expect(document.body.innerHTML).toBe(before);
+  });
+});
+
 describe('call to action', () => {
   it('marks the last calendar paragraph, splits heading from button and spells out 30m', () => {
     page(li('<a href="/a">A</a>'));

@@ -2127,9 +2127,16 @@ main[tabindex="-1"]:focus {
 .notion-root > [data-bhd-related="list"] > li > :is(ul, ol) {
   display: none;                       /* three at most; nested notes stay private */
 }
-.notion-root > [data-bhd-related="list"] > li > a {
+.notion-root > [data-bhd-related="list"] > li > a,
+.notion-root > [data-bhd-related="list"] > li > .notion-semantic-string > a {
   font-weight: 400;
   text-wrap: balance;
+}
+/* Older Super markup wraps rich text in a span; let its parts lay out as
+   the block's own. */
+.notion-root > [data-bhd-related="list"] > li > .notion-semantic-string,
+.notion-root > p[data-bhd-cta] > .notion-semantic-string {
+  display: contents;
 }
 .bhd-related__desc {
   display: block;
@@ -2177,7 +2184,8 @@ main[tabindex="-1"]:focus {
   display: block;
   color: var(--close-aqua);
 }
-.notion-root > p[data-bhd-cta] > a.notion-link {
+.notion-root > p[data-bhd-cta] > a.notion-link,
+.notion-root > p[data-bhd-cta] > .notion-semantic-string > a.notion-link {
   display: inline-block;
   padding: .625rem 1.25rem;
   border-radius: 4px;
@@ -2190,7 +2198,8 @@ main[tabindex="-1"]:focus {
   opacity: 1;
   transition: background-color var(--close-ease);
 }
-.notion-root > p[data-bhd-cta] > a.notion-link:hover {
+.notion-root > p[data-bhd-cta] > a.notion-link:hover,
+.notion-root > p[data-bhd-cta] > .notion-semantic-string > a.notion-link:hover {
   background: var(--close-aqua-hover);
 }
 /* The bands meet the footer: no page-colour strip under the last one. */

@@ -28,6 +28,15 @@
 
 const RELATED = /^related projects?$/i;
 const CALENDAR = 'a[href*="calendar.app.google"]';
+/** Super's list classes: current (`notion-bulleted-list`) and older (`notion-list`). */
+const LIST = 'ul.notion-bulleted-list, ul.notion-list';
+/** Rich text may sit in a `.notion-semantic-string` wrapper inside the block. */
+const WRAP = '.notion-semantic-string';
+
+/** A link that is the block's own child, or its rich-text wrapper's. */
+function ownLink(el, sel) {
+  return el.querySelector(`:scope > ${sel}, :scope > ${WRAP} > ${sel}`);
+}
 /** Leading separators between a title link and its description. */
 const SEP = /^[\s ]*(?:[—–\-|:·•]+[\s ]*)?/;
 
@@ -39,8 +48,8 @@ const text = (el) => (el.textContent || '').replace(/\s+/g, ' ').trim();
  * @param {Element} li
  */
 export function wrapDescription(li) {
-  if (li.querySelector(':scope > .bhd-related__desc')) return;
-  const link = li.querySelector(':scope > a');
+  if (li.querySelector('.bhd-related__desc')) return;
+  const link = ownLink(li, 'a');
   if (!link) return;
   const rest = [];
   for (let n = link.nextSibling; n; n = n.nextSibling) {
@@ -74,7 +83,7 @@ export function markRelated(root) {
     anchor.setAttribute('data-bhd-related', 'anchor');
   }
   const list = heading.nextElementSibling;
-  if (!list || !list.matches('ul.notion-bulleted-list')) return null;
+  if (!list || !list.matches(LIST)) return null;
   if (list.getAttribute('data-bhd-related') !== 'list') list.setAttribute('data-bhd-related', 'list');
   for (const li of list.querySelectorAll(':scope > li')) wrapDescription(li);
   return list;
@@ -86,14 +95,15 @@ export function markRelated(root) {
  * @param {Element} root  .notion-root
  */
 export function markCta(root) {
-  const paras = [...root.querySelectorAll(':scope > p')].filter((p) => p.querySelector(`:scope > ${CALENDAR}`));
+  const paras = [...root.querySelectorAll(':scope > p')].filter((p) => ownLink(p, CALENDAR));
   const p = paras[paras.length - 1];
   if (!p) return null;
   if (!p.hasAttribute('data-bhd-cta')) p.setAttribute('data-bhd-cta', '');
-  const link = /** @type {HTMLAnchorElement} */ (p.querySelector(`:scope > ${CALENDAR}`));
-  if (!p.querySelector(':scope > .bhd-cta__heading')) {
+  const link = /** @type {HTMLAnchorElement} */ (ownLink(p, CALENDAR));
+  if (!p.querySelector('.bhd-cta__heading')) {
     const before = [];
-    for (let n = p.firstChild; n && n !== link; n = n.nextSibling) before.push(n);
+    // Split inside whatever holds the link: the paragraph, or its wrapper.
+    for (let n = link.parentNode.firstChild; n && n !== link; n = n.nextSibling) before.push(n);
     if (before.some((n) => (n.textContent || '').trim())) {
       const span = p.ownerDocument.createElement('span');
       span.className = 'bhd-cta__heading';
