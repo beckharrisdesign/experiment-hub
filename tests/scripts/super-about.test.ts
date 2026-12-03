@@ -6,6 +6,7 @@ import {
   shortLabel,
   mapRows,
   markLinks,
+  headingId,
   plotHTML,
   aboutPass,
 } from '../../public/super/components/about.js';
@@ -112,6 +113,41 @@ describe('markLinks', () => {
     markLinks(body);
     expect(body.innerHTML).toBe(html);
   });
+
+  it("reads the label inside Super's rich-text wrapper", () => {
+    const body = document.createElement('div');
+    body.innerHTML = '<p><span class="notion-semantic-string">Thesis: <a href="/t">Type and time</a></span></p>';
+    markLinks(body);
+    const p = body.querySelector('[data-bhd-lk]')!;
+    expect(p.querySelector('.bhd-lk__k')!.textContent).toBe('Thesis');
+    expect(p.textContent).toBe('ThesisType and time');
+  });
+
+  it('marks a list as link blocks only when every bullet is a link', () => {
+    const body = document.createElement('div');
+    body.innerHTML = '<ul><li>Shipped the thing.</li><li>Talk: <a href="/t">Ops</a></li></ul><ul><li>Talk: <a href="/a">A</a></li><li>Course: <a href="/b">B</a></li></ul>';
+    markLinks(body);
+    const [mixed, all] = body.querySelectorAll('ul');
+    expect(mixed.hasAttribute('data-bhd-lks')).toBe(false);
+    expect(mixed.querySelectorAll('[data-bhd-lk]')).toHaveLength(1);
+    expect(all.hasAttribute('data-bhd-lks')).toBe(true);
+  });
+});
+
+describe('headingId', () => {
+  it("uses the heading's id, else the anchor Super puts before it", () => {
+    document.body.innerHTML = '<span class="notion-heading__anchor" id="block-a"></span><h2>A</h2><h2 id="block-b">B</h2>';
+    const [a, b] = document.querySelectorAll('h2');
+    expect(headingId(a)).toBe('block-a');
+    expect(headingId(b)).toBe('block-b');
+  });
+
+  it('links map labels through the anchor when the heading has no id', () => {
+    page();
+    for (const h of document.querySelectorAll('h2')) { (h.previousElementSibling as HTMLElement).id = h.id; h.removeAttribute('id'); }
+    const rows = mapRows(aboutEntries(root()));
+    expect(rows.map((r) => r.id)).toEqual(['block-bhd', 'block-cisco', 'block-trill', 'block-edu']);
+  });
 });
 
 describe('plotHTML', () => {
@@ -143,6 +179,16 @@ describe('aboutPass', () => {
     expect(document.querySelectorAll('aside.bhd-map')).toHaveLength(1);
     expect(document.querySelectorAll('.bhd-map__bar').length).toBeGreaterThan(0);
     expect(document.querySelector('[data-bhd-lk] .bhd-lk__k')!.textContent).toBe('Case study');
+  });
+
+  it('hides only empty lines in the story column', () => {
+    page();
+    aboutPass(document);
+    const body = document.querySelector('[data-bhd-xp-body]')!;
+    body.insertAdjacentHTML('beforeend', '<div class="notion-text"></div>');
+    aboutPass(document);
+    expect(body.querySelectorAll('[data-bhd-spacer]')).toHaveLength(1);
+    expect(body.querySelector('p.notion-text')!.hasAttribute('data-bhd-spacer')).toBe(false);
   });
 
   it('is idempotent', () => {

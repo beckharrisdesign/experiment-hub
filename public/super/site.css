@@ -3105,7 +3105,7 @@ main.page__katy-harris[data-bhd-about] [data-bhd-xp] > [data-bhd-track] {
   order: -1;
 }
 main.page__katy-harris[data-bhd-about] [data-bhd-track] > :not([data-bhd-role], [data-bhd-when]),
-main.page__katy-harris[data-bhd-about] [data-bhd-xp-body] > .notion-text:not(.notion-text__content) {
+main.page__katy-harris[data-bhd-about] [data-bhd-xp-body] > [data-bhd-spacer] {
   display: none;
 }
 
@@ -3251,6 +3251,13 @@ main.page__katy-harris[data-bhd-about] ul[data-bhd-lks] > [data-bhd-lk] {
 }
 main.page__katy-harris[data-bhd-about] [data-bhd-xp-body] > p[data-bhd-lk]:not([data-bhd-lk] + [data-bhd-lk]) {
   margin-top: 2rem !important;
+}
+/* A link item in an ordinary list: the block, not the bullet. */
+main.page__katy-harris[data-bhd-about] [data-bhd-xp-body] > ul:not([data-bhd-lks]) > li[data-bhd-lk] {
+  padding: 1rem !important;
+}
+main.page__katy-harris[data-bhd-about] [data-bhd-xp-body] > ul:not([data-bhd-lks]) > li[data-bhd-lk]::before {
+  content: none;
 }
 main.page__katy-harris[data-bhd-about] [data-bhd-lk]::marker,
 main.page__katy-harris[data-bhd-about] [data-bhd-lk]::before {

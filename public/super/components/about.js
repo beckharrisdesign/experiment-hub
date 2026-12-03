@@ -116,6 +116,13 @@ export function aboutEntries(root) {
   return out;
 }
 
+/** A heading's id, or that of the anchor Super puts just before it. */
+export function headingId(h) {
+  if (h.id) return h.id;
+  const a = h.previousElementSibling;
+  return a && a.matches('.notion-heading__anchor') ? a.id : '';
+}
+
 /** The short map label for a company (or a degree). */
 export function shortLabel(name) {
   return LABEL[name] ?? name.replace(/\s*\(.*?\)\s*/g, ' ').replace(/,?\s+(Inc\.?|LLC)$/i, '').trim();
@@ -129,14 +136,14 @@ export function mapRows(entries) {
   const rows = [];
   for (const e of entries) {
     if (e.school) {
-      for (const r of e.roles) rows.push({ id: e.heading.id, name: shortLabel(r.title), key: r.title, from: r.from, to: r.to, roles: [r.from], now: r.now, school: true });
+      for (const r of e.roles) rows.push({ id: headingId(e.heading), name: shortLabel(r.title), key: r.title, from: r.from, to: r.to, roles: [r.from], now: r.now, school: true });
       continue;
     }
     const from = Math.min(...e.roles.map((r) => r.from));
     const to = Math.max(...e.roles.map((r) => r.to));
     // Role changes: every start but the first, oldest first.
     const starts = e.roles.map((r) => r.from).sort((a, b) => a - b);
-    rows.push({ id: e.heading.id, name: shortLabel(e.name), key: e.name, from, to, roles: starts, now: e.roles.some((r) => r.now), school: false });
+    rows.push({ id: headingId(e.heading), name: shortLabel(e.name), key: e.name, from, to, roles: starts, now: e.roles.some((r) => r.now), school: false });
   }
   const work = rows.filter((r) => !r.school);
   if (!work.length) return [];
@@ -178,7 +185,10 @@ export function markLinks(body) {
     if (el.hasAttribute('data-bhd-lk')) continue;
     const links = el.querySelectorAll('a[href]');
     if (links.length !== 1) continue;
-    const first = el.firstChild;
+    // The label's text node: directly in the block, or inside Super's
+    // rich-text wrapper (.notion-semantic-string).
+    let first = el.firstChild;
+    while (first && first.nodeType === 1 && !first.matches('a')) first = first.firstChild;
     const m = first && first.nodeType === 3 ? (first.textContent || '').match(LINK_RE) : null;
     if (!m) continue;
     // The label, then the link and nothing else.
@@ -189,7 +199,12 @@ export function markLinks(body) {
     k.textContent = m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase();
     el.prepend(k);
     el.setAttribute('data-bhd-lk', '');
-    if (el.matches('li')) el.parentElement.setAttribute('data-bhd-lks', '');
+  }
+  // A list becomes a stack of link blocks only when every bullet is one;
+  // a mixed list keeps its bullets and styles its link items one by one.
+  for (const list of body.querySelectorAll(':scope > ul, :scope > ol')) {
+    const items = [...list.children].filter((li) => li.matches('li'));
+    setAttr(list, 'data-bhd-lks', items.length > 0 && items.every((li) => li.hasAttribute('data-bhd-lk')));
   }
 }
 
@@ -215,6 +230,10 @@ export function markEntry(e) {
     }
     wrapDuration(r.whenEl);
   });
+  // Notion's empty lines between blocks; only these are hidden.
+  for (const el of e.body.querySelectorAll(':scope > .notion-text')) {
+    setAttr(el, 'data-bhd-spacer', !text(el) && !el.querySelector('img, svg, iframe, video'));
+  }
   markLinks(e.body);
 }
 
@@ -335,7 +354,10 @@ export function aboutPass(doc = document) {
     const onResize = () => win.requestAnimationFrame(() => { measure(); draw(); track(); });
     win.addEventListener('scroll', onScroll, { passive: true });
     win.addEventListener('resize', onResize, { passive: true });
-    state = { main, aside, plot, rows, key, active: null, drawn: '', off: () => { win.removeEventListener('scroll', onScroll); win.removeEventListener('resize', onResize); } };
+    // A late font swap moves the headings: measure again once fonts load.
+    let live = true;
+    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(() => { if (live) onResize(); });
+    state = { main, aside, plot, rows, key, active: null, drawn: '', off: () => { live = false; win.removeEventListener('scroll', onScroll); win.removeEventListener('resize', onResize); } };
   }
   if (state.key !== key) { state.rows = rows; state.key = key; }
   measure();
