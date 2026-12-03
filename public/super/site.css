@@ -16,6 +16,7 @@
    12. Review fixes        — focus, narrow screens, footer (2026-11-10)
    13. Closing sections    — Related projects, call to action, footer
    14. Page: Rebuilding    — /rebuilding-a-design-function hero + callout
+   15. Image captions      — below the image, on its own thirds
    ============================================================ */
 /* ============================================================
    1. DESIGN TOKENS
@@ -2596,5 +2597,62 @@ main.page__rebuilding-a-design-function.page__rebuilding-a-design-function .noti
     display: block;
     margin: 0;
     padding: 0;
+  }
+}
+
+/* ============================================================
+   15. IMAGE CAPTIONS
+   ------------------------------------------------------------
+   A Notion image caption renders as
+     div.notion-image > span > img  +  figcaption.notion-caption
+   It sits below the image, never beside it, on a three-column grid
+   measured from the image block's own width (a container query on
+   div.notion-image, not the page): 2rem between columns, 16px under the
+   image. By default the caption takes the left third.
+
+   Middle or right third: start the caption in Notion with "[middle]" or
+   "[right]". components/captions.js removes the marker and adds
+   .bhd-caption--middle / --right. No marker, left third.
+
+   Small images (block under 48rem): the caption runs the image's full
+   width, up to 40rem. Never a third of a small image.
+
+   No script: Super's caption, restyled, in the left third; a marker
+   would show as typed.
+   ============================================================ */
+.notion-image:has(> .notion-caption) {
+  container-type: inline-size;
+}
+.notion-image > .notion-caption {
+  /* One third of the image block, gaps of 2rem. Set here, not on the
+     block: cqi resolves against the nearest container *above* the element
+     that uses it. */
+  --caption-col: calc((100cqi - 4rem) / 3);
+  box-sizing: border-box;
+  align-self: flex-start;
+  width: var(--caption-col);
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+  color: var(--close-muted);                   /* the site's muted ink, #9fb7b5 */
+  font-family: var(--secondary-font);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 24px;
+  text-align: left;
+  text-wrap: pretty;
+}
+.notion-image > .notion-caption.bhd-caption--middle {
+  margin-left: calc(var(--caption-col) + 2rem);
+}
+.notion-image > .notion-caption.bhd-caption--right {
+  margin-left: calc(var(--caption-col) * 2 + 4rem);
+}
+@container (max-width: 48rem) {
+  .notion-image > .notion-caption,
+  .notion-image > .notion-caption:is(.bhd-caption--middle, .bhd-caption--right) {
+    width: 100%;
+    max-width: 40rem;
+    margin-left: 0;
   }
 }
