@@ -73,8 +73,32 @@ describe('prepareUpload', () => {
     await expect(prepareUpload(fileOf(19 * MB, 'image/png'), deps)).rejects.toThrow(TOO_BIG_TO_SEND);
   });
 
-  it('refuses a large SVG rather than rasterising it', async () => {
-    await expect(prepareUpload(fileOf(5 * MB, 'image/svg+xml'), fake(1, 1, { png: 1, jpeg: 1 }))).rejects.toThrow(TOO_BIG_TO_SEND);
+  it('sends a large transparent SVG as a PNG drawn at the shrink size', async () => {
+    // The browser decode draws a vector at SHRINK_LONG_SIDE; the fake stands in for that.
+    const deps = fake(SHRINK_LONG_SIDE, 3000, { png: 0.2, jpeg: 0.1 }, true);
+    const out = await prepareUpload(fileOf(18 * MB, 'image/svg+xml', 'motif.svg'), deps);
+    expect(out.type).toBe('image/png');
+    expect(out.name).toBe('motif.png');
+    expect(out.size).toBeLessThanOrEqual(SEND_MAX_BYTES);
+  });
+
+  it('sends an opaque SVG that stays too big as PNG as a JPEG', async () => {
+    const deps = fake(SHRINK_LONG_SIDE, SHRINK_LONG_SIDE, { png: 1, jpeg: 0.2 }, false);
+    const out = await prepareUpload(fileOf(18 * MB, 'image/svg+xml', 'motif.svg'), deps);
+    expect(out.type).toBe('image/jpeg');
+  });
+
+  it('checks transparency at the exact size it would send, not a smaller copy', async () => {
+    const deps = fake(5000, 7500, { png: 3, jpeg: 0.2 }, false);
+    await prepareUpload(fileOf(19 * MB, 'image/png'), deps);
+    const [, ew, eh] = (deps.encode as ReturnType<typeof vi.fn>).mock.calls[0];
+    expect(deps.hasAlpha).toHaveBeenCalledWith('bitmap', ew, eh);
+  });
+
+  it('says so when the browser can’t draw or read back the file', async () => {
+    const deps = fake(6000, 6000, { png: 1, jpeg: 1 });
+    deps.encode = vi.fn(async () => { throw new DOMException('tainted', 'SecurityError'); });
+    await expect(prepareUpload(fileOf(10 * MB, 'image/svg+xml'), deps)).rejects.toThrow(COULD_NOT_READ);
   });
 
   it('says so when the browser can’t read the file', async () => {
