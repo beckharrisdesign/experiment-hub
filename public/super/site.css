@@ -2442,12 +2442,12 @@ main.page__rebuilding-a-design-function[data-bhd-hero]::before {
   background: var(--rb-ground);
   pointer-events: none;
 }
-/* The cover, behind the text on the right, cropped to the two right-hand
-   crosses: the image is drawn 182% of the box wide (the right 880 of its
-   1600px), right-aligned and centred vertically, but never so tall that
-   the crosses (the middle half of its height) leave the box. */
+/* The cover, behind the text on the right: hero/rebuilding.png, the two
+   right-hand crosses of the Notion cover, re-cropped and with its ground
+   recoloured from #102D2F to the hero's #112829, so the art and the ground
+   meet without a seam. Drawn whole (contain), right-aligned; the Notion
+   image underneath is hidden. */
 main.page__rebuilding-a-design-function.page__rebuilding-a-design-function[data-bhd-hero="cover"] .notion-header__cover.has-cover {
-  --rb-art-h: calc(var(--hero-top, 0px) + var(--hero-h, 0px));
   position: absolute !important;
   z-index: -1;
   top: 0;
@@ -2455,32 +2455,25 @@ main.page__rebuilding-a-design-function.page__rebuilding-a-design-function[data-
   left: auto;
   transform: none;
   width: min(62%, 960px);
-  height: var(--rb-art-h) !important;
+  height: calc(var(--hero-top, 0px) + var(--hero-h, 0px)) !important;
   max-height: none;
   aspect-ratio: auto;
   margin: 0;
   overflow: hidden;
-  background: none;
+  background: var(--rb-ground) url("hero/rebuilding.png") right center / contain no-repeat;
   -webkit-mask-image: linear-gradient(to right, transparent 0, rgba(0, 0, 0, .35) 22%, #000 48%);
   mask-image: linear-gradient(to right, transparent 0, rgba(0, 0, 0, .35) 22%, #000 48%);
   pointer-events: none;
 }
 main.page__rebuilding-a-design-function.page__rebuilding-a-design-function[data-bhd-hero="cover"] .notion-header__cover.has-cover img {
-  position: absolute !important;
-  inset: 50% 0 auto auto !important;
-  transform: translateY(-50%);
-  width: min(182%, calc(var(--rb-art-h) * 3.5)) !important;
-  height: auto !important;
-  max-width: none !important;
-  object-fit: fill !important;
-  visibility: visible !important;        /* §4 hides it to tile past 1920px */
+  visibility: hidden !important;
 }
 /* 960px and below: the art is a band across the top, fading down, and the
    title starts under it. */
 @media only screen and (max-width: 960px) {
   main.page__rebuilding-a-design-function.page__rebuilding-a-design-function[data-bhd-hero="cover"] .notion-header__cover.has-cover {
-    --rb-art-h: var(--rb-band);
     width: 100%;
+    height: var(--rb-band) !important;
     -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent);
     mask-image: linear-gradient(to bottom, #000 40%, transparent);
   }
