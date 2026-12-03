@@ -150,6 +150,32 @@ describe('rotation', () => {
     vi.useRealTimers();
   });
 
+  it('stops the timer when the page stops being a top-hero page', () => {
+    vi.useFakeTimers();
+    home();
+    topHeroPass(document);
+    const slides = [...document.querySelectorAll('.bhd-top__slide')];
+    main().className = 'super-content page__atlas';
+    topHeroPass(document);
+    const before = slides.map((e) => e.className).join();
+    vi.advanceTimersByTime(INTERVAL * 2);
+    expect(slides.map((e) => e.className).join()).toBe(before);
+    expect(vi.getTimerCount()).toBe(0);
+    vi.useRealTimers();
+  });
+
+  it('rebuilds the tag when a card keeps its image but changes title or link', () => {
+    home();
+    topHeroPass(document);
+    const a = document.querySelector('.notion-collection-card__anchor') as HTMLAnchorElement;
+    a.textContent = 'Alpha, renamed';
+    a.setAttribute('href', '/a2');
+    topHeroPass(document);
+    const tag = document.querySelector('.bhd-top__tag') as HTMLAnchorElement;
+    expect(tag.getAttribute('href')).toBe('/a2');
+    expect(tag.textContent).toContain('Alpha, renamed');
+  });
+
   it('does not rotate when reduced motion is set', () => {
     vi.useFakeTimers();
     window.matchMedia = vi.fn((q: string) => ({ matches: q.includes('reduce'), addEventListener: () => {} })) as never;

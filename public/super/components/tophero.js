@@ -237,6 +237,8 @@ export function topHeroPass(doc = document) {
     if (el !== blocks[blocks.length - 1]) el.removeAttribute('data-bhd-top-last');
   }
   if (!blocks.length) {
+    if (stopRotation) stopRotation();
+    stopRotation = null;
     if (old) old.remove();
     delete main.dataset.bhdTop;
     main.style.removeProperty('--top-hero-top');
@@ -249,7 +251,8 @@ export function topHeroPass(doc = document) {
   if (main.dataset.bhdTop !== kind) main.dataset.bhdTop = kind;
 
   const slides = kind === 'rotate' ? heroSlides(main) : [];
-  const want = slides.map((s) => s.src).join(' ');
+  // Rebuild when any slide's image, title or link changes.
+  const want = JSON.stringify(slides);
   if (!old || old.dataset.slides !== want) {
     if (stopRotation) stopRotation();
     stopRotation = null;
