@@ -29,7 +29,7 @@ export const OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses";
 
 /** The hub's vision model (as the estate-sale planner), overridable per app. */
 export function suggestModel(): string {
-  return process.env.PDF_OPENAI_MODEL || "gpt-5";
+  return process.env.PDF_OPENAI_MODEL || "gpt-6.2-sol";
 }
 
 /** Suggestions can't be made here: no OpenAI key, or Notion not set up. Says which. */

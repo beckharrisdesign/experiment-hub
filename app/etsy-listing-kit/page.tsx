@@ -78,6 +78,10 @@ export default function EtsyListingKitLanding() {
     if (sendable.current?.from !== f) sendable.current = { from: f, file: prepareUpload(f) };
     return sendable.current.file;
   };
+  // The file selected right now. Shrinking takes a moment, so a handler checks
+  // this after each wait and drops its work if the visitor picked another file.
+  const selected = useRef<File | null>(null);
+  const busy = generating || checkingOut;
   const elapsed = (from: React.RefObject<number | null>) =>
     from.current === null ? undefined : Math.round(performance.now() - from.current);
 
@@ -118,7 +122,9 @@ export default function EtsyListingKitLanding() {
       const fd = new FormData();
       fd.append('type', productType);
       if (productType === 'wall-art') fd.append('vibe', vibe);
-      fd.append('design', await fileToSend(file));
+      const design = await fileToSend(file);
+      if (selected.current !== file) { setCheckingOut(false); return; }
+      fd.append('design', design);
       // carry ad attribution through Checkout (kept for the visit, so a
       // return from a cancelled Stripe checkout is still tagged)
       for (const [k, v] of Object.entries(attributionFromLocation())) {
@@ -127,6 +133,7 @@ export default function EtsyListingKitLanding() {
       const res = await fetch('/etsy-listing-kit/api/checkout', { method: 'POST', body: fd });
       const json = await readReply<{ url: string }>(res);
       if (!res.ok || !json.url) throw new Error(json.error || 'Could not start checkout.');
+      if (selected.current !== file) { setCheckingOut(false); return; }
       window.location.href = json.url;
     } catch (e) {
       // A checkout that never reaches Stripe looks identical to a visitor who
@@ -152,10 +159,13 @@ export default function EtsyListingKitLanding() {
       const fd = new FormData();
       fd.append('type', type);
       if (type === 'wall-art') fd.append('vibe', style);
-      fd.append('design', await fileToSend(file));
+      const design = await fileToSend(file);
+      if (selected.current !== file || run !== runId.current) { if (run === runId.current) setGenStatus(''); return; }
+      fd.append('design', design);
       const res = await fetch('/etsy-listing-kit/api/preview', { method: 'POST', body: fd });
       const json = await readReply<{ previews: Preview[] }>(res);
       if (run !== runId.current) return;
+      if (selected.current !== file) { setGenStatus(''); return; }
       if (!res.ok || !json.previews) throw new Error(json.error || 'Preview failed');
       setPreviews(json.previews);
       setGenStatus('Your 6 preview images are ready.');
@@ -195,11 +205,12 @@ export default function EtsyListingKitLanding() {
 
   /** File picker opened (button or dropzone click) — the step *before* a file exists. */
   const openPicker = useCallback(() => {
+    if (busy) return;
     if (!productType) { setError(CHOOSE_TYPE_FIRST); return; }
     pickerOpenedAt.current = performance.now();
     track('upload_picker_opened', { had_file: Boolean(file) });
     inputRef.current?.click();
-  }, [file, productType]);
+  }, [file, productType, busy]);
 
   const accept = useCallback((f: File | undefined) => {
     // Picker dismissed with no selection is a real drop-off, but the browser
@@ -217,8 +228,10 @@ export default function EtsyListingKitLanding() {
         reason: err,
         ms_since_picker: elapsed(pickerOpenedAt),
       });
+      selected.current = null;
       setError(err); setFile(null); setPreview(null); return;
     }
+    selected.current = f;
     setError(null);
     setPreviews(null);
     runId.current++;
@@ -238,13 +251,13 @@ export default function EtsyListingKitLanding() {
 
   const onDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault(); setDragging(false);
-    accept(e.dataTransfer.files?.[0]);
-  }, [accept]);
+    if (!busy) accept(e.dataTransfer.files?.[0]);
+  }, [accept, busy]);
 
   const onPaste = useCallback((e: React.ClipboardEvent) => {
     const item = Array.from(e.clipboardData.items).find((i) => i.type.startsWith('image/'));
-    if (item) accept(item.getAsFile() ?? undefined);
-  }, [accept]);
+    if (item && !busy) accept(item.getAsFile() ?? undefined);
+  }, [accept, busy]);
 
   return (
     <main className={styles.kit} onPaste={onPaste}>
@@ -352,7 +365,7 @@ export default function EtsyListingKitLanding() {
           <button
             className={styles.button}
             type="button"
-            disabled={!copy}
+            disabled={!copy || busy}
             onClick={(e) => { e.stopPropagation(); openPicker(); }}
           >
             {file ? 'Choose a different file' : 'Choose file'}

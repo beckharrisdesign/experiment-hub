@@ -64,17 +64,23 @@
  *
  * Navbar and hero behaviour (compact-on-scroll, the current nav link, and
  * case-study hero measurements) live in ./chrome.js and run on the same
- * passes; see that file.
+ * passes; see that file. The end of a case study (Related projects, the call
+ * to action) and the site footer are ./closing.js, on the same passes too.
+ * Image-caption placement markers ([middle], [right]) are ./captions.js.
  */
 
 import { chromePass, startChrome } from './chrome.js';
+import { closingPass } from './closing.js';
+import { captionsPass } from './captions.js';
 
-export const VERSION = '12';
+export const VERSION = '15';
 
 /** Marker name → module file in this directory. Add new components here. */
 export const REGISTRY = {
   links: 'links.js',
   patents: 'links.js', // alias: the first callout shipped under this name
+  checklist: 'checklist.js',
+  diagram: 'diagram.js',
 };
 
 /** Own entries only: `::constructor` or `::__proto__` must not resolve. */
@@ -92,7 +98,7 @@ const CANDIDATE_SELECTOR = '.notion-callout, .notion-text, p';
 
 /**
  * @typedef {{ href: string, text: string }} Link
- * @typedef {{ raw: string, fields: string[], links: Link[], images: string[] }} Item
+ * @typedef {{ raw: string, fields: string[], links: Link[], images: string[], node?: Element }} Item
  * @typedef {{ name: string, title: string, items: Item[] }} Spec
  * @typedef {{ render: (el: Element, opts: Spec & { css: string }) => Element }} ComponentModule
  */
@@ -127,7 +133,9 @@ export function parseItem(li) {
     .filter((l) => /^https?:\/\//i.test(l.href));
   const raw = normalize(own.textContent);
   const fields = raw.split('|').map((f) => f.trim()).filter(Boolean);
-  return { raw, fields, links, images };
+  // `node`: the bullet's own content, for components that keep inline
+  // formatting (bold, italics) rather than plain text.
+  return { raw, fields, links, images, node: own };
 }
 
 /**
@@ -384,9 +392,13 @@ export function boot() {
       scheduled = false;
       enhance();
       chromePass();
+      closingPass();
+      captionsPass();
     });
   };
   new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
   startChrome(window);
+  closingPass();
+  captionsPass();
   enhance().then(() => console.debug(`[bhd] components v${VERSION}: ${seen.length} block(s) seen — bhdComponents.report() for detail`));
 }
