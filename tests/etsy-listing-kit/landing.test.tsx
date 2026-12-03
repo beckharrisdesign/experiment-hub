@@ -37,20 +37,20 @@ describe('Landing page offers only the pack', () => {
     expect(String(metadata.title)).toMatch(/six listing photos/i);
   });
 
-  it('names embroidery in the hero and the upload by default', () => {
-    render(<Landing />);
-    expect(screen.getByText(/upload your embroidery design/i)).toBeInTheDocument();
-    expect(screen.getByText(/drop your embroidery design here/i)).toBeInTheDocument();
+  it('names no product type until one is chosen', () => {
+    const { container } = render(<Landing />);
+    expect(screen.getByText(/upload your design and get six styled, etsy-ready 2000px images/i)).toBeInTheDocument();
+    expect(screen.getByText(/choose what you.re selling to upload your design/i)).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/drop your (print|embroidery design) here/i);
   });
 
-  it('speaks to wall art when the link asks for it, with no embroidery or hoop wording', async () => {
+  it('speaks to wall art when the link asks for it, with no embroidery upload wording', async () => {
     window.history.replaceState(null, '', '/etsy-listing-kit?type=wall-art');
     try {
       const { container } = render(<Landing />);
-      expect(await screen.findByText(/upload your print and get six styled wall-art photos/i)).toBeInTheDocument();
-      expect(screen.getByText(/drop your print here/i)).toBeInTheDocument();
+      expect(await screen.findByText(/drop your print here/i)).toBeInTheDocument();
       expect(screen.getByText(/any shape, kept whole/i)).toBeInTheDocument();
-      expect(container.textContent).not.toMatch(/embroider|hoop/i);
+      expect(container.textContent).not.toMatch(/drop your embroidery|hoop photos of your/i);
     } finally {
       window.history.replaceState(null, '', '/');
     }
@@ -71,11 +71,11 @@ describe('Landing page offers only the pack', () => {
 });
 
 describe('landingProductType (?type in the link)', () => {
-  it('accepts the types the kit can build, else embroidery', () => {
+  it('accepts the types the kit can build, else preselects nothing', () => {
     expect(landingProductType('?type=embroidery')).toBe('embroidery');
-    expect(landingProductType('')).toBe('embroidery');
     expect(landingProductType('?type=wall-art')).toBe('wall-art');
-    expect(landingProductType('?type=nonsense')).toBe('embroidery');
+    expect(landingProductType('')).toBeNull();
+    expect(landingProductType('?type=nonsense')).toBeNull();
   });
 });
 

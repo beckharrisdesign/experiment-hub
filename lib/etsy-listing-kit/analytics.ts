@@ -62,7 +62,10 @@ export type FunnelEvent =
   // First-pass instrumentation per the approved 02.27 legend (task 3.9):
   | 'kit_cta_click' // E4 — props.placement: hero_skip | report_offer | kit_box
   | 'generation_completed' // E7 — server-side; duration_ms, scene_count, wording_thin
-  | 'copy_clicked'; // E8 — props.block: title | tags | alt
+  | 'copy_clicked' // E8 — props.block: title | tags | alt
+  // elk-wall-art-pack 3.13: which type and vibe sellers pick (props.product_type, props.vibe, props.rerun)
+  | 'product_type_chosen'
+  | 'vibe_chosen';
 
 type EventProps = Record<string, string | number | boolean | undefined>;
 

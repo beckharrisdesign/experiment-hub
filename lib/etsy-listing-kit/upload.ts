@@ -22,11 +22,12 @@ export const uploadMaxMb = Math.round(UPLOAD.maxBytes / (1024 * 1024));
 
 /**
  * The product type a link asks for (`?type=`), kept only if the kit can build
- * it today; anything else is embroidery.
+ * it today. With none (or an unknown one) nothing is preselected: the seller
+ * picks, and the upload waits for them (spec kit-product-types).
  */
-export function landingProductType(search: string): ProductType {
+export function landingProductType(search: string): ProductType | null {
   const asked = parseProductType(new URLSearchParams(search).get('type'));
-  return asked && AVAILABLE_PRODUCT_TYPES.includes(asked) ? asked : 'embroidery';
+  return asked && AVAILABLE_PRODUCT_TYPES.includes(asked) ? asked : null;
 }
 
 /**
@@ -35,4 +36,16 @@ export function landingProductType(search: string): ProductType {
  */
 export function landingVibe(search: string): Vibe {
   return orderVibe(new URLSearchParams(search).get('vibe'));
+}
+
+/** Shown when a file arrives before the seller has said what they're selling. */
+export const CHOOSE_TYPE_FIRST = 'Choose what you’re selling first: wall art or embroidery.';
+
+/** Design decision 5: a print under the pack's image size still works, but the page says so. */
+export const SMALL_FILE_WARNING = 'This file is small, so the close-up may look soft.';
+const SMALL_LONG_SIDE = 2000;
+
+/** A raster print whose long side is under 2000px. SVGs scale, so they never are. */
+export function isSmallPrint(mime: string, size: { width: number; height: number }): boolean {
+  return mime !== 'image/svg+xml' && Math.max(size.width, size.height) < SMALL_LONG_SIDE;
 }

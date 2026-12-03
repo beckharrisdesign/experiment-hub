@@ -315,3 +315,47 @@
   .slotEmpty { font-size: 9px; }
   .verdictRow { flex-direction: column; }
 }
+
+/* ── Type and vibe picker (elk-wall-art-pack 3.13; Figma 02.2 frames 31:3, 31:46) ── */
+.picker { display: flex; flex-direction: column; gap: 28px; margin: 24px 0 14px; }
+.choice { border: 0; margin: 0; padding: 0; min-width: 0; }
+.question { font-size: 15px; font-weight: 600; padding: 0; margin-bottom: 12px; }
+.typeGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.vibeGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 20px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+}
+.option:hover { border-color: #cfcfcf; }
+/* 2px selected border without shifting the layout: the extra pixel is a shadow. */
+.optionOn, .optionOn:hover { background: var(--cream); border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+.option:has(.optionInput:focus-visible) { outline: 2px solid var(--primary); outline-offset: 3px; }
+.optionInput { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.optionTitle { font-size: 16px; font-weight: 600; color: var(--ink); }
+.optionDesc { font-size: 13px; color: var(--muted); }
+.vibeOption { gap: 8px; }
+.vibeThumb { width: 100%; height: 120px; object-fit: cover; border-radius: 6px; display: block; }
+.choiceHint { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
+
+.dropzoneOff, .dropzoneOff.dragging { background: var(--surface); border-color: #c9c9c9; border-radius: 14px; padding: 40px 24px; cursor: default; }
+.dropzoneOff .dropTitle, .dropzoneOff .dropHint { color: #8a8a8a; }
+.dropzoneOff .dropTitle { font-size: 18px; }
+.button:disabled, .button:disabled:hover { background: #d9d9d9; color: #8a8a8a; cursor: default; }
+
+.warn { color: var(--accent-ink); background: var(--accent-tint); border-radius: 8px; padding: 8px 12px; font-size: 14px; margin: 12px 0 0; }
+
+@media (max-width: 600px) {
+  .typeGrid { grid-template-columns: 1fr; }
+  .vibeGrid { gap: 8px; }
+  .vibeOption { padding: 10px; }
+  .vibeThumb { height: 96px; }
+  .vibeDesc { display: none; }
+}

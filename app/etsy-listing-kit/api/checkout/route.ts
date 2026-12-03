@@ -79,7 +79,8 @@ export async function POST(request: NextRequest) {
         statement_descriptor_suffix: 'ETSY KIT',
       },
       success_url: `${origin}/etsy-listing-kit/result?order=${orderId}`,
-      cancel_url: `${origin}/etsy-listing-kit?canceled=1`,
+      // Back from a cancelled checkout with the type and vibe still chosen (3.13).
+      cancel_url: `${origin}/etsy-listing-kit?canceled=1&type=${product.type}${style.vibe ? `&vibe=${style.vibe}` : ''}`,
     });
 
     await attachCheckoutSession(orderId, session.id);
