@@ -135,6 +135,14 @@ From `kit-product-types`:
   page `04 Wall Art Pack — code render (review)` (`27:2`), 2026-12-03.*
 - [ ] 3.12 **Render time.** Time a wall-art preview from a 20 MB file on a Vercel preview
   deploy. It has to finish well inside the route's 60s limit before 3.13 starts.
+  *Timed 2026-12-03 on the PR 696 preview (commit `20a3b269`), wall art, from Chrome:*
+  - *A 0.07 MB print: 8.1–8.2s, six images.*
+  - *A 3.9 MB JPEG at 7200 × 10800 (24 × 36 in at 300 dpi, the heaviest decode): 10.4–11.5s
+    across all three vibes, six images each. Well inside 60s.*
+  - *A 17.6 MB JPEG never reaches the route: Vercel refuses any request body over 4.5 MB with
+    `413 FUNCTION_PAYLOAD_TOO_LARGE` (plain text), and the page then shows a JSON parse error.
+    This already affects embroidery in production, since the page promises 20 MB. Open until the
+    upload path is fixed and a 20 MB file is timed again.*
 - [ ] 3.13 **Type choice on the page** (Figma 02.1, frames `4:8`, `4:35`, `4:62`). Build the two
   cards as a `radiogroup` with arrow keys and nothing preselected. Upload and paste stay off until
   a type is set. `?type=wall-art` preselects. Switching type after a preview re-runs it from the
