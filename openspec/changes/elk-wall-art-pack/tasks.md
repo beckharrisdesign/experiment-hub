@@ -227,7 +227,10 @@ From `kit-product-types`:
   the landing hero 20px side padding on phones (Figma's 440px column); re-measured on that preview,
   every section sits within 1–3px of `31:46` (page 1099 against 1096). The 480 row on page 05 is now
   the after-fix build. One small difference left: the "For Etsy sellers" pill is 8px wider (0.5px
-  letter spacing). Waiting on Katy's comparison.*
+  letter spacing).*
+  *Pill matched the same day (Katy: "match Figma"): commit `e88fa850` drops the letter spacing,
+  so the pill is 143px at 1024 and 480, in the frames' place. All three rows on page 05 were
+  recaptured at that commit. Waiting on Katy's comparison.*
 - [ ] 4.4 **One live purchase per type** (Katy, after each PR merges), in a browser without the
   analytics opt-out, to confirm the order row's `product_type`, the email, the zip and the Ads
   purchase tag. Refund afterwards.
