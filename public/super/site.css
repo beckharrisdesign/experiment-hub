@@ -2840,17 +2840,29 @@ main.page__index .notion-root > .notion-column-list:first-child > .notion-column
   -webkit-mask-image: linear-gradient(to right, transparent, #000 35%);
   mask-image: linear-gradient(to right, transparent, #000 35%);
 }
-/* Home: every case study, toned into the ground; one shows at a time. */
+/* Home: every case study, toned into the ground; one shows at a time.
+   The images are the Case studies gallery's card art: the picture sits in a
+   centred panel with a margin of its own ground round it. Filling the whole
+   band anchored right put that panel under the copy, with its hard edges
+   showing and the margin left flat on the right. So each image fills a box
+   on the art side instead, centred and scaled past its margin (`scale`, so
+   the drift's transform and the reduced-motion reset leave it alone), and
+   fades in from the left like the blueprint. */
 .bhd-top__slide {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  top: 0;
+  right: 0;
+  left: auto;
+  width: min(64%, 60rem);
   height: 100%;
   object-fit: cover;
-  object-position: right center;
+  object-position: center;
+  scale: 1.35;
   opacity: 0;
   filter: grayscale(1) contrast(1.1);
   mix-blend-mode: luminosity;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 30%);
+  mask-image: linear-gradient(to right, transparent, #000 30%);
   transform: translateX(2%) scale(1.03);
   transition: opacity 1.6s ease, transform 8s ease-out;
 }
@@ -2925,8 +2937,16 @@ main.page__index .notion-root > .notion-column-list:first-child > .notion-column
   opacity: 0;
   transition: opacity .25s, background .2s;
 }
-.bhd-top__arrow--prev { left: max(.25rem, (var(--th-edge) - 3rem) / 2); }
-.bhd-top__arrow--next { right: max(.25rem, (var(--th-edge) - 3rem) / 2); }
+/* Under `.bhd-top button { all: unset }`, a single class loses: the arrows
+   fell back to left: auto and stacked at the far left. */
+.bhd-top .bhd-top__arrow--prev { left: max(.25rem, (var(--th-edge) - 3rem) / 2); }
+.bhd-top .bhd-top__arrow--next { right: max(.25rem, (var(--th-edge) - 3rem) / 2); }
+/* Gutters narrower than an arrow (below ~1310px, where the edge is 1rem):
+   prev would sit on the copy, so both arrows pair up on the art side. */
+@media (max-width: 1310px) {
+  .bhd-top .bhd-top__arrow--prev { left: auto; right: 4.25rem; }
+  .bhd-top .bhd-top__arrow--next { right: 1rem; }
+}
 .bhd-top__arrow svg {
   width: 1.25rem;
   height: 1.25rem;
@@ -3011,7 +3031,7 @@ main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-di
   .bhd-top--rotate .bhd-top__art::after {
     background: rgb(30 71 75 / .82);
   }
-  .bhd-top__slide { transition: none; transform: none; }
+  .bhd-top__slide { transition: none; transform: none; width: 100%; }
   main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-divider) + .notion-heading__anchor + .notion-heading {
     max-width: none;
   }
