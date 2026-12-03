@@ -9,11 +9,11 @@ template photos (design decision 8). Tests run with
 
 From `paid-asset-pack` (edited in `openspec/changes/etsy-listing-kit/`):
 
-- [ ] 1.1 **Landing page offers only the pack.** A visitor opening the landing page, with or
+- [x] 1.1 **Landing page offers only the pack.** A visitor opening the landing page, with or
   without a `type` in the link, sees six listing images from one design file for $3, with upload
   as the first action. No listing-URL field or free-check wording appears on the page, in its
   title or in its share text. *(PR 1)*
-- [ ] 1.2 **Visitor uploads a valid design file.** With a type set, a visitor drops a PNG, JPG
+- [x] 1.2 **Visitor uploads a valid design file.** With a type set, a visitor drops a PNG, JPG
   or SVG under 20 MB and sees it accepted, with the preview action available. *(PR 1)*
 
 From `kit-product-types`:
@@ -34,11 +34,11 @@ From `kit-product-types`:
   stated. *(PR 2)*
 - [ ] 1.9 **Buyer gets six clean wall-art images.** A paid wall-art order's result page and zip
   hold the six clean wall-art images and no hoop images. *(PR 2)*
-- [ ] 1.10 **Order records its type.** A checkout stores the preview's type on the new
+- [x] 1.10 **Order records its type.** A checkout stores the preview's type on the new
   `elk_orders` row, and the paid order is fulfilled, shown and zipped as that type. *(PR 1)*
-- [ ] 1.11 **Unknown type is refused.** A preview or checkout request with no type, or one that
+- [x] 1.11 **Unknown type is refused.** A preview or checkout request with no type, or one that
   isn't `embroidery` or `wall-art`, is refused with a plain error and creates no order. *(PR 1)*
-- [ ] 1.12 **Embroidery images match their references.** The embroidery pack from each of 3 test
+- [x] 1.12 **Embroidery images match their references.** The embroidery pack from each of 3 test
   designs matches its 18 saved reference images within a mean pixel difference of 1, with no more
   than 0.1% of pixels changed by more than 8 levels. *(PR 1)*
 
@@ -75,13 +75,14 @@ From `kit-product-types`:
 - [x] 3.6 **The order is the source of truth.** Fulfillment, `/api/order` and `/api/download`
   read `product_type` from the row and use that type's `PACK_ITEMS`. Rows with null (the evaluation
   path) keep today's behaviour. (1.10)
-- [ ] 3.7 **Landing page leads with the pack** (Figma 02.1, frame `4:89`). Remove the evaluation
+- [x] 3.7 **Landing page leads with the pack** (Figma 02.1, frame `4:89`). Remove the evaluation
   section and every free-check line from `page.tsx`, including the header note. Change the
   title, description and share text in `layout.tsx`. Use the embroidery hero wording, send
   `type=embroidery` with preview and checkout, and read `?type` while accepting only `embroidery`.
   Rewrite `landing.test.tsx` to check the new hero and the absence of a listing-URL field or
-  free-check text. (1.1, 1.2)
-- [ ] 3.8 **Reopen the experiment** in `experiments/etsy-listing-kit/README.md`: why it reopened,
+  free-check text. (1.1, 1.2) *The link helper lives in `lib/etsy-listing-kit/upload.ts`
+  (`landingProductType`), because a Next page file may only export the page.*
+- [x] 3.8 **Reopen the experiment** in `experiments/etsy-listing-kit/README.md`: why it reopened,
   the two PRs, and burst 3's keep-or-close rule from the proposal.
 
 ### PR 2 — wall-art scenes

@@ -1,8 +1,31 @@
 # Etsy Listing Kit
 
-One embroidery design → 6 curated, Etsy-ready 2000px listing images, for **$3**, no account.
+One design file → 6 curated, Etsy-ready 2000px listing images, for **$3**, no account.
 
-## Closed 2026-11-12
+## Reopened 2026-12-03
+
+**Decision (Katy, 2026-12-03): test the $3 pack again, with a second product type.**
+
+The free listing check can't read a stranger's listing (production has no Etsy API key, so it
+only works on two W&H fixture listings), and the pack only spoke to embroidery sellers. Burst 2
+(2026-12-01 → 03) went back to the pack with test1's keywords and paid $5.77 for one click with
+no max bid, then was paused early ([`docs/ADS.md`](../../docs/ADS.md)). Neither result says
+whether sellers want the pack.
+
+Change [`elk-wall-art-pack`](../../openspec/changes/elk-wall-art-pack/) ships in two PRs:
+
+1. **Landing page and product type.** The page leads with the pack and drops the free check.
+   Every order records its product type (`elk_orders.product_type`, migration 036). Embroidery
+   is the only type offered, and its images are frozen by 18 reference images.
+2. **Wall-art scenes.** Wall art & printables as a second type, with six frame and room scenes.
+   Waits on Katy's template photos.
+
+**Keep-or-close rule after burst 3** (from the proposal): a type stays open if its ad group
+brings at least one stranger's paid order, or at least 5 upload starts from ad clicks.
+Otherwise that type closes again, and this README says why. Burst 3 starts after PR 2 ships
+(plan: [`ads/burst3.json`](ads/burst3.json), still a draft).
+
+## Closed 2026-11-12 (superseded by the reopening above)
 
 **Decision (Katy, 2026-11-12): close it out. No further ad spend.**
 
@@ -53,7 +76,7 @@ Preview generation (upload → 6 watermarked) works with **no keys**. Checkout/w
 ## Test
 
 ```bash
-./node_modules/.bin/vitest run tests/etsy-listing-kit   # 57 tests
+./node_modules/.bin/vitest run tests/etsy-listing-kit   # 206 tests
 pnpm revenue:test                                        # truthful revenue gauge (red until real live $)
 ```
 

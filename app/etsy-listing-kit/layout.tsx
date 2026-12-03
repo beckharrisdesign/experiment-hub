@@ -13,21 +13,21 @@ import type { Metadata } from "next";
  * it lives here. Surface tagging for analytics is in lib/analytics/ga.ts.
  */
 export const metadata: Metadata = {
-  title: "Etsy Listing Kit: check your listing free, get it Etsy-ready",
+  title: "Etsy Listing Kit: six listing photos from one design file",
   description:
-    "Paste your Etsy listing's link for a free, honest read against Etsy's own standard, then fix the gaps with the $3 listing kit. No subscription.",
+    "Upload one design file and get six styled, 2000px Etsy listing photos. See every image before you pay. $3, one time, no subscription.",
   openGraph: {
-    title: "Etsy Listing Kit: check your listing free, get it Etsy-ready",
+    title: "Etsy Listing Kit: six listing photos from one design file",
     description:
-      "Is your listing actually finished? A free check against Etsy's own standard, and a $3 kit to fix the gaps.",
+      "Six styled, Etsy-ready listing photos from one design file. See every image before you pay. $3, one time.",
     type: "website",
     siteName: "Etsy Listing Kit",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Etsy Listing Kit: check your listing free, get it Etsy-ready",
+    title: "Etsy Listing Kit: six listing photos from one design file",
     description:
-      "Is your listing actually finished? A free check against Etsy's own standard, and a $3 kit to fix the gaps.",
+      "Six styled, Etsy-ready listing photos from one design file. See every image before you pay. $3, one time.",
   },
 };
 

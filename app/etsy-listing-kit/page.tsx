@@ -2,10 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import styles from './elk.module.css';
-import EvaluationSection from './evaluation';
-import { PRICE_CENTS, UPLOAD } from '../../lib/etsy-listing-kit/config';
+import { PRICE_CENTS, UPLOAD, type ProductType } from '../../lib/etsy-listing-kit/config';
 import { track, trackFormSubmit, attributionFromLocation } from '../../lib/etsy-listing-kit/analytics';
-import { validateUpload, uploadMaxMb } from '../../lib/etsy-listing-kit/upload';
+import { validateUpload, uploadMaxMb, landingProductType } from '../../lib/etsy-listing-kit/upload';
 
 const priceLabel = `$${(PRICE_CENTS / 100).toFixed(PRICE_CENTS % 100 ? 2 : 0)}`;
 const acceptAttr = UPLOAD.acceptedMime.join(',');
@@ -20,8 +19,8 @@ export default function EtsyListingKitLanding() {
   const [checkingOut, setCheckingOut] = useState(false);
   const [canceled, setCanceled] = useState(false);
   const [genStatus, setGenStatus] = useState('');
+  const [productType, setProductType] = useState<ProductType>('embroidery');
   const inputRef = useRef<HTMLInputElement>(null);
-  const packRef = useRef<HTMLElement>(null);
   const previewsRef = useRef<HTMLElement>(null);
   const previewHeadRef = useRef<HTMLHeadingElement>(null);
   // Step start times, so each terminal event carries how long the step took.
@@ -50,6 +49,7 @@ export default function EtsyListingKitLanding() {
   // utm/gclid ride the event — CAC attribution starts here or nowhere.
   useEffect(() => {
     track('landing_view', attributionFromLocation());
+    setProductType(landingProductType(window.location.search));
     if (new URLSearchParams(window.location.search).get('canceled')) {
       setCanceled(true);
       track('payment_cancelled');
@@ -59,11 +59,12 @@ export default function EtsyListingKitLanding() {
   const checkout = useCallback(async () => {
     if (!file) return;
     setCheckingOut(true); setError(null);
-    track('checkout_started');
+    track('checkout_started', { product_type: productType });
     // Feeds the Ads conversion "Etsy Listing Kit checkout started" (7917759574).
     trackFormSubmit();
     try {
       const fd = new FormData();
+      fd.append('type', productType);
       fd.append('design', file);
       // carry ad attribution through Checkout (kept for the visit, so a
       // return from a cancelled Stripe checkout is still tagged)
@@ -82,7 +83,7 @@ export default function EtsyListingKitLanding() {
       setError(message);
       setCheckingOut(false);
     }
-  }, [file]);
+  }, [file, productType]);
 
   const generate = useCallback(async () => {
     if (!file) return;
@@ -91,9 +92,10 @@ export default function EtsyListingKitLanding() {
     // Slowest step in the funnel (sharp renders 6 images server-side). Without a
     // start event there is no way to measure it or see who abandons during it.
     previewStartedAt.current = performance.now();
-    track('preview_requested', { file_type: file.type });
+    track('preview_requested', { file_type: file.type, product_type: productType });
     try {
       const fd = new FormData();
+      fd.append('type', productType);
       fd.append('design', file);
       const res = await fetch('/etsy-listing-kit/api/preview', { method: 'POST', body: fd });
       const json = await res.json();
@@ -112,7 +114,7 @@ export default function EtsyListingKitLanding() {
     } finally {
       setGenerating(false);
     }
-  }, [file]);
+  }, [file, productType]);
 
   /** File picker opened (button or dropzone click) — the step *before* a file exists. */
   const openPicker = useCallback(() => {
@@ -163,7 +165,7 @@ export default function EtsyListingKitLanding() {
     <main className={styles.kit} onPaste={onPaste}>
       <header className={styles.header}>
         <span className={styles.logo}>Etsy Listing Kit</span>
-        <span className={styles.headerNote}>Free listing check · listing kit {priceLabel}</span>
+        <span className={styles.headerNote}>Listing image pack · {priceLabel}</span>
       </header>
 
       {canceled && (
@@ -174,18 +176,10 @@ export default function EtsyListingKitLanding() {
 
       <section className={styles.hero}>
         <span className={styles.eyebrow}>FOR ETSY SELLERS</span>
-        <h1 className={styles.h1}>Is your listing actually finished?</h1>
+        <h1 className={styles.h1}>Six listing photos from one design file</h1>
         <p className={styles.sub}>
-          Paste your listing&rsquo;s link and get an honest read against Etsy&rsquo;s own standard. Free, in seconds.
-        </p>
-      </section>
-
-      <EvaluationSection mode="landing" />
-
-      <section ref={packRef} className={styles.hero} id="kit">
-        <h2 className={styles.previewHead}>The original image pack</h2>
-        <p className={styles.sub}>
-          Have a design file instead of a listing? Upload it and get six styled, Etsy-ready images in minutes.
+          Upload your embroidery design and get six styled hoop photos, 2000px and Etsy-ready. See every
+          one before you pay &mdash; {priceLabel}, one time.
         </p>
       </section>
 
@@ -207,7 +201,7 @@ export default function EtsyListingKitLanding() {
             </div>
           ) : (
             <>
-              <span className={styles.dropTitle}>Drop your design here (or paste it)</span>
+              <span className={styles.dropTitle}>Drop your embroidery design here (or paste it)</span>
               <span className={styles.dropHint}>PNG · JPG · SVG · up to {uploadMaxMb} MB</span>
             </>
           )}
@@ -279,7 +273,7 @@ export default function EtsyListingKitLanding() {
       )}
 
       <div className={styles.trust}>
-        <span>✓ See a full preview before you pay</span>
+        <span>✓ See every image before you pay</span>
         <span>✓ {priceLabel} one-time, no subscription</span>
         <span>✓ Instant download + email</span>
       </div>
