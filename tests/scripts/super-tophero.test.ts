@@ -107,6 +107,26 @@ describe('topHeroPass', () => {
     expect(main().style.getPropertyValue('--top-hero-top')).toBe('0px');
   });
 
+  it("puts the controls on the button's row: its middle and right edge", () => {
+    home();
+    const btn = document.querySelector('.notion-button a') as HTMLElement;
+    btn.getBoundingClientRect = () => ({ top: 500, bottom: 548, left: 138, right: 304, width: 166, height: 48, x: 138, y: 500, toJSON() {} }) as DOMRect;
+    topHeroPass(document);
+    expect(main().hasAttribute('data-bhd-top-row')).toBe(true);
+    expect(main().style.getPropertyValue('--top-hero-cta-y')).toBe('524px');
+    expect(main().style.getPropertyValue('--top-hero-cta-x')).toBe('304px');
+    main().className = 'super-content page__atlas';
+    topHeroPass(document);
+    expect(main().hasAttribute('data-bhd-top-row')).toBe(false);
+    expect(main().style.getPropertyValue('--top-hero-cta-y')).toBe('');
+  });
+
+  it('has no button row on Labs', () => {
+    labs();
+    topHeroPass(document);
+    expect(main().hasAttribute('data-bhd-top-row')).toBe(false);
+  });
+
   it('is idempotent', () => {
     home();
     topHeroPass(document);

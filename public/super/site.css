@@ -2731,14 +2731,16 @@ main:is(.page__index, .page__bhd-consultation, .page__bhd-labs)[data-bhd-top] {
   isolation: isolate;
 }
 
-/* --- Title: Fraunces 400, clamp(2.5rem, 4.4vw, 4rem) / 1.125 --- */
+/* --- Title: Fraunces 400, clamp(2.5rem, min(4.4vw, 7.5vh), 4rem) / 1.125.
+   It scales with the window's height too, so a short laptop window keeps
+   the whole hero, controls included, in the first screen. --- */
 main.page__index .notion-root > .notion-column-list:first-child > .notion-column:first-child > h1.notion-heading,
 :is(.page__bhd-consultation, .page__bhd-labs) .notion-root > h1.notion-heading:first-of-type {
   max-width: none;
   margin: 0 !important;
   color: var(--th-ink);
   font-family: var(--primary-font);
-  font-size: clamp(2.5rem, 4.4vw, 4rem) !important;
+  font-size: clamp(2.5rem, min(4.4vw, 7.5vh), 4rem) !important;
   font-weight: 400 !important;
   line-height: 1.125 !important;
   letter-spacing: -.01em;
@@ -2764,6 +2766,13 @@ main.page__bhd-labs .notion-root > .notion-text__content:not(:not(.notion-headin
   font-weight: 300;
   line-height: 32px;
   text-wrap: pretty;
+}
+@media (max-height: 820px) {
+  main.page__index .notion-root > .notion-column-list:first-child ~ .notion-text__content:not(.notion-divider ~ *),
+  main.page__bhd-labs .notion-root > .notion-text__content:not(:not(.notion-heading__anchor, .notion-heading, .notion-text) ~ *) {
+    font-size: 19px;
+    line-height: 28px;
+  }
 }
 
 /* --- Button: the pale pill, 32px under the copy --- */
@@ -2792,11 +2801,11 @@ main.page__index .notion-root > .notion-column-list:first-child {
   margin: 0 !important;
 }
 main:is(.page__index, .page__bhd-consultation, .page__bhd-labs)[data-bhd-top] .notion-root > [data-bhd-top-first] {
-  padding-top: 96px !important;
+  padding-top: clamp(3rem, 9vh, 6rem) !important;
   margin-top: 0 !important;
 }
 main:is(.page__index, .page__bhd-consultation, .page__bhd-labs)[data-bhd-top] .notion-root > [data-bhd-top-last] {
-  padding-bottom: 128px !important;
+  padding-bottom: clamp(2rem, 6vh, 4rem) !important;   /* the controls share the button's row */
 }
 /* Labs: the callout's band meets the hero's. */
 main.page__bhd-labs[data-bhd-top] .notion-root > .notion-callout:not(.notion-callout ~ *) {
@@ -2892,6 +2901,14 @@ main.page__index .notion-root > .notion-column-list:first-child > .notion-column
   align-items: center;
   gap: .5rem;
 }
+/* With a button (Home): dots and pause on its line, 32px to its right,
+   centred on it; tophero.js measures --top-hero-cta-x / -y. */
+main[data-bhd-top-row] .bhd-top__dots {
+  top: var(--top-hero-cta-y);
+  bottom: auto;
+  left: calc(var(--top-hero-cta-x) + 2rem);
+  translate: 0 -50%;
+}
 .bhd-top button {
   all: unset;
   cursor: pointer;
@@ -2982,7 +2999,15 @@ main[data-bhd-top]:has(.notion-root > :not(.notion-divider, .notion-divider ~ *)
   white-space: nowrap;
   transition: background .2s;
 }
-.bhd-top__tag b { font-weight: 400; }
+.bhd-top__tag b { font-weight: 400; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* The tag on the same row, at the content's right edge; a long title
+   ellipsizes before it reaches the dots. */
+main[data-bhd-top-row] .bhd-top__tag {
+  top: var(--top-hero-cta-y);
+  bottom: auto;
+  translate: 0 -50%;
+  max-width: calc(100% - var(--th-edge) - var(--top-hero-cta-x) - 16rem);
+}
 .bhd-top__tag span { color: var(--th-muted); }
 .bhd-top__tag:hover { background: var(--background); }
 .bhd-top__tag:hover b { text-decoration: underline; }
@@ -3028,6 +3053,9 @@ main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-di
   .bhd-top :is(.bhd-top__dots, .bhd-top__arrow) {
     display: none !important;
   }
+  main[data-bhd-top-row] .bhd-top__tag {
+    max-width: calc(100% - var(--th-edge) - var(--top-hero-cta-x) - 2rem);
+  }
   .bhd-top--rotate .bhd-top__art::after {
     background: rgb(30 71 75 / .82);
   }
@@ -3041,8 +3069,10 @@ main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-di
 }
 @media only screen and (max-width: 600px) {
   main:is(.page__index, .page__bhd-consultation, .page__bhd-labs)[data-bhd-top] .notion-root > [data-bhd-top-first] { padding-top: 48px !important; }
-  main:is(.page__index, .page__bhd-consultation, .page__bhd-labs)[data-bhd-top] .notion-root > [data-bhd-top-last] { padding-bottom: 96px !important; }
-  .bhd-top__tag { right: 1rem; max-width: calc(100% - 2rem); overflow: clip; text-overflow: ellipsis; }
+  main:is(.page__index, .page__bhd-consultation, .page__bhd-labs)[data-bhd-top] .notion-root > [data-bhd-top-last] { padding-bottom: 2rem !important; }
+  /* No room beside the button: the tag drops under it. */
+  main.page__index[data-bhd-top-row] .notion-root > [data-bhd-top-last] { padding-bottom: 5rem !important; }
+  main[data-bhd-top-row] .bhd-top__tag, .bhd-top__tag { top: auto; bottom: 2rem; translate: none; right: auto; left: 1rem; max-width: calc(100% - 2rem); }
 }
 
 /* ============================================================

@@ -75,7 +75,7 @@ import { captionsPass } from './captions.js';
 import { topHeroPass, startTopHero } from './tophero.js';
 import { aboutPass } from './about.js';
 
-export const VERSION = '17';
+export const VERSION = '18';
 
 /** Marker name → module file in this directory. Add new components here. */
 export const REGISTRY = {
