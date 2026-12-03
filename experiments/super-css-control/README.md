@@ -105,6 +105,7 @@ public/super/
     links.css            its styles (loaded into the component's shadow root)
     chrome.js            navbar + hero behaviour
     closing.js           case-study ending + site footer (site.css §13)
+    captions.js          image-caption placement markers (site.css §15)
 ```
 
 Two files for the loader because Super rebuilds its Head code field as React
@@ -181,6 +182,13 @@ Rules:
    what its fields mean.
 3. Bump `VERSION` in both `components.js` and `components/loader.js` when a
    shipped component changes.
+
+### Image captions — `captions.js` + site.css §15
+
+Captions sit below the image in the left third of the image's width (2rem
+gaps, 16px under the image). Start a caption in Notion with `[middle]` or
+`[right]` to move it; the script removes the marker. Images under 48rem
+wide get a full-width caption (max 40rem) instead.
 
 ### Case-study ending and footer — `closing.js`
 
