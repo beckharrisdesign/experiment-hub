@@ -35,8 +35,11 @@ function uploadFile(container: HTMLElement) {
 }
 
 function deferredFetch() {
+  // The reply exists before fetch is called: the page may await work (shrinking
+  // a large file) between the click and the request.
   let resolve!: (v: unknown) => void;
-  const fetchMock = vi.fn(() => new Promise((r) => { resolve = r; }));
+  const reply = new Promise((r) => { resolve = r; });
+  const fetchMock = vi.fn(() => reply);
   vi.stubGlobal('fetch', fetchMock);
   return { fetchMock, respond: (ok: boolean, json: unknown) => resolve({ ok, json: async () => json }) };
 }
