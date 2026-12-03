@@ -114,4 +114,5 @@ generator changes, and a test compares new output against them.
 
 - **WHEN** the embroidery pack is generated from each of the 3 test designs
 - **THEN** each of the 18 images matches its saved reference within a mean pixel difference of
-  1, on the pinned `sharp` version
+  1, with no more than 0.1% of its pixels changed by more than 8 levels, on the pinned `sharp`
+  version

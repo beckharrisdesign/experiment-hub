@@ -39,7 +39,8 @@ From `kit-product-types`:
 - [ ] 1.11 **Unknown type is refused.** A preview or checkout request with no type, or one that
   isn't `embroidery` or `wall-art`, is refused with a plain error and creates no order. *(PR 1)*
 - [ ] 1.12 **Embroidery images match their references.** The embroidery pack from each of 3 test
-  designs matches its 18 saved reference images within a mean pixel difference of 1. *(PR 1)*
+  designs matches its 18 saved reference images within a mean pixel difference of 1, with no more
+  than 0.1% of pixels changed by more than 8 levels. *(PR 1)*
 
 ## 2. Prototype shell
 
@@ -50,10 +51,14 @@ From `kit-product-types`:
 
 ### PR 1 — landing page and product type
 
-- [ ] 3.1 **Freeze embroidery first.** Before touching `generator.ts`, render the pack for 3 test
-  designs (line art on white, a transparent PNG, a filled colour design) and save the 18 JPEGs
+- [x] 3.1 **Freeze embroidery first.** Before touching `generator.ts`, render the pack for 3 test
+  designs (line art on white, a transparent PNG, a filled colour design) and save the 18 images
   under `tests/etsy-listing-kit/fixtures/reference/`. Add the reference test (mean pixel
   difference ≤ 1). It passes on the unchanged generator. (1.12)
+  *Done 2026-12-03:* saved as 256px PNGs (2.3 MB in all). A sensitivity check showed the mean
+  alone missed a 43% larger shape in the design (mean 0.91), so the test also fails when more
+  than 0.1% of pixels move by more than 8 levels. An unchanged generator moves 0 pixels; a 2px
+  change moves 0.26%.
 - [ ] 3.2 **Migration** `036_elk_orders_product_type.sql`: `product_type text` nullable, checked to
   `embroidery` or `wall-art` (design decision 3). Apply to the hub project after Katy's OK.
 - [ ] 3.3 **Types in config.** `PRODUCT_TYPES`, a `parseProductType` helper that returns null
