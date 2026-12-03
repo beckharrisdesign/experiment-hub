@@ -87,6 +87,8 @@ const SELF_DEFINED = new Set([
   // (site.css §16): where the top hero starts and how tall it is.
   '--top-hero-top',
   '--top-hero-h',
+  '--top-hero-cta-x',
+  '--top-hero-cta-y',
   '--about-top',
   '--about-h',
 ]);

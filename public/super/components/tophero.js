@@ -243,6 +243,9 @@ export function topHeroPass(doc = document) {
     delete main.dataset.bhdTop;
     main.style.removeProperty('--top-hero-top');
     main.style.removeProperty('--top-hero-h');
+    main.style.removeProperty('--top-hero-cta-y');
+    main.style.removeProperty('--top-hero-cta-x');
+    main.removeAttribute('data-bhd-top-row');
     return;
   }
   if (!blocks[0].hasAttribute('data-bhd-top-first')) blocks[0].setAttribute('data-bhd-top-first', '');
@@ -268,6 +271,22 @@ export function topHeroPass(doc = document) {
   const h = Math.round(last.getBoundingClientRect().bottom - origin - top);
   if (main.style.getPropertyValue('--top-hero-top') !== `${top}px`) main.style.setProperty('--top-hero-top', `${top}px`);
   if (main.style.getPropertyValue('--top-hero-h') !== `${h}px`) main.style.setProperty('--top-hero-h', `${h}px`);
+
+  // The controls sit on the button's line: its middle (from the band's top)
+  // and its right edge (from main's left). No button, no row: the controls
+  // fall back to the band's bottom edge.
+  const pill = last.matches('.notion-button') ? last.querySelector('.notion-button__content, a') : null;
+  const box = pill && pill.getBoundingClientRect();
+  const left = main.getBoundingClientRect().left;
+  setVar(main, '--top-hero-cta-y', box && box.height ? `${Math.round(box.top + box.height / 2 - origin - top)}px` : null);
+  setVar(main, '--top-hero-cta-x', box && box.height ? `${Math.round(box.right - left)}px` : null);
+  const row = !!(box && box.height);
+  if (row !== main.hasAttribute('data-bhd-top-row')) main.toggleAttribute('data-bhd-top-row', row);
+}
+
+function setVar(el, name, value) {
+  if (value === null) { if (el.style.getPropertyValue(name)) el.style.removeProperty(name); return; }
+  if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value);
 }
 
 /**
@@ -283,6 +302,17 @@ export function startTopHero(win = window) {
     win.requestAnimationFrame(() => { ticking = false; topHeroPass(win.document); });
   };
   win.addEventListener('resize', again, { passive: true });
+  // The arrows show while the pointer is over the band: by position, since
+  // the band is a layer that ignores the pointer.
+  const hover = (e) => {
+    const layer = win.document.querySelector('main.super-content > .bhd-top');
+    if (!layer) return;
+    const r = layer.getBoundingClientRect();
+    const inside = e.type !== 'pointerleave' && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    if (inside !== layer.hasAttribute('data-hover')) layer.toggleAttribute('data-hover', inside);
+  };
+  win.addEventListener('pointermove', hover, { passive: true });
+  win.document.documentElement.addEventListener('pointerleave', hover);
   win.addEventListener('load', again);
   if (win.document.fonts) win.document.fonts.ready.then(again);
   topHeroPass(win.document);

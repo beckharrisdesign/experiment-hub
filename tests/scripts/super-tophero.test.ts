@@ -5,6 +5,7 @@ import {
   topHeroRun,
   heroSlides,
   topHeroPass,
+  startTopHero,
   INTERVAL,
 } from '../../public/super/components/tophero.js';
 
@@ -107,6 +108,26 @@ describe('topHeroPass', () => {
     expect(main().style.getPropertyValue('--top-hero-top')).toBe('0px');
   });
 
+  it("puts the controls on the button's row: its middle and right edge", () => {
+    home();
+    const btn = document.querySelector('.notion-button a') as HTMLElement;
+    btn.getBoundingClientRect = () => ({ top: 500, bottom: 548, left: 138, right: 304, width: 166, height: 48, x: 138, y: 500, toJSON() {} }) as DOMRect;
+    topHeroPass(document);
+    expect(main().hasAttribute('data-bhd-top-row')).toBe(true);
+    expect(main().style.getPropertyValue('--top-hero-cta-y')).toBe('524px');
+    expect(main().style.getPropertyValue('--top-hero-cta-x')).toBe('304px');
+    main().className = 'super-content page__atlas';
+    topHeroPass(document);
+    expect(main().hasAttribute('data-bhd-top-row')).toBe(false);
+    expect(main().style.getPropertyValue('--top-hero-cta-y')).toBe('');
+  });
+
+  it('has no button row on Labs', () => {
+    labs();
+    topHeroPass(document);
+    expect(main().hasAttribute('data-bhd-top-row')).toBe(false);
+  });
+
   it('is idempotent', () => {
     home();
     topHeroPass(document);
@@ -131,6 +152,22 @@ describe('topHeroPass', () => {
     topHeroPass(document);
     expect(document.querySelector('.bhd-top, [data-bhd-top-first], [data-bhd-top-last]')).toBeNull();
     expect(main().dataset.bhdTop).toBeUndefined();
+  });
+});
+
+describe('arrows on hover', () => {
+  it('shows while the pointer is anywhere over the band, gutters included', () => {
+    home();
+    startTopHero(window);
+    const layer = document.querySelector('.bhd-top') as HTMLElement;
+    layer.getBoundingClientRect = () => ({ top: 80, bottom: 700, left: 0, right: 1440, width: 1440, height: 620, x: 0, y: 80, toJSON() {} }) as DOMRect;
+    const move = (x: number, y: number) => window.dispatchEvent(Object.assign(new Event('pointermove'), { clientX: x, clientY: y }));
+    move(10, 300);
+    expect(layer.hasAttribute('data-hover')).toBe(true);
+    move(720, 300);
+    expect(layer.hasAttribute('data-hover')).toBe(true);
+    move(720, 750);
+    expect(layer.hasAttribute('data-hover')).toBe(false);
   });
 });
 
