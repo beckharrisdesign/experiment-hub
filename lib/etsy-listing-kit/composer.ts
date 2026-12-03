@@ -93,10 +93,14 @@ export class DeterministicComposer implements Composer {
 // ---------------------------------------------------------------------------
 
 const OPENAI_URL = 'https://api.openai.com/v1/chat/completions';
-const OPENAI_MODEL = 'gpt-4o-mini';
+/**
+ * gpt-4o-mini's snapshot shuts down on 2027-01-14; OpenAI names gpt-6-luna as its replacement
+ * (developers.openai.com/api/docs/deprecations, read 2026-12-03). Overridable for a probe.
+ */
+export const OPENAI_MODEL = 'gpt-6-luna';
 
 export class OpenAIComposer implements Composer {
-  constructor(private apiKey: string) {}
+  constructor(private apiKey: string, private model: string = OPENAI_MODEL) {}
 
   async compose(input: ComposeInput): Promise<KitText> {
     return composeWithTitleFloor((correction) => this.request(input, correction), input);
@@ -114,7 +118,7 @@ export class OpenAIComposer implements Composer {
         'content-type': 'application/json',
         authorization: `Bearer ${this.apiKey}`,
       },
-      body: JSON.stringify({ model: OPENAI_MODEL, response_format: { type: 'json_object' }, messages }),
+      body: JSON.stringify({ model: this.model, response_format: { type: 'json_object' }, messages }),
     });
     if (!response.ok) throw new Error(`composer: OpenAI API ${response.status}`);
     const body = (await response.json()) as { choices?: { message?: { content?: string } }[] };

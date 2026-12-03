@@ -16,7 +16,7 @@ export const EXPERIMENT_ID = "estate-sale-planner";
  * as the alternate (same order as etsy-listing-kit's composer).
  */
 export const VISION_MODELS = {
-  openai: process.env.ESP_OPENAI_VISION_MODEL || "gpt-5",
+  openai: process.env.ESP_OPENAI_VISION_MODEL || "gpt-6.2-sol",
   anthropic: process.env.ESP_ANTHROPIC_VISION_MODEL || "claude-opus-5-5",
 } as const;
 
@@ -140,12 +140,15 @@ export const COMPS_PROVIDERS = {
  * Writing the search stays on the smallest model. Checking the sold listings moved up to gpt-5
  * (D22, 2026-11-03): it was the only model that kept the same sales run after run (~1¢ a
  * check, against 0.04¢ on nano). A repeat for the same item makes no model call at all.
+ * OpenAI shuts gpt-5 and gpt-5-nano down on 2026-12-11; the defaults are the replacements its
+ * deprecations page names (gpt-5 → gpt-6.2-sol, gpt-5-nano → gpt-6-luna), checked against the
+ * stored runs with scripts/openai-model-probe.ts on 2026-12-03.
  * The Anthropic read model is the matching tier by price and hasn't been probed.
  */
 export const TEXT_MODELS = {
   openai: {
-    query: process.env.ESP_OPENAI_TEXT_MODEL || "gpt-5-nano",
-    read: process.env.ESP_OPENAI_READ_MODEL || "gpt-5",
+    query: process.env.ESP_OPENAI_TEXT_MODEL || "gpt-6-luna",
+    read: process.env.ESP_OPENAI_READ_MODEL || "gpt-6.2-sol",
   },
   anthropic: {
     query: process.env.ESP_ANTHROPIC_TEXT_MODEL || "claude-haiku-5-5",
@@ -159,8 +162,13 @@ export type TextStep = keyof (typeof TEXT_MODELS)["openai"];
  * the vendor pages on 2026-11-02: developers.openai.com/api/docs/pricing and
  * platform.claude.com/docs/en/about-claude/pricing (Haiku at the ≤100K-token prompt rate, which
  * every call here is). Check again when a model changes; an unknown model records 0¢.
+ * The gpt-6 rows were read from the same OpenAI page on 2026-12-03 (short-context rates). The
+ * gpt-5 rows stay until 2026-12-11 so an env override still set to them is priced.
  */
 export const MODEL_PRICES: Record<string, { input: number; output: number }> = {
+  "gpt-6.2-sol": { input: 2, output: 10 },
+  "gpt-6.1-terra": { input: 1, output: 5 },
+  "gpt-6-luna": { input: 0.1, output: 0.5 },
   "gpt-5": { input: 1.25, output: 10 },
   "gpt-5-mini": { input: 0.25, output: 2 },
   "gpt-5-nano": { input: 0.05, output: 0.4 },

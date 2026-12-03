@@ -9,6 +9,9 @@ describe("pricing", () => {
     expect(priceFor("gpt-5-nano-2025-08-07")).toEqual({ input: 0.05, output: 0.4 });
     expect(priceFor("gpt-5-2025-08-07")).toEqual({ input: 1.25, output: 10 });
     expect(priceFor("claude-haiku-5-5")).toEqual({ input: 0.1, output: 0.5 });
+    expect(priceFor("gpt-6.2-sol")).toEqual({ input: 2, output: 10 });
+    expect(priceFor("gpt-6-luna-2026-09-15")).toEqual({ input: 0.1, output: 0.5 });
+    expect(priceFor("gpt-6.1-terra")).toEqual({ input: 1, output: 5 });
     expect(priceFor("gpt-50")).toBeNull();
   });
 

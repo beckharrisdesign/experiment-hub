@@ -30,7 +30,7 @@ export interface TextResult<T> {
 export function openAITextBody<T extends z.ZodType>({ system, user, schema, name, step }: TextRequest<T>) {
   return {
     model: TEXT_MODELS.openai[step],
-    // Room for the reasoning tokens a gpt-5 model spends before a short answer.
+    // Room for the reasoning tokens a gpt-5/gpt-6 model spends before a short answer.
     max_completion_tokens: 4000,
     reasoning_effort: "low",
     messages: [

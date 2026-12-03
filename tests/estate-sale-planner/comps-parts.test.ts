@@ -48,11 +48,11 @@ describe("the query step", () => {
     expect(QUERY_PROMPT).toMatch(/No\. 8/);
   });
 
-  it("writes the search on the smallest OpenAI model and checks the sales on gpt-5 (design D22)", () => {
+  it("writes the search on the smallest OpenAI model and checks the sales on gpt-6.2-sol, gpt-5's replacement (design D22)", () => {
     const query = openAITextBody({ system: "s", user: "u", schema: QuerySchema, name: "comps_query", step: "query" });
-    expect(query.model).toBe("gpt-5-nano");
+    expect(query.model).toBe("gpt-6-luna");
     expect(query.messages[1]).toEqual({ role: "user", content: "u" });
-    expect(openAITextBody({ system: "s", user: "u", schema: ReadSchema, name: "comps_read", step: "read" }).model).toBe("gpt-5");
+    expect(openAITextBody({ system: "s", user: "u", schema: ReadSchema, name: "comps_read", step: "read" }).model).toBe("gpt-6.2-sol");
   });
 });
 
