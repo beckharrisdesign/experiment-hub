@@ -61,8 +61,8 @@ From `kit-product-types`:
   change moves 0.26%.
 - [x] 3.2 **Migration** `036_elk_orders_product_type.sql`: `product_type text` nullable, checked to
   `embroidery` or `wall-art` (design decision 3). Apply to the hub project after Katy's OK.
-  *Written 2026-12-03, not yet applied. It must be applied before PR 1 deploys: checkout now
-  writes `product_type`, so it would fail on the old table.*
+  *Applied to the hub project (`ulqdjuiffpazzixnwwso`) 2026-12-03 on Katy's OK. Verified:
+  nullable `text` column with the check constraint; the 9 existing orders stay null.*
 - [x] 3.3 **Types in config.** `PRODUCT_TYPES`, a `parseProductType` helper that returns null
   for anything unknown, and `PACK_ITEMS` as a map from type to its six items. Unit tests for the
   helper. *Also `AVAILABLE_PRODUCT_TYPES` (embroidery only until PR 2): the routes refuse a known
