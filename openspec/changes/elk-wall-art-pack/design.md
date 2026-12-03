@@ -125,13 +125,16 @@ points there before then.
     checkout, refused if unknown, and a new nullable `elk_orders.vibe text` column (migration
     037) carries it to fulfillment, the order route and the download route. Embroidery orders
     leave it null.
-    **Launch vibes** *(Katy, 2026-12-03: "Pick 3 to launch")*, in this order:
-    - **Scandinavian morning** (first, so preselected): the most neutral light, so a print's own
-      colours shift least, and it suits almost any print.
-    - **Boho:** warm terracotta, rattan and plants, the largest printable-art look on Etsy.
-    - **Dark academia:** deep green, walnut and old books, for vintage and moody prints.
-    Warm cozy and woodsy apothecary stay as pilots: each overlaps one of the three (boho and dark
-    academia), and burst 3 should show which vibes sellers pick before more are added.
+    **Launch vibes** *(Katy, 2026-12-03: "Japandi, dark academia, and woodsy apothecary")*, in
+    this order:
+    - **Japandi** (first, so preselected): pale oak, linen, washi light, a single branch. The
+      most neutral light, so a print's own colours shift least.
+    - **Dark academia:** deep green, walnut panelling, old books with blank spines, candlelight.
+    - **Woodsy apothecary:** plaster, dried herbs, unlabelled glass bottles, botanical sketches.
+      Katy's shorthand is "Harry Potter"; the prompts stay generic (no wands, owls, crests,
+      castles or anything from the books or films), which the lawful bar requires.
+    Warm cozy, Scandinavian morning and boho stay as pilots until burst 3 shows which vibes
+    sellers pick.
     The close-up is the frame filling most of the photo, still front-on, so its window is found
     the same way. Print on paper is a top-down shot of a magenta sheet on a desk, filled with
     lit paper white instead of mat.
