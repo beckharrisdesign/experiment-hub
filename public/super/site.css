@@ -1877,6 +1877,12 @@ html.bhd-lb-open {
   margin: 1.75rem 0 1rem;
   max-width: var(--content-max-width);
 }
+/* Checklists and diagrams take the full content width, not the reading
+   measure: their layouts (3 or 6 across, lanes on a shared axis) are
+   chosen from the width they get. */
+.bhd-component:is(.bhd-checklist, .bhd-diagram) {
+  max-width: none;
+}
 /* Flash of raw content. The loader stamps every part of a marked block
    (the marker paragraph and the lists under it, or the callout) with
    data-bhd-pending as soon as it runs; hide them until the component
