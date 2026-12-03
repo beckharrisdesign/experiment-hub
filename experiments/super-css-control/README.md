@@ -105,6 +105,9 @@ public/super/
     links.css            its styles (loaded into the component's shadow root)
     chrome.js            navbar + hero behaviour
     closing.js           case-study ending + site footer (site.css §13)
+    checklist.js/.css    ::checklist — bullets as a checked grid
+    diagram.js/.css      ::diagram — figures drawn in HTML/CSS
+    diagrams.js          the diagrams' definitions (copy + structure)
 ```
 
 Two files for the loader because Super rebuilds its Head code field as React
@@ -176,11 +179,29 @@ Rules:
 1. One line in `REGISTRY` in `components/loader.js`: `name: 'name.js'`.
 2. One module, `components/name.js`, exporting
    `render(sourceEl, opts) → Element`. `opts` is the parsed spec
-   (`name`, `title`, `items[{ raw, fields, links, images }]`) plus `css`, the
+   (`name`, `title`, `items[{ raw, fields, links, images, node }]`, where `node` is
+   the bullet's own content for components that keep its formatting) plus `css`, the
    text of `components/name.css`, for the shadow root. Each component decides
    what its fields mean.
 3. Bump `VERSION` in both `components.js` and `components/loader.js` when a
    shipped component changes.
+
+### `::checklist` — bullets as a grid of checked items
+
+A `::checklist` paragraph with a bulleted list right under it. Copy stays
+exactly as written in Notion, bold lead-ins included. 6 across when the list
+gets 70rem or more, 3 across below that, one column at 52rem and narrower
+(container queries, so it follows the space it is given, not the window).
+
+### `::diagram <id>` — figures drawn in HTML/CSS
+
+One paragraph, `::diagram mvds-design-loop`; the figure is defined in
+`components/diagrams.js` and drawn by the renderer for its `kind` in
+`diagram.js`. The first kind is `lanes`: an axis named once, lanes as lines
+through the same positions, a mint dot for the one thing the figure is about,
+dashed arcs for loops. At 52rem and narrower the lanes run top to bottom.
+To add a diagram: an entry in `DIAGRAMS`. To add a kind: a renderer in
+`KINDS`. An unknown id leaves the Notion text showing.
 
 ### Case-study ending and footer — `closing.js`
 
