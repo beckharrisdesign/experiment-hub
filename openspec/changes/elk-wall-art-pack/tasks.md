@@ -131,6 +131,8 @@ From `kit-product-types`:
   sizes for the print's ratio (inches, or A-sizes in cm) at true scale on the vibe's wall, toned
   to the room. The digital card states what the buyer gets. A full pack renders in about 2s
   locally. Until 3.13, the page sends the preselected vibe (or `?vibe=`) with `?type=wall-art`.*
+  *Katy passed the code-rendered packs, including the new size guide and digital card, on Figma
+  page `04 Wall Art Pack — code render (review)` (`27:2`), 2026-12-03.*
 - [ ] 3.12 **Render time.** Time a wall-art preview from a 20 MB file on a Vercel preview
   deploy. It has to finish well inside the route's 60s limit before 3.13 starts.
 - [ ] 3.13 **Type choice on the page** (Figma 02.1, frames `4:8`, `4:35`, `4:62`). Build the two
