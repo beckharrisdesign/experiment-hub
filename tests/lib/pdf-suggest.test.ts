@@ -160,7 +160,7 @@ describe("suggestRequest", () => {
 
   it("uses the hub's vision model unless the app overrides it", () => {
     delete process.env.PDF_OPENAI_MODEL;
-    expect(suggestRequest(PDF, "a.pdf", "r", "p").model).toBe("gpt-5");
+    expect(suggestRequest(PDF, "a.pdf", "r", "p").model).toBe("gpt-6.2-sol");
     process.env.PDF_OPENAI_MODEL = "some-other-model";
     expect(suggestRequest(PDF, "a.pdf", "r", "p").model).toBe("some-other-model");
   });

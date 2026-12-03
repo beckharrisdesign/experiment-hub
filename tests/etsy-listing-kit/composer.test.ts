@@ -78,6 +78,23 @@ describe('OpenAIComposer', () => {
     expect(validateKitText(text, 2)).toHaveLength(0);
   });
 
+  it('asks for gpt-6-luna, gpt-4o-mini\'s replacement, unless told otherwise', async () => {
+    const bodies: string[] = [];
+    const reply = JSON.stringify({
+      suggestedTitle: 'Custom Engraved Pet Keychain, Personalized Wooden Dog Portrait Charm, Made to Order Gift for Pet Lovers, Handmade Memorial Keyring',
+      tags: ['pet keychain'],
+      altTexts: [{ rank: 1, alt: 'A keychain' }, { rank: 2, alt: 'On a bag' }],
+    });
+    vi.stubGlobal('fetch', vi.fn(async (_url, init: RequestInit) => {
+      bodies.push(String(init.body));
+      return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: reply } }] }) };
+    }));
+    await new OpenAIComposer('sk-test').compose({ brief: keychainBrief, photos: photos(2) });
+    await new OpenAIComposer('sk-test', 'gpt-4o-mini').compose({ brief: keychainBrief, photos: photos(2) });
+    expect(JSON.parse(bodies[0]).model).toBe('gpt-6-luna');
+    expect(JSON.parse(bodies[1]).model).toBe('gpt-4o-mini');
+  });
+
   it('refuses malformed output instead of shipping it', async () => {
     stubChat(JSON.stringify({ suggestedTitle: '', tags: [], altTexts: [] }));
     await expect(
