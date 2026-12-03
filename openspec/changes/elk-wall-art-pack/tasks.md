@@ -91,9 +91,14 @@ From `kit-product-types`:
   and 5 in portrait, landscape and square, plus one wall photo for the size guide, on a "Wall Art
   Templates" page in `ZZusgWsPM4Fz8YuhKxnD4R`. Export them to `assets/mockups/wall-art/` and
   record each mat opening as a rectangle in 2000px space. **Blocks 3.10 onward.**
-- [ ] 3.10 **`placePrint`.** No trim and no knockout: `fit: contain` inside the mat opening,
+- [x] 3.10 **`placePrint`.** No trim and no knockout: `fit: contain` inside the mat opening,
   normal blend, then the glare layer. Each scene returns the rectangle it placed the print in.
   Ratio and border tests over the test prints. (1.6, 1.7)
+  *Done 2026-12-03 ahead of 3.9, in `lib/etsy-listing-kit/wall-art.ts`, against stand-in
+  templates (a flat mat with a known opening): 20 tests over all 11 ratios read the output pixels,
+  not only the reported rectangle, and fail if the print is stretched 3% or the mat shows through.
+  A transparent area prints on white. Outcomes 1.6 and 1.7 stay open until the real scenes run
+  through the same checks.*
 - [ ] 3.11 **The six scenes.** Wall, room, close-up (rendered at 2× and cropped to 2000px), size
   guide (frames drawn to scale on the wall photo), print on paper, and the digital-download card
   (drawn in code). Each is 2000px square and under 1 MB, in clean and watermarked versions.
