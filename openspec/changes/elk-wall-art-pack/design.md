@@ -125,6 +125,16 @@ points there before then.
     checkout, refused if unknown, and a new nullable `elk_orders.vibe text` column (migration
     037) carries it to fulfillment, the order route and the download route. Embroidery orders
     leave it null.
+    **Launch vibes** *(Katy, 2026-12-03: "Pick 3 to launch")*, in this order:
+    - **Scandinavian morning** (first, so preselected): the most neutral light, so a print's own
+      colours shift least, and it suits almost any print.
+    - **Boho:** warm terracotta, rattan and plants, the largest printable-art look on Etsy.
+    - **Dark academia:** deep green, walnut and old books, for vintage and moody prints.
+    Warm cozy and woodsy apothecary stay as pilots: each overlaps one of the three (boho and dark
+    academia), and burst 3 should show which vibes sellers pick before more are added.
+    The close-up is the frame filling most of the photo, still front-on, so its window is found
+    the same way. Print on paper is a top-down shot of a magenta sheet on a desk, filled with
+    lit paper white instead of mat.
 
 ## Risks / Trade-offs
 
