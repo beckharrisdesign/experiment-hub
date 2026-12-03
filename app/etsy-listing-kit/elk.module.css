@@ -365,6 +365,7 @@
 @media (max-width: 600px) {
   .typeGrid { grid-template-columns: 1fr; gap: 10px; }
   .dropzone { padding: 28px 20px; }
+  .heroLanding { padding-left: 20px; padding-right: 20px; }
   .heroLanding .h1 { font-size: 30px; }
   .heroLanding .sub { font-size: 16px; }
   .vibeGrid { gap: 8px; }
