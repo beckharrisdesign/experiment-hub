@@ -105,9 +105,14 @@ From `kit-product-types`:
   a type is set. `?type=wall-art` preselects. Switching type after a preview re-runs it from the
   held file. Show a small-file warning when the long side is under 2000px. Component tests for
   each state. (1.3, 1.4, 1.5)
-- [ ] 3.14 **Burst 3 plan.** Rewrite `experiments/etsy-listing-kit/ads/burst3.json` with a wall-art
+- [x] 3.14 **Burst 3 plan.** Rewrite `experiments/etsy-listing-kit/ads/burst3.json` with a wall-art
   ad group landing on `?type=wall-art`, using keywords and max bid from Katy's Keyword Planner
   pull. Still `draft: true`. Starting the run is Katy's call, after this ships.
+  *Done early, in PR 1, 2026-12-03:* the plan format holds one ad group, so burst 3 is two
+  campaigns, `ads/burst3-wall-art.json` ($20, 7 exact keywords) and `ads/burst3-embroidery.json`
+  ($10, 4 exact keywords), both with a $1.40 max CPC. Numbers come from
+  `scripts/ads/keyword-research.ts` (Keyword Planner plus past search terms); the reasoning is in
+  each plan's `note`.
 
 ## 4. QA
 
