@@ -60,6 +60,34 @@ The placed print's width-to-height ratio SHALL be within 1% of the uploaded file
 - **THEN** that border is still in the placed print, at its original width relative to the
   print, and is not made transparent
 
+### Requirement: A wall-art seller picks a vibe
+
+Wall-art scenes come in a few room styles ("vibes"), such as dark academia or a woodsy
+apothecary. The seller picks one, and all the photo scenes in their pack use it, so the pack
+looks like one shop. *(Added 2026-12-03, Katy: "Seller picks".)*
+
+**Fails until:** each launch vibe has its full template set, the vibe choice shows once Wall art
+& printables is selected, `elk_orders` stores the vibe, and fulfillment renders the stored vibe.
+
+The pack's photo scenes SHALL all use the vibe the seller picked, and a paid order SHALL be
+fulfilled in the vibe stored on it.
+
+#### Scenario: Seller switches vibe after a preview
+
+- **WHEN** a seller with a wall-art preview showing picks a different vibe
+- **THEN** the preview re-renders from the file already held, every photo scene in the new vibe,
+  without asking for the file again
+
+#### Scenario: Order keeps its vibe
+
+- **WHEN** a seller checks out a wall-art preview in a vibe
+- **THEN** the order row stores that vibe, and the result page and zip show that vibe's scenes
+
+#### Scenario: Unknown vibe is refused
+
+- **WHEN** a wall-art preview or checkout request carries a vibe that isn't a launch vibe
+- **THEN** it is refused with a plain error and no order is created
+
 ### Requirement: The wall-art pack is six scenes
 
 A wall-art seller gets six 2000px images: framed on a wall, in a room, a close-up of the frame

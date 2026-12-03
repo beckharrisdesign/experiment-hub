@@ -32,6 +32,11 @@ From `kit-product-types`:
 - [ ] 1.8 **Seller previews the wall-art pack.** A seller with Wall art chosen uploads a print and
   sees six watermarked images labelled with the six wall-art scene names, with price and contents
   stated. *(PR 2)*
+- [ ] 1.13 **Seller switches vibe after a preview.** The preview re-renders from the held file,
+  every photo scene in the new vibe. *(PR 2)*
+- [ ] 1.14 **Order keeps its vibe.** The order row stores the vibe; the result page and zip show
+  that vibe's scenes. *(PR 2)*
+- [ ] 1.15 **Unknown vibe is refused** with a plain error and no order. *(PR 2)*
 - [ ] 1.9 **Buyer gets six clean wall-art images.** A paid wall-art order's result page and zip
   hold the six clean wall-art images and no hoop images. *(PR 2)*
 - [x] 1.10 **Order records its type.** A checkout stores the preview's type on the new
@@ -89,7 +94,8 @@ From `kit-product-types`:
 
 - [ ] 3.9 **Wall-art templates, generated once** (design decision 8, amended 2026-12-03). Generate
   front-on empty-frame scenes for 1, 2, 3 and 5 in portrait, landscape and square, plus one wall
-  for the size guide, on a templates page of the change's Figma file. Katy approves each against
+  for the size guide, for each launch vibe (decision 11), on a templates page of the change's
+  Figma file. Katy approves each against
   the four bars in decision 8. Export to `assets/mockups/wall-art/`; code detects each magenta mat
   window and records it as a rectangle in 2000px space. **Blocks 3.11 onward.**
 - [x] 3.10 **`placePrint`.** No trim and no knockout: `fit: contain` inside the mat opening,
@@ -100,6 +106,10 @@ From `kit-product-types`:
   not only the reported rectangle, and fail if the print is stretched 3% or the mat shows through.
   A transparent area prints on white. Outcomes 1.6 and 1.7 stay open until the real scenes run
   through the same checks.*
+- [ ] 3.9a **Vibe on the order.** Migration `037_elk_orders_vibe.sql` (`vibe text` nullable; apply
+  after Katy's OK), `VIBES` in config with a `parseVibe` helper, `vibe` required on wall-art
+  preview and checkout, and fulfillment, `/api/order` and `/api/download` render the stored vibe.
+  Route tests. (1.14, 1.15)
 - [ ] 3.11 **The six scenes.** Wall, room, close-up (rendered at 2× and cropped to 2000px), size
   guide (frames drawn to scale on the wall photo), print on paper, and the digital-download card
   (drawn in code). Each is 2000px square and under 1 MB, in clean and watermarked versions.
@@ -109,8 +119,9 @@ From `kit-product-types`:
 - [ ] 3.13 **Type choice on the page** (Figma 02.1, frames `4:8`, `4:35`, `4:62`). Build the two
   cards as a `radiogroup` with arrow keys and nothing preselected. Upload and paste stay off until
   a type is set. `?type=wall-art` preselects. Switching type after a preview re-runs it from the
-  held file. Show a small-file warning when the long side is under 2000px. Component tests for
-  each state. (1.3, 1.4, 1.5)
+  held file. Show a small-file warning when the long side is under 2000px. Under the cards, once Wall
+  art is picked, a vibe choice with the first vibe preselected; switching re-runs the preview
+  (needs a Figma frame first). Component tests for each state. (1.3, 1.4, 1.5, 1.13)
 - [x] 3.14 **Burst 3 plan.** Rewrite `experiments/etsy-listing-kit/ads/burst3.json` with a wall-art
   ad group landing on `?type=wall-art`, using keywords and max bid from Katy's Keyword Planner
   pull. Still `draft: true`. Starting the run is Katy's call, after this ships.

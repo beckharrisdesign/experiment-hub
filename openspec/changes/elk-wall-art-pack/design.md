@@ -85,7 +85,7 @@ points there before then.
    square template, chosen by the print's ratio. Any ratio fits by the mat, so there's no
    template per ratio. The size guide (scene 4) is one wall photo with frames drawn to scale in
    code. The digital-download card (scene 6) is drawn in code, like the cards in `scenes.ts`.
-   That makes 12 photo templates and 1 wall photo.
+   That makes 12 photo templates and 1 wall photo per vibe (decision 11).
 7. **Files stay PNG, JPG and SVG up to 20 MB** in this change. PDF and CMYK are left for later.
 8. **Scene templates are generated once, reviewed in Figma, and stored.** *(Amended 2026-12-03,
    Katy: "I don't want to produce template photos this time around … at least not manually";
@@ -115,6 +115,16 @@ points there before then.
 10. **Embroidery is frozen by reference images.** Before `generator.ts` changes, PR 1 saves
     JPEGs for 3 test designs × 6 scenes under `tests/etsy-listing-kit/fixtures/reference/`.
     `sharp` is already pinned at `0.34.5`.
+11. **The wall-art seller picks a vibe.** *(Added 2026-12-03, Katy: "Seller picks".)* Each vibe is a
+    room style with its own full template set (decision 6), mixing plain walls with odd-numbered
+    groupings of 3 or 5 where the seller's print is the large centre frame and the others hold
+    quiet generated pieces. Pilots on Figma page `03` (`10:2`): warm cozy, dark academia, woodsy
+    apothecary, Scandinavian morning, boho. The choice appears under the type cards once Wall art
+    is picked, with the first vibe preselected so the preview can run at once; switching re-runs
+    the preview from the held file, like a type switch. `vibe` is a form field on preview and
+    checkout, refused if unknown, and a new nullable `elk_orders.vibe text` column (migration
+    037) carries it to fulfillment, the order route and the download route. Embroidery orders
+    leave it null.
 
 ## Risks / Trade-offs
 
