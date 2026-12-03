@@ -2901,13 +2901,21 @@ main.page__index .notion-root > .notion-column-list:first-child > .notion-column
   align-items: center;
   gap: .5rem;
 }
-/* With a button (Home): dots and pause on its line, 32px to its right,
-   centred on it; tophero.js measures --top-hero-cta-x / -y. */
+/* With a button (Home): the controls share its line, centred on it, and
+   sit at the content's right edge, the project tag just left of the dots
+   (Katy, 2026-12-03). tophero.js measures --top-hero-cta-x / -y and the
+   dots' width, --top-hero-dots-w. */
 main[data-bhd-top-row] .bhd-top__dots {
   top: var(--top-hero-cta-y);
   bottom: auto;
-  left: calc(var(--top-hero-cta-x) + 2rem);
+  left: auto;
+  right: var(--th-edge);
   translate: 0 -50%;
+  /* Over the art now, not the calm copy side: the tag's chip keeps the
+     dots and pause legible on a pale image. */
+  padding: .5rem .875rem;
+  border-radius: 999px;
+  background: var(--th-chip);
 }
 .bhd-top button {
   all: unset;
@@ -3003,13 +3011,14 @@ main[data-bhd-top-row] .bhd-top__dots {
   transition: background .2s;
 }
 .bhd-top__tag b { font-weight: 400; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-/* The tag on the same row, at the content's right edge; a long title
-   ellipsizes before it reaches the dots. */
+/* The tag on the same row, 24px left of the dots; a long title
+   ellipsizes before it reaches the button. */
 main[data-bhd-top-row] .bhd-top__tag {
   top: var(--top-hero-cta-y);
   bottom: auto;
+  right: calc(var(--th-edge) + var(--top-hero-dots-w, 0px) + 1.5rem);
   translate: 0 -50%;
-  max-width: calc(100% - var(--th-edge) - var(--top-hero-cta-x) - 16rem);
+  max-width: calc(100% - var(--th-edge) - var(--top-hero-dots-w, 0px) - 1.5rem - var(--top-hero-cta-x) - 2rem);
 }
 .bhd-top__tag span { color: var(--th-muted); }
 .bhd-top__tag:hover { background: var(--background); }
@@ -3056,7 +3065,9 @@ main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-di
   .bhd-top :is(.bhd-top__dots, .bhd-top__arrow) {
     display: none !important;
   }
+  /* No dots here: the tag takes the right edge. */
   main[data-bhd-top-row] .bhd-top__tag {
+    right: var(--th-edge);
     max-width: calc(100% - var(--th-edge) - var(--top-hero-cta-x) - 2rem);
   }
   .bhd-top--rotate .bhd-top__art::after {

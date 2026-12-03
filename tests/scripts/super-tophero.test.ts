@@ -116,6 +116,8 @@ describe('topHeroPass', () => {
     expect(main().hasAttribute('data-bhd-top-row')).toBe(true);
     expect(main().style.getPropertyValue('--top-hero-cta-y')).toBe('524px');
     expect(main().style.getPropertyValue('--top-hero-cta-x')).toBe('304px');
+    // jsdom lays nothing out, so the dots measure 0 and the variable stays unset.
+    expect(main().style.getPropertyValue('--top-hero-dots-w')).toBe('');
     main().className = 'super-content page__atlas';
     topHeroPass(document);
     expect(main().hasAttribute('data-bhd-top-row')).toBe(false);

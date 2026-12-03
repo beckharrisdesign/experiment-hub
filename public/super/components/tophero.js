@@ -245,6 +245,7 @@ export function topHeroPass(doc = document) {
     main.style.removeProperty('--top-hero-h');
     main.style.removeProperty('--top-hero-cta-y');
     main.style.removeProperty('--top-hero-cta-x');
+    main.style.removeProperty('--top-hero-dots-w');
     main.removeAttribute('data-bhd-top-row');
     return;
   }
@@ -280,6 +281,10 @@ export function topHeroPass(doc = document) {
   const left = main.getBoundingClientRect().left;
   setVar(main, '--top-hero-cta-y', box && box.height ? `${Math.round(box.top + box.height / 2 - origin - top)}px` : null);
   setVar(main, '--top-hero-cta-x', box && box.height ? `${Math.round(box.right - left)}px` : null);
+  // The dots' width, so the tag can sit just left of them on that row.
+  const dots = main.querySelector(':scope > .bhd-top .bhd-top__dots');
+  const dw = dots ? Math.round(dots.getBoundingClientRect().width) : 0;
+  setVar(main, '--top-hero-dots-w', dw ? `${dw}px` : null);
   const row = !!(box && box.height);
   if (row !== main.hasAttribute('data-bhd-top-row')) main.toggleAttribute('data-bhd-top-row', row);
 }
