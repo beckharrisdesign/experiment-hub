@@ -8,8 +8,8 @@
 ## Outcomes
 
 - **Who:** Etsy sellers of wall art and printables who have a finished design file and need
-  listing photos of it framed and hung. Katy's W&H printables are the first user and the test
-  data.
+  listing photos of it framed and hung. W&H's own "printables" are embroidery patterns, not
+  wall art, so there is no in-house test shop yet (see open question 5).
 - **Job:** Upload one print file, pick "Wall art & printables", and get six 2000px listing
   images of that print in frame and room scenes, for $3 one-time, the same way an embroidery
   seller gets six hoop scenes today.
@@ -29,6 +29,9 @@
     share text included.
   - Embroidery output doesn't change. Reference images are saved for 3 test designs × 6 scenes
     before the change, and afterwards each one matches within a mean pixel difference of 1.
+- **Decision rule after burst 3:** the kit stays open for a type if its ad group brings at least
+  one stranger's paid order, or at least 5 upload starts from ad clicks. Otherwise that type
+  closes again, and the README says why.
 - **Not doing:**
   - No product types beyond these two.
   - No sets of 2–3 prints (gallery walls). One print file per pack.
@@ -37,7 +40,8 @@
   - No change to the price or to checkout.
   - No AI-generated scenes. Scenes are real photo templates, like the hoops.
   - No ad spend inside this change. Burst 3 is planned in `experiments/etsy-listing-kit/ads/`
-    and starts after this ships.
+    and starts after this ships. The current `burst3.json` draft (embroidery keywords only) is
+    superseded and gets a wall-art ad group.
   - The free listing check's code stays in place. This change only takes it off the landing
     page.
 
@@ -47,15 +51,17 @@ The August test (`etsy-listing-kit-test1`, 2026-08-07→16) sent 30 clicks at 3.
 Etsy-listing keywords and got no orders. The read at the time was that visitors bounced once
 the page said embroidery. The August 30 pivot answered that with the free listing check, but
 the check still can't evaluate a stranger's listing: there is no Etsy API key in production,
-so it only works on two W&H fixture listings. Burst 2 (2026-12-01→03) went back to the $3 pack,
-on the same embroidery-only keywords, and paid $5.77 for its one click.
+so it only works on two W&H fixture listings. Burst 2 (2026-12-01→03) went back to the $3 pack
+with test1's nine keywords, six of them general Etsy-seller terms, and paid $5.77 for its one
+click, which says nothing either way.
 
 So the pack is still the offer, and embroidery is still too narrow to buy traffic for. Wall art
-and printables need framed and in-room photos for every listing, and W&H already makes
-printables, so the scenes can be tried on Katy's own listings first. Whether there are enough of
-these sellers searching on Google at a price burst 3 can pay is not known yet: the Keyword
-Planner pull for burst 3 (`wall art mockup`, `frame mockup`, `printable mockup`) answers it, and
-should come back before design.md is written. Adding the type is a second scene set inside the
+and printables need framed and in-room photos for every listing, so it may be a larger group of
+sellers, but nothing in the repo measures that yet: the only wall-art data is buyer-side eRank
+searches. It is also a crowded corner. Free and cheap frame mockups are everywhere, while hoop
+mockups are rare, so the $3 pack has to beat free here, not just exist. The Keyword Planner pull
+for burst 3 (`wall art mockup`, `frame mockup`, `printable mockup` against `embroidery mockup`)
+records volume and bids before design.md is written. Adding the type is a second scene set inside the
 generator the kit already has, not a new product.
 
 ## What changes
@@ -107,6 +113,8 @@ generator the kit already has, not a new product.
    ratio.
 4. **Switching type after the preview.** Whether a seller can switch type without uploading
    again.
+5. **A test shop.** Whether Katy has wall-art listings anywhere (the 2023 Printables Figma team
+   suggests past work) to try the scenes on before strangers see them.
 
 ## Impact
 
