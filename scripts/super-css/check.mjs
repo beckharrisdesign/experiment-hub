@@ -83,6 +83,10 @@ const SELF_DEFINED = new Set([
   // Set at runtime by components/chrome.js on Consulting and Labs
   // (decision 21): the height their hero needs to reach --top-hero-min.
   '--top-hero-fill',
+  // Set at runtime by components/tophero.js on Home, Consulting and Labs
+  // (site.css §16): where the top hero starts and how tall it is.
+  '--top-hero-top',
+  '--top-hero-h',
 ]);
 
 const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');

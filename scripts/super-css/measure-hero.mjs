@@ -191,26 +191,37 @@ async function main() {
         // The browser asked for a file at least as wide as the art is drawn, and
         // got a smaller one: the upload itself is too small. Content, not code.
         const sourceSmall = hero.sharp && !sharpOk && hero.sharp.asked > hero.sharp.natural + 1;
-        const placed = hero.art && near(hero.art.h / hero.hero.h, 1.5, 0.02) && near(hero.art.cx, hero.gutterCx, 4);
-        const artOk = placed && sharpOk;
-        record('1.10', 'Hero art is anchored to the content grid, behind the content', artOk ? 'pass' : placed && sourceSmall ? 'content' : 'fail',
-          hero.art ? `art ${(hero.art.h / hero.hero.h).toFixed(3)}× hero height, centre x ${Math.round(hero.art.cx)} vs gutter ${Math.round(hero.gutterCx)}${hero.sharp ? `, file ${hero.sharp.natural}px for ${hero.sharp.drawn}px drawn${sourceSmall ? ' (the upload is smaller than that; task 3.11a)' : ''}` : ' (no image yet: the empty art box)'}` : 'no column 2');
+        // site.css §16: the art is tophero.js's layer behind the whole hero
+        // band (title, bio, button), one case study showing at a time.
+        const layer = await page.evaluate(() => {
+          const main = document.querySelector('main.super-content');
+          const art = document.querySelector('main > .bhd-top > .bhd-top__art');
+          const first = document.querySelector('[data-bhd-top-first]');
+          const last = document.querySelector('[data-bhd-top-last]');
+          if (!art || !first || !last) return null;
+          const a = art.getBoundingClientRect();
+          const on = document.querySelectorAll('.bhd-top__slide.is-on');
+          return { kind: main.dataset.bhdTop, t: a.top, b: a.bottom, w: a.width, vw: document.documentElement.clientWidth, top: first.getBoundingClientRect().top, bottom: last.getBoundingClientRect().bottom, z: getComputedStyle(art).zIndex, on: on.length, slides: document.querySelectorAll('.bhd-top__slide').length };
+        });
+        const artOk = !!layer && layer.kind === 'rotate' && near(layer.t, layer.top, 1) && near(layer.b, layer.bottom, 1) && near(layer.w, layer.vw, 1) && Number(layer.z) < 0 && layer.on === 1 && layer.slides > 1;
+        record('1.10', 'Hero art sits behind the whole hero, one case study at a time', artOk ? 'pass' : 'fail',
+          layer ? `${layer.kind}: art ${Math.round(layer.w)}px wide, ${Math.round(layer.t - layer.top)}px / ${Math.round(layer.b - layer.bottom)}px from the band's top / bottom, z ${layer.z}, ${layer.on} of ${layer.slides} slide(s) on` : 'no top-hero layer');
         const checks = [];
-        for (const [name, sel] of [['title', `${HERO} h1`], ['line', `${HERO} .notion-text__content`]]) {
+        for (const [name, sel] of [['title', `${HERO} h1`], ['bio', 'main[data-bhd-top] .notion-root > .notion-text__content:not(.notion-divider ~ *)']]) {
           const w = await worstBackground(page, sel);
           if (process.env.BHD_DEBUG) console.log(name, w);
           if (w) checks.push([name, ratio(w.text, w.bg)]);
         }
         const btn = await page.evaluate((HERO) => {
-          const b = document.querySelector(`${HERO} .notion-button__content`);
+          const b = document.querySelector(`${HERO} .notion-button__content`) || document.querySelector('main[data-bhd-top] .notion-root > .notion-button:not(.notion-divider ~ *) .notion-button__content');
           return b && { fg: getComputedStyle(b).color, bg: getComputedStyle(b).backgroundColor };
         }, HERO);
         if (btn) checks.push(['button', ratio(rgb(btn.fg), rgb(btn.bg))]);
-        const worst = Math.min(...checks.map(([, r]) => r));
-        // Only text inside the hero sits over the art. Once the intro and the
-        // button move below the hero (1.8), the title is the one thing to check.
-        const below = hero.inHero === 0 ? ' (intro and button sit below the hero, on the page colour)' : '';
-        record('1.11', 'Hero text stays readable over the art', worst >= 4.5 ? 'pass' : 'fail', checks.map(([n, r]) => `${n} ${r.toFixed(2)}:1`).join(', ') + below);
+        // WCAG AA against the brightest pixel behind each: the title is large
+        // text (3:1); the bio and the button are body size (4.5:1).
+        const need = (n) => (n === 'title' ? 3 : 4.5);
+        const readable = checks.length > 0 && checks.every(([n, r]) => r >= need(n));
+        record('1.11', 'Hero text stays readable over the art', readable ? 'pass' : 'fail', checks.map(([n, r]) => `${n} ${r.toFixed(2)}:1 (needs ${need(n)})`).join(', '));
         if (hero.hasImage) {
           // 1.14: take the image out and check nothing stands in for it.
           await page.evaluate((HERO) => document.querySelectorAll(`${HERO} > .notion-column:nth-child(2) .notion-image`).forEach((n) => n.remove()), HERO);
@@ -283,15 +294,29 @@ async function main() {
       const gap = next ? next.getBoundingClientRect().top - last.getBoundingClientRect().bottom : 0;
       return { ok: !next || gap >= 0, why: `${inBand.length} banded block(s), ${Math.round(gap)}px to the body` };
     });
+    // Consulting (site.css §16): the hero's ground and art are tophero.js's
+    // layer, which spans the hero's blocks; the body starts below it.
+    const topOf = (page) => page.evaluate(() => {
+      const main = document.querySelector('main.super-content');
+      const art = document.querySelector('main > .bhd-top > .bhd-top__art');
+      const last = document.querySelector('[data-bhd-top-last]');
+      if (!art || !last || !main.dataset.bhdTop) return { ok: false, why: 'no top-hero layer' };
+      const a = art.getBoundingClientRect();
+      let next = last.nextElementSibling;
+      while (next && (getComputedStyle(next).display === 'none' || next.getBoundingClientRect().height === 0)) next = next.nextElementSibling;
+      const gap = next ? next.getBoundingClientRect().top - a.bottom : 0;
+      const ground = getComputedStyle(art).backgroundColor;
+      return { ok: ground !== 'rgba(0, 0, 0, 0)' && gap >= 0, why: `${main.dataset.bhdTop} layer ${Math.round(a.height)}px on ${ground}, ${Math.round(gap)}px to the body` };
+    });
     {
       // 1.15: Consulting and About at desktop; a case study below 1024px.
       const banded = {};
       const desk = await openContext(browser, VIEWPORTS.desktop, { local });
       const dp = await desk.newPage();
-      for (const key of ['consulting', 'about']) {
-        await visit(dp, PAGES[key]);
-        banded[key] = await bandOf(dp);
-      }
+      await visit(dp, PAGES.consulting);
+      banded.consulting = await topOf(dp);
+      await visit(dp, PAGES.about);
+      banded.about = await bandOf(dp);
       const phone = await openContext(browser, VIEWPORTS.phone, { local });
       const pp = await phone.newPage();
       await visit(pp, PAGES.caseStudy);

@@ -72,8 +72,9 @@
 import { chromePass, startChrome } from './chrome.js';
 import { closingPass } from './closing.js';
 import { captionsPass } from './captions.js';
+import { topHeroPass, startTopHero } from './tophero.js';
 
-export const VERSION = '15';
+export const VERSION = '16';
 
 /** Marker name → module file in this directory. Add new components here. */
 export const REGISTRY = {
@@ -394,11 +395,13 @@ export function boot() {
       chromePass();
       closingPass();
       captionsPass();
+      topHeroPass();
     });
   };
   new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
   startChrome(window);
   closingPass();
   captionsPass();
+  startTopHero(window);
   enhance().then(() => console.debug(`[bhd] components v${VERSION}: ${seen.length} block(s) seen — bhdComponents.report() for detail`));
 }

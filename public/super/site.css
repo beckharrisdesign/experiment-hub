@@ -17,6 +17,7 @@
    13. Closing sections    — Related projects, call to action, footer
    14. Case-study hero     — hero + Challenges/Approach/Outcomes callout
    15. Image captions      — below the image, on its own thirds
+   16. Top heroes          — Home, Consulting, Labs (components/tophero.js)
    ============================================================ */
 /* ============================================================
    1. DESIGN TOKENS
@@ -2691,4 +2692,334 @@ main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__kat
     max-width: 40rem;
     margin-left: 0;
   }
+}
+
+/* ============================================================
+   16. TOP HEROES: HOME, CONSULTING, LABS
+   ------------------------------------------------------------
+   Katy, 2026-12-03 (mocks "Landing page hero" and "Consulting and Labs
+   heroes"): one band holds the title, the paragraph and the button; the
+   copy spans two of the three columns; type as the case-study heroes.
+   Home's band crossfades through the case studies in its own gallery;
+   Consulting and Labs keep the blueprint drawing, still.
+
+   components/tophero.js finds the hero (the opening run of blocks, up to
+   the first divider or callout), marks <main data-bhd-top="rotate" |
+   "still"> and its first and last blocks, writes --top-hero-top /
+   --top-hero-h, and adds the layer .bhd-top behind it. Without the script
+   the type and widths below still apply and §4's band stays.
+   ============================================================ */
+:is(.page__index, .page__bhd-consultation, .page__bhd-labs) {
+  --th-ground: var(--home-hero-bg);      /* #1E474B, the blueprint's own ground */
+  --th-ink: #a3dadf;
+  --th-lede: #d6e6e4;
+  --th-muted: #8fb9bc;
+  --th-dot: #5f8f93;
+  --th-chip: rgb(19 42 45 / .9);
+  --th-measure: calc((100% - 2rem) * 2 / 3 + 1rem);   /* two of three columns */
+}
+/* §4's --top-hero-min fill (chrome.js) is retired here: the 96/128 padding
+   sizes the band, and the title rules below change what fillTopHero
+   measures, so leaving it on lets the fill run away before tophero.js marks
+   the page. */
+main:is(.page__index, .page__bhd-consultation, .page__bhd-labs) {
+  --top-hero-min: 0px;
+}
+main:is(.page__index, .page__bhd-consultation, .page__bhd-labs)[data-bhd-top] {
+  position: relative;
+  isolation: isolate;
+}
+
+/* --- Title: Fraunces 400, clamp(2.5rem, 4.4vw, 4rem) / 1.125 --- */
+main.page__index .notion-root > .notion-column-list:first-child > .notion-column:first-child > h1.notion-heading,
+:is(.page__bhd-consultation, .page__bhd-labs) .notion-root > h1.notion-heading:first-of-type {
+  max-width: none;
+  margin: 0 !important;
+  color: var(--th-ink);
+  font-family: var(--primary-font);
+  font-size: clamp(2.5rem, 4.4vw, 4rem) !important;
+  font-weight: 400 !important;
+  line-height: 1.125 !important;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+  white-space: normal !important;        /* a hand-set break would fight balance */
+}
+:is(.page__bhd-consultation, .page__bhd-labs) .notion-root > h1.notion-heading:first-of-type br {
+  display: none;
+}
+:is(.page__bhd-consultation, .page__bhd-labs) .notion-root > h1.notion-heading:first-of-type {
+  max-width: var(--th-measure) !important;
+}
+
+/* --- Lede: Fraunces 300, 21/32, 32px under the title --- */
+main.page__index .notion-root > .notion-column-list:first-child ~ .notion-text__content:not(.notion-divider ~ *),
+main.page__bhd-labs .notion-root > .notion-text__content:not(:not(.notion-heading__anchor, .notion-heading, .notion-text) ~ *) {
+  max-width: min(var(--th-measure), 40rem) !important;
+  margin-top: 32px !important;
+  padding: 0 !important;
+  color: var(--th-lede);
+  font-family: var(--primary-font);
+  font-size: 21px;
+  font-weight: 300;
+  line-height: 32px;
+  text-wrap: pretty;
+}
+
+/* --- Button: the pale pill, 32px under the copy --- */
+main.page__index .notion-root > .notion-column-list:first-child ~ .notion-button:not(.notion-divider ~ *),
+main.page__bhd-consultation .notion-root > .notion-button:not(.notion-divider ~ *) {
+  margin-top: 32px !important;
+  padding-top: 0 !important;             /* the bottom is the band's, below */
+}
+main:is(.page__index, .page__bhd-consultation) .notion-root > .notion-button:not(.notion-divider ~ *) .notion-button__content {
+  background: var(--th-ink) !important;
+  color: #112829 !important;
+}
+
+/* --- One band: spacers out, §4's padding and band off --- */
+main:is(.page__index, .page__bhd-consultation) .notion-root > div.notion-text:not(.notion-text__content):not(.notion-divider ~ *),
+main.page__index .notion-root > .notion-text__content:empty:not(.notion-divider ~ *),
+main.page__bhd-labs .notion-root > div.notion-text:not(.notion-text__content):not(.notion-callout ~ *) {
+  display: none !important;
+}
+main:is(.page__index, .page__bhd-consultation, .page__bhd-labs)[data-bhd-top] .notion-root > :not(.notion-divider ~ *, .notion-callout ~ *) {
+  border-image: none !important;
+  padding-block: 0 !important;
+}
+main.page__index .notion-root > .notion-column-list:first-child {
+  padding-block: 0 !important;
+  margin: 0 !important;
+}
+main:is(.page__index, .page__bhd-consultation, .page__bhd-labs)[data-bhd-top] .notion-root > [data-bhd-top-first] {
+  padding-top: 96px !important;
+  margin-top: 0 !important;
+}
+main:is(.page__index, .page__bhd-consultation, .page__bhd-labs)[data-bhd-top] .notion-root > [data-bhd-top-last] {
+  padding-bottom: 128px !important;
+}
+/* Labs: the callout's band meets the hero's. */
+main.page__bhd-labs[data-bhd-top] .notion-root > .notion-callout:not(.notion-callout ~ *) {
+  margin-top: 0 !important;
+}
+/* Home: the old art column goes; the title column takes two thirds. */
+main.page__index[data-bhd-top] .notion-root > .notion-column-list:first-child > .notion-column:nth-child(2) {
+  display: none !important;
+}
+main.page__index .notion-root > .notion-column-list:first-child > .notion-column:first-child {
+  width: var(--th-measure) !important;
+}
+
+/* --- The layer (components/tophero.js) ------------------------- */
+.bhd-top {
+  --th-edge: max(1rem, (100% - var(--site-max-width)) / 2 + 1rem);  /* the content's edges */
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--top-hero-top, 0px);
+  height: var(--top-hero-h, 0px);
+  pointer-events: none;
+}
+.bhd-top__art {
+  position: absolute;
+  z-index: -1;                           /* behind the copy */
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;                    /* the blend sees only the ground */
+  background: var(--th-ground);
+}
+/* Consulting and Labs: the blueprint, right, faded in from the left. */
+.bhd-top__still {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(62%, 56rem);
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 35%);
+  mask-image: linear-gradient(to right, transparent, #000 35%);
+}
+/* Home: every case study, toned into the ground; one shows at a time. */
+.bhd-top__slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  opacity: 0;
+  filter: grayscale(1) contrast(1.1);
+  mix-blend-mode: luminosity;
+  transform: translateX(2%) scale(1.03);
+  transition: opacity 1.6s ease, transform 8s ease-out;
+}
+.bhd-top__slide.is-on {
+  opacity: .5;
+  transform: none;
+}
+/* The scrim keeps the copy's side calm, so the pale type passes AA. */
+.bhd-top--rotate .bhd-top__art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, var(--th-ground) 0, var(--th-ground) 30%, rgb(30 71 75 / .85) 55%, rgb(30 71 75 / .25) 85%, rgb(30 71 75 / .1) 100%);
+}
+
+/* --- Controls: dots and pause under the copy, arrows in the gutters,
+   the project tag bottom right ------------------------------------ */
+.bhd-top :is(button, a) {
+  pointer-events: auto;
+}
+.bhd-top__dots {
+  position: absolute;
+  z-index: 1;
+  left: var(--th-edge);
+  bottom: 2rem;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.bhd-top button {
+  all: unset;
+  cursor: pointer;
+}
+.bhd-top .bhd-top__dot {
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: var(--th-dot);
+  transition: background .2s, width .2s;
+}
+.bhd-top .bhd-top__dot[aria-current="true"] {
+  width: 24px;
+  border-radius: 999px;
+  background: var(--th-ink);
+}
+.bhd-top .bhd-top__pause {
+  display: grid;
+  place-items: center;
+  margin-left: .5rem;
+  color: var(--th-muted);
+}
+.bhd-top .bhd-top__pause:hover {
+  color: var(--th-ink);
+}
+.bhd-top__pause svg {
+  width: .75rem;
+  height: .75rem;
+  fill: currentColor;
+}
+.bhd-top .bhd-top__arrow {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--th-chip);
+  color: var(--th-ink);
+  opacity: 0;
+  transition: opacity .25s, background .2s;
+}
+.bhd-top__arrow--prev { left: max(.25rem, (var(--th-edge) - 3rem) / 2); }
+.bhd-top__arrow--next { right: max(.25rem, (var(--th-edge) - 3rem) / 2); }
+.bhd-top__arrow svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Shown while the pointer is over the hero, or on keyboard focus. */
+main[data-bhd-top]:has(.notion-root > :not(.notion-divider, .notion-divider ~ *):hover) .bhd-top__arrow,
+.bhd-top:has(:hover) .bhd-top__arrow,
+.bhd-top .bhd-top__arrow:focus-visible {
+  opacity: 1;
+}
+.bhd-top .bhd-top__arrow:hover {
+  background: var(--background);
+}
+.bhd-top__tag {
+  position: absolute;
+  z-index: 1;
+  right: var(--th-edge);
+  bottom: 2rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .25rem 1rem;
+  border-radius: 999px;
+  background: var(--th-chip);
+  color: var(--th-ink) !important;
+  font: 400 15px/24px var(--secondary-font, Roboto, sans-serif);
+  text-decoration: none !important;
+  white-space: nowrap;
+  transition: background .2s;
+}
+.bhd-top__tag b { font-weight: 400; }
+.bhd-top__tag span { color: var(--th-muted); }
+.bhd-top__tag:hover { background: var(--background); }
+.bhd-top__tag:hover b { text-decoration: underline; }
+.bhd-top :is(.bhd-top__dot, .bhd-top__pause, .bhd-top__arrow, .bhd-top__tag):focus-visible {
+  outline: 2px solid var(--th-ink);
+  outline-offset: 3px;
+}
+@media (hover: none) {
+  .bhd-top .bhd-top__arrow { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bhd-top__slide { transition: none; transform: none; }
+}
+
+/* --- Expertise: the heading on the column heads' line, no rule above
+   it, 8px from each head to its text --------------------------------- */
+main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-divider) {
+  display: none;
+}
+main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-divider) + .notion-heading__anchor + .notion-heading {
+  max-width: calc((100% - 2rem) / 4);
+  margin: 96px 0 0 !important;
+  padding: 0 !important;
+  line-height: 32px !important;
+}
+main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-divider) + .notion-heading__anchor + .notion-heading + .notion-column-list {
+  margin-top: -32px !important;          /* the heading's line */
+}
+main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-divider) + .notion-heading__anchor + .notion-heading + .notion-column-list > .notion-column > .notion-text__content:first-child {
+  padding-bottom: 8px !important;
+  line-height: 32px;
+}
+main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-divider) + .notion-heading__anchor + .notion-heading + .notion-column-list > .notion-column > .notion-text__content:first-child + div.notion-text:not(.notion-text__content) {
+  display: none;
+}
+
+/* --- 900px and below: no rotation, no controls, the first image only
+   under a flat scrim, the copy full width --------------------------- */
+@media only screen and (max-width: 900px) {
+  :is(.page__index, .page__bhd-consultation, .page__bhd-labs) {
+    --th-measure: 100%;
+  }
+  .bhd-top :is(.bhd-top__dots, .bhd-top__arrow) {
+    display: none !important;
+  }
+  .bhd-top--rotate .bhd-top__art::after {
+    background: rgb(30 71 75 / .82);
+  }
+  .bhd-top__slide { transition: none; transform: none; }
+  main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-divider) + .notion-heading__anchor + .notion-heading {
+    max-width: none;
+  }
+  main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-divider) + .notion-heading__anchor + .notion-heading + .notion-column-list {
+    margin-top: 1rem !important;
+  }
+}
+@media only screen and (max-width: 600px) {
+  main:is(.page__index, .page__bhd-consultation, .page__bhd-labs)[data-bhd-top] .notion-root > [data-bhd-top-first] { padding-top: 48px !important; }
+  main:is(.page__index, .page__bhd-consultation, .page__bhd-labs)[data-bhd-top] .notion-root > [data-bhd-top-last] { padding-bottom: 96px !important; }
+  .bhd-top__tag { right: 1rem; max-width: calc(100% - 2rem); overflow: clip; text-overflow: ellipsis; }
 }
