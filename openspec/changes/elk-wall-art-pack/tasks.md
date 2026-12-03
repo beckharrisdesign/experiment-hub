@@ -133,7 +133,7 @@ From `kit-product-types`:
   locally. Until 3.13, the page sends the preselected vibe (or `?vibe=`) with `?type=wall-art`.*
   *Katy passed the code-rendered packs, including the new size guide and digital card, on Figma
   page `04 Wall Art Pack — code render (review)` (`27:2`), 2026-12-03.*
-- [ ] 3.12 **Render time.** Time a wall-art preview from a 20 MB file on a Vercel preview
+- [x] 3.12 **Render time.** Time a wall-art preview from a 20 MB file on a Vercel preview
   deploy. It has to finish well inside the route's 60s limit before 3.13 starts.
   *Timed 2026-12-03 on the PR 696 preview (commit `20a3b269`), wall art, from Chrome:*
   - *A 0.07 MB print: 8.1–8.2s, six images.*
@@ -141,8 +141,15 @@ From `kit-product-types`:
     across all three vibes, six images each. Well inside 60s.*
   - *A 17.6 MB JPEG never reaches the route: Vercel refuses any request body over 4.5 MB with
     `413 FUNCTION_PAYLOAD_TOO_LARGE` (plain text), and the page then shows a JSON parse error.
-    This already affects embroidery in production, since the page promises 20 MB. Open until the
-    upload path is fixed and a 20 MB file is timed again.*
+    This already affects embroidery in production, since the page promises 20 MB.*
+  *Fixed the same day (Katy: "shrink in browser"): `lib/etsy-listing-kit/shrink.ts` redraws any
+  file over 4 MB at a 4000px long side (capped at 16 MP for iOS Safari), keeps PNG transparency,
+  turns an opaque PNG to JPEG if needed, and never goes below 2000px; a platform refusal now shows
+  a plain message. Retimed on the preview (commit `b86483ea`) through the real page: an 18.8 MB
+  7200 × 10800 JPEG was sent as 0.56 MB and showed six images in 13.5s (about 3.4s shrinking,
+  10.1s on the server). A 12 MB transparent PNG of pure noise can't get under 4 MB at 2000px and
+  gets "That file is too detailed to send" without any request; real artwork compresses far
+  better.*
 - [ ] 3.13 **Type choice on the page** (Figma 02.1, frames `4:8`, `4:35`, `4:62`). Build the two
   cards as a `radiogroup` with arrow keys and nothing preselected. Upload and paste stay off until
   a type is set. `?type=wall-art` preselects. Switching type after a preview re-runs it from the
