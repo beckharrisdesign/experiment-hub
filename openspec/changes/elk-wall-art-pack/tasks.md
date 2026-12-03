@@ -99,7 +99,7 @@ From `kit-product-types`:
 
 ### PR 2 — wall-art scenes
 
-- [ ] 3.9 **Wall-art templates, generated once** (design decision 8, amended 2026-12-03). Generate
+- [x] 3.9 **Wall-art templates, generated once** (design decision 8, amended 2026-12-03). Generate
   front-on empty-frame scenes for 1, 2, 3 and 5 in portrait, landscape and square, plus one wall
   for the size guide, for each launch vibe (decision 11), on a templates page of the change's
   Figma file. Katy approves each against
@@ -181,16 +181,38 @@ From `kit-product-types`:
 
 ## 4. QA
 
-- [ ] 4.1 **Manual walkthrough per PR** on the Vercel preview: PR 1 with the embroidery flow
+- [x] 4.1 **Manual walkthrough per PR** on the Vercel preview: PR 1 with the embroidery flow
   (upload → preview → checkout cancel → back with the file kept); PR 2 with both types, a
   type switch after preview, a portrait, a landscape and a square print, and `?type=wall-art`.
   *PR 1, 2026-12-03:* upload → six-image preview passed on the Vercel preview. Checkout can't run
   there: previews carry no payment keys by design (`deploy-hub.yml`). Katy chose to rely on 4.4's
   live purchase for checkout instead of a local test-mode run.
+  *PR 2, 2026-12-03, on the PR 696 preview (commit `609ff70c`), in Chrome:*
+  - *Plain link: no type chosen, upload off. Arrow keys move the type choice; picking Wall art
+    shows the vibe choice with Japandi selected.*
+  - *A 2:3 portrait (Japandi), a 3:2 landscape (Japandi) and a 1:1 square (Woodsy apothecary):
+    six 2000px images each, using the matching frame shape. In the portrait close-up the print's
+    10px black edge line and cream border both show and its circles stay round, so nothing was
+    cropped or stretched.*
+  - *Switching vibe after a preview (to Dark academia) re-ran it in the new room. Switching type
+    after a preview (to Embroidery) re-ran it as six hoop images and hid the vibe choice.*
+  - *`?type=wall-art` loads with Wall art and Japandi selected and the drop zone reading "Drop your
+    print here". Choosing a new file clears the old preview.*
+  - *A 1200 × 1800 print shows "This file is small, so the close-up may look soft."*
+  - *Phone width (480): cards stack, vibe cards show names only, no sideways scroll.*
+  - *Small things left as they are: after a new file is chosen, the screen-reader status still
+    says "Your 6 preview images are ready." until the next preview; and the small-file warning
+    sits under "… looks good. Next: preview your pack."*
 - [ ] 4.2 **Automated:** the `tests/etsy-listing-kit` suite green, including the reference,
   ratio, border, route and landing tests.
 - [ ] 4.3 **Matches Figma:** screenshots of the built landing page at 1024 and 480, put next to
   the 02.1 frames on a new numbered page for Katy to compare.
+  *Placed 2026-12-03 on Figma page `05 Built vs Figma — landing page (QA 4.3)` (`36:2`): the
+  built page with no type chosen beside `4:8`, and with Wall art chosen beside `31:3` (1024) and
+  `31:46` (480), which replaced `4:35` and `4:62` once the vibe picker was added. Measured
+  differences, listed on the page: the 44px headline wraps at 1024 because its column is 712px
+  against 797px; content below the hero sits about 84px lower; the drop zone is 218px tall against
+  159–183px; and the 480 subhead is 17px against 16px. Waiting on Katy's comparison.*
 - [ ] 4.4 **One live purchase per type** (Katy, after each PR merges), in a browser without the
   analytics opt-out, to confirm the order row's `product_type`, the email, the zip and the Ads
   purchase tag. Refund afterwards.
