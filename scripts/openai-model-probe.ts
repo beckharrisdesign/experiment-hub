@@ -45,6 +45,9 @@ const OUT = process.argv[2] ?? "openai-model-probe.json";
 /** PROBE_ONLY=pdf (or read, query, vision, composer) reruns one section. */
 const ONLY = process.env.PROBE_ONLY;
 const run = (section: string) => !ONLY || ONLY === section;
+/** Fixed caps, so the spend stays near the estimate however many lookups get stored. */
+const MAX_READ_CASES = 3;
+const MAX_QUERY_CASES = 7;
 const key = process.env.OPENAI_API_KEY!;
 const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
 
@@ -79,9 +82,10 @@ async function main() {
   // ── ESP comps read ──
   const readCases: { subject: string; runs: Record<string, unknown[]>; [k: string]: unknown }[] = [];
   if (run("read")) {
-  const { data: reads, error: readErr } = await db.from("esp_comps_reads").select("subject, query, query_norm, comps_fetched_at, matches, reason, model").not("model", "is", null);
+  const { data: reads, error: readErr } = await db.from("esp_comps_reads").select("subject, query, query_norm, comps_fetched_at, matches, reason, model").not("model", "is", null).order("read_at", { ascending: false }).limit(20);
   if (readErr) throw readErr;
   for (const r of reads ?? []) {
+    if (readCases.length >= MAX_READ_CASES) break;
     const { data: comps } = await db.from("esp_comps").select("results, result_count").eq("query_norm", r.query_norm).eq("fetched_at", r.comps_fetched_at).maybeSingle();
     if (!comps || (comps.result_count ?? 0) < 15) continue;
     const listings = (comps.results as SoldListing[]).slice(0, 50);
@@ -104,7 +108,7 @@ async function main() {
   // ── ESP comps query ──
   const queryCases: { subject: string; runs: Record<string, unknown[]>; [k: string]: unknown }[] = [];
   if (run("query")) {
-  const { data: subjects } = await db.from("esp_comps_reads").select("subject, query");
+  const { data: subjects } = await db.from("esp_comps_reads").select("subject, query").order("read_at", { ascending: false }).limit(MAX_QUERY_CASES);
   for (const s of subjects ?? []) {
     const item = subjectToItem(s.subject);
     const runs: Record<string, unknown[]> = {};
