@@ -43,7 +43,7 @@ Tests first for each item (failing test, then code).
 
 ## 4. QA
 
-- [ ] 4.1 Manual walkthrough on the preview at 480 and 1024: drop a screenshot → Find dates; paste 3 overlapping screenshots → one list; paste text; drop a PDF; then a sixth image, a PDF with images, a `.heic` and over-long text are each refused (1.2–1.9, 1.14). Also the first change's steps on this page: edit and untick → download .ics and open it in a calendar app → Add to Google on one row (carried 1.6) → join the waitlist, with the email saved on the preview (carried 1.10, 4.1)
+- [~] 4.1 Manual walkthrough on the preview at 480 and 1024: drop a screenshot → Find dates; paste 3 overlapping screenshots → one list; paste text; drop a PDF; then a sixth image, a PDF with images, a `.heic` and over-long text are each refused (1.2–1.9, 1.14). Also the first change's steps on this page: edit and untick → download .ics and open it in a calendar app → Add to Google on one row (carried 1.6) → join the waitlist, with the email saved on the preview (carried 1.10, 4.1) — *2026-12-04: Katy tested the new upload flow on `npm run dev` with the real key, real reads: "looks good". The preview walkthrough at 480 and 1024 is still to do once this branch has a deploy.*
 - [x] 4.2 Automated: `pnpm test` covers limits, shrink, route (each kind, mocked OpenAI), request building, rate limit, no-storage and analytics payloads — *2026-12-04: 67 tests in `tests/landing-zone/` pass.*
 - [ ] 4.3 GA4 DebugView on the preview: one visit with `?utm_campaign=landing-zone-burst1` shows all four funnel steps once, each with the campaign, and `upload_started` with `kind` and `image_count` (carried 1.12, 1.13, 4.3; 1.11)
 
