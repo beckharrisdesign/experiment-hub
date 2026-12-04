@@ -403,7 +403,12 @@ export default function PdfToCalendarPage() {
 }
 
 /** One chosen image (Figma 02.2 `Chosen image row`, `12:89`). */
-function ChosenImage({ image, onRemove }: { image: Chosen; onRemove: () => void }) {
+interface ChosenImageProps {
+  image: Chosen;
+  onRemove: () => void;
+}
+
+function ChosenImage({ image, onRemove }: ChosenImageProps) {
   return (
     <li className="flex items-center gap-3 rounded-lg border border-input p-2">
       {/* eslint-disable-next-line @next/next/no-img-element -- a local object URL, not a remote asset */}
@@ -419,7 +424,12 @@ function ChosenImage({ image, onRemove }: { image: Chosen; onRemove: () => void 
   );
 }
 
-function EventList({ rows, setRows }: { rows: EventRow[]; setRows: (rows: EventRow[]) => void }) {
+interface EventListProps {
+  rows: EventRow[];
+  setRows: (rows: EventRow[]) => void;
+}
+
+function EventList({ rows, setRows }: EventListProps) {
   const selected = tickedCount(rows);
   const update = (id: string, patch: Partial<EventRow>) =>
     setRows(rows.map((row) => (row.id === id ? { ...row, ...patch } : row)));
@@ -459,7 +469,13 @@ function EventList({ rows, setRows }: { rows: EventRow[]; setRows: (rows: EventR
   );
 }
 
-function EventRowItem({ row, index, update }: { row: EventRow; index: number; update: (patch: Partial<EventRow>) => void }) {
+interface EventRowItemProps {
+  row: EventRow;
+  index: number;
+  update: (patch: Partial<EventRow>) => void;
+}
+
+function EventRowItem({ row, index, update }: EventRowItemProps) {
   const [timeText, setTimeText] = useState(formatTime(row.start));
   const [timeError, setTimeError] = useState(false);
   const n = index + 1;
@@ -528,7 +544,11 @@ function EventRowItem({ row, index, update }: { row: EventRow; index: number; up
   );
 }
 
-function Offer({ preview }: { preview: string | null }) {
+interface OfferProps {
+  preview: string | null;
+}
+
+function Offer({ preview }: OfferProps) {
   const [email, setEmail] = useState(preview === "bademail" ? "katy@example" : "");
   const [fieldError, setFieldError] = useState<string | undefined>(
     preview === "bademail" ? "Enter a valid email address." : undefined,

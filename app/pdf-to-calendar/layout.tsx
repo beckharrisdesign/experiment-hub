@@ -33,6 +33,10 @@ export const metadata: Metadata = {
   },
 };
 
-export default function PdfToCalendarLayout({ children }: { children: React.ReactNode }) {
+interface PdfToCalendarLayoutProps {
+  children: React.ReactNode;
+}
+
+export default function PdfToCalendarLayout({ children }: PdfToCalendarLayoutProps) {
   return <>{children}</>;
 }

@@ -97,7 +97,11 @@ function describe(input: ExtractInput, pages?: number): string {
 
 export async function POST(request: NextRequest) {
   const started = Date.now();
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  // x-real-ip is set by Vercel's edge; x-forwarded-for can carry a client-supplied value.
+  const ip =
+    request.headers.get("x-real-ip")?.trim() ||
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    "unknown";
 
   const declared = Number(request.headers.get("content-length") ?? "0");
   if (declared > MAX_BYTES) return refuse(413, "size", TOO_BIG);
