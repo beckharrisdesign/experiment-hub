@@ -16,7 +16,7 @@ describe("experiments/landing-zone/ads/burst1.json (task 3.14)", () => {
     expect(raw.landingUrl).not.toMatch(/utm_/);
   });
 
-  it("stays a draft until Katy flips it", () => {
-    expect(raw.draft).toBe(true);
+  it("is no longer a draft: Katy lifted it on 2026-12-04", () => {
+    expect(raw.draft).toBe(false);
   });
 });

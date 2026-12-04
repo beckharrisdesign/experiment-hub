@@ -1,11 +1,11 @@
 /**
  * The early-access offer under the tool (design D6). Posts to the shared
  * signup API — no new route, no new table — and fires `waitlist_join` once,
- * only on a 200. Price and offer copy are placeholders until Katy's pass.
+ * only on a 200. Early-bird price, set by Katy 2026-12-04.
  */
 import { track, visitAttribution, EXPERIMENT_SLUG } from "./analytics";
 
-export const OFFER_PRICE_USD = 70;
+export const OFFER_PRICE_USD = 50;
 export const OFFER = "Forward school emails to one address";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

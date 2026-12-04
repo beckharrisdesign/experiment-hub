@@ -43,7 +43,7 @@ export function buildIcs(rows: EventRow[], now: Date = new Date()): string {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//BHD Labs//PDF to calendar//EN",
+    "PRODID:-//BHD Labs//Dropzone//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
   ];

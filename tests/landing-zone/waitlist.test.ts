@@ -13,7 +13,7 @@ describe("landing-zone waitlist", () => {
   });
 
   it("shows its price (1.9)", () => {
-    expect(OFFER_PRICE_USD).toBe(70);
+    expect(OFFER_PRICE_USD).toBe(50);
   });
 
   it("catches an empty or invalid email at the field and posts nothing (1.11)", async () => {
@@ -38,7 +38,7 @@ describe("landing-zone waitlist", () => {
       experiment: "landing-zone",
       source: "pdf-to-calendar",
       email: "Parent@Example.com",
-      price_usd: 70,
+      price_usd: 50,
       offer: expect.any(String),
       utm_campaign: "landing-zone-burst1",
       utm_source: "google",
