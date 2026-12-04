@@ -2070,7 +2070,8 @@ main[tabindex="-1"]:focus {
    and adds .bhd-footer inside Super's footer. Without the script all of
    this is inert and the page ends as it did before.
 
-   Three bands, top to bottom: pale mint, page green, footer green. Each
+   Three bands, top to bottom: deep green (#204243), page green, footer
+   green. Each
    band is painted by its own blocks with §4's border-image outset, so it
    runs full width without moving a block Super rendered. Inside a band,
    spacing is padding, never margin: a margin is a gap the band can't paint.
@@ -2079,13 +2080,14 @@ main[tabindex="-1"]:focus {
    (§2), which the footer's inner box already matches (§3).
    ============================================================ */
 :root {
-  --close-mint: #dcefef;
-  --close-ink: #112829;          /* brand green: mint-band text, footer */
+  --close-band: #204243;         /* Related projects (Katy, 2026-12-04) */
+  --close-band-ink: #d6e6e4;     /* heading, titles, focus ring on the band */
+  --close-band-muted: #9fb7b5;
+  --close-ink: #112829;          /* brand green: the footer ground */
   --close-page: #163031;         /* the CTA band */
   --close-aqua: #A3DADF;
   --close-aqua-hover: #c4ebee;
   --close-muted: #9fb7b5;        /* 7.3:1 on --close-ink */
-  --close-theme: #3c5f60;        /* theme line: 5.9:1 on --close-mint */
   --close-space-1: .25rem;
   --close-space-2: .5rem;
   --close-space-4: 1rem;
@@ -2112,12 +2114,16 @@ main[tabindex="-1"]:focus {
   text-wrap: balance;
 }
 
-/* --- Related projects: the mint band --------------------------- */
+/* --- Related projects: the deep-green band ---------------------
+   Each item is a card: cover, title, themes (Katy's "Related projects,
+   refined" mock, 2026-12-04). closing.js adds the cover and the themes
+   from the linked page's own Notion properties. The title is the one
+   link; its ::after covers the whole card. */
 .notion-root > [data-bhd-related] {
   align-self: stretch;
   max-width: none;
-  border-image: conic-gradient(var(--close-mint) 0 0) fill 0 / / 0 100vmax;
-  color: var(--close-ink);
+  border-image: conic-gradient(var(--close-band) 0 0) fill 0 / / 0 100vmax;
+  color: var(--close-band-ink);
 }
 .notion-root > [data-bhd-related="anchor"] {
   display: block;
@@ -2126,7 +2132,7 @@ main[tabindex="-1"]:focus {
 .notion-root > [data-bhd-related="head"] {
   margin: 0;
   padding: var(--close-band-top) 0 var(--close-space-8);
-  color: var(--close-ink);
+  color: var(--close-band-ink);
 }
 .notion-root > [data-bhd-related="list"] {
   display: grid;
@@ -2139,25 +2145,23 @@ main[tabindex="-1"]:focus {
   list-style: none;
 }
 .notion-root > [data-bhd-related="list"] > li {
+  position: relative;                  /* the title's ::after fills the card */
   display: flex;
   flex-direction: column;
-  gap: var(--close-space-1);
   margin: 0;
   padding: 0;
-  color: var(--close-ink);
+  color: var(--close-band-ink);
+  border-radius: var(--close-space-1);
 }
 .notion-root > [data-bhd-related="list"] > li::before,
 .notion-root > [data-bhd-related="list"] > li::marker {
   content: none;                       /* no bullets */
 }
 .notion-root > [data-bhd-related="list"] > li:nth-child(n + 4),
-.notion-root > [data-bhd-related="list"] > li > :is(ul, ol) {
-  display: none;                       /* three at most; nested notes stay private */
-}
-.notion-root > [data-bhd-related="list"] > li > a,
-.notion-root > [data-bhd-related="list"] > li > .notion-semantic-string > a {
-  font-weight: 400;
-  text-wrap: balance;
+.notion-root > [data-bhd-related="list"] > li > :is(ul, ol):not(.bhd-related__themes),
+.bhd-related__typed {
+  display: none;                       /* three at most; nested notes and the
+                                          typed "On the theme of" line stay out */
 }
 /* Older Super markup wraps rich text in a span; let its parts lay out as
    the block's own. */
@@ -2165,70 +2169,161 @@ main[tabindex="-1"]:focus {
 .notion-root > p[data-bhd-cta] > .notion-semantic-string {
   display: contents;
 }
-.bhd-related__desc {
-  display: block;
-  font-size: .875rem;
-  line-height: 1.5;
-  text-wrap: pretty;
-}
-/* Above the card: the words typed before the title in Notion
-   ("On the theme of …"). Then the project's Notion card cover, linked like
-   the title (closing.js). Source order differs, so `order` sets the stack. */
-.bhd-related__theme {
-  order: -2;
-  display: block;
-  margin-bottom: var(--close-space-2);
-  color: var(--close-theme);
-  font-size: .875rem;
-  line-height: 1.25rem;
-  text-wrap: pretty;
-}
-.notion-root > [data-bhd-related="list"] > li > .bhd-related__thumb {
-  order: -1;
-  display: block;
-  margin-bottom: var(--close-space-2);
-  aspect-ratio: 3 / 1;                  /* the Cover Image files are ~1470 × 500 */
+
+/* Cover: a duotone (brand green to aqua) until the card is pointed at or
+   focused, then the Notion image in full colour. */
+.bhd-related__thumb {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 2 / 1;
+  margin: 0 0 var(--close-space-4);
   overflow: hidden;
   border-radius: var(--close-space-1);
-  background: rgb(17 40 41 / .08);
-  text-decoration: none;
+  background: #000;
+}
+.bhd-related__thumb::before,
+.bhd-related__thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transition: opacity .2s ease;
+}
+.bhd-related__thumb::before {
+  z-index: 0;
+  background: #112829;
 }
 .bhd-related__thumb img {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center;
-  transition: transform var(--close-ease);
+  mix-blend-mode: screen;
+  filter: grayscale(1) contrast(1.08);
+  transition: filter .2s ease;
 }
-.bhd-related__thumb:hover img {
-  transform: scale(1.02);
+.bhd-related__thumb::after {
+  z-index: 2;
+  background: #A3DADF;
+  mix-blend-mode: multiply;
 }
-@media (prefers-reduced-motion: reduce) {
-  .bhd-related__thumb img { transition: none; }
-  .bhd-related__thumb:hover img { transform: none; }
+[data-bhd-related="list"] > li:is(:hover, :focus-within) .bhd-related__thumb::before,
+[data-bhd-related="list"] > li:is(:hover, :focus-within) .bhd-related__thumb::after {
+  opacity: 0;
 }
-/* Links in the band: thin translucent underline, full and 2px on hover. */
-.notion-root > [data-bhd-related] a.notion-link,
-.notion-root > [data-bhd-related] a {
-  color: var(--close-ink);
+[data-bhd-related="list"] > li:is(:hover, :focus-within) .bhd-related__thumb img {
+  filter: none;
+}
+
+/* Title: the card's one link. Underlined only on hover. */
+.notion-root > [data-bhd-related="list"] > li > a,
+.notion-root > [data-bhd-related="list"] > li > .notion-semantic-string > a {
+  color: var(--close-band-ink);
   opacity: 1;
+  font-family: var(--primary-font);
+  font-weight: 400;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  text-wrap: balance;
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
-  text-decoration-color: rgb(17 40 41 / .45);
-  text-underline-offset: .25em;
-  transition: text-decoration-color var(--close-ease), text-decoration-thickness var(--close-ease);
+  text-decoration-color: transparent;
+  text-underline-offset: .2em;
+  transition: text-decoration-color .2s ease;
 }
-.notion-root > [data-bhd-related] a:hover {
-  text-decoration-color: var(--close-ink);
-  text-decoration-thickness: 2px;
+.notion-root > [data-bhd-related="list"] > li > a::after,
+.notion-root > [data-bhd-related="list"] > li > .notion-semantic-string > a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
 }
-.notion-root > [data-bhd-related] :focus-visible {
-  outline-color: var(--close-ink);     /* §12's aqua ring vanishes on mint */
+.notion-root > [data-bhd-related="list"] > li:hover > a,
+.notion-root > [data-bhd-related="list"] > li:hover > .notion-semantic-string > a {
+  text-decoration-color: var(--close-band-ink);
 }
+.notion-root > [data-bhd-related="list"] > li a:focus-visible {
+  outline: none;                       /* the card draws the ring */
+}
+.notion-root > [data-bhd-related="list"] > li:focus-within {
+  outline: 2px solid var(--close-band-ink);
+  outline-offset: .5rem;
+}
+
+/* Themes: the linked page's Notion Themes, every tag, as badges in the
+   site's pill look, one colour for all. Not links. */
+.notion-root > [data-bhd-related="list"] .bhd-related__themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--close-space-2);
+  margin: .75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.bhd-related__themes > li {
+  margin: 0;
+  padding: .2rem .5rem;
+  border-radius: var(--close-space-1);
+  background: rgb(var(--accent-rgb) / .1);
+  color: rgb(var(--accent-rgb) / .85);  /* 4.8:1 on --close-band */
+  font-family: var(--secondary-font);
+  font-weight: 400;
+  font-size: .875rem;
+  line-height: 1.25rem;
+  white-space: nowrap;
+}
+.bhd-related__themes > li::before,
+.bhd-related__themes > li::marker {
+  content: none;
+}
+.bhd-related__desc {
+  display: block;
+  margin-top: var(--close-space-2);
+  color: var(--close-band-muted);
+  font-size: .875rem;
+  line-height: 1.25rem;
+  text-wrap: pretty;
+}
+
+/* 900px and below: rows, the cover left across the title and themes. */
 @media (max-width: 900px) {
   .notion-root > [data-bhd-related="list"] {
     grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.5rem;
+  }
+  .notion-root > [data-bhd-related="list"] > li:has(> .bhd-related__thumb) {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;  /* the cover's extra height goes last */
+    column-gap: var(--close-space-4);
+    align-items: start;
+  }
+  .notion-root > [data-bhd-related="list"] > li > .bhd-related__thumb {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    margin: 0;
+  }
+  .notion-root > [data-bhd-related="list"] > li:has(> .bhd-related__thumb) :is(a, .bhd-related__themes, .bhd-related__desc) {
+    grid-column: 2;
+  }
+  .notion-root > [data-bhd-related="list"] > li > a,
+  .notion-root > [data-bhd-related="list"] > li > .notion-semantic-string > a {
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+  }
+}
+@media (max-width: 480px) {
+  .notion-root > [data-bhd-related="list"] > li:has(> .bhd-related__thumb) {
+    grid-template-columns: 6rem minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bhd-related__thumb::before,
+  .bhd-related__thumb::after,
+  .bhd-related__thumb img {
+    transition: none;
   }
 }
 

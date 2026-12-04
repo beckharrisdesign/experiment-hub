@@ -6,8 +6,8 @@ import {
   buildFooter,
   closingPass,
   footerElement,
-  coversFrom,
-  addThumbs,
+  projectFrom,
+  addCards,
   sitePath,
 } from '../../public/super/components/closing.js';
 
@@ -140,11 +140,13 @@ describe('footer', () => {
   });
 });
 
-describe('theme line', () => {
-  it('wraps the words before the title, without the separator', () => {
+describe('typed line before the title', () => {
+  it('hides the words before the title, without the separator', () => {
     page(li('On the theme of trust — <a class="notion-link" href="/a">Alpha</a> — About alpha.'));
     markClosing(document);
-    expect(q('.bhd-related__theme')!.textContent).toBe('On the theme of trust');
+    const typed = q('.bhd-related__typed') as HTMLElement;
+    expect(typed.textContent).toBe('On the theme of trust');
+    expect(typed.hidden).toBe(true);
     expect(q('.bhd-related__desc')!.textContent).toBe('About alpha.');
     expect(q('li > a.notion-link')!.textContent).toBe('Alpha');
   });
@@ -152,48 +154,101 @@ describe('theme line', () => {
   it('drops a soft line break before the title', () => {
     page(li('On the theme of systems<br><a class="notion-link" href="/a">Alpha</a>'));
     markClosing(document);
-    expect(q('.bhd-related__theme')!.innerHTML).toBe('On the theme of systems');
+    expect(q('.bhd-related__typed')!.innerHTML).toBe('On the theme of systems');
   });
 
   it('adds nothing when the title comes first', () => {
     page(li('<a class="notion-link" href="/a">Alpha</a> — About alpha.'));
     markClosing(document);
-    expect(q('.bhd-related__theme')).toBeNull();
+    expect(q('.bhd-related__typed')).toBeNull();
   });
 });
 
-describe('thumbnails from the Notion gallery', () => {
-  const gallery = () => {
-    const d = document.implementation.createHTMLDocument('g');
-    d.body.innerHTML =
-      `<div class="notion-collection-card gallery"><a class="notion-link notion-collection-card__anchor" href="/a">Alpha</a>` +
-      `<span data-full-size="https://assets.super.so/x/alpha.png" style="display:contents"><img class="notion-collection-card__cover" src="https://assets.super.so/x/alpha.png?width=1200"></span></div>` +
-      `<div class="notion-collection-card gallery"><a class="notion-link notion-collection-card__anchor" href="/c">Gamma</a></div>`;
-    return d;
-  };
+/** A project page as Super ships it: its data in __next_f string pushes. */
+function projectPage(path: string, values: Record<string, unknown>) {
+  const data =
+    `0:["$","div",null,{"propertySort":[{"property":"lO;V","type":"file","name":"Cover Image"},` +
+    `{"property":"CRvK","type":"multi_select","name":"Themes"},{"property":"seCz","type":"multi_select","name":"Company"}],` +
+    `"uri":${JSON.stringify(path)},"fullWidth":false,"propertyValues":${JSON.stringify(values)},"blockId":"x"}]` +
+    // Another page's block later in the payload must not leak in.
+    `{"propertySort":[{"property":"CRvK","name":"Themes"}],"uri":"/other","propertyValues":{"CRvK":[{"value":"Wrong"}]}}`;
+  const half = Math.floor(data.length / 2);
+  return (
+    `<html><body><script>self.__next_f.push([1,${JSON.stringify(data.slice(0, half))}])</script>` +
+    `<script>self.__next_f.push([1,${JSON.stringify(data.slice(half))}])</script></body></html>`
+  );
+}
 
-  it('maps page paths to card covers, skipping cards without one', () => {
-    expect(coversFrom(gallery())).toEqual({ '/a': 'https://assets.super.so/x/alpha.png' });
+describe('cover and themes from the linked page', () => {
+  const full = projectPage('/a', {
+    'lO;V': [{ type: 'img', fileName: 'a.png', imgSrc: 'https://assets.super.so/x/alpha.png' }],
+    CRvK: [{ color: 'brown', value: 'Design' }, { color: 'pink', value: 'Enterprise' }, { color: 'default', value: 'Zero-to-one' }],
+    seCz: [{ color: 'green', value: 'Carbonite' }],
   });
 
-  it('matches absolute links to this site and adds one linked, decorative image', () => {
-    page(li('<a class="notion-link" href="https://beckharrisdesign.com/a">Alpha</a>') + li('<a class="notion-link" href="/b">Beta</a>'));
+  it('reads the Cover Image and every Theme, in Notion order', () => {
+    expect(projectFrom(full, '/a')).toEqual({
+      cover: 'https://assets.super.so/x/alpha.png',
+      themes: ['Design', 'Enterprise', 'Zero-to-one'],
+    });
+  });
+
+  it('invents nothing when the page has neither', () => {
+    expect(projectFrom(projectPage('/b', { 'lO;V': null, CRvK: null }), '/b')).toEqual({ cover: null, themes: [] });
+    expect(projectFrom('<html></html>', '/b')).toBeNull();
+  });
+
+  it('adds a decorative cover that is not a link, and the themes after the title', () => {
+    page(li('On the theme of x <a class="notion-link" href="https://beckharrisdesign.com/a">Alpha</a>') + li('<a class="notion-link" href="/b">Beta</a>'));
     markClosing(document);
     const list = q('[data-bhd-related="list"]')!;
-    addThumbs(list, coversFrom(gallery()));
-    addThumbs(list, coversFrom(gallery()));
+    const projects = { '/a': projectFrom(full, '/a'), '/b': { cover: null, themes: [] } };
+    addCards(list, projects);
+    addCards(list, projects);
     const thumbs = document.querySelectorAll('.bhd-related__thumb');
     expect(thumbs).toHaveLength(1);
-    const t = thumbs[0] as HTMLAnchorElement;
+    const t = thumbs[0];
+    expect(t.tagName).toBe('DIV');
+    expect(t.querySelector('a')).toBeNull();
     expect(t.getAttribute('aria-hidden')).toBe('true');
-    expect(t.tabIndex).toBe(-1);
-    expect(t.href).toBe('https://beckharrisdesign.com/a');
     expect(t.querySelector('img')!.getAttribute('src')).toBe('https://assets.super.so/x/alpha.png?width=640');
     expect(t.querySelector('img')!.alt).toBe('');
+    const themes = document.querySelectorAll('.bhd-related__themes');
+    expect(themes).toHaveLength(1);
+    expect(themes[0].getAttribute('aria-label')).toBe('Themes');
+    expect([...themes[0].querySelectorAll('li')].map((e) => e.textContent)).toEqual(['Design', 'Enterprise', 'Zero-to-one']);
+    expect(themes[0].querySelector('a')).toBeNull();
+    expect(themes[0].previousElementSibling!.textContent).toBe('Alpha');
+    // One link per card.
+    expect(list.querySelectorAll(':scope > li:first-child a')).toHaveLength(1);
   });
 
   it('ignores links to other sites', () => {
     expect(sitePath('https://example.com/a', 'https://beckharrisdesign.com/x')).toBeNull();
     expect(sitePath('https://beckharrisdesign.com/a/', 'http://localhost/')).toBe('/a');
+  });
+});
+
+describe('site.css: the Related projects band', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { resolve } = await import('node:path');
+  const css = readFileSync(resolve(__dirname, '../../public/super/site.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+
+  it('is deep green, with no mint left', () => {
+    expect(css).toMatch(/--close-band:\s*#204243/);
+    expect(css).not.toMatch(/#dcefef|--close-mint/i);
+  });
+
+  it('draws the cover 2:1 as a duotone that clears on hover and focus', () => {
+    expect(css).toMatch(/\.bhd-related__thumb\s*\{[^}]*aspect-ratio:\s*2 \/ 1/);
+    expect(css).toMatch(/\.bhd-related__thumb img\s*\{[^}]*mix-blend-mode:\s*screen[^}]*grayscale\(1\) contrast\(1\.08\)/);
+    expect(css).toMatch(/li:is\(:hover, :focus-within\) \.bhd-related__thumb img\s*\{\s*filter:\s*none/);
+    expect(css).not.toMatch(/\.bhd-related__thumb[^{]*\{[^}]*(transform|[^y]scale)/);
+  });
+
+  it('draws the themes as one-colour badges', () => {
+    const rule = css.match(/\.bhd-related__themes > li\s*\{([^}]*)\}/)![1];
+    expect(rule).toMatch(/background:\s*rgb\(var\(--accent-rgb\) \/ \.1\)/);
+    expect(rule).toMatch(/white-space:\s*nowrap/);
   });
 });
