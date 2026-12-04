@@ -96,6 +96,11 @@ The arc rows and the index SHALL follow the approved mock at desktop and phone w
 - **WHEN** the index renders at any width
 - **THEN** it SHALL open with the same section header as "Case studies", the filter SHALL sit under it as a row of wrapping pills, and the cards SHALL run the full width of the section below the filter
 
+#### Scenario: The index shows four cards per line on desktop
+
+- **WHEN** the section is wider than 1100px
+- **THEN** the All case studies index SHALL show four cards per line, and three per line at 1100px or less
+
 #### Scenario: At 820 and below the cards go two-up
 
 - **WHEN** the section is 820px wide or less
