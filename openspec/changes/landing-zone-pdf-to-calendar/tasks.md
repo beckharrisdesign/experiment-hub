@@ -1,7 +1,7 @@
 ## 1. User outcomes (from spec scenarios)
 
 - [~] 1.1 A school calendar becomes a list of events — a visitor uploads a school calendar PDF and sees one row per event with date, time or "All day", and title — *2026-12-04: route test returns the model's events as rows (`tests/landing-zone/extract-route.test.ts`, mocked OpenAI). A real school calendar is 4.4.*
-- [x] 1.2 A file over the limits is turned away before upload — a visitor who picks a non-PDF, or a PDF over 10 MB or 10 pages, is told which limit it broke and nothing is sent — *2026-12-04: `limits.test.ts` (browser) and `extract-route.test.ts` (server: 415, 413, 422, no model call).*
+- [x] 1.2 A file over the limits is turned away before upload — a visitor who picks a non-PDF, or a PDF over 4 MB or 10 pages, is told which limit it broke and nothing is sent — *2026-12-04: `limits.test.ts` (browser) and `extract-route.test.ts` (server: 415, 413, 422, no model call).*
 - [x] 1.3 A PDF with no dates says so — a visitor whose PDF has no events is told so and can drop another file — *2026-12-04: `extract-route.test.ts` empty list; page shows *No dates found* (`assets/built-state-none.png`).*
 - [x] 1.4 A visitor over the rate limit is told to wait — a sixth upload in an hour shows when they can try again, and the model isn't called — *2026-12-04: `rate-limit.test.ts` and `extract-route.test.ts` (sixth request 429 with `retryAt`, model called 5 times).*
 - [x] 1.5 Edits and unticks carry into the .ics file — a visitor's edited rows are in the download and unticked rows are not — *2026-12-04: `ics.test.ts` (edited title/date carried, unticked row absent) and `rows.test.ts`.*
@@ -28,7 +28,7 @@ The tool lives in the hub app (design.md D1), not under `experiments/<slug>/prot
 
 Tests first for each item (failing test, then code).
 
-- [x] 3.1 Browser checks: type, 10 MB and 10 pages (page count via `pdfjs-dist`) before upload; tests for each refusal message (1.2) — *2026-12-04: `lib/landing-zone/limits.ts`; page count with `pdf-lib`, not `pdfjs-dist`, so browser and route count the same way (design D5 updated).*
+- [x] 3.1 Browser checks: type, 4 MB and 10 pages (page count via `pdfjs-dist`) before upload; tests for each refusal message (1.2) — *2026-12-04: `lib/landing-zone/limits.ts`; page count with `pdf-lib`, not `pdfjs-dist`, so browser and route count the same way (design D5 updated).*
 - [x] 3.2 Extraction route `POST /pdf-to-calendar/api/extract`: server-side re-check of all three limits, OpenAI Responses API with `input_file`, `store: false`, strict JSON schema, today's date in the prompt, model from `PDF_TO_CALENDAR_MODEL` defaulting to `gpt-6.2-sol` (D2); tests with a mocked OpenAI reply, including an empty event list (1.1, 1.3) — *2026-12-04: `app/pdf-to-calendar/api/extract/route.ts`, `lib/landing-zone/extract.ts`. Body is the raw PDF, so the filename never leaves the browser; the model sees `upload.pdf`. Smoke test on the dev server reached OpenAI (401 without a key).*
 - [x] 3.3 Nothing stored: the route writes no file, blob, row or log line with file bytes, filename or event text; logs only page count, event count, duration and token usage; a test asserts no storage or database writes (D3, 1.8) — *2026-12-04: see 1.8.*
 - [x] 3.4 Rate limit: 5 uploads per hour per IP in module scope, refused before the OpenAI call with a retry time; tests for the sixth request and the window reset (D5, 1.4) — *2026-12-04: `lib/landing-zone/rate-limit.ts`, checked after the free limit checks, before the model.*

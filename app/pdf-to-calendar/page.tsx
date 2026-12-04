@@ -13,7 +13,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { Badge, Button, Callout, Card, Checkbox, Dropzone, Field, Input, Stack } from "@beckharrisdesign/mvds";
-import { checkFileBeforeUpload, checkPageCount } from "@/lib/landing-zone/limits";
+import { checkFileBeforeUpload, checkPageCount, MAX_MB } from "@/lib/landing-zone/limits";
 import { buildIcs } from "@/lib/landing-zone/ics";
 import { googleCalendarUrl } from "@/lib/landing-zone/google";
 import { formatTime, parseTime, tickedCount, toRows } from "@/lib/landing-zone/rows";
@@ -78,7 +78,7 @@ export default function PdfToCalendarPage() {
       setRows(r);
       setPhase({ kind: "results" });
     } else if (p === "reading") setPhase({ kind: "reading" });
-    else if (p === "refused") setPhase({ kind: "refused", message: "That PDF is 14.0 MB. The limit is 10 MB." });
+    else if (p === "refused") setPhase({ kind: "refused", message: `That PDF is 6.2 MB. The limit is ${MAX_MB} MB.` });
     else if (p === "none") setPhase({ kind: "none" });
     else if (p === "rate") setPhase({ kind: "rate", retryAt: Date.now() + 40 * 60 * 1000 });
   }, []);
@@ -181,7 +181,7 @@ export default function PdfToCalendarPage() {
               accept="application/pdf,.pdf"
               disabled={reading || rateLimited}
               label={reading ? "Reading your PDF…" : "Drop a PDF here, or browse"}
-              hint={reading ? "This takes about 10 seconds" : "Up to 10 pages, 10 MB"}
+              hint={reading ? "This takes about 10 seconds" : `Up to 10 pages, ${MAX_MB} MB`}
               onFilesSelected={handleFiles}
               aria-busy={reading}
             />

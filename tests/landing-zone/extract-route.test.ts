@@ -129,8 +129,8 @@ describe("POST /pdf-to-calendar/api/extract", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("re-checks the limits on the server: over 10 MB (1.2)", async () => {
-    const big = new Uint8Array(10 * 1024 * 1024 + 1);
+  it("re-checks the limits on the server: over 4 MB (1.2)", async () => {
+    const big = new Uint8Array(4 * 1024 * 1024 + 1);
     big.set(new TextEncoder().encode("%PDF-1.7"));
     const res = await POST(req(big));
     expect(res.status).toBe(413);

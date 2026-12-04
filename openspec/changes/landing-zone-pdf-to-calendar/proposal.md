@@ -14,7 +14,7 @@
   Google Calendar adds. Then say whether they'd pay for it to happen automatically.
 - **Done when:**
   - A visitor to `labs.beckharrisdesign.com/pdf-to-calendar` can upload a PDF (up to 10 pages,
-    10 MB) and see a list of events with date, time and title.
+    4 MB) and see a list of events with date, time and title.
   - They can edit or untick any row, then download a .ics file or add each event to Google
     Calendar.
   - The page says in one line that files are read and never stored, and the server keeps no

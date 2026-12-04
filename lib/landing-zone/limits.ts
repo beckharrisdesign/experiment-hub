@@ -2,7 +2,13 @@
  * The three upload limits (design D5). The browser checks them before sending
  * and the extraction route checks them again, with the same messages.
  */
-export const MAX_BYTES = 10 * 1024 * 1024;
+/**
+ * 4 MB: Vercel refuses any function request body over 4.5 MB with its own
+ * plain 413, and a PDF can't be shrunk in the browser without losing the text
+ * the model reads (Katy, 2026-12-04: lower the limit to start).
+ */
+export const MAX_MB = 4;
+export const MAX_BYTES = MAX_MB * 1024 * 1024;
 export const MAX_PAGES = 10;
 
 export type LimitName = "type" | "size" | "pages";
@@ -24,7 +30,7 @@ export function checkFileBeforeUpload(file: { name: string; type: string; size: 
   }
   if (file.size > MAX_BYTES) {
     const mb = (file.size / (1024 * 1024)).toFixed(1);
-    return { limit: "size", message: `That PDF is ${mb} MB. The limit is 10 MB.` };
+    return { limit: "size", message: `That PDF is ${mb} MB. The limit is ${MAX_MB} MB.` };
   }
   return null;
 }

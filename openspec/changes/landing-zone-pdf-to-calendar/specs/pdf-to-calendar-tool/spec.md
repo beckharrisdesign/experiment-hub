@@ -12,7 +12,7 @@ A visitor drops a PDF on `/pdf-to-calendar` and gets back a list of the events i
 
 **Fails until:** uploading Katy's own school calendar PDF on the page shows its events as rows.
 
-The page SHALL accept one PDF of up to 10 pages and 10 MB and SHALL list every event it extracts as a row with date, time (or "All day") and title.
+The page SHALL accept one PDF of up to 10 pages and 4 MB and SHALL list every event it extracts as a row with date, time (or "All day") and title.
 
 #### Scenario: A school calendar becomes a list of events
 
@@ -21,7 +21,7 @@ The page SHALL accept one PDF of up to 10 pages and 10 MB and SHALL list every e
 
 #### Scenario: A file over the limits is turned away before upload
 
-- **WHEN** a visitor picks a file that is not a PDF, or is over 10 MB, or over 10 pages
+- **WHEN** a visitor picks a file that is not a PDF, or is over 4 MB, or over 10 pages
 - **THEN** the page SHALL say which limit it broke and SHALL NOT send the file to the server
 
 #### Scenario: A PDF with no dates says so

@@ -8,7 +8,7 @@ Nothing like it exists at that path today: `labs.beckharrisdesign.com/pdf-to-cal
 
 **Goals:**
 
-- A visitor turns one PDF (up to 10 pages, 10 MB) into a reviewed list of events and takes them away as .ics or single Google Calendar adds.
+- A visitor turns one PDF (up to 10 pages, 4 MB) into a reviewed list of events and takes them away as .ics or single Google Calendar adds.
 - The file and its events are never stored by the hub.
 - Each upload's model cost is bounded, and $10 of ads can't run up an OpenAI bill.
 - The burst can be read: four funnel events and one conversion, tagged by campaign.
@@ -24,7 +24,7 @@ Nothing like it exists at that path today: `labs.beckharrisdesign.com/pdf-to-cal
 ## User flow / IA
 
 1. A visitor lands on `/pdf-to-calendar` from search or an ad (`utm_campaign=landing-zone-burst1`).
-2. They drop or pick a PDF. The browser checks type, size (10 MB) and page count (10) before anything is sent; a file over a limit is refused with the reason (state *File refused*).
+2. They drop or pick a PDF. The browser checks type, size (4 MB) and page count (10) before anything is sent; a file over a limit is refused with the reason (state *File refused*).
 3. While the server reads it, the upload area shows *Reading your PDF…* (about 10 seconds).
 4. The server returns events. If none: *No dates found*, upload area ready again. If the visitor is over the rate limit: *Rate limited*, with the time they can try again.
 5. Events appear as editable rows (date, time or "All day", title), all ticked. The visitor fixes and unticks rows.
@@ -55,7 +55,7 @@ One page, no navigation of its own, no link back into the hub (an ad visitor has
 
 **D4. Export is built in the browser.** The .ics file is generated client-side from the ticked, edited rows (RFC 5545: all-day events as `DATE` values; timed events as floating local times with no time zone, so 8:15 AM on the PDF lands at 8:15 AM in the visitor's calendar; a timed event with no end gets one hour). "Add to Google" opens `calendar.google.com/calendar/render?action=TEMPLATE` with the same title, date and times. There's no bulk Google add, because a Google Calendar link carries one event; the .ics file is the bulk path.
 
-**D5. Limits and cost.** The browser checks type, size and page count (via `pdf-lib`, already a dependency, so the browser and the route count pages the same way; changed from `pdfjs-dist` during apply) before sending; the route checks all three again. Per-visitor limit: **5 uploads per hour per IP**, kept in module scope as ELK's evaluate route does (per warm instance, so a soft limit). The hard ceiling is a monthly budget on the OpenAI project, set by Katy, so ad traffic can't run past it. Estimated cost per upload, at the hub's recorded `gpt-6.2-sol` rates ($2 per million input tokens, $10 per million output): about $0.03 to $0.06 for 10 pages. That puts the $3 left at roughly 50 to 100 uploads, so the top-up comes before `start`. This is an estimate; the first dogfood runs report actual token usage.
+**D5. Limits and cost.** The browser checks type, size and page count (via `pdf-lib`, already a dependency, so the browser and the route count pages the same way; changed from `pdfjs-dist` during apply) before sending; the route checks all three again. Size is capped at **4 MB**, not the 10 MB first proposed: Vercel refuses any function request over 4.5 MB before the route runs, and a PDF can't be shrunk in the browser without losing the text the model reads (Katy, 2026-12-04, "lets do 1 to start"). Uploading straight to a bucket and deleting after extraction would lift the cap but breaks D3, so it waits until 4 MB turns visitors away. Per-visitor limit: **5 uploads per hour per IP**, kept in module scope as ELK's evaluate route does (per warm instance, so a soft limit). The hard ceiling is a monthly budget on the OpenAI project, set by Katy, so ad traffic can't run past it. Estimated cost per upload, at the hub's recorded `gpt-6.2-sol` rates ($2 per million input tokens, $10 per million output): about $0.03 to $0.06 for 10 pages. That puts the $3 left at roughly 50 to 100 uploads, so the top-up comes before `start`. This is an estimate; the first dogfood runs report actual token usage.
 
 **D6. The waitlist reuses the shared signup API.** The offer posts to the existing `POST /api/landing-submission` with `experiment: "landing-zone"`, `source: "pdf-to-calendar"`, and the price and UTM fields in metadata. No new route and no new table. On a 200 the page shows *Joined* and fires the GA4 event `waitlist_join` once; on a 400 it shows the field error and fires nothing. The Ads conversion action ("Landing Zone waitlist join") imports that GA4 event, the way ELK's "checkout started" imports `FormSubmit`. Katy creates the action in Google Ads; its ID goes into a BHD Labs Assets row (Hub use: Ads conversion action, Product: Landing Zone), written only with her OK. Until that row exists the ads service refuses to create the campaign, which is the safeguard `docs/ADS.md` already provides.
 

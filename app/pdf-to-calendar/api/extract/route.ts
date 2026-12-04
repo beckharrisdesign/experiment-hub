@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { PDFDocument } from "pdf-lib";
-import { checkPageCount, looksLikePdf, MAX_BYTES } from "@/lib/landing-zone/limits";
+import { checkPageCount, looksLikePdf, MAX_BYTES, MAX_MB } from "@/lib/landing-zone/limits";
 import { extractEvents, ExtractUnavailable } from "@/lib/landing-zone/extract";
 import { createRateLimiter } from "@/lib/landing-zone/rate-limit";
 
@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 
   const declared = Number(request.headers.get("content-length") ?? "0");
-  if (declared > MAX_BYTES) return refuse(413, "size", "That PDF is over 10 MB. The limit is 10 MB.");
+  if (declared > MAX_BYTES) return refuse(413, "size", `That PDF is over ${MAX_MB} MB. The limit is ${MAX_MB} MB.`);
 
   let bytes: Uint8Array;
   try {
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json({ error: "The file couldn't be read." }, { status: 400 });
   }
-  if (bytes.byteLength > MAX_BYTES) return refuse(413, "size", "That PDF is over 10 MB. The limit is 10 MB.");
+  if (bytes.byteLength > MAX_BYTES) return refuse(413, "size", `That PDF is over ${MAX_MB} MB. The limit is ${MAX_MB} MB.`);
   if (!looksLikePdf(bytes)) return refuse(415, "type", "That file isn't a PDF. Choose a PDF file.");
 
   let pages: number;

@@ -17,10 +17,10 @@ describe("landing-zone file limits", () => {
     expect(checkFileBeforeUpload({ name: "SCAN.PDF", type: "", size: 1000 })).toBeNull();
   });
 
-  it("refuses a PDF over 10 MB and names the limit", () => {
+  it("refuses a PDF over 4 MB and names the limit", () => {
     const r = checkFileBeforeUpload({ name: "big.pdf", type: "application/pdf", size: MAX_BYTES + 1 });
     expect(r?.limit).toBe("size");
-    expect(r?.message).toMatch(/10 MB/);
+    expect(r?.message).toMatch(/limit is 4 MB/);
   });
 
   it("refuses a PDF over 10 pages and names the count", () => {

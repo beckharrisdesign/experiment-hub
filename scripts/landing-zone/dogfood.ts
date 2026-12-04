@@ -13,7 +13,7 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { PDFDocument } from "pdf-lib";
-import { checkPageCount, looksLikePdf, MAX_BYTES } from "../../lib/landing-zone/limits";
+import { checkPageCount, looksLikePdf, MAX_BYTES, MAX_MB } from "../../lib/landing-zone/limits";
 import { extractEvents, extractModel } from "../../lib/landing-zone/extract";
 import { formatTime } from "../../lib/landing-zone/rows";
 
@@ -40,7 +40,7 @@ async function main() {
     const size = (await stat(path)).size;
     console.log(`── ${name}`);
     if (size > MAX_BYTES) {
-      console.log(`   refused: ${(size / 1024 / 1024).toFixed(1)} MB is over 10 MB\n`);
+      console.log(`   refused: ${(size / 1024 / 1024).toFixed(1)} MB is over ${MAX_MB} MB\n`);
       continue;
     }
     const bytes = new Uint8Array(await readFile(path));
