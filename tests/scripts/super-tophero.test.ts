@@ -226,3 +226,22 @@ describe('rotation', () => {
     vi.useRealTimers();
   });
 });
+
+describe('site.css: the hero controls take clicks', async () => {
+  // The layer is `pointer-events: none` so the copy and the button under it
+  // stay clickable. `.bhd-top button { all: unset }` then made the buttons
+  // inherit that `none`, and on the live site the dots, pause and arrows took
+  // no clicks (2026-12-04). The rule that unsets them must turn the pointer
+  // back on itself, since it wins over any earlier rule of equal weight.
+  const { readFileSync } = await import('node:fs');
+  const { resolve } = await import('node:path');
+  const css = readFileSync(resolve(__dirname, '../../public/super/site.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+
+  it('turns pointer events back on in the rule that unsets the buttons', () => {
+    const rule = css.match(/\.bhd-top button\s*\{([^}]*)\}/);
+    expect(rule).not.toBeNull();
+    const body = rule![1];
+    expect(body).toMatch(/all:\s*unset/);
+    expect(body.indexOf('pointer-events: auto')).toBeGreaterThan(body.indexOf('all: unset'));
+  });
+});
