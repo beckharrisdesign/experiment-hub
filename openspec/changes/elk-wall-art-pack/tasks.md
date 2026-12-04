@@ -205,7 +205,7 @@ From `kit-product-types`:
     sits under "… looks good. Next: preview your pack."*
 - [ ] 4.2 **Automated:** the `tests/etsy-listing-kit` suite green, including the reference,
   ratio, border, route and landing tests.
-- [ ] 4.3 **Matches Figma:** screenshots of the built landing page at 1024 and 480, put next to
+- [x] 4.3 **Matches Figma:** screenshots of the built landing page at 1024 and 480, put next to
   the 02.1 frames on a new numbered page for Katy to compare.
   *Placed 2026-12-03 on Figma page `05 Built vs Figma — landing page (QA 4.3)` (`36:2`): the
   built page with no type chosen beside `4:8`, and with Wall art chosen beside `31:3` (1024) and
@@ -230,7 +230,8 @@ From `kit-product-types`:
   letter spacing).*
   *Pill matched the same day (Katy: "match Figma"): commit `e88fa850` drops the letter spacing,
   so the pill is 143px at 1024 and 480, in the frames' place. All three rows on page 05 were
-  recaptured at that commit. Waiting on Katy's comparison.*
+  recaptured at that commit.*
+  *Katy compared page 05 and approved it 2026-12-04 ("Yes, tick 4.3").*
 - [ ] 4.4 **One live purchase per type** (Katy, after each PR merges), in a browser without the
   analytics opt-out, to confirm the order row's `product_type`, the email, the zip and the Ads
   purchase tag. Refund afterwards.
