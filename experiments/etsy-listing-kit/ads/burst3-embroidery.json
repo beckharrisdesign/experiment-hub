@@ -1,6 +1,6 @@
 {
   "note": "Burst 3, embroidery ad group, DRAFT 2026-12-03 (elk-wall-art-pack task 3.14). Landing preselects Embroidery. Keyword Planner 2026-12-03 (US, English): embroidery mockup 260/mo, top-of-page $1.03-5.03; embroidery mockup generator 50, $1.27-3.00; embroidery hoop mockup 10. Every other hoop/pattern term had no measurable volume, and the rest of the ideas are apparel (hat, shirt, patch, logo), which the pack doesn't make. So this group is small by design; the wall-art group carries the burst. All EXACT, for the same reason as the wall-art plan. Max CPC $1.40 clears both low top-of-page bids. Supersedes the 12-03 burst3.json draft ($1.00 ceiling, phrase keywords without volume data).",
-  "draft": true,
+  "draft": false,
   "landingUrl": "https://etsy-listing-kit.vercel.app/?type=embroidery",
   "totalBudgetUsd": 10,
   "days": 3,
