@@ -66,6 +66,8 @@ let logSpy: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
   process.env.OPENAI_API_KEY = "sk-test";
+  delete process.env.ANTHROPIC_API_KEY;
+  delete process.env.DROPZONE_PROVIDER;
   delete process.env.PDF_TO_CALENDAR_MODEL;
   fetchMock = vi.fn(async () => openAiReply(SCHOOL_EVENTS));
   vi.stubGlobal("fetch", fetchMock);
