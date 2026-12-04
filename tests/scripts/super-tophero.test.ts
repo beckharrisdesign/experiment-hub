@@ -246,24 +246,31 @@ describe('site.css: the hero controls take clicks', async () => {
   });
 });
 
-describe('site.css: the landing slides show in full colour', async () => {
-  // Katy set full-colour Cover Images in Notion (2026-12-04); the slides used
-  // to be drawn grey at half strength with a luminosity blend, so they showed
-  // muted. Notion is the source for the art; the CSS must not recolour it.
+describe('site.css: the landing slides are tinted grey and only crossfade', async () => {
+  // Katy, 2026-12-04: back to the tinted greyscale after a day in full colour,
+  // and no zoom of any kind. The first no-zoom pass removed `scale: 1.35` but
+  // left a drift (`transform: scale(1.03)` easing to none over 8s), which
+  // still read as a slow zoom on every slide change.
   const { readFileSync } = await import('node:fs');
   const { resolve } = await import('node:path');
   const css = readFileSync(resolve(__dirname, '../../public/super/site.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  const body = (sel: string) => css.match(new RegExp(`${sel.replace(/\./g, '\\.')}\\s*\\{([^}]*)\\}`))![1];
+  const bodies = (sel: string) =>
+    [...css.matchAll(new RegExp(`${sel.replace(/\./g, '\\.')}\\s*\\{([^}]*)\\}`, 'g'))].map((m) => m[1]);
 
-  it('does not grey or blend the slides', () => {
-    expect(body('.bhd-top__slide')).not.toMatch(/grayscale|mix-blend-mode/);
+  it('greys the slides and blends them into the ground', () => {
+    const [slide] = bodies('.bhd-top__slide');
+    expect(slide).toMatch(/filter:\s*grayscale\(1\)/);
+    expect(slide).toMatch(/mix-blend-mode:\s*luminosity/);
   });
 
-  it('does not zoom the art', () => {
-    expect(body('.bhd-top__slide')).not.toMatch(/(^|[^-])scale:/);
+  it('shows the current slide at half strength', () => {
+    expect(bodies('.bhd-top__slide.is-on')[0]).toMatch(/opacity:\s*\.5;/);
   });
 
-  it('shows the current slide at full strength', () => {
-    expect(body('.bhd-top__slide.is-on')).toMatch(/opacity:\s*1;/);
+  it('never scales, transforms or animates anything but opacity on a slide', () => {
+    for (const b of [...bodies('.bhd-top__slide'), ...bodies('.bhd-top__slide.is-on')]) {
+      expect(b).not.toMatch(/(^|[^-])(scale|transform|translate|zoom)\s*:/);
+      expect(b).not.toMatch(/transition:[^;]*transform/);
+    }
   });
 });

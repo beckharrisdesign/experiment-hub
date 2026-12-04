@@ -2948,7 +2948,7 @@ main.page__index .notion-root > .notion-column-list:first-child > .notion-column
   z-index: -1;                           /* behind the copy */
   inset: 0;
   overflow: hidden;
-  isolation: isolate;
+  isolation: isolate;                    /* the blend sees only the ground */
   background: var(--th-ground);
 }
 /* Consulting and Labs: the blueprint, right, faded in from the left. */
@@ -2963,14 +2963,14 @@ main.page__index .notion-root > .notion-column-list:first-child > .notion-column
   -webkit-mask-image: linear-gradient(to right, transparent, #000 35%);
   mask-image: linear-gradient(to right, transparent, #000 35%);
 }
-/* Home: every case study, in its own colour; one shows at a time.
+/* Home: every case study, toned into the ground; one shows at a time.
    The images are the Case studies gallery's card art: the picture sits in a
    centred panel with a margin of its own ground round it. Filling the whole
    band anchored right put that panel under the copy, with its hard edges
    showing and the margin left flat on the right. So each image fills a box
    on the art side instead, centred, and fades in from the left like the
-   blueprint. No zoom: the art shows uncropped, as in Katy's mockups
-   (2026-12-04; it was scaled 1.35x). */
+   blueprint. No zoom and no drift: slides only crossfade (Katy,
+   2026-12-04; it was scaled 1.35x, then drifted from 1.03 over 8s). */
 .bhd-top__slide {
   position: absolute;
   top: 0;
@@ -2981,17 +2981,16 @@ main.page__index .notion-root > .notion-column-list:first-child > .notion-column
   object-fit: cover;
   object-position: center;
   opacity: 0;
-  /* Full colour: the art is the Notion Cover Image as Katy set it
-     (2026-12-04); no grey, no luminosity blend. The scrim below still
-     calms the copy's side. */
+  /* Tinted greyscale, toned into the ground (back from full colour,
+     Katy 2026-12-04). */
+  filter: grayscale(1) contrast(1.1);
+  mix-blend-mode: luminosity;
   -webkit-mask-image: linear-gradient(to right, transparent, #000 30%);
   mask-image: linear-gradient(to right, transparent, #000 30%);
-  transform: translateX(2%) scale(1.03);
-  transition: opacity 1.6s ease, transform 8s ease-out;
+  transition: opacity 1.6s ease;
 }
 .bhd-top__slide.is-on {
-  opacity: 1;
-  transform: none;
+  opacity: .5;
 }
 /* The scrim keeps the copy's side calm, so the pale type passes AA. */
 .bhd-top--rotate .bhd-top__art::after {
@@ -3149,7 +3148,7 @@ main[data-bhd-top-row] .bhd-top__tag {
   .bhd-top .bhd-top__arrow { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bhd-top__slide { transition: none; transform: none; }
+  .bhd-top__slide { transition: none; }
 }
 
 /* --- Expertise (Katy, 2026-12-04; mock: claude.ai artifact
@@ -3249,7 +3248,7 @@ main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-di
   .bhd-top--rotate .bhd-top__art::after {
     background: rgb(30 71 75 / .82);
   }
-  .bhd-top__slide { transition: none; transform: none; width: 100%; }
+  .bhd-top__slide { transition: none; width: 100%; }
   /* Expertise: the heading takes the full width; two columns under it. */
   main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-divider) + .notion-heading__anchor + .notion-heading {
     max-width: none;
