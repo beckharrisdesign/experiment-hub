@@ -27,6 +27,8 @@ import { createRateLimiter } from "@/lib/landing-zone/rate-limit";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
+/** Room for multipart boundaries, part headers and a 20,000-character paste. */
+const ENVELOPE_ALLOWANCE = 256 * 1024;
 const HOUR_MS = 60 * 60 * 1000;
 const PER_HOUR = 5;
 // Module scope: per warm instance, so a soft limit. The OpenAI budget is the hard one.
@@ -103,8 +105,11 @@ export async function POST(request: NextRequest) {
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     "unknown";
 
+  // A cheap early refusal for bodies far over the limit. The envelope carries
+  // multipart boundaries and headers on top of the files, so allow for them;
+  // checkForm enforces the real 4 MB on the files themselves.
   const declared = Number(request.headers.get("content-length") ?? "0");
-  if (declared > MAX_BYTES) return refuse(413, "size", TOO_BIG);
+  if (declared > MAX_BYTES + ENVELOPE_ALLOWANCE) return refuse(413, "size", TOO_BIG);
 
   let form: FormData;
   try {

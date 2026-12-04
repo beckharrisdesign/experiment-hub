@@ -180,7 +180,7 @@ export default function PdfToCalendarPage() {
 
     const json = await response.json().catch(() => ({}));
     if (response.status === 429) {
-      track("upload_rejected", { limit: "rate", kind: props.kind });
+      track("upload_rejected", { limit: "rate", ...props });
       setPhase({ kind: "rate", retryAt: Number(json.retryAt) || Date.now() + 60 * 60 * 1000 });
       return;
     }
@@ -188,7 +188,7 @@ export default function PdfToCalendarPage() {
       // A bare 413 (no JSON) is the host's own request-size cap, not ours.
       const fallback =
         response.status === 413 ? "That's too large to upload. Try a smaller file." : "That can't be read here. Try another file.";
-      refuse(json.limit ?? (response.status === 413 ? "size" : "type"), json.message ?? fallback, { kind: props.kind });
+      refuse(json.limit ?? (response.status === 413 ? "size" : "type"), json.message ?? fallback, props);
       return;
     }
     if (!response.ok || !Array.isArray(json.events)) {
@@ -290,7 +290,7 @@ export default function PdfToCalendarPage() {
     try {
       prepared = await prepareImages(images.map((i) => i.file));
     } catch (error) {
-      refuse("size", error instanceof Error ? error.message : "That image couldn't be prepared.", { kind });
+      refuse("size", error instanceof Error ? error.message : "That image couldn't be prepared.", { kind, image_count: images.length });
       return;
     }
     const form = new FormData();

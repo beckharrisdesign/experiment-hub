@@ -150,6 +150,25 @@ describe("POST /pdf-to-calendar/api/extract", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("takes a PDF of exactly 4 MB, though the form envelope around it is larger (1.7)", async () => {
+    const pdf = await pdfBytes(1);
+    const exact = new Uint8Array(4 * 1024 * 1024);
+    exact.fill(0x20);
+    exact.set(pdf);
+    const form = new FormData();
+    form.append("pdf", new Blob([exact]), "upload.pdf");
+    const body = new Uint8Array(await new Response(form).arrayBuffer());
+    expect(body.byteLength).toBeGreaterThan(4 * 1024 * 1024);
+    const res = await POST(
+      new Request("http://localhost/pdf-to-calendar/api/extract", {
+        method: "POST",
+        body: form,
+        headers: { "x-real-ip": "10.9.9.9", "content-length": String(body.byteLength) },
+      }) as never,
+    );
+    expect(res.status).toBe(200);
+  });
+
   it("refuses the sixth upload in an hour before calling the model, with a retry time (1.10)", async () => {
     const ip = "203.0.113.7";
     const pdf = await pdfBytes(1);
