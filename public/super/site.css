@@ -3025,26 +3025,84 @@ main[data-bhd-top-row] .bhd-top__tag {
   .bhd-top__slide { transition: none; transform: none; }
 }
 
-/* --- Expertise: the heading on the column heads' line, no rule above
-   it, 8px from each head to its text --------------------------------- */
+/* --- Expertise (Katy, 2026-12-04; mock: claude.ai artifact
+   DYT6d2wo8tvJ2cCL4X4L9g). 96px above and below; "Expertise" on the
+   column heads' baseline; the heading column a fifth wide (1fr / 1.5fr /
+   1.5fr, 48px gutters); heads 12px over their items, items 16px apart with
+   › markers. Notion's first column is empty: the heading sits over it. -- */
+main.page__index {
+  --ex-ink: #e6eeed;                     /* heading */
+  --ex-text: #d6e6e4;                    /* items: the hero lede's ink */
+  --ex-gap: 48px;
+  --ex-pad: 96px;
+}
 main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-divider) {
   display: none;
 }
+/* The blank line Notion leaves after the hero's button (a lone space, so
+   :empty misses it) would add 64px above the section. */
+main.page__index .notion-root > p.notion-text__content:not(:has(*)):has(+ .notion-divider:not(.notion-divider ~ .notion-divider)) {
+  display: none;
+}
 main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-divider) + .notion-heading__anchor + .notion-heading {
-  max-width: calc((100% - 2rem) / 4);
-  margin: 96px 0 0 !important;
+  max-width: calc((100% - var(--ex-gap) * 2) / 4);
+  margin: calc(var(--ex-pad) - 4px) 0 0 !important;   /* the button's 4px */
   padding: 0 !important;
+  color: var(--ex-ink) !important;
+  font-family: var(--primary-font) !important;
+  font-size: 32px !important;
+  font-weight: 400 !important;
   line-height: 32px !important;
 }
 main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-divider) + .notion-heading__anchor + .notion-heading + .notion-column-list {
-  margin-top: -32px !important;          /* the heading's line */
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.5fr);
+  align-items: start;
+  column-gap: var(--ex-gap);
+  margin: -22px 0 calc(var(--ex-pad) - 8px) !important;  /* heads on the heading's baseline; the rule's 8px */
+}
+main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-divider) + .notion-heading__anchor + .notion-heading + .notion-column-list > .notion-column {
+  display: block !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-divider) + .notion-heading__anchor + .notion-heading + .notion-column-list > .notion-column > div.notion-text:not(.notion-text__content) {
+  display: none;
+}
+main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-divider) + .notion-heading__anchor + .notion-heading + .notion-column-list > .notion-column > .notion-text__content {
+  margin: 0 !important;
+  padding: 0 !important;
 }
 main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-divider) + .notion-heading__anchor + .notion-heading + .notion-column-list > .notion-column > .notion-text__content:first-child {
-  padding-bottom: 8px !important;
-  line-height: 32px;
+  padding-bottom: 12px !important;
+  color: var(--th-ink);
+  font-family: var(--secondary-font);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
 }
-main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-divider) + .notion-heading__anchor + .notion-heading + .notion-column-list > .notion-column > .notion-text__content:first-child + div.notion-text:not(.notion-text__content) {
-  display: none;
+main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-divider) + .notion-heading__anchor + .notion-heading + .notion-column-list > .notion-column > .notion-text__content:first-child strong {
+  font-weight: inherit;
+}
+main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-divider) + .notion-heading__anchor + .notion-heading + .notion-column-list > .notion-column > .notion-text__content:not(:first-child) {
+  position: relative;
+  padding-left: 24px !important;
+  color: var(--ex-text);
+  font-family: var(--secondary-font);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 28px;
+  text-wrap: pretty;
+}
+main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-divider) + .notion-heading__anchor + .notion-heading + .notion-column-list > .notion-column > .notion-text__content:not(:first-child) ~ .notion-text__content {
+  margin-top: 16px !important;
+}
+main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-divider) + .notion-heading__anchor + .notion-heading + .notion-column-list > .notion-column > .notion-text__content:not(:first-child)::before {
+  content: "\203A";                      /* › as in the case-study callout */
+  position: absolute;
+  left: 4px;
+  color: var(--th-muted);
 }
 
 /* --- 900px and below: no rotation, no controls, the first image only
@@ -3065,11 +3123,16 @@ main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-di
     background: rgb(30 71 75 / .82);
   }
   .bhd-top__slide { transition: none; transform: none; width: 100%; }
+  /* Expertise: the heading takes the full width; two columns under it. */
   main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-divider) + .notion-heading__anchor + .notion-heading {
     max-width: none;
   }
   main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-divider) + .notion-heading__anchor + .notion-heading + .notion-column-list {
-    margin-top: 1rem !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    margin-top: 24px !important;
+  }
+  main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-divider) + .notion-heading__anchor + .notion-heading + .notion-column-list > .notion-column:first-child {
+    display: none !important;
   }
 }
 @media only screen and (max-width: 600px) {
@@ -3091,6 +3154,12 @@ main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-di
   /* No room beside the button: the tag drops under it. */
   main.page__index[data-bhd-top-row] .notion-root > [data-bhd-top-last] { padding-bottom: 5rem !important; }
   main[data-bhd-top-row] .bhd-top__tag, .bhd-top__tag { top: auto; bottom: 2rem; translate: none; right: auto; left: 1rem; max-width: calc(100% - 2rem); }
+  /* Expertise: one column, 48px above and below. */
+  main.page__index { --ex-pad: 48px; }
+  main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-divider) + .notion-heading__anchor + .notion-heading + .notion-column-list {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 32px;
+  }
 }
 
 /* ============================================================
