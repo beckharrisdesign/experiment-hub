@@ -2911,6 +2911,10 @@ main[data-bhd-top-row] .bhd-top__dots {
 .bhd-top button {
   all: unset;
   cursor: pointer;
+  /* After `all: unset`, pointer-events falls back to inherit, which is the
+     layer's `none`: the dots, pause and arrows took no clicks (Katy,
+     2026-12-04). The tag is an <a>, so it never lost them. */
+  pointer-events: auto;
 }
 .bhd-top .bhd-top__dot {
   width: .5rem;
