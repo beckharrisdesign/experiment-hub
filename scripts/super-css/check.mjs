@@ -105,9 +105,9 @@ async function get(url) {
 function referencedVars(css) {
   const out = new Set();
   for (const m of strip(css).matchAll(/var\(\s*(--[\w-]+)/g)) out.add(m[1]);
-  // site.css declares its own --ab-* (§17, About) and --close-* (§13, closing
-  // sections) tokens.
-  return [...out].filter((v) => !SELF_DEFINED.has(v) && !v.startsWith('--ab-') && !v.startsWith('--close-')).sort();
+  // site.css declares its own --ab-* (§17, About), --ex-* (§16, Home's
+  // Expertise) and --close-* (§13, closing sections) tokens.
+  return [...out].filter((v) => !SELF_DEFINED.has(v) && !/^--(ab|ex|close)-/.test(v)).sort();
 }
 
 /** Every `.class` the library targets, plus `[class*="page__for-"]` prefixes. */
