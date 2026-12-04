@@ -56,9 +56,8 @@
     design D5).
   - No change to the decision rule, the $10 burst or its keywords. Burst 1 runs on this wider page.
   - No rename of the URL, slugs, analytics surface or file paths; that waits for a keep.
-  - No new Figma round. This changes the upload area's label and what it accepts, not the layout;
-    the `02.1` frames stand and the copy difference is noted on the PR (Katy, 2026-12-04: "no need to
-    mock up such a small thing"). A judgment call to overturn if the design pass says otherwise.
+  - ~~No new Figma round.~~ Overturned at design: the chosen-images list is new composition, so it
+    got page `02.2` (see design.md).
 
 ## Why
 
@@ -124,5 +123,6 @@ None.
 - Previous change: `openspec/changes/archive/2026-12-04-landing-zone-pdf-to-calendar/` (PR #714)
 - Specs it modifies: `openspec/specs/pdf-to-calendar-tool/spec.md`
 - Figma: [landing-zone-pdf-to-calendar](https://www.figma.com/design/fpVpccqh2vOrbjB1BgMZ30), page
-  `02.1 Proposed — mobile and states` (node `5:40`). No new round for this change (see Not doing).
+  `02.1 Proposed — mobile and states` (node `5:40`) as-is; this change's round is page
+  `02.2 Proposed — screenshots and paste` (node `12:88`).
 - Image shrink precedent: `lib/etsy-listing-kit/shrink.ts`
