@@ -69,8 +69,9 @@ filters in Notion, the same afternoon.
      product".
    - A new **Arcs** multi-select on the BHD Database (Leadership, Zero to one,
      Complex data, Craft, Process), with a starting membership Katy adjusts.
-2. **Notion structure on Home.** The "Case studies" heading and its single
-   gallery give way to one column list per featured arc: on the left an H2
+2. **Notion structure on Home.** The "Case studies" section header stays
+   (Katy, 2026-12-04: "bring back a section header for the two swimlanes").
+   The single gallery under it gives way to one column list per featured arc: on the left an H2
    linked to the arc page and a year-span line; on the right a linked gallery
    view filtered to the arc, sorted by Home order, three cards. Zero to one
    leaves out Atlas so no case repeats. Then an **All case studies** column

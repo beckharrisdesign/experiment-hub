@@ -83,6 +83,12 @@ Notion.
 
 ### 1. Notion structure: rows are column lists, the index is one more
 
+**The section header stays.** The divider and H4 "Case studies" above the rows
+are kept as they are today, the same header every Home section has (Katy,
+2026-12-04: "bring back a section header for the two swimlanes"; the brief had
+dropped it). Under it, 32px of space, not a rule, then the first row.
+
+
 Each featured arc is a Notion column list, 25/75 like every other Home section:
 
 - **Left:** H2 with the arc name, linked to the arc page; under it a plain
@@ -172,6 +178,72 @@ The filter does not link to arc pages. Arc pages are reached from the rows,
 and Katy can add links elsewhere in Notion. Linking every pill was considered
 and dropped, because a pressed state and a navigation on one control conflict.
 
+**It matches the approved mock exactly.** The mock's "All case studies"
+section (`ul.filters#filters`, labelled "Show case studies in") is the source,
+not a reinterpretation:
+
+- **Placement:** in the left column, under the "All case studies" H2, with
+  32px above it.
+- **Desktop list:** a vertical list, max 16rem wide, with 2px between items.
+  - Each item is a button the full width of the list: label on the left,
+    count at the far right, baseline-aligned.
+  - Padding .5rem × .75rem, radius 6px, Roboto 400 16/24 in ink; the count
+    is 14px muted.
+  - Hover: the tint ground.
+  - Pressed: card ground `#1a3c3f`, with the label and count both in the
+    title colour.
+  - Focus: a 2px title-colour outline.
+- **≤1100:** the list becomes wrapping pills in a row, with 8px gaps.
+  - Each pill: 1px `#2c5558` border, fully rounded, padding .375rem × .875rem,
+    8px between label and count.
+  - The pressed pill's border takes the card ground.
+- **≤560:** one horizontally scrolling line. It runs edge to edge (24px bleed
+  each side), the scrollbar is hidden, and each pill is `nowrap`.
+- **List markup:** `ul` with `aria-label="Show case studies in"`. The script
+  builds one `li > button[data-f]` per entry, holding the label span and a
+  `span.n` count.
+- **Behaviour:**
+  - Pressing a button sets `aria-pressed` on it alone.
+  - Cards without that arc get `hidden`.
+  - Cards that stay replay a .35s fade-up (6px), which reduced motion turns
+    off.
+- **Index cards:** the same anatomy as the row cards, one step smaller, with
+  no description.
+  - 3-up, 16px gap.
+  - Body padding 16 / 18 / 20px; title 18px with no bottom margin.
+  - ≤820: two-up.
+  - ≤560: one column with 12px gaps, each card turned sideways: a 104px
+    cover on the left at full card height, body padding 12 / 16 / 14px,
+    title 16px.
+- **Index H2:** 24px at ≤560, like the row headings.
+
+**Where Katy's frontend-design rules adjust the mock.** These are the only
+departures; everything else above is the mock's own value.
+
+- **Pressed state needs a 3:1 cue.** In the mock, the pressed item differs
+  from the rest only by the card ground and the title colour:
+  - card ground `#1a3c3f` vs page `#142f32` is 1.19:1;
+  - title `#a3dadf` vs ink `#e6f0f0` is 1.32:1.
+  Neither reaches 3:1, so the pressed item (list or pill) also gets a 1px
+  inset ring in the title colour (9.2:1 on the ground), drawn with
+  `box-shadow` so nothing shifts.
+- **4px grid.** Values are the mock's at its 16px root, snapped to 4px:
+  - list gap 2px → 4px;
+  - pill padding 6 × 14px → 8 × 16px;
+  - index card body 16 / 18 / 20px → 16 / 20 / 20px;
+  - sideways card body 12 / 16 / 14px → 12 / 16 / 16px.
+  The list item padding (8 × 12px), gaps (8px, 16px) and the 104px thumb
+  are already on the grid.
+- **Counts line up.** The counts at the far right use
+  `font-variant-numeric: tabular-nums`, so single and double digits align
+  down the list.
+- **Contrast checked.** Every text pair passes AA:
+  - ink on the page ground, 12.2:1;
+  - muted count on the ground, 7.5:1;
+  - title on the card, 7.75:1.
+  The unpressed pill's `#2c5558` border is 1.72:1, so it is decoration only;
+  the label identifies the control.
+
 ### 7. Arc pages: Notion pages, styled by page class
 
 Each arc page is a plain Notion page under Home: H1, lede paragraph, meta
@@ -218,7 +290,8 @@ After design approval, and with Katy's OK before each write:
   - Set the starting membership on nine rows.
 - **Attempted here, then checked against the rendered page:**
   - Create the five arc pages and their galleries.
-  - Restructure Home: delete the H4, add three column lists and their linked
+  - Restructure Home: keep the divider and H4 "Case studies", replace the
+    single column list under it with three column lists and their linked
     views.
   - Anything the API cannot do (linked-view filters, card preview, load
     limit, the Notion button) goes to Katy as a numbered checklist with deep

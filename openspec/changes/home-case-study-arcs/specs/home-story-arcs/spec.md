@@ -12,12 +12,12 @@ index. The arc pages are in [arc-pages](../arc-pages/spec.md).
 
 Home SHALL show a Leadership row, then a Zero to one row, each with three case studies and no case in both, then an All case studies index of every case study. Which cases appear, in what order, and each row's heading and year span SHALL come from Notion.
 
-**Fails until:** Home shows one "Case studies" heading over a single gallery of nine cards, with no arcs (live, 2026-12-04).
+**Fails until:** Home shows a "Case studies" heading over a single gallery of nine cards, with no arcs (live, 2026-12-04).
 
 #### Scenario: Home shows the Leadership and Zero to one rows, then All case studies
 
 - **WHEN** Home opens
-- **THEN** the page SHALL show, in order, a Leadership row and a Zero to one row, each with its heading, its year span and three cards, then an All case studies heading over every case study, and SHALL NOT show the old "Case studies" heading
+- **THEN** the page SHALL show, under the "Case studies" section header (the same divider and heading style as Expertise and Speaking + teaching), a Leadership row and a Zero to one row, each with its heading, its year span and three cards, then an All case studies heading over every case study
 
 #### Scenario: No case appears in both arc rows
 
