@@ -245,3 +245,21 @@ describe('site.css: the hero controls take clicks', async () => {
     expect(body.indexOf('pointer-events: auto')).toBeGreaterThan(body.indexOf('all: unset'));
   });
 });
+
+describe('site.css: the landing slides show in full colour', async () => {
+  // Katy set full-colour Cover Images in Notion (2026-12-04); the slides used
+  // to be drawn grey at half strength with a luminosity blend, so they showed
+  // muted. Notion is the source for the art; the CSS must not recolour it.
+  const { readFileSync } = await import('node:fs');
+  const { resolve } = await import('node:path');
+  const css = readFileSync(resolve(__dirname, '../../public/super/site.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const body = (sel: string) => css.match(new RegExp(`${sel.replace(/\./g, '\\.')}\\s*\\{([^}]*)\\}`))![1];
+
+  it('does not grey or blend the slides', () => {
+    expect(body('.bhd-top__slide')).not.toMatch(/grayscale|mix-blend-mode/);
+  });
+
+  it('shows the current slide at full strength', () => {
+    expect(body('.bhd-top__slide.is-on')).toMatch(/opacity:\s*1;/);
+  });
+});
