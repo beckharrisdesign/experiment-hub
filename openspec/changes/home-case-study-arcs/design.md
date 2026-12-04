@@ -312,8 +312,8 @@ After design approval, and with Katy's OK before each write:
 - **Attempted here, then checked against the rendered page:**
   - Create the five arc pages and their galleries.
   - Restructure Home: keep the divider and H4 "Case studies", replace the
-    single column list under it with three column lists and their linked
-    views.
+    single column list under it with two arc-row column lists, then add a
+    divider, H4 "All case studies" and the full-width index view.
   - Anything the API cannot do (linked-view filters, card preview, load
     limit, the Notion button) goes to Katy as a numbered checklist with deep
     links.
@@ -332,7 +332,7 @@ local fixture of it, so it does not wait on Notion.
   transitions and the cover scale.
 - **`check.mjs`:** the property paragraphs and page classes this relies on.
 - **Manual:** a preview at 1440, 1100, 820, 560 and 390, compared with Figma
-  round 1.
+  round 6 (`02.5`) for Home and round 1 (`02 Proposed`) for the arc pages.
 
 ## Risks / Trade-offs
 
