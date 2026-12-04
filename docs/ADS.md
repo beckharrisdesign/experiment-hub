@@ -102,6 +102,12 @@ op run --env-file=.env.local -- pnpm tsx scripts/ads/readout.ts <from YYYY-MM-DD
 - Unit: `tests/google-ads-service.test.ts` and `tests/google-ads.test.ts`, with Google mocked.
 - Live-optional, test account only, never CI: `pnpm test:live`.
 
+## Runs
+
+| Campaign | Experiment | Started | Ends | Cap | Result |
+| --- | --- | --- | --- | --- | --- |
+| `etsy-listing-kit-burst2` (24579769133) | etsy-listing-kit | 2026-12-01 | Paused 2026-12-03 (planned end 2026-12-04) | $15.00 total | $5.77, 1 click, 0 conversions (readout Dec 1–3). Paused early: one click cost $5.77 against a $3 product, with no max bid in the plan. Final readout to follow. |
+
 ## Open ad plans, reviewed 2026-11-30
 
 Ad plans written in experiment docs that never got a run-or-drop decision. All nine campaigns ever
