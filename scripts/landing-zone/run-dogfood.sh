@@ -9,5 +9,5 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 FOLDER="${1:?give a folder of PDFs and screenshots}"
 export OPENAI_API_KEY="$(op read 'op://BHD Labs/OpenAI/credential')"
-if ANTHROPIC_API_KEY="$(op read 'op://BHD Labs/Anthropic/credential' 2>/dev/null)"; then export ANTHROPIC_API_KEY; fi
+if ANTHROPIC_API_KEY="$(op read 'op://BHD Labs/Anthropic API Key/credential' 2>/dev/null)"; then export ANTHROPIC_API_KEY; fi
 exec npx tsx scripts/landing-zone/dogfood.ts "$FOLDER"
