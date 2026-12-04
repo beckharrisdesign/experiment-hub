@@ -22,8 +22,14 @@
     Nothing is stored, for images and text as for PDFs.
   - The upload-start event says which kind it was (PDF, image, pasted image, pasted text), with no
     content, so burst 1 shows what visitors actually bring.
-  - The page keeps "PDF to calendar" as its title and ad keywords, so it still earns that search.
-    The line under the title and the upload area's label say screenshots and paste work too.
+  - No user-facing text calls the tool "PDF to calendar", since it isn't only PDFs anymore. The
+    page heading, browser title and share card use a new name (working title "Dates to calendar";
+    the final name is Katy's copy call), and the upload area's label says PDFs, screenshots and
+    paste all work.
+  - The URL `/pdf-to-calendar`, the analytics surface, the ad plan's keywords and other slugs keep
+    "pdf" for this validation run (Katy, 2026-12-04), so burst 1 still buys the "pdf to calendar"
+    search and the readout lines up with the first change. The search description still mentions
+    PDFs so the page can match that search.
   - Before any spend, 4 of 5 of Katy's own items, at least 2 of them screenshots, give events she'd
     keep with 2 fixes or fewer each.
 - **Carried over from `landing-zone-pdf-to-calendar`** (archived 2026-12-04, built on PR #714), now
@@ -42,6 +48,7 @@
   - No direct upload to storage to lift the 4 MB cap for PDFs (left open in the first change's
     design D5).
   - No change to the decision rule, the $10 burst or its keywords. Burst 1 runs on this wider page.
+  - No rename of the URL, slugs, analytics surface or file paths; that waits for a keep.
   - No new Figma round. This changes the upload area's label and what it accepts, not the layout;
     the `02.1` frames stand and the copy difference is noted on the PR (Katy, 2026-12-04: "no need to
     mock up such a small thing"). A judgment call to overturn if the design pass says otherwise.
@@ -64,6 +71,8 @@ and `store: false`.
 
 ## What changes
 
+- **Name:** the heading, browser title and Open Graph card drop "PDF" for a new name (working title
+  "Dates to calendar"). The URL and slugs stay.
 - **Upload area:** accepts PDF, PNG, JPEG and WebP by drop or pick; listens for paste on the whole
   page (image or text); new label and hint copy.
 - **Browser:** images are shrunk to fit the cap before upload; pasted text is checked for length.
@@ -74,8 +83,8 @@ and `store: false`.
 - **Analytics:** `upload_started` and `upload_rejected` carry the kind (`pdf`, `image`,
   `paste_image`, `paste_text`).
 - **Dogfood script:** also reads PNG, JPEG and WebP files from the folder.
-- **Ads plan:** keywords and budget unchanged; one headline may change to mention screenshots, left
-  for Katy's copy pass.
+- **Ads plan:** keywords and budget unchanged. Headlines that promise "PDF to Calendar" are left for
+  Katy's copy pass, since the ad now leads to a page with a different name.
 
 ## Capabilities
 
@@ -90,7 +99,7 @@ None.
 
 ## Impact
 
-- Edited: `app/pdf-to-calendar/page.tsx`, `app/pdf-to-calendar/api/extract/route.ts`,
+- Edited: `app/pdf-to-calendar/layout.tsx` (title, description, share card), `app/pdf-to-calendar/page.tsx`, `app/pdf-to-calendar/api/extract/route.ts`,
   `lib/landing-zone/limits.ts`, `lib/landing-zone/extract.ts`, `lib/landing-zone/analytics.ts`,
   `scripts/landing-zone/dogfood.ts`, tests in `tests/landing-zone/`
 - New: an image-shrink helper in `lib/landing-zone/` (ELK's `lib/etsy-listing-kit/shrink.ts` as the
