@@ -73,11 +73,11 @@ Notion.
 | ------------------- | ----- |
 | Primary file URL    | [`home-case-study-arcs`](https://www.figma.com/design/j9ZdwBIIcyFowh9zpDNrYZ) |
 | As-is frame(s)      | `01 As-is` (page `0:1`): live Home case studies, 1440 `1:3`, 390 `1:6`, captured 2026-12-04 |
-| Proposed frame(s)   | `02 Proposed` (page `1:2`), round 1 = the approved mock at 1440 / 390: Home `1:11` / `1:13`, Leadership `1:15` / `1:17`, Zero to one `1:19` / `1:21`, Complex data `1:23` / `1:25`, Craft `1:27` / `1:29`, Process `1:31` / `1:33`. Chosen arc-row layout for every width (heading above, arrow on its line), the mock at 1080: `5:2` |
+| Proposed frame(s)   | `02 Proposed` (page `1:2`), round 1 = the approved mock at 1440 / 390: Home `1:11` / `1:13`, Leadership `1:15` / `1:17`, Zero to one `1:19` / `1:21`, Complex data `1:23` / `1:25`, Craft `1:27` / `1:29`, Process `1:31` / `1:33`. **Round 2:** [`02.1 Proposed — heading above the row`](https://www.figma.com/design/j9ZdwBIIcyFowh9zpDNrYZ?node-id=6-2) (page `6:2`): arc headings above the cards at every width, arrow on the heading's line, the mock at 1080: `5:2` |
 | Libraries / version | None. The portfolio runs on Super, not MVDS: frames use the live site's values (Fraunces / Roboto, the `--th-*` greens), as `portfolio-header-hero` rounds 1–2 did |
 | Code Connect        | N/A — Super markup, no component code to map |
 | Breakpoints         | By container width: arc rows are stacked at every width; ≤1100 the index stacks too, ≤820 two-up, ≤560 phone. Round 1 shows 1440 and 390 only; the in-between widths are checked on a preview build, not drawn |
-| Status              | Round 1 approved as test 21 (2026-12-04). No round 2 planned unless the build departs from the mock |
+| Status              | Round 1 approved as test 21 (2026-12-04). Round 2 (`02.1`) records Katy's change to the arc rows, 2026-12-04 |
 
 ## Decisions
 
