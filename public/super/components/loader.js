@@ -100,7 +100,7 @@ const CANDIDATE_SELECTOR = '.notion-callout, .notion-text, p';
 
 /**
  * @typedef {{ href: string, text: string }} Link
- * @typedef {{ raw: string, fields: string[], links: Link[], images: string[], node?: Element }} Item
+ * @typedef {{ raw: string, fields: string[], links: Link[], images: string[], node?: Element, children?: Item[] }} Item
  * @typedef {{ name: string, title: string, items: Item[] }} Spec
  * @typedef {{ render: (el: Element, opts: Spec & { css: string }) => Element }} ComponentModule
  */
@@ -124,6 +124,18 @@ export function parseMarker(text) {
  * @returns {Item}
  */
 export function parseItem(li) {
+  // Bullets indented under this one, for components that read structure
+  // (::diagram). Other components ignore them.
+  // Super renders an indented list as the <li>'s next sibling inside the
+  // same <ul>, not inside the <li>; accept both.
+  const nested = [...li.querySelectorAll(':scope > ul, :scope > ol')];
+  for (let sib = li.nextElementSibling; sib && !sib.matches('li'); sib = sib.nextElementSibling) {
+    if (sib.matches('ul, ol')) nested.push(sib);
+  }
+  const children = nested
+    .flatMap((list) => [...list.children].filter((c) => c.matches('li')))
+    .map((c) => parseItem(c))
+    .filter((c) => c.raw);
   const own = li.cloneNode(true);
   own.querySelectorAll('ul, ol').forEach((n) => n.remove());
   const images = [...own.querySelectorAll('img[src]')]
@@ -137,7 +149,7 @@ export function parseItem(li) {
   const fields = raw.split('|').map((f) => f.trim()).filter(Boolean);
   // `node`: the bullet's own content, for components that keep inline
   // formatting (bold, italics) rather than plain text.
-  return { raw, fields, links, images, node: own };
+  return { raw, fields, links, images, node: own, children };
 }
 
 /**
@@ -161,7 +173,9 @@ function firstLine(content) {
  */
 function listItems(content) {
   return [...content.querySelectorAll('li')]
-    .filter((li) => !li.parentElement?.closest('li'))
+    // Nested bullets sit inside their parent <li>, or (as Super renders them)
+    // in a <ul> inside the parent's <ul>; neither is a top-level item.
+    .filter((li) => !li.parentElement?.closest('li') && !li.parentElement?.parentElement?.closest('ul, ol'))
     .map((li) => {
       const item = parseItem(li);
       item.images.push(...trailingImages(li));
