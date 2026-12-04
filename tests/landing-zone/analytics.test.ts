@@ -59,4 +59,20 @@ describe("landing-zone analytics", () => {
     expect(params.limit).toBe("size");
     expect(JSON.stringify(params)).not.toMatch(/a@b\.com|school\.pdf|Picture day/);
   });
+
+  // 1.11 Each upload says what kind it was, and nothing of its content (D8).
+  it("carries the upload's kind and image count, never its content", () => {
+    visit("/pdf-to-calendar");
+    track("upload_started", { kind: "paste_image", image_count: 3 });
+    track("upload_rejected", {
+      limit: "length",
+      kind: "paste_text",
+      // @ts-expect-error — not an allowed property
+      text: "Picture day is Feb 3",
+    });
+    const [started, rejected] = gtag.mock.calls.map((c) => c[2]);
+    expect(started).toMatchObject({ kind: "paste_image", image_count: 3 });
+    expect(rejected).toMatchObject({ kind: "paste_text", limit: "length" });
+    expect(JSON.stringify(rejected)).not.toMatch(/Picture day/);
+  });
 });
