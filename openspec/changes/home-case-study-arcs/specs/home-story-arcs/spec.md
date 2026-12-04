@@ -91,10 +91,10 @@ The arc rows and the index SHALL follow the approved mock at desktop and phone w
 - **WHEN** the section is 1100px wide or less
 - **THEN** the blank column SHALL collapse and the heading, year span and cards SHALL take the full width, the arrow still on the heading's line
 
-#### Scenario: At 1100 and below the index stacks and its filter becomes pills
+#### Scenario: The index heading and its pill filter sit above its cards
 
-- **WHEN** the section is 1100px wide or less
-- **THEN** the All case studies heading and filter SHALL sit above its cards, and the filter SHALL become wrapping pills
+- **WHEN** the index renders at any width
+- **THEN** the All case studies heading and the filter SHALL sit above its cards, in the same column as the arc rows' cards, and the filter SHALL be a row of wrapping pills
 
 #### Scenario: At 820 and below the cards go two-up
 

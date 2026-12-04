@@ -74,11 +74,11 @@ Notion.
 | ------------------- | ----- |
 | Primary file URL    | [`home-case-study-arcs`](https://www.figma.com/design/j9ZdwBIIcyFowh9zpDNrYZ) |
 | As-is frame(s)      | `01 As-is` (page `0:1`): live Home case studies, 1440 `1:3`, 390 `1:6`, captured 2026-12-04 |
-| Proposed frame(s)   | `02 Proposed` (page `1:2`), round 1 = the approved mock at 1440 / 390: Home `1:11` / `1:13`, Leadership `1:15` / `1:17`, Zero to one `1:19` / `1:21`, Complex data `1:23` / `1:25`, Craft `1:27` / `1:29`, Process `1:31` / `1:33`. **Round 2:** [`02.1 Proposed — heading above the row`](https://www.figma.com/design/j9ZdwBIIcyFowh9zpDNrYZ?node-id=6-2) (page `6:2`): arc headings above the cards at every width, arrow on the heading's line, the mock at 1080: `5:2`. **Round 3:** [`02.2 Proposed — label above the cards, blank left column`](https://www.figma.com/design/j9ZdwBIIcyFowh9zpDNrYZ?node-id=7-2) (page `7:2`): the "Case studies" section header, the left column left blank, the arc label and arrow above the cards in the right column; 1440 `7:3`, 390 `7:4` |
+| Proposed frame(s)   | `02 Proposed` (page `1:2`), round 1 = the approved mock at 1440 / 390: Home `1:11` / `1:13`, Leadership `1:15` / `1:17`, Zero to one `1:19` / `1:21`, Complex data `1:23` / `1:25`, Craft `1:27` / `1:29`, Process `1:31` / `1:33`. **Round 2:** [`02.1 Proposed — heading above the row`](https://www.figma.com/design/j9ZdwBIIcyFowh9zpDNrYZ?node-id=6-2) (page `6:2`): arc headings above the cards at every width, arrow on the heading's line, the mock at 1080: `5:2`. **Round 3:** [`02.2 Proposed — label above the cards, blank left column`](https://www.figma.com/design/j9ZdwBIIcyFowh9zpDNrYZ?node-id=7-2) (page `7:2`): the "Case studies" section header, the left column left blank, the arc label and arrow above the cards in the right column; 1440 `7:3`, 390 `7:4`. **Round 4:** [`02.3 Proposed — All case studies stacked, pill filter`](https://www.figma.com/design/j9ZdwBIIcyFowh9zpDNrYZ?node-id=9-2) (page `9:2`): round 3, with All case studies in 02.1's treatment (heading, pill filter, cards below) in the same right column; 1440 `9:3`, 390 `9:4` |
 | Libraries / version | None. The portfolio runs on Super, not MVDS: frames use the live site's values (Fraunces / Roboto, the `--th-*` greens), as `portfolio-header-hero` rounds 1–2 did |
 | Code Connect        | N/A — Super markup, no component code to map |
-| Breakpoints         | By container width: arc rows keep the 25/75 columns down to 1100, with the label above the cards in the right column; ≤1100 the index stacks too, ≤820 two-up, ≤560 phone. Round 1 shows 1440 and 390 only; the in-between widths are checked on a preview build, not drawn |
-| Status              | Round 1 approved as test 21 (2026-12-04). Round 2 (`02.1`) records Katy's change to the arc rows, 2026-12-04. Round 3 (`02.2`) keeps the cards where they are today, with a blank left column, and is the one this design describes |
+| Breakpoints         | By container width: arc rows keep the 25/75 columns down to 1100, with the label (and, for the index, the pill filter) above the cards in the right column; ≤1100 the blank column collapses, ≤820 two-up, ≤560 phone. Round 1 shows 1440 and 390 only; the in-between widths are checked on a preview build, not drawn |
+| Status              | Round 1 approved as test 21 (2026-12-04). Round 2 (`02.1`) records Katy's change to the arc rows, 2026-12-04. Round 3 (`02.2`) keeps the cards where they are today, with a blank left column. Round 4 (`02.3`) gives All case studies 02.1's stacked treatment (Katy, 2026-12-04: "still use this treatment for all case studies from 2.1") and is the one this design describes |
 
 ## Decisions
 
@@ -109,9 +109,10 @@ looks good."). Everything in the row is a Notion block:
 Spacing: 32px from the H2 block to the cards. At ≤1100 the empty column
 collapses, as Super's columns already do, and the row takes the full width.
 
-The index is a third column list: H2 "All case studies" (not a link) on the
-left, a gallery of `Home order is not empty` on the right, visible properties
-Company, Year, Arcs.
+The index is a third column list with the same shape: left column blank;
+right column H2 "All case studies" (not a link), then the filter, then a
+gallery of `Home order is not empty`, visible properties Company, Year, Arcs.
+Its cards line up under the rows' cards.
 
 *Why:* Katy asked that this be "in notion to the biggest extent we can -- not
 custom coded displays". The label, the year, the link, the cases, their order
@@ -126,11 +127,10 @@ no marker and no script:
 - **Arc row:** a column whose first block is a heading containing a link,
   followed by a gallery in the same column:
   `.notion-column:has(> .notion-heading a):has(.notion-collection-gallery)`.
-- **Index:** a column list whose left column holds a heading without a link and
-  whose right column holds the gallery.
+- **Index:** the same, but the heading has no link:
+  `.notion-column:has(> .notion-heading:not(:has(a))):has(.notion-collection-gallery)`.
 
-Both are visible in Notion (linking a heading, putting it in the left or right
-column), with no block IDs and no hidden marker. `check.mjs` asserts that Home
+The difference is visible in Notion (a linked heading or a plain one), with no block IDs and no hidden marker. `check.mjs` asserts that Home
 has exactly two arc rows and one index, so a moved block fails the check
 rather than silently falling back to Super's default gallery.
 
@@ -179,7 +179,7 @@ The arrow is the H2's own link, styled in CSS. Nothing is inserted:
 **First choice: Notion's own views.** The index gallery gets one view per arc
 (All, Leadership, Zero to one, Complex data, Craft, Process), each a filter
 Katy sets in Notion. If Super renders a linked database's view tabs, CSS moves
-and restyles that tab bar into the mock's list below, and the filter is
+and restyles that tab bar into the pills below, and the filter is
 Notion's. The counts are the one part Notion's tabs do not carry; with this
 path they are dropped unless Katy writes them into the view names.
 
@@ -188,8 +188,8 @@ Task 1 checks it on a test page before any filter code is written, and the
 result goes back to Katy before choosing.
 
 **Fallback: a small script.** If Super renders only the default view, a
-component (`public/super/components/arcs.js`) builds `ul.bhd-arc__filter` in
-the index's left column:
+component (`public/super/components/arcs.js`) builds `ul.bhd-arc__filter`
+between the index's H2 and its gallery:
 
 - All, plus one button per arc value found on the cards, in the order the
   values first appear in Notion's option list. Each shows its count.
@@ -202,25 +202,21 @@ The filter does not link to arc pages. Arc pages are reached from the rows,
 and Katy can add links elsewhere in Notion. Linking every pill was considered
 and dropped, because a pressed state and a navigation on one control conflict.
 
-**It matches the approved mock exactly.** The mock's "All case studies"
-section (`ul.filters#filters`, labelled "Show case studies in") is the source,
-not a reinterpretation:
+**It is the mock's pill filter, at every width.** The source is the mock's
+"All case studies" section (`ul.filters#filters`, labelled "Show case studies
+in") as it renders at 1100 and below, which Katy chose for desktop too
+(round 02.1; 2026-12-04: "still use this treatment for all case studies from
+2.1"). The mock's desktop vertical list is not built.
 
-- **Placement:** in the left column, under the "All case studies" H2, with
-  32px above it.
-- **Desktop list:** a vertical list, max 16rem wide, with 2px between items.
-  - Each item is a button the full width of the list: label on the left,
-    count at the far right, baseline-aligned.
-  - Padding .5rem × .75rem, radius 6px, Roboto 400 16/24 in ink; the count
-    is 14px muted.
+- **Placement:** under the "All case studies" H2, above the cards, in the
+  right column, 32px from the H2 and 32px to the cards.
+- **Pills:** a wrapping row with 8px gaps.
+  - Each pill: 1px `#2c5558` border, fully rounded, Roboto 400 16/24 in ink,
+    the count 14px muted, 8px between label and count.
   - Hover: the tint ground.
-  - Pressed: card ground `#1a3c3f`, with the label and count both in the
-    title colour.
+  - Pressed: card ground `#1a3c3f`, label and count in the title colour,
+    border the card ground.
   - Focus: a 2px title-colour outline.
-- **≤1100:** the list becomes wrapping pills in a row, with 8px gaps.
-  - Each pill: 1px `#2c5558` border, fully rounded, padding .375rem × .875rem,
-    8px between label and count.
-  - The pressed pill's border takes the card ground.
 - **≤560:** one horizontally scrolling line. It runs edge to edge (24px bleed
   each side), the scrollbar is hidden, and each pill is `nowrap`.
 - **List markup:** `ul` with `aria-label="Show case studies in"`. The script
@@ -248,19 +244,16 @@ departures; everything else above is the mock's own value.
   from the rest only by the card ground and the title colour:
   - card ground `#1a3c3f` vs page `#142f32` is 1.19:1;
   - title `#a3dadf` vs ink `#e6f0f0` is 1.32:1.
-  Neither reaches 3:1, so the pressed item (list or pill) also gets a 1px
+  Neither reaches 3:1, so the pressed pill also gets a 1px
   inset ring in the title colour (9.2:1 on the ground), drawn with
   `box-shadow` so nothing shifts.
 - **4px grid.** Values are the mock's at its 16px root, snapped to 4px:
-  - list gap 2px → 4px;
   - pill padding 6 × 14px → 8 × 16px;
   - index card body 16 / 18 / 20px → 16 / 20 / 20px;
   - sideways card body 12 / 16 / 14px → 12 / 16 / 16px.
-  The list item padding (8 × 12px), gaps (8px, 16px) and the 104px thumb
-  are already on the grid.
-- **Counts line up.** The counts at the far right use
-  `font-variant-numeric: tabular-nums`, so single and double digits align
-  down the list.
+  The gaps (8px, 16px) and the 104px thumb are already on the grid.
+- **Even counts.** The counts use `font-variant-numeric: tabular-nums`, so
+  pills keep the same width when a count changes digits.
 - **Contrast checked.** Every text pair passes AA:
   - ink on the page ground, 12.2:1;
   - muted count on the ground, 7.5:1;
