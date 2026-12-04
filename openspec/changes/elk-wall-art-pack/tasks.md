@@ -203,8 +203,10 @@ From `kit-product-types`:
   - *Small things left as they are: after a new file is chosen, the screen-reader status still
     says "Your 6 preview images are ready." until the next preview; and the small-file warning
     sits under "… looks good. Next: preview your pack."*
-- [ ] 4.2 **Automated:** the `tests/etsy-listing-kit` suite green, including the reference,
+- [x] 4.2 **Automated:** the `tests/etsy-listing-kit` suite green, including the reference,
   ratio, border, route and landing tests.
+  *2026-12-04 at commit `253cc376` (after the Figma fit): 403 passed, 0 failed locally; the PR's
+  Feature tests check is green too.*
 - [x] 4.3 **Matches Figma:** screenshots of the built landing page at 1024 and 480, put next to
   the 02.1 frames on a new numbered page for Katy to compare.
   *Placed 2026-12-03 on Figma page `05 Built vs Figma — landing page (QA 4.3)` (`36:2`): the
