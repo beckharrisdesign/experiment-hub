@@ -17,7 +17,7 @@ Home SHALL show a Leadership row, then a Zero to one row, each with three case s
 #### Scenario: Home shows the Leadership and Zero to one rows, then All case studies
 
 - **WHEN** Home opens
-- **THEN** the page SHALL show, under the "Case studies" section header (the same divider and heading style as Expertise and Speaking + teaching), a Leadership row and a Zero to one row, each with its heading, its year span and three cards, then an All case studies heading over every case study
+- **THEN** the page SHALL show, under the "Case studies" section header (the same divider and heading style as Expertise and Speaking + teaching), a Leadership row and a Zero to one row, each with its heading, its year span and three cards, then an All case studies section header (the same divider and heading style) over every case study, full width
 
 #### Scenario: No case appears in both arc rows
 
@@ -91,10 +91,10 @@ The arc rows and the index SHALL follow the approved mock at desktop and phone w
 - **WHEN** the section is 1100px wide or less
 - **THEN** the blank column SHALL collapse and the heading, year span and cards SHALL take the full width, the arrow still on the heading's line
 
-#### Scenario: The index heading and its pill filter sit above its cards
+#### Scenario: All case studies is a full-width section with the pill filter above its cards
 
 - **WHEN** the index renders at any width
-- **THEN** the All case studies heading and the filter SHALL sit above its cards, in the same column as the arc rows' cards, and the filter SHALL be a row of wrapping pills
+- **THEN** it SHALL open with the same section header as "Case studies", the filter SHALL sit under it as a row of wrapping pills, and the cards SHALL run the full width of the section below the filter
 
 #### Scenario: At 820 and below the cards go two-up
 

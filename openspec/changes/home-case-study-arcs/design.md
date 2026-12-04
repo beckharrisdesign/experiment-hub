@@ -74,11 +74,11 @@ Notion.
 | ------------------- | ----- |
 | Primary file URL    | [`home-case-study-arcs`](https://www.figma.com/design/j9ZdwBIIcyFowh9zpDNrYZ) |
 | As-is frame(s)      | `01 As-is` (page `0:1`): live Home case studies, 1440 `1:3`, 390 `1:6`, captured 2026-12-04 |
-| Proposed frame(s)   | `02 Proposed` (page `1:2`), round 1 = the approved mock at 1440 / 390: Home `1:11` / `1:13`, Leadership `1:15` / `1:17`, Zero to one `1:19` / `1:21`, Complex data `1:23` / `1:25`, Craft `1:27` / `1:29`, Process `1:31` / `1:33`. **Round 2:** [`02.1 Proposed — heading above the row`](https://www.figma.com/design/j9ZdwBIIcyFowh9zpDNrYZ?node-id=6-2) (page `6:2`): arc headings above the cards at every width, arrow on the heading's line, the mock at 1080: `5:2`. **Round 3:** [`02.2 Proposed — label above the cards, blank left column`](https://www.figma.com/design/j9ZdwBIIcyFowh9zpDNrYZ?node-id=7-2) (page `7:2`): the "Case studies" section header, the left column left blank, the arc label and arrow above the cards in the right column; 1440 `7:3`, 390 `7:4`. **Round 4:** [`02.3 Proposed — All case studies stacked, pill filter`](https://www.figma.com/design/j9ZdwBIIcyFowh9zpDNrYZ?node-id=9-2) (page `9:2`): round 3, with All case studies in 02.1's treatment (heading, pill filter, cards below) in the same right column; 1440 `9:3`, 390 `9:4` |
+| Proposed frame(s)   | `02 Proposed` (page `1:2`), round 1 = the approved mock at 1440 / 390: Home `1:11` / `1:13`, Leadership `1:15` / `1:17`, Zero to one `1:19` / `1:21`, Complex data `1:23` / `1:25`, Craft `1:27` / `1:29`, Process `1:31` / `1:33`. **Round 2:** [`02.1 Proposed — heading above the row`](https://www.figma.com/design/j9ZdwBIIcyFowh9zpDNrYZ?node-id=6-2) (page `6:2`): arc headings above the cards at every width, arrow on the heading's line, the mock at 1080: `5:2`. **Round 3:** [`02.2 Proposed — label above the cards, blank left column`](https://www.figma.com/design/j9ZdwBIIcyFowh9zpDNrYZ?node-id=7-2) (page `7:2`): the "Case studies" section header, the left column left blank, the arc label and arrow above the cards in the right column; 1440 `7:3`, 390 `7:4`. **Round 4:** [`02.3 Proposed — All case studies stacked, pill filter`](https://www.figma.com/design/j9ZdwBIIcyFowh9zpDNrYZ?node-id=9-2) (page `9:2`): round 3, with All case studies in 02.1's treatment (heading, pill filter, cards below) in the same right column; 1440 `9:3`, 390 `9:4`. **Round 5:** [`02.4 Proposed — All case studies full width, matching section header`](https://www.figma.com/design/j9ZdwBIIcyFowh9zpDNrYZ?node-id=11-2) (page `11:2`): Katy's Group 1 (`8:6`, round 3's rows over 02.1's full-width index), with "All case studies" as a divider + H4 section header like "Case studies"; 1440 `11:3`, 390 `11:4` |
 | Libraries / version | None. The portfolio runs on Super, not MVDS: frames use the live site's values (Fraunces / Roboto, the `--th-*` greens), as `portfolio-header-hero` rounds 1–2 did |
 | Code Connect        | N/A — Super markup, no component code to map |
-| Breakpoints         | By container width: arc rows keep the 25/75 columns down to 1100, with the label (and, for the index, the pill filter) above the cards in the right column; ≤1100 the blank column collapses, ≤820 two-up, ≤560 phone. Round 1 shows 1440 and 390 only; the in-between widths are checked on a preview build, not drawn |
-| Status              | Round 1 approved as test 21 (2026-12-04). Round 2 (`02.1`) records Katy's change to the arc rows, 2026-12-04. Round 3 (`02.2`) keeps the cards where they are today, with a blank left column. Round 4 (`02.3`) gives All case studies 02.1's stacked treatment (Katy, 2026-12-04: "still use this treatment for all case studies from 2.1") and is the one this design describes |
+| Breakpoints         | By container width: arc rows keep the 25/75 columns down to 1100, with the label above the cards in the right column; the index is full width at every width; ≤1100 the rows' blank column collapses, ≤820 two-up, ≤560 phone. Round 1 shows 1440 and 390 only; the in-between widths are checked on a preview build, not drawn |
+| Status              | Round 1 approved as test 21 (2026-12-04). Round 2 (`02.1`) records Katy's change to the arc rows, 2026-12-04. Round 3 (`02.2`) keeps the cards where they are today, with a blank left column. Round 4 (`02.3`) put the index in the right column; Katy rejected that and drew Group 1 (`8:6`): the index full width, as in 02.1, "except the section headers are consistent". Round 5 (`02.4`) is that, and is the one this design describes |
 
 ## Decisions
 
@@ -109,10 +109,12 @@ looks good."). Everything in the row is a Notion block:
 Spacing: 32px from the H2 block to the cards. At ≤1100 the empty column
 collapses, as Super's columns already do, and the row takes the full width.
 
-The index is a third column list with the same shape: left column blank;
-right column H2 "All case studies" (not a link), then the filter, then a
-gallery of `Home order is not empty`, visible properties Company, Year, Arcs.
-Its cards line up under the rows' cards.
+**All case studies is its own Home section, full width.** It opens with the
+same section header as "Case studies" (divider, H4 "All case studies", 32px of
+space), so the two section headers match (Katy, 2026-12-04: "like this. except
+the section headers are consistent"). Under the header, not in a column list:
+the filter, then a full-width gallery of `Home order is not empty`, visible
+properties Company, Year, Arcs.
 
 *Why:* Katy asked that this be "in notion to the biggest extent we can -- not
 custom coded displays". The label, the year, the link, the cases, their order
@@ -127,10 +129,11 @@ no marker and no script:
 - **Arc row:** a column whose first block is a heading containing a link,
   followed by a gallery in the same column:
   `.notion-column:has(> .notion-heading a):has(.notion-collection-gallery)`.
-- **Index:** the same, but the heading has no link:
-  `.notion-column:has(> .notion-heading:not(:has(a))):has(.notion-collection-gallery)`.
+- **Index:** the gallery on Home that is not inside a column:
+  `main.page__index .notion-collection:not(.notion-column *)`.
 
-The difference is visible in Notion (a linked heading or a plain one), with no block IDs and no hidden marker. `check.mjs` asserts that Home
+The difference is visible in Notion (a gallery in a column under a linked
+heading, or one straight under a section header), with no block IDs and no hidden marker. `check.mjs` asserts that Home
 has exactly two arc rows and one index, so a moved block fails the check
 rather than silently falling back to Super's default gallery.
 
@@ -189,7 +192,7 @@ result goes back to Katy before choosing.
 
 **Fallback: a small script.** If Super renders only the default view, a
 component (`public/super/components/arcs.js`) builds `ul.bhd-arc__filter`
-between the index's H2 and its gallery:
+between the "All case studies" section header and its gallery:
 
 - All, plus one button per arc value found on the cards, in the order the
   values first appear in Notion's option list. Each shows its count.
@@ -208,8 +211,8 @@ in") as it renders at 1100 and below, which Katy chose for desktop too
 (round 02.1; 2026-12-04: "still use this treatment for all case studies from
 2.1"). The mock's desktop vertical list is not built.
 
-- **Placement:** under the "All case studies" H2, above the cards, in the
-  right column, 32px from the H2 and 32px to the cards.
+- **Placement:** under the "All case studies" section header, above the
+  cards, full width, 32px to the cards.
 - **Pills:** a wrapping row with 8px gaps.
   - Each pill: 1px `#2c5558` border, fully rounded, Roboto 400 16/24 in ink,
     the count 14px muted, 8px between label and count.
@@ -235,7 +238,6 @@ in") as it renders at 1100 and below, which Katy chose for desktop too
   - ≤560: one column with 12px gaps, each card turned sideways: a 104px
     cover on the left at full card height, body padding 12 / 16 / 14px,
     title 16px.
-- **Index H2:** 24px at ≤560, like the row headings.
 
 **Where Katy's frontend-design rules adjust the mock.** These are the only
 departures; everything else above is the mock's own value.

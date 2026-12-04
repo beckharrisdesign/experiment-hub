@@ -76,9 +76,9 @@ filters in Notion, the same afternoon.
    a year-span line, then a linked gallery view filtered to the arc, sorted by
    Home order, three cards (Katy, 2026-12-04: "Keep the cards aligned like they
    are now, with a blank col to the left"). Zero to one
-   leaves out Atlas so no case repeats. Then an **All case studies** column
-   list whose gallery shows every case, with Arcs as a hidden property that
-   feeds the filter.
+   leaves out Atlas so no case repeats. Then **All case studies**, its own
+   full-width section under the same kind of section header, whose gallery
+   shows every case, with Arcs as a hidden property that feeds the filter.
 3. **Five arc pages** under Home, slugs `leadership`, `zero-to-one`,
    `complex-data`, `craft`, `process`: H1, lede, meta line, a gallery of the
    arc with Card outcome, and a CTA with the same booking link as Home.
