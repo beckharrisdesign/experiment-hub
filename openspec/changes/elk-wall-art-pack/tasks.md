@@ -178,6 +178,9 @@ From `kit-product-types`:
   ($10, 4 exact keywords), both with a $1.40 max CPC. Numbers come from
   `scripts/ads/keyword-research.ts` (Keyword Planner plus past search terms); the reasoning is in
   each plan's `note`.
+  *Launched 2026-12-04 (PR 711): both plans set to `draft: false`; wall art cut to $10 at Katy's
+  ask ("not made of money"), so burst 3 is $10 per type. Campaigns 24596008703 (wall art) and
+  24602237695 (embroidery), running 12-04 to 12-07.*
 
 ## 4. QA
 
