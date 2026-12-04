@@ -2558,16 +2558,6 @@ main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__kat
 main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout)[data-bhd-hero] .notion-header__cover.no-cover {
   background: var(--rb-ground) url("hero/generic.png") right center / cover no-repeat;
 }
-/* /rebuilding-a-design-function: hero/rebuilding.png, the two right-hand
-   crosses of its Notion cover, re-cropped and with its ground recoloured
-   from #102D2F to the hero's #112829, so the art and the ground meet
-   without a seam. Drawn whole (contain); the Notion image is hidden. */
-main.parent-page__index.page__rebuilding-a-design-function:has(.notion-root > .notion-page__properties-layout)[data-bhd-hero] .notion-header__cover.has-cover {
-  background: var(--rb-ground) url("hero/rebuilding.png") right center / contain no-repeat;
-}
-main.parent-page__index.page__rebuilding-a-design-function:has(.notion-root > .notion-page__properties-layout)[data-bhd-hero] .notion-header__cover.has-cover img {
-  visibility: hidden !important;
-}
 /* 960px and below: the art is a band across the top, fading down, and the
    title starts under it. */
 @media only screen and (max-width: 960px) {
