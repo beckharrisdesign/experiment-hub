@@ -13,11 +13,11 @@
 
 ### Requirement: A visitor brings a PDF, screenshot or paste and sees the events in it
 
-A visitor drops, picks or pastes whatever holds the dates (a PDF, a screenshot or photo, or copied text) and gets back a list of the events in it, each with a date, a time and a title.
+A visitor drops, picks or pastes whatever holds the dates (a PDF, up to 5 screenshots or photos, or copied text) and gets back one list of the events in it, each with a date, a time and a title.
 
 **Fails until:** a screenshot of a school email, pasted on the page with Cmd+V, shows its events as rows.
 
-The page SHALL accept one PDF (up to 10 pages and 4 MB), one PNG, JPEG or WebP image, one pasted image, or pasted text up to 20,000 characters, and SHALL list every event it extracts as a row with date, time (or "All day") and title.
+The page SHALL accept per read one PDF (up to 10 pages and 4 MB), up to 5 PNG, JPEG, WebP or pasted images, or pasted text up to 20,000 characters, and SHALL list every event it extracts as a row with date, time (or "All day") and title.
 
 #### Scenario: A school calendar becomes a list of events
 
@@ -34,10 +34,20 @@ The page SHALL accept one PDF (up to 10 pages and 4 MB), one PNG, JPEG or WebP i
 - **WHEN** a visitor presses Cmd+V or Ctrl+V anywhere on the page with an image or text on the clipboard
 - **THEN** the page SHALL read it as an upload and show one row per event found
 
+#### Scenario: Several screenshots of one email become one list
+
+- **WHEN** a visitor adds 2 to 5 overlapping screenshots of one email and starts the read
+- **THEN** the page SHALL show one list of the events across them, with an event that appears on two screenshots listed once
+
+#### Scenario: A sixth image is turned away
+
+- **WHEN** a visitor already has 5 images chosen and adds another, or tries to add a PDF to chosen images
+- **THEN** the page SHALL say a read holds up to 5 images and no PDFs alongside them, and SHALL keep the 5 already chosen
+
 #### Scenario: A large photo is shrunk to fit
 
-- **WHEN** a visitor picks an image larger than 4 MB
-- **THEN** the browser SHALL shrink it to fit under 4 MB before sending it, and the page SHALL NOT refuse it for size
+- **WHEN** a visitor picks one or more images that together are larger than 4 MB
+- **THEN** the browser SHALL shrink them to fit under 4 MB together before sending, and the page SHALL NOT refuse them for size
 
 #### Scenario: A file over the limits is turned away before upload
 
@@ -56,13 +66,13 @@ The page SHALL accept one PDF (up to 10 pages and 4 MB), one PNG, JPEG or WebP i
 
 #### Scenario: A visitor over the rate limit is told to wait
 
-- **WHEN** a visitor uploads more than the per-visitor limit allows, counting PDFs, images and pastes together
+- **WHEN** a visitor uploads more than the per-visitor limit allows, counting each read once, however many images it holds
 - **THEN** the page SHALL say they have reached the limit and when they can try again, and the server SHALL NOT call the model
 
 #### Scenario: Each upload says what kind it was
 
 - **WHEN** a visitor starts an upload or has one refused
-- **THEN** the recorded event SHALL say whether it was a PDF, an image, a pasted image or pasted text, and SHALL NOT carry any of its content
+- **THEN** the recorded event SHALL say whether it was a PDF, images, pasted images or pasted text, and how many images, and SHALL NOT carry any of its content
 
 ### Requirement: The file is read and forgotten
 

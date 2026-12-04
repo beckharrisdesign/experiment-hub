@@ -16,8 +16,13 @@
   - The upload area on `/pdf-to-calendar` takes a PDF, a screenshot or photo (PNG, JPEG or WebP), an
     image pasted from the clipboard, or text pasted from the clipboard. Paste works anywhere on the
     page.
-  - A large image is shrunk in the browser before it's sent, so a phone photo fits under the 4 MB
-    cap. PDFs keep their 4 MB and 10-page limits; pasted text gets its own length limit.
+  - One read can hold up to 5 images, picked, dropped or pasted one after another, because a long
+    school email is usually several overlapping screenshots. They go to the model together, so an
+    event that shows on two screenshots comes back once. The chosen images show under the upload
+    area, each removable, with a button that starts the read. A PDF or pasted text is still one per
+    read, and isn't mixed with images.
+  - Images are shrunk in the browser before they're sent, so a phone photo, or 5 screenshots
+    together, fit under the 4 MB cap. PDFs keep their 4 MB and 10-page limits; pasted text gets its own length limit.
   - Whatever the source, the visitor gets the same editable event list, exports and waitlist offer.
     Nothing is stored, for images and text as for PDFs.
   - The upload-start event says which kind it was (PDF, image, pasted image, pasted text), with no
@@ -42,7 +47,9 @@
   - Katy's launch steps: dogfood check, final copy and price, OpenAI top-up and budget, the Ads
     conversion action and its Assets row, Day 0, and burst 1 (paused, then `start`)
 - **Not doing:**
-  - No multiple files or images in one read. One PDF, image or paste at a time.
+  - No several PDFs in one read, and no PDFs mixed with images: a PDF can't be shrunk, so two would
+    break the 4 MB cap.
+  - No merging results across separate reads; each read gives its own list.
   - No HEIC from desktop. iPhone browsers already hand over a JPEG when a visitor picks a photo; a
     `.heic` file dropped on a computer is refused with a plain way round it.
   - No direct upload to storage to lift the 4 MB cap for PDFs (left open in the first change's
@@ -73,16 +80,20 @@ and `store: false`.
 
 - **Name:** the heading, browser title and Open Graph card drop "PDF" for a new name (working title
   "Dates to calendar"). The URL and slugs stay.
-- **Upload area:** accepts PDF, PNG, JPEG and WebP by drop or pick; listens for paste on the whole
-  page (image or text); new label and hint copy.
-- **Browser:** images are shrunk to fit the cap before upload; pasted text is checked for length.
+- **Upload area:** accepts PDF, PNG, JPEG and WebP by drop or pick, up to 5 images at once; listens
+  for paste on the whole page (image or text); new label and hint copy. Chosen images list under it,
+  each removable, with a button that starts the read.
+- **Browser:** images are shrunk to share the cap before upload (smaller each when there are more); pasted text is checked for length.
   PDFs keep their page and size checks.
-- **Extraction route:** takes an image or text as well as a PDF, re-checks each kind's limits, and
-  sends it to the model as `input_image` or `input_text`. The same rate limit, `store: false` and
+- **Extraction route:** takes up to 5 images, or one PDF, or text, as a form upload; re-checks each
+  kind's limits; and sends them to the model in one call as `input_image` parts, `input_file` or
+  `input_text`, with the prompt told that several images may overlap. One read counts once against
+  the rate limit. The same rate limit, `store: false` and
   count-only logs.
 - **Analytics:** `upload_started` and `upload_rejected` carry the kind (`pdf`, `image`,
-  `paste_image`, `paste_text`).
-- **Dogfood script:** also reads PNG, JPEG and WebP files from the folder.
+  `paste_image`, `paste_text`) and, for images, how many.
+- **Dogfood script:** also reads PNG, JPEG and WebP files, and treats a subfolder of images as one
+  read, so a multi-screenshot email can be checked.
 - **Ads plan:** keywords and budget unchanged. Headlines that promise "PDF to Calendar" are left for
   Katy's copy pass, since the ad now leads to a page with a different name.
 
@@ -94,7 +105,8 @@ None.
 
 ### Modified Capabilities
 
-- `pdf-to-calendar-tool`: the upload requirement widens from one PDF to one PDF, image or paste; the
+- `pdf-to-calendar-tool`: the upload requirement widens from one PDF to one PDF, up to 5 images, or
+  a paste; the
   "read and forgotten" requirement covers images and pasted text.
 
 ## Impact
