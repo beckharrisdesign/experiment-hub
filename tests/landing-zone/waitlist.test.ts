@@ -46,6 +46,8 @@ describe("landing-zone waitlist", () => {
     const joins = gtag.mock.calls.filter((c) => c[1] === "waitlist_join");
     expect(joins).toHaveLength(1);
     expect(JSON.stringify(joins[0][2])).not.toContain("Example.com");
+    const conversions = gtag.mock.calls.filter((c) => c[1] === "conversion");
+    expect(conversions).toEqual([["event", "conversion", { send_to: "AW-10904266222/KdkLCOesr8UdEO7Lx88o" }]]);
   });
 
   it("shows the field error on a 400 and fires nothing (1.11)", async () => {

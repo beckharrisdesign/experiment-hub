@@ -1,9 +1,18 @@
 /**
  * The early-access offer under the tool (design D6). Posts to the shared
  * signup API — no new route, no new table — and fires `waitlist_join` once,
- * only on a 200. Early-bird price, set by Katy 2026-12-04.
+ * only on a 200, with the Google Ads conversion beside it. Early-bird price,
+ * set by Katy 2026-12-04.
  */
+import { GOOGLE_ADS_ID } from "@/lib/analytics/ga";
 import { track, visitAttribution, EXPERIMENT_SLUG } from "./analytics";
+
+/**
+ * The website conversion action "Landing Zone waitlist join" (id 7930107495)
+ * in Google Ads account 671-160-6591, made 2026-12-04 by
+ * scripts/ads/create-conversion-action.ts. Its Assets row carries the id.
+ */
+export const ADS_CONVERSION_WAITLIST = `${GOOGLE_ADS_ID}/KdkLCOesr8UdEO7Lx88o`;
 
 export const OFFER_PRICE_USD = 50;
 export const OFFER = "Forward school emails to one address";
@@ -43,6 +52,8 @@ export async function joinWaitlist(raw: string, fetchImpl: typeof fetch = fetch)
 
   if (response.status === 200) {
     track("waitlist_join", { price: OFFER_PRICE_USD });
+    // No value: the waitlist is a sign of intent, not a sale.
+    window.gtag?.("event", "conversion", { send_to: ADS_CONVERSION_WAITLIST });
     return { ok: true };
   }
   if (response.status === 400) {
