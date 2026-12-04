@@ -178,6 +178,9 @@ From `kit-product-types`:
   ($10, 4 exact keywords), both with a $1.40 max CPC. Numbers come from
   `scripts/ads/keyword-research.ts` (Keyword Planner plus past search terms); the reasoning is in
   each plan's `note`.
+  *Launched 2026-12-04 (PR 711): both plans set to `draft: false`; wall art cut to $10 at Katy's
+  ask ("not made of money"), so burst 3 is $10 per type. Campaigns 24596008703 (wall art) and
+  24602237695 (embroidery), running 12-04 to 12-07.*
 
 ## 4. QA
 
@@ -238,5 +241,7 @@ From `kit-product-types`:
   analytics opt-out, to confirm the order row's `product_type`, the email, the zip and the Ads
   purchase tag. Refund afterwards.
   *Skipped as a gate for PR 2, 2026-12-04 (Katy: "skip 4.4 -- I can just purchase live bc my
-  incognito browser doesn't have any cc info saved"). She will buy the wall-art pack live in an
-  incognito window after merge; that purchase stands in for this check.*
+  incognito browser doesn't have any cc info saved"; then: "I can't check out in incognito
+  windows"). No live test purchase for wall art: the first wall-art order will come from burst 3.
+  Checkout and fulfillment are shared with embroidery, which PR 1's live purchase verified; the
+  wall-art `product_type`, scenes and zip are covered by the `tests/etsy-listing-kit` suite (4.2).*

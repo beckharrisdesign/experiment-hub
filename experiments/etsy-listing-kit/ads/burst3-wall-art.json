@@ -1,8 +1,8 @@
 {
-  "note": "Burst 3, wall-art ad group, DRAFT 2026-12-03 (elk-wall-art-pack task 3.14). Starts only after PR 2 ships the wall-art scenes; landing preselects Wall art & printables. Keywords from Keyword Planner 2026-12-03 (US, English; scripts/ads/keyword-research.ts): wall art mockup 210/mo, top-of-page $1.07-3.47; frame mockup 210, $1.19-3.99; picture frame mockup 260, $1.19-3.16; art print mockup 90, $1.37-4.78; poster on wall mockup 170, $1.21-5.88; wall art mockup generator 40, $1.30-4.27; frame mockup generator 20, $1.21-2.53. All EXACT: test1/burst2 search terms show phrase match spending on how-to and design-buyer queries ('embroidery designs', 'etsy listing photo size'). Left out 'poster mockup' (2,400/mo, $0.78-2.50): it would take the whole budget from designers wanting free PSDs. Max CPC $1.40 clears the low top-of-page bid on every keyword here. Keep-or-close: >=1 stranger paid order or >=5 upload starts from ad clicks.",
-  "draft": true,
+  "note": "Burst 3, wall-art ad group. Drafted 2026-12-03 (elk-wall-art-pack task 3.14); launched 2026-12-04 after PR 2 (#696) shipped the wall-art scenes, running 12-04 to 12-07 at $10 (cut from $20 at Katy's ask). Landing preselects Wall art & printables. Keywords from Keyword Planner 2026-12-03 (US, English; scripts/ads/keyword-research.ts): wall art mockup 210/mo, top-of-page $1.07-3.47; frame mockup 210, $1.19-3.99; picture frame mockup 260, $1.19-3.16; art print mockup 90, $1.37-4.78; poster on wall mockup 170, $1.21-5.88; wall art mockup generator 40, $1.30-4.27; frame mockup generator 20, $1.21-2.53. All EXACT: test1/burst2 search terms show phrase match spending on how-to and design-buyer queries ('embroidery designs', 'etsy listing photo size'). Left out 'poster mockup' (2,400/mo, $0.78-2.50): it would take the whole budget from designers wanting free PSDs. Max CPC $1.40 clears the low top-of-page bid on every keyword here. Keep-or-close: >=1 stranger paid order or >=5 upload starts from ad clicks.",
+  "draft": false,
   "landingUrl": "https://etsy-listing-kit.vercel.app/?type=wall-art",
-  "totalBudgetUsd": 20,
+  "totalBudgetUsd": 10,
   "days": 3,
   "maxCpcUsd": 1.4,
   "locations": [
@@ -91,5 +91,6 @@
     "Your print keeps its shape in every scene. Nothing cropped, stretched or trimmed.",
     "See all six watermarked before you pay. $3 once, instant download, no account.",
     "Made for sellers of wall art and printables. One file in, six listing photos out."
-  ]
+  ],
+  "campaignId": "24596008703"
 }

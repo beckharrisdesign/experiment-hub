@@ -22,10 +22,10 @@ Change [`elk-wall-art-pack`](../../openspec/changes/elk-wall-art-pack/) ships in
 
 **Keep-or-close rule after burst 3** (from the proposal): a type stays open if its ad group
 brings at least one stranger's paid order, or at least 5 upload starts from ad clicks.
-Otherwise that type closes again, and this README says why. Burst 3 starts after PR 2 ships
-(plans: [`ads/burst3-wall-art.json`](ads/burst3-wall-art.json) and
-[`ads/burst3-embroidery.json`](ads/burst3-embroidery.json), one campaign per type, both still
-drafts).
+Otherwise that type closes again, and this README says why. Burst 3 launched 2026-12-04 after
+PR 2 shipped and runs to 2026-12-07, $10 per type: one campaign per type, plans in
+[`ads/burst3-wall-art.json`](ads/burst3-wall-art.json) and
+[`ads/burst3-embroidery.json`](ads/burst3-embroidery.json). Readout on 2026-12-08.
 
 ## Closed 2026-11-12 (superseded by the reopening above)
 
