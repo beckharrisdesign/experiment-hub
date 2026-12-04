@@ -26,8 +26,12 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 const png = (name: string) => new File([new Uint8Array([1])], name, { type: 'image/png' });
-const pick = (container: HTMLElement, f: File) =>
+const pick = (container: HTMLElement, f: File) => {
+  // The upload waits for a type (elk-wall-art-pack 3.13).
+  const embroidery = screen.getByRole('radio', { name: /embroidery/i });
+  if (!(embroidery as HTMLInputElement).checked) fireEvent.click(embroidery);
   fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [f] } });
+};
 
 describe('ELK upload replaced while it is being prepared', () => {
   it('turns off the file controls while the preview is being built', async () => {

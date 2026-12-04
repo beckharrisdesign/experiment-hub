@@ -33,8 +33,8 @@ beforeEach(() => {
   ]);
 });
 
-function row(product_type: string | null) {
-  order.current = { id: 'o1', status: 'paid', input_ref: 'o1/design.png', product_type, amount_total: 300, currency: 'usd' };
+function row(product_type: string | null, vibe: string | null = null) {
+  order.current = { id: 'o1', status: 'paid', input_ref: 'o1/design.png', product_type, vibe, amount_total: 300, currency: 'usd' };
 }
 
 describe('fulfillOrder uses the order’s product type', () => {
@@ -45,6 +45,23 @@ describe('fulfillOrder uses the order’s product type', () => {
   ])('product_type %s → generatePack(…, %s)', async (stored, expected) => {
     row(stored);
     await fulfillOrder('o1');
-    expect(generatePack).toHaveBeenCalledWith(expect.any(Buffer), expected);
+    expect(generatePack).toHaveBeenCalledWith(expect.any(Buffer), expected, expect.anything());
+  });
+
+  // elk-wall-art-pack: "Order keeps its vibe"
+  it.each([
+    ['dark-academia', 'dark-academia'],
+    ['woodsy-apothecary', 'woodsy-apothecary'],
+    [null, 'japandi'],
+  ])('wall-art vibe %s → renders %s', async (stored, expected) => {
+    row('wall-art', stored);
+    await fulfillOrder('o1');
+    expect(generatePack).toHaveBeenCalledWith(expect.any(Buffer), 'wall-art', { vibe: expected });
+  });
+
+  it('passes no vibe for embroidery, whatever the row holds', async () => {
+    row('embroidery', 'japandi');
+    await fulfillOrder('o1');
+    expect(generatePack).toHaveBeenCalledWith(expect.any(Buffer), 'embroidery', { vibe: null });
   });
 });

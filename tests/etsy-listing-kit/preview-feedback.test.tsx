@@ -30,6 +30,8 @@ const PREVIEWS = {
 };
 
 function uploadFile(container: HTMLElement) {
+  // The upload waits for a type (elk-wall-art-pack 3.13).
+  fireEvent.click(screen.getByRole('radio', { name: /embroidery/i }));
   const input = container.querySelector('input[type="file"]')!;
   fireEvent.change(input, { target: { files: [new File([new Uint8Array([1])], 'd.png', { type: 'image/png' })] } });
 }

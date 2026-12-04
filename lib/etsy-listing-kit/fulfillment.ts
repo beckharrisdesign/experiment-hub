@@ -6,7 +6,7 @@
 import { createAdminSupabaseClient } from './supabase-admin';
 import { downloadInput, storeOutput } from './orders';
 import { generatePack } from './generator';
-import { orderProductType } from './config';
+import { orderProductType, orderVibe } from './config';
 import { fetchListingRaw, fetchListingPhotos } from './listing-fetch';
 import { generateListingKit, buildManifest } from './kit-fulfillment';
 import { composerFromEnv } from './composer';
@@ -56,9 +56,10 @@ export async function fulfillOrder(orderId: string): Promise<{ alreadyDone: bool
         text_available: kit.kitText !== null,
       });
     } else {
-      // Upload order: the six scenes for the type stored on the order.
+      // Upload order: the six scenes for the type (and wall art's vibe) stored on the order.
       const design = await downloadInput(order.input_ref);
-      const pack = await generatePack(design, orderProductType(order.product_type));
+      const type = orderProductType(order.product_type);
+      const pack = await generatePack(design, type, { vibe: type === 'wall-art' ? orderVibe(order.vibe) : null });
       for (const img of pack) {
         await storeOutput(orderId, `${img.id}.jpg`, img.clean, 'image/jpeg');
       }

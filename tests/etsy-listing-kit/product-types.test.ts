@@ -9,6 +9,10 @@ import {
   parseProductType,
   requireProductType,
   orderProductType,
+  VIBES,
+  parseVibe,
+  requireVibe,
+  orderVibe,
 } from '@/lib/etsy-listing-kit/config';
 import { generatePack } from '@/lib/etsy-listing-kit/generator';
 
@@ -37,9 +41,8 @@ describe('requireProductType', () => {
     }
   });
 
-  it('refuses wall art until its scenes ship (PR 2)', () => {
-    const r = requireProductType('wall-art');
-    expect('error' in r && r.error).toMatch(/isn’t available yet/i);
+  it('passes wall art through now its scenes exist (PR 2)', () => {
+    expect(requireProductType('wall-art')).toEqual({ type: 'wall-art' });
   });
 });
 
@@ -58,7 +61,31 @@ describe('PACK_ITEMS', () => {
 });
 
 describe('generatePack', () => {
-  it('throws for a type with no scenes yet', async () => {
-    await expect(generatePack(Buffer.from('x'), 'wall-art')).rejects.toThrow(/wall-art/);
+  it('refuses a wall-art pack without a vibe', async () => {
+    await expect(generatePack(Buffer.from('x'), 'wall-art')).rejects.toThrow(/vibe/);
+  });
+});
+
+describe('vibes', () => {
+  it('parses the three launch vibes and nothing else', () => {
+    for (const v of VIBES) expect(parseVibe(v)).toBe(v);
+    for (const v of [null, undefined, '', 'Japandi', 'boho', 'warm-cozy', 1]) expect(parseVibe(v)).toBeNull();
+  });
+
+  it('preselects Japandi first, as decision 11 orders them', () => {
+    expect(VIBES[0]).toBe('japandi');
+  });
+
+  it('requires a known vibe for wall art and ignores one for embroidery', () => {
+    expect(requireVibe('wall-art', 'dark-academia')).toEqual({ vibe: 'dark-academia' });
+    expect('error' in requireVibe('wall-art', null)).toBe(true);
+    expect('error' in requireVibe('wall-art', 'boho')).toBe(true);
+    expect(requireVibe('embroidery', 'japandi')).toEqual({ vibe: null });
+    expect(requireVibe('embroidery', undefined)).toEqual({ vibe: null });
+  });
+
+  it('renders a stored vibe, and the first vibe for a wall-art row without one', () => {
+    expect(orderVibe('woodsy-apothecary')).toBe('woodsy-apothecary');
+    expect(orderVibe(null)).toBe('japandi');
   });
 });

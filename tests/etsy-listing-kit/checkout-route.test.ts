@@ -75,14 +75,27 @@ describe('POST /etsy-listing-kit/api/checkout', () => {
     expect(create).not.toHaveBeenCalled();
   });
 
+  // elk-wall-art-pack: "Order keeps its vibe"
+  it('stores a wall-art order’s type and vibe', async () => {
+    const fd = new FormData();
+    fd.append('type', 'wall-art');
+    fd.append('vibe', 'woodsy-apothecary');
+    fd.append('design', pngFile());
+    const res = await POST(req(fd));
+    expect(res.status).toBe(200);
+    expect(createOrder.mock.calls[0][2]).toMatchObject({ productType: 'wall-art', vibe: 'woodsy-apothecary' });
+  });
+
   // elk-wall-art-pack: "Unknown type is refused" — and no order is created
   it.each([
     ['missing', null],
     ['unknown', 'canvas'],
-    ['not available yet', 'wall-art'],
-  ])('refuses a %s type (400) and creates no order', async (_label, type) => {
+    ['wall art with no vibe', 'wall-art'],
+    ['wall art with an unknown vibe', 'wall-art', 'boho'],
+  ])('refuses %s (400) and creates no order', async (_label, type, vibe?: string) => {
     const fd = new FormData();
     if (type !== null) fd.append('type', type);
+    if (vibe) fd.append('vibe', vibe);
     fd.append('design', pngFile());
     const res = await POST(req(fd));
     expect(res.status).toBe(400);

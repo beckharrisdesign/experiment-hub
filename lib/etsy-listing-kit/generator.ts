@@ -14,7 +14,8 @@
  */
 import path from 'path';
 import sharp from 'sharp';
-import { PACK_IMAGE_PX, type ProductType } from './config';
+import { PACK_IMAGE_PX, type ProductType, type Vibe } from './config';
+import { wallArtImages } from './wall-art-pack';
 
 // Serverless runtimes ship no fonts — point fontconfig at our bundled OFL
 // fonts (assets/fonts) BEFORE the first sharp text render, or SVG text comes
@@ -26,7 +27,7 @@ if (!process.env.FONTCONFIG_FILE) {
 const S = PACK_IMAGE_PX; // 2000
 
 export type PackItemId = 'flat' | 'framed' | 'in-hoop' | 'scale' | 'floss' | 'sewn';
-export interface GeneratedImage { id: PackItemId; label: string; clean: Buffer; watermarked: Buffer; }
+export interface GeneratedImage { id: string; label: string; clean: Buffer; watermarked: Buffer; }
 
 const svg = (s: string) => Buffer.from(s);
 
@@ -310,11 +311,19 @@ const COMPOSERS: { id: PackItemId; label: string; fn: (d: Buffer) => Promise<Buf
 /**
  * The six images for a product type. Embroidery runs the hoop composers,
  * unchanged since the reference images were saved (embroidery-reference test).
- * Any other type throws until its scenes exist.
+ * Wall art needs a vibe: its photo scenes come from that vibe's templates.
  */
-export async function generatePack(design: Buffer, type: ProductType): Promise<GeneratedImage[]> {
-  if (type !== 'embroidery') throw new Error(`No scenes for product type "${type}" yet.`);
+export async function generatePack(design: Buffer, type: ProductType, opts: { vibe?: Vibe | null } = {}): Promise<GeneratedImage[]> {
   const out: GeneratedImage[] = [];
+  if (type === 'wall-art') {
+    if (!opts.vibe) throw new Error('A wall-art pack needs a vibe.');
+    for (const img of await wallArtImages(design, opts.vibe)) {
+      const clean = await toEtsyJpeg(sharp(img.image));
+      out.push({ id: img.id, label: img.label, clean, watermarked: await watermark(clean) });
+    }
+    return out;
+  }
+  if (type !== 'embroidery') throw new Error(`No scenes for product type "${type}" yet.`);
   for (const c of COMPOSERS) {
     const clean = await c.fn(design);
     out.push({ id: c.id, label: c.label, clean, watermarked: await watermark(clean) });

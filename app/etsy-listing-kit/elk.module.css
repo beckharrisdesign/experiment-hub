@@ -53,7 +53,6 @@
   color: var(--accent-ink);
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.5px;
   padding: 6px 14px;
   border-radius: 100px;
 }
@@ -65,23 +64,33 @@
   margin: 0;
 }
 .sub { color: var(--muted); font-size: 17px; line-height: 1.5; margin: 0; }
+/* Landing hero sized to Figma 02.1 / 02.2: the 44px headline holds one line at 1024
+   (797px wide there), the subhead sits in a 680px column, 24px under it. */
+.heroLanding { max-width: 880px; padding-bottom: 24px; }
+.heroLanding .h1 { line-height: 1.22; }
+.heroLanding .sub { max-width: 680px; line-height: 1.24; }
+.heroLanding .eyebrow { line-height: 1.25; }
+/* 42px button and 17px trust lines, as in the frames. */
+.dropzone .button { line-height: 1.2; }
+.trust { line-height: 1.2; }
 
-.uploadWrap { max-width: 840px; margin: 0 auto; padding: 8px 40px 28px; }
+/* 840px content column, as in Figma 02.1 / 02.2 (frames 4:8, 31:3). */
+.uploadWrap { max-width: 920px; margin: 0 auto; padding: 0 40px 24px; }
 .dropzone {
   background: var(--cream);
   border: 2px dashed var(--primary);
   border-radius: 16px;
-  padding: 48px 24px;
+  padding: 40px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   text-align: center;
   transition: background 0.15s, border-color 0.15s;
 }
 .dropzone.dragging { background: #fbe9e0; border-color: var(--primary-hover); }
-.dropTitle { font-size: 20px; font-weight: 500; }
-.dropHint { color: var(--muted); font-size: 14px; }
+.dropTitle { font-size: 20px; font-weight: 500; line-height: 1.2; }
+.dropHint { color: var(--muted); font-size: 14px; line-height: 1.2; }
 .button {
   background: var(--primary);
   color: #fff;
@@ -106,7 +115,7 @@
   justify-content: center;
   gap: 28px;
   flex-wrap: wrap;
-  padding: 8px 40px 48px;
+  padding: 8px 40px 56px;
   color: var(--muted);
   font-size: 14px;
 }
@@ -314,4 +323,52 @@
   .slot, .slotImg { width: 38px; height: 38px; border-radius: 6px; }
   .slotEmpty { font-size: 9px; }
   .verdictRow { flex-direction: column; }
+}
+
+/* ── Type and vibe picker (elk-wall-art-pack 3.13; Figma 02.2 frames 31:3, 31:46) ── */
+.picker { display: flex; flex-direction: column; gap: 34px; margin: 16px 0 14px; }
+.choice { border: 0; margin: 0; padding: 0; min-width: 0; }
+.question { font-size: 15px; font-weight: 600; line-height: 1.2; padding: 0; margin-bottom: 14px; }
+.typeGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.vibeGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 20px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+}
+.option:hover { border-color: #cfcfcf; }
+/* 2px selected border without shifting the layout: the extra pixel is a shadow. */
+.optionOn, .optionOn:hover { background: var(--cream); border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+.option:has(.optionInput:focus-visible) { outline: 2px solid var(--primary); outline-offset: 3px; }
+.optionInput { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.optionTitle { font-size: 16px; font-weight: 600; line-height: 1.2; color: var(--ink); }
+.optionDesc { font-size: 13px; line-height: 1.25; color: var(--muted); }
+.vibeOption { gap: 8px; }
+.vibeThumb { width: 100%; height: 120px; object-fit: cover; border-radius: 6px; display: block; }
+.choiceHint { font-size: 13px; line-height: 1.25; color: var(--muted); margin: 14px 0 0; }
+
+.dropzoneOff, .dropzoneOff.dragging { background: var(--surface); border-color: #c9c9c9; border-radius: 14px; padding: 40px 24px; cursor: default; }
+.dropzoneOff .dropTitle, .dropzoneOff .dropHint { color: #8a8a8a; }
+.dropzoneOff .dropTitle { font-size: 18px; }
+.button:disabled, .button:disabled:hover { background: #d9d9d9; color: #8a8a8a; cursor: default; }
+
+.warn { color: var(--accent-ink); background: var(--accent-tint); border-radius: 8px; padding: 8px 12px; font-size: 14px; margin: 12px 0 0; }
+
+@media (max-width: 600px) {
+  .typeGrid { grid-template-columns: 1fr; gap: 10px; }
+  .dropzone { padding: 28px 20px; }
+  .heroLanding { padding-left: 20px; padding-right: 20px; }
+  .heroLanding .h1 { font-size: 30px; }
+  .heroLanding .sub { font-size: 16px; }
+  .vibeGrid { gap: 8px; }
+  .vibeOption { padding: 10px; }
+  .vibeThumb { height: 96px; }
+  .vibeDesc { display: none; }
 }
