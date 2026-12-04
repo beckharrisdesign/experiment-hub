@@ -1,0 +1,38 @@
+{
+  "note": "Burst 1 for Landing Zone's PDF to calendar page (openspec/changes/landing-zone-pdf-to-calendar, task 3.14). $10 over 3 days, US, exact match only, so the readout compares with ELK burst 3. Search volume from the Nov 11 keyword research: pdf to calendar 5,400/mo US, up 31%, low competition, $0.95 CPC. Max CPC $1.40 matches ELK burst 3. Keep: >=1 stranger joins the priced waitlist, or >=5 upload starts from ad clicks with >=3 taking events away. Narrow: uploads and downloads but no joins. Close: fewer than 2 upload starts from 10 or more clicks. Draft until the page is live, Katy's dogfood check passes (tasks 4.4) and the Ads conversion action's Assets row exists (4.7); she flips draft to false, runs create (paused), then start from her terminal (4.9).",
+  "draft": true,
+  "landingUrl": "https://labs.beckharrisdesign.com/pdf-to-calendar",
+  "totalBudgetUsd": 10,
+  "days": 3,
+  "maxCpcUsd": 1.4,
+  "locations": [2840],
+  "languageId": 1000,
+  "keywords": [
+    { "text": "pdf to calendar", "matchType": "EXACT" },
+    { "text": "convert pdf to calendar", "matchType": "EXACT" },
+    { "text": "school calendar pdf to google calendar", "matchType": "EXACT" },
+    { "text": "sports schedule to calendar", "matchType": "EXACT" },
+    { "text": "pdf to ics", "matchType": "EXACT" }
+  ],
+  "negativeKeywords": ["template", "printable", "blank", "editor", "maker", "excel", "word", "job", "jobs", "tutorial"],
+  "headlines": [
+    "PDF to Calendar, Free",
+    "School Calendar to Google",
+    "Turn a PDF Into Events",
+    "Check Dates, Then Add Them",
+    "Download a .ics File",
+    "Add to Google Calendar",
+    "Up to 10 Pages, Free",
+    "Your File Is Never Stored",
+    "Sports Schedule to Calendar",
+    "No Account Needed",
+    "Stop Retyping School Dates",
+    "Works With Scanned PDFs"
+  ],
+  "descriptions": [
+    "Upload a school calendar or sports schedule. Check the dates, then add them in one go.",
+    "Fix anything we got wrong, untick what you don't want, and download a .ics file.",
+    "Free, no account. We read your PDF to find the dates, then forget it.",
+    "Add events to Google Calendar one by one, or all at once with a .ics file."
+  ]
+}

@@ -53,6 +53,17 @@ describe("analytics helpers", () => {
     }
   });
 
+  it("tags the PDF to calendar tool as Landing Zone's surface", () => {
+    for (const path of ["/pdf-to-calendar", "/pdf-to-calendar?utm_campaign=landing-zone-burst1"]) {
+      expect(resolveSurface(path)).toEqual({
+        surface_name: "Landing Zone",
+        surface_type: "landing",
+        experiment_slug: "landing-zone",
+      });
+    }
+    expect(resolveSurface("/pdf-to-calendar-old").surface_type).toBe("hub");
+  });
+
   it("does not match a path that merely starts with the same characters", () => {
     expect(resolveSurface("/etsy-listing-kit-manager").surface_type).toBe("hub");
   });
