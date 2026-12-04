@@ -108,7 +108,6 @@ public/super/
     captions.js          image-caption placement markers (site.css §15)
     checklist.js/.css    ::checklist — bullets as a checked grid
     diagram.js/.css      ::diagram — figures drawn in HTML/CSS
-    diagrams.js          the diagrams' definitions (copy + structure)
 ```
 
 Two files for the loader because Super rebuilds its Head code field as React
@@ -201,15 +200,28 @@ exactly as written in Notion, bold lead-ins included. 6 across when the list
 gets 70rem or more, 3 across below that, one column at 52rem and narrower
 (container queries, so it follows the space it is given, not the window).
 
-### `::diagram <id>` — figures drawn in HTML/CSS
+### `::diagram <name>` — figures drawn in HTML/CSS
 
-One paragraph, `::diagram mvds-design-loop`; the figure is defined in
-`components/diagrams.js` and drawn by the renderer for its `kind` in
-`diagram.js`. The first kind is `lanes`: an axis named once, lanes as lines
-through the same positions, a mint dot for the one thing the figure is about,
-dashed arcs for loops. At 52rem and narrower the lanes run top to bottom.
-To add a diagram: an entry in `DIAGRAMS`. To add a kind: a renderer in
-`KINDS`. An unknown id leaves the Notion text showing.
+A `::diagram <name>` paragraph and the bullets under it. The words and the
+structure live in Notion; `diagram.js` only draws them. For the `lanes` kind:
+
+    ::diagram mvds-design-loop
+    • Title | Where the first Figma round happens
+    • Caption | experiment-hub-lite schema · PR #489 · 2026-09-17
+    • Axis | proposal.md | specs/ | design.md | tasks.md
+    • Before | first round arrives two artifacts late
+        ◦ proposal.md | Scope written before anyone has seen the thing
+        ◦ design.md (Figma round) | 01 As-is | 02 Proposed — first round lands HERE
+        ◦ Loop | design.md → proposal.md | re-author the proposal ×4
+
+Each top-level bullet other than Title, Caption and Axis is a lane (name |
+subtitle); the bullets under it are its stops (axis position | lines…). A
+position followed by "(…)" is the figure's one mint stop, and the bracketed
+words are its screen-reader label. A field or nested bullet starting
+"Note:" is the stop's note. `Loop | from → to | label` draws a dashed loop.
+The lanes run left to right, and top to bottom at 52rem and narrower. To add a
+kind: a renderer in `KINDS`. Bullets with no Axis or no lanes leave the
+Notion text showing.
 
 ### Case-study ending and footer — `closing.js`
 
