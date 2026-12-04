@@ -259,6 +259,10 @@ describe('site.css: the landing slides show in full colour', async () => {
     expect(body('.bhd-top__slide')).not.toMatch(/grayscale|mix-blend-mode/);
   });
 
+  it('does not zoom the art', () => {
+    expect(body('.bhd-top__slide')).not.toMatch(/(^|[^-])scale:/);
+  });
+
   it('shows the current slide at full strength', () => {
     expect(body('.bhd-top__slide.is-on')).toMatch(/opacity:\s*1;/);
   });
