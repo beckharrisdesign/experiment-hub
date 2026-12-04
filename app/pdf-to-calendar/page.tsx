@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Dates to calendar (working title) — Landing Zone's test page at
+ * Dropzone — Landing Zone's test page at
  * /pdf-to-calendar (openspec/changes/landing-zone-screenshot-upload; Figma 02.2:
  * page `12:96`, states `12:157`–`12:264`; results and offer from 02.1 `5:124`).
  *
@@ -340,7 +340,7 @@ export default function PdfToCalendarPage() {
       <div className="mx-auto max-w-[64rem] px-6 py-12 lg:px-24 lg:py-16">
         <Stack gap={32}>
           <Stack gap={8}>
-            <h1 className="text-3xl font-semibold tracking-tight lg:text-4xl">Dates to calendar</h1>
+            <h1 className="text-3xl font-semibold tracking-tight lg:text-4xl">Dropzone</h1>
             <p className="text-lg text-muted-foreground">
               Drop in a screenshot of a school email, a photo of a flyer or a calendar PDF, or paste it. Check the dates we
               find, then add them to your calendar.
@@ -557,7 +557,7 @@ function Offer({ preview }: { preview: string | null }) {
       <Stack gap={16}>
         <h2 className="text-xl font-semibold">Never upload another PDF</h2>
         <p className="text-sm text-muted-foreground">
-          Forward school emails to one address and the dates land in your calendar on their own. ${OFFER_PRICE_USD}/yr.
+          Forward school emails to one address and the dates land in your calendar on their own. Early-bird price: ${OFFER_PRICE_USD}/yr.
           Join early access and we&apos;ll email you when it opens.
         </p>
         {joined ? (

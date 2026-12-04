@@ -35,7 +35,7 @@ describe("landing-zone analytics", () => {
     visit("/pdf-to-calendar"); // tags dropped from the URL mid-visit
     track("events_extracted", { event_count: 12 });
     track("events_exported", { method: "ics", event_count: 10 });
-    track("waitlist_join", { price: 70 });
+    track("waitlist_join", { price: 50 });
 
     const names = gtag.mock.calls.map((c) => c[1]);
     expect(names).toEqual(["upload_started", "events_extracted", "events_exported", "waitlist_join"]);

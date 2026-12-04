@@ -50,7 +50,7 @@ Tests first for each item (failing test, then code).
 ### Katy's steps (not code; each only on her go; carried from the first change's 4.4–4.9)
 
 - [ ] 4.4 Dogfood check: run 5 of your own items through `bash scripts/landing-zone/run-dogfood.sh <folder>` from your terminal, at least 2 of them screenshots (a subfolder of screenshots counts as one); pass is 4 of 5 with 2 fixes or fewer each. A fail sends the prompt back to 3.6 before anything else
-- [ ] 4.5 Final copy: the tool's name, upload label, refusal lines, offer heading, and the price ($70/yr or another)
+- [~] 4.5 Final copy: the tool's name, upload label, refusal lines, offer heading, and the price ($70/yr or another) — *2026-12-04: Katy set the name to "Dropzone" (the experiment's name) and the price to $50/yr early bird. Copy-only change, no new Figma round. Other copy as built.*
 - [ ] 4.6 OpenAI: top up credit and set a monthly budget on the project
 - [ ] 4.7 Google Ads: create the conversion action "Landing Zone waitlist join" importing GA4 event `waitlist_join`; then OK the BHD Labs Assets row (Hub use: Ads conversion action, Product: Landing Zone). Headlines that say "PDF to Calendar" get the same copy pass as 4.5
 - [ ] 4.8 Decide whether Day 0 on the Landing Zone Notion row is the day the page goes live

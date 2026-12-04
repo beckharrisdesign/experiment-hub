@@ -9,10 +9,10 @@ import type { Metadata } from "next";
  * The name doesn't say "PDF to calendar", since the tool takes screenshots and
  * paste too; the URL keeps "pdf" for this validation run, and the description
  * still mentions PDFs so the page matches that search
- * (landing-zone-screenshot-upload design D9). "Dates to calendar" is a working
- * title until Katy's copy pass (tasks 4.5).
+ * (landing-zone-screenshot-upload design D9). "Dropzone" is the
+ * experiment's name, set by Katy 2026-12-04.
  */
-const NAME = "Dates to calendar";
+const NAME = "Dropzone";
 const TITLE = `${NAME}: turn a school PDF, screenshot or email into calendar events`;
 const DESCRIPTION =
   "Turn a school calendar PDF, a screenshot or a pasted email into calendar events. Check the dates it finds, then download a .ics file or add them to Google Calendar. Free; nothing you upload is stored.";
