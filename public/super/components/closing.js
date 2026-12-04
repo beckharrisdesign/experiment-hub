@@ -9,8 +9,8 @@
  *
  * CSS cannot match a heading by its text or split one paragraph into a
  * heading and a button, so this module marks the blocks and site.css §13
- * draws them as two full-bleed bands: Related projects on pale mint, the
- * call to action on page green. It never moves or removes a block Super
+ * draws them as two full-bleed bands: Related projects on deep green
+ * (#204243), the call to action on page green. It never moves or removes a block Super
  * rendered (React still owns them); it only adds attributes and wraps loose
  * text inside a block it already found.
  *
@@ -22,12 +22,18 @@
  * adds the site's own footer inside it; site.css hides Super's content once
  * ours is there. No script: Super's footer, unchanged.
  *
- * In a Related projects item, words typed before the title link become a
- * small line above the card ("On the theme of …"); words after it, a
- * description below. Each card shows the project's own Notion thumbnail:
- * its Cover Image, read from the "Projects by company" gallery on the site
- * (COVERS). No image is stored in code; a project with no card cover there
- * shows none.
+ * A Related projects item is one card: cover, title, themes. The title link
+ * is the card's only link. Words typed before it in Notion ("On the theme
+ * of …") are hidden (Katy, 2026-12-04); words after it stay as a
+ * description. Cover and themes come from the linked page itself: its
+ * "Cover Image" file and its "Themes" multi-select, every tag in Notion's
+ * order, read from the page data Super ships with that page (projectFrom).
+ * Nothing is stored in code; a page with no Cover Image shows no cover, a
+ * page with no Themes shows no row.
+ *
+ * Until 2026-12-04 the covers came from the /projects-by-company gallery.
+ * Super rebuilds that page only when it is itself edited, so a changed
+ * Cover Image (Atlas, 2026-12-04) kept showing the old file there.
  *
  * Every function is idempotent: the loader runs them on every DOM pass,
  * including the passes their own changes trigger.
@@ -46,9 +52,6 @@ function ownLink(el, sel) {
 }
 /** Leading separators between a title link and its description. */
 const SEP = /^[\s ]*(?:[—–\-|:·•]+[\s ]*)?/;
-
-/** A site page whose gallery shows every project's Cover Image as its card. */
-export const COVERS = '/projects-by-company';
 
 const text = (el) => (el.textContent || '').replace(/\s+/g, ' ').trim();
 
@@ -79,25 +82,26 @@ export function wrapDescription(li) {
   if (span.firstChild && span.firstChild.nodeName === 'BR') span.firstChild.remove();
 }
 
-/** Trailing separators between a theme line and the title link. */
+/** Trailing separators between the typed line and the title link. */
 const SEP_END = /[\s\u00a0]*(?:[—–\-|:·•]+[\s\u00a0]*)?$/;
 
 /**
- * The text before an item's title link becomes its theme line.
+ * Hide the words typed before an item's title link ("On the theme of …").
+ * They are wrapped, not removed: React owns the text nodes.
  * @param {Element} li
  */
-export function wrapTheme(li) {
-  if (li.querySelector('.bhd-related__theme')) return;
+export function hideTyped(li) {
+  if (li.querySelector('.bhd-related__typed')) return;
   const link = ownLink(li, 'a');
   if (!link) return;
   const before = [];
   for (let n = link.parentNode.firstChild; n && n !== link; n = n.nextSibling) before.push(n);
   if (!before.some((n) => (n.textContent || '').trim())) return;
   const span = li.ownerDocument.createElement('span');
-  span.className = 'bhd-related__theme';
+  span.className = 'bhd-related__typed';
+  span.hidden = true;
   before[0].before(span);
   for (const n of before) span.append(n);
-  // A soft line break before the link stays out: the span is its own line.
   while (span.lastChild && (span.lastChild.nodeName === 'BR' || (span.lastChild.nodeType === 3 && !span.lastChild.textContent.trim()))) {
     span.lastChild.remove();
   }
@@ -117,83 +121,153 @@ export function sitePath(href, base) {
 }
 
 /**
- * Page path -> card cover URL, from a page holding a Notion gallery.
- * @param {Document} doc  the parsed gallery page
- * @returns {Record<string, string>}
+ * The text of Super's page data: the React Server Components payload it
+ * ships as `self.__next_f.push([1, "…"])` string literals.
+ * @param {string} html
  */
-export function coversFrom(doc) {
-  /** @type {Record<string, string>} */
-  const map = {};
-  for (const card of doc.querySelectorAll('.notion-collection-card')) {
-    const a = card.querySelector('a.notion-collection-card__anchor[href]');
-    const img = card.querySelector('img.notion-collection-card__cover');
-    const holder = img && img.closest('[data-full-size]');
-    const src = (holder && holder.getAttribute('data-full-size')) || (img && img.getAttribute('src'));
-    const path = a && sitePath(a.getAttribute('href') || '', 'https://beckharrisdesign.com/');
-    if (path && src && !(path in map)) map[path] = src;
+export function rscText(html) {
+  const re = /self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g;
+  let out = '';
+  for (let m; (m = re.exec(html)); ) {
+    try {
+      out += JSON.parse(m[1]);
+    } catch {}
   }
-  return map;
+  return out;
+}
+
+/** The JSON value starting at `i` (an object or array), or null. */
+function jsonAt(text, i) {
+  if (i < 0 || (text[i] !== '{' && text[i] !== '[')) return null;
+  let depth = 0;
+  let str = false;
+  for (let j = i; j < text.length; j++) {
+    const c = text[j];
+    if (str) {
+      if (c === '\\') j++;
+      else if (c === '"') str = false;
+    } else if (c === '"') str = true;
+    else if (c === '{' || c === '[') depth++;
+    else if (c === '}' || c === ']') {
+      if (--depth === 0) {
+        try {
+          return JSON.parse(text.slice(i, j + 1));
+        } catch {
+          return null;
+        }
+      }
+    }
+  }
+  return null;
 }
 
 /**
- * Put each item's cover in front of its title, linked like the title.
- * @param {Element} list  the marked Related projects list
- * @param {Record<string, string>} covers
+ * A project page's Cover Image and Themes, from its own HTML.
+ * Super describes the page as one block: `"propertySort"` (each property's
+ * id and Notion name), then `"uri":"<path>"`, then `"propertyValues"`.
+ * @param {string} html  the page's HTML
+ * @param {string} path  its path, e.g. "/atlas-document-governance"
+ * @returns {{ cover: string | null, themes: string[] } | null}
  */
-export function addThumbs(list, covers) {
+export function projectFrom(html, path) {
+  const t = rscText(html);
+  const key = `"uri":${JSON.stringify(path)},`;
+  for (let at = t.indexOf(key); at >= 0; at = t.indexOf(key, at + 1)) {
+    const ps = t.lastIndexOf('"propertySort":', at);
+    const pv = t.indexOf('"propertyValues":', at);
+    if (ps < 0 || pv < 0) continue;
+    // Both must belong to this block: no other block's uri in between.
+    if (t.indexOf('"uri":', ps) !== at || t.slice(at + key.length, pv).includes('"uri":')) continue;
+    const sort = jsonAt(t, ps + '"propertySort":'.length);
+    const values = jsonAt(t, pv + '"propertyValues":'.length);
+    if (!Array.isArray(sort) || !values || typeof values !== 'object') continue;
+    const id = (name) => (sort.find((p) => p && p.name === name) || {}).property;
+    const list = (name) => {
+      const v = values[id(name)];
+      return Array.isArray(v) ? v : [];
+    };
+    const themes = list('Themes')
+      .map((v) => v && typeof v.value === 'string' && v.value.trim())
+      .filter(Boolean);
+    const file = list('Cover Image').find((f) => f && typeof f.imgSrc === 'string');
+    return { cover: file ? file.imgSrc : null, themes };
+  }
+  return null;
+}
+
+/**
+ * Give each item its cover (before the title, not a link) and its themes
+ * (right after the title).
+ * @param {Element} list  the marked Related projects list
+ * @param {Record<string, { cover: string | null, themes: string[] } | null>} projects  by page path
+ */
+export function addCards(list, projects) {
   const doc = list.ownerDocument;
+  const base = doc.location && /^https?:/.test(doc.location.href) ? doc.location.href : 'https://beckharrisdesign.com/';
   for (const li of list.querySelectorAll(':scope > li')) {
-    if (li.querySelector(':scope > .bhd-related__thumb')) continue;
     const link = /** @type {HTMLAnchorElement | null} */ (ownLink(li, 'a'));
-    const path = link && sitePath(link.getAttribute('href') || '', doc.location ? doc.location.href : 'https://beckharrisdesign.com/');
-    const src = path && covers[path];
-    if (!src) continue;
-    const a = doc.createElement('a');
-    a.className = 'bhd-related__thumb';
-    a.href = link.href;
-    a.tabIndex = -1;                       // the title link is the one stop
-    a.setAttribute('aria-hidden', 'true');
-    const img = doc.createElement('img');
-    img.alt = '';
-    img.loading = 'lazy';
-    img.decoding = 'async';
-    const base = src.split('?')[0];
-    img.src = `${base}?width=640`;
-    img.srcset = `${base}?width=640 640w, ${base}?width=1080 1080w, ${base}?width=1600 1600w`;
-    img.sizes = '(max-width: 900px) 100vw, 33vw';
-    a.append(img);
-    li.prepend(a);
+    const path = link && sitePath(link.getAttribute('href') || '', base);
+    const p = path && projects[path];
+    if (!p) continue;
+    if (p.cover && !li.querySelector(':scope > .bhd-related__thumb')) {
+      const thumb = doc.createElement('div');
+      thumb.className = 'bhd-related__thumb';
+      thumb.setAttribute('aria-hidden', 'true');
+      const img = doc.createElement('img');
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      const src = p.cover.split('?')[0];
+      img.src = `${src}?width=640`;
+      img.srcset = `${src}?width=640 640w, ${src}?width=1080 1080w, ${src}?width=1600 1600w`;
+      img.sizes = '(max-width: 900px) 8rem, 33vw';
+      thumb.append(img);
+      li.prepend(thumb);
+    }
+    if (p.themes.length && !li.querySelector('.bhd-related__themes')) {
+      const ul = doc.createElement('ul');
+      ul.className = 'bhd-related__themes';
+      ul.setAttribute('aria-label', 'Themes');
+      for (const name of p.themes) {
+        const tag = doc.createElement('li');
+        tag.textContent = name;
+        ul.append(tag);
+      }
+      link.after(ul);
+    }
   }
 }
 
-/** @type {Promise<Record<string, string>> | null} */
-let coversLoad = null;
-const KEY = 'bhd-related-covers';
+/** @type {Map<string, Promise<{ cover: string | null, themes: string[] } | null>>} */
+const loads = new Map();
+const KEY = 'bhd-related:v2:';
 
-/** Fetch the covers once per page load; reuse them across the session. */
-function loadCovers(doc) {
-  if (coversLoad) return coversLoad;
+/** Fetch one project page once per page load; reuse it across the session. */
+function loadProject(doc, path) {
+  let hit = loads.get(path);
+  if (hit) return hit;
   const win = doc.defaultView;
-  coversLoad = (async () => {
+  hit = (async () => {
     try {
-      const hit = win && win.sessionStorage.getItem(KEY);
-      if (hit) return JSON.parse(hit);
+      const kept = win && win.sessionStorage.getItem(KEY + path);
+      if (kept) return JSON.parse(kept);
     } catch {}
-    if (!win || typeof win.fetch !== 'function') return {};
-    const res = await win.fetch(COVERS, { credentials: 'same-origin' });
-    if (!res.ok) return {};
-    const map = coversFrom(new win.DOMParser().parseFromString(await res.text(), 'text/html'));
+    if (!win || typeof win.fetch !== 'function') return null;
+    const res = await win.fetch(path, { credentials: 'same-origin' });
+    if (!res.ok) return null;
+    const p = projectFrom(await res.text(), path);
     try {
-      win.sessionStorage.setItem(KEY, JSON.stringify(map));
+      if (p) win.sessionStorage.setItem(KEY + path, JSON.stringify(p));
     } catch {}
-    return map;
-  })().catch(() => ({}));
-  return coversLoad;
+    return p;
+  })().catch(() => null);
+  loads.set(path, hit);
+  return hit;
 }
 
-/** Test hook: forget the fetched covers. */
-export function resetCovers() {
-  coversLoad = null;
+/** Test hook: forget the fetched projects. */
+export function resetProjects() {
+  loads.clear();
 }
 
 /**
@@ -213,7 +287,7 @@ export function markRelated(root) {
   if (!list || !list.matches(LIST)) return null;
   if (list.getAttribute('data-bhd-related') !== 'list') list.setAttribute('data-bhd-related', 'list');
   for (const li of list.querySelectorAll(':scope > li')) {
-    wrapTheme(li);
+    hideTyped(li);
     wrapDescription(li);
   }
   return list;
@@ -258,10 +332,16 @@ export function markClosing(doc) {
   if (!root) return;
   const list = markRelated(root);
   if (list) {
-    loadCovers(doc).then((covers) => {
-      const live = doc.querySelector('[data-bhd-related="list"]');
-      if (live) addThumbs(live, covers);
-    });
+    const base = doc.location && /^https?:/.test(doc.location.href) ? doc.location.href : 'https://beckharrisdesign.com/';
+    for (const li of list.querySelectorAll(':scope > li')) {
+      const link = ownLink(li, 'a');
+      const path = link && sitePath(link.getAttribute('href') || '', base);
+      if (!path || path === sitePath(base, base)) continue;
+      loadProject(doc, path).then((p) => {
+        const live = doc.querySelector('[data-bhd-related="list"]');
+        if (live && p) addCards(live, { [path]: p });
+      });
+    }
   }
   markCta(root);
 }
