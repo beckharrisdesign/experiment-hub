@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 /**
  * PDF to calendar is Landing Zone's test surface, not a hub page
- * (openspec/changes/landing-zone-pdf-to-calendar, design D1).
+ * (openspec/changes/archive/2026-12-04-landing-zone-pdf-to-calendar, design D1).
  *
  * Its own metadata so the search result, a shared link and GA4's page title all
  * say "PDF to calendar", not "BHD Labs". The page is a client component and

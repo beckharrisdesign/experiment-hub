@@ -1,5 +1,5 @@
 /**
- * Landing Zone dogfood check (openspec/changes/landing-zone-pdf-to-calendar,
+ * Landing Zone dogfood check (openspec/changes/archive/2026-12-04-landing-zone-pdf-to-calendar,
  * tasks 3.12 and 4.4): runs every PDF in a local folder through the same
  * checks and extraction the page's route uses, and prints each file's events
  * with its token usage and estimated cost (design D5).

@@ -6,7 +6,7 @@ import { createRateLimiter } from "@/lib/landing-zone/rate-limit";
 
 /**
  * POST /pdf-to-calendar/api/extract — the PDF's bytes in, its events out
- * (openspec/changes/landing-zone-pdf-to-calendar, design D2, D3, D5).
+ * (openspec/changes/archive/2026-12-04-landing-zone-pdf-to-calendar, design D2, D3, D5).
  *
  * The body is the raw PDF (Content-Type: application/pdf), so the visitor's
  * filename is never sent. Nothing is stored: the bytes are read into memory,

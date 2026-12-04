@@ -2,7 +2,7 @@
 
 /**
  * PDF to calendar — Landing Zone's test page
- * (openspec/changes/landing-zone-pdf-to-calendar; Figma 02.1: Desktop 1024
+ * (openspec/changes/archive/2026-12-04-landing-zone-pdf-to-calendar; Figma 02.1: Desktop 1024
  * `5:41`, Mobile 480 `5:124`, states `5:245`–`5:303`).
  *
  * One page, no hub navigation (design: User flow). Copy and price are
