@@ -82,6 +82,14 @@ const EXPERIMENT_SURFACES: ReadonlyArray<readonly [string, SurfaceDescriptor]> =
       experiment_slug: "etsy-listing-kit",
     },
   ],
+  [
+    "/pdf-to-calendar",
+    {
+      surface_name: "Landing Zone",
+      surface_type: "landing",
+      experiment_slug: "landing-zone",
+    },
+  ],
 ];
 
 /** Map a pathname to the surface that owns it (query string ignored). */

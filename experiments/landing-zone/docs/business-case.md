@@ -72,8 +72,6 @@ Benchmark incumbents (e.g. NUET ~$70/yr) validate paid demand for “inbox to ca
 | Success        | Clear conversion to paid trial at benchmark ARPU, plus qualitative pull on PDF/newsletter   |
 | Decision point | If conversion is soft, narrow who it’s for (e.g. school-year parents only) or tighten wedge |
 
-**Status (hub):** Archived.
-
 ---
 
 ## Scorecard
@@ -91,4 +89,4 @@ Benchmark incumbents (e.g. NUET ~$70/yr) validate paid demand for “inbox to ca
 
 ## Recommendation
 
-**GO on validation, not on a big build yet.** The MR and scores agree: the category has analogs, the pain is loud, and the unique bet is **PDF + newsletter + caregiver-native UX**. The next move is a cheap proof of demand; archive status fits “idea strong, not shipped.”
+**GO on validation, not on a big build yet.** The MR and scores agree: the category has analogs, the pain is loud, and the unique bet is **PDF + newsletter + caregiver-native UX**. The next move is a cheap proof of demand.
