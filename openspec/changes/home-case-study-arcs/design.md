@@ -186,9 +186,10 @@ and restyles that tab bar into the pills below, and the filter is
 Notion's. The counts are the one part Notion's tabs do not carry; with this
 path they are dropped unless Katy writes them into the view names.
 
-Whether Super renders view tabs is unknown (its renderer notes do not say).
-Task 1 checks it on a test page before any filter code is written, and the
-result goes back to Katy before choosing.
+Super does not render view tabs. Task 3.1 (2026-12-04) published a test page
+with one linked gallery holding two views: Super served the first view alone,
+with no tab bar and no trace of the second view in the HTML. So the filter is
+the script below.
 
 **Fallback: a small script.** If Super renders only the default view, a
 component (`public/super/components/arcs.js`) builds `ul.bhd-arc__filter`

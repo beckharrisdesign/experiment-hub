@@ -40,7 +40,8 @@ target markup.
 
 ## 3. Implementation
 
-- [ ] 3.1 **Filter spike, first.** On a test Notion page published by Super, add a linked BHD Database gallery with two views and check whether Super renders the view tabs and switches them client-side. Report to Katy and get her pick before 3.6: Notion views (no counts) or the script filter (with counts)
+- [x] 3.1 **Filter spike, first.** On a test Notion page published by Super, add a linked BHD Database gallery with two views and check whether Super renders the view tabs and switches them client-side. Report to Katy and get her pick before 3.6: Notion views (no counts) or the script filter (with counts)
+  - Result 2026-12-04: Super renders only the first view. A test page under Home with a linked gallery holding two views (All, 9 cards; Leadership, a Cisco filter) published as the All gallery alone, with no tab markup, no buttons and no second view in the HTML. Notion views are out; the script filter is the path. Test page trashed in Notion afterwards.
 - [x] 3.2 `site.css` §18 "HOME STORY ARCS AND ARC PAGES": tokens from Decision 8; remove the old Home case-studies gallery rules (§6 "Galleries & cards": the Home case-study card rules and the Card outcome rule) rather than layering over them
 - [x] 3.3 Arc rows: structural selectors from Decision 2 (`:has()`), right-column layout with blank left column, collapse at ≤1100, 3-up cards, swipe row at ≤560
 - [x] 3.4 Card anatomy shared by rows and index: kicker from the Company/Year multi-select paragraphs by order (Decision 3), title moved under it, whole-card link and focus ring, hover, reduced motion (Decision 4)
