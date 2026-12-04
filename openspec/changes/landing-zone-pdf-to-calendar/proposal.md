@@ -114,3 +114,7 @@ None.
   (2026-11-11)
 - Burst pattern: `experiments/etsy-listing-kit/ads/burst3-wall-art.json`, `docs/ADS.md`
 - Notion row: Landing Zone in the BHD Labs Database
+- Figma: [landing-zone-pdf-to-calendar](https://www.figma.com/design/fpVpccqh2vOrbjB1BgMZ30), page
+  `02 Proposed` (node `0:1`), frame `Proposed · Desktop 1024` (node `2:242`). Rough first round:
+  upload, privacy line, editable event list with per-event Google links and .ics download, and
+  the $70/yr early-access offer, all on MVDS Core.
