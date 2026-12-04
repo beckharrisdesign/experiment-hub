@@ -2564,22 +2564,20 @@ main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__kat
   font-size: 17px;
   color: var(--rb-ink);
 }
-/* Three columns whose rows line up across: each column spans up to eight
-   rows of the list's grid (a head and seven items) and shares them through
-   subgrid; rows a column doesn't use collapse to nothing. The <ul> steps
-   aside (display: contents) so each item is a row of its own. */
+/* Three columns, each its own stack (head, then its list), top-aligned and
+   only as tall as its own content. Rows are not shared across columns: a
+   long bullet in one column no longer opens a gap in the others
+   (Katy, 2026-12-04, Unified Data Protection). */
 main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout .notion-column-list {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
   column-gap: var(--rb-32);
   row-gap: 0;
   margin: 0;
 }
 main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout .notion-column {
-  display: grid !important;
-  grid-row: span 8;
-  grid-template-rows: subgrid;
-  align-content: start;
+  display: block !important;
   width: auto !important;
   margin: 0 !important;                  /* Super writes the gutter inline */
   padding: 0 !important;
@@ -2600,7 +2598,9 @@ main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__kat
   font-weight: inherit;
 }
 main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout .notion-column > ul {
-  display: contents;
+  display: block;
+  margin: 0;
+  padding: 0;
 }
 main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout .notion-column > ul > li {
   position: relative;
@@ -2626,15 +2626,6 @@ main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__kat
   main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout .notion-column-list {
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--rb-32);
-  }
-  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout .notion-column {
-    display: block !important;
-    grid-row: auto;
-  }
-  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout .notion-column > ul {
-    display: block;
-    margin: 0;
-    padding: 0;
   }
 }
 
