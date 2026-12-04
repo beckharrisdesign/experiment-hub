@@ -32,8 +32,9 @@ Relevant BHD Database facts (fetched 2026-12-04):
 - Notion holds every decision a reader sees: membership, order, headings,
   year spans, intros, CTA copy and covers. Katy can change any of them without
   a PR.
-- The site code restyles Super's markup and adds two small behaviours (the
-  arrow and the filter), and nothing else.
+- The site code restyles Super's markup and nothing else, apart from the
+  index filter if Super cannot render Notion's view tabs (Decision 6). The
+  arrow is CSS on the heading link.
 - Cards share the Related projects card anatomy (cover, Fraunces title,
   Description line) without sharing its code.
 
@@ -73,11 +74,11 @@ Notion.
 | ------------------- | ----- |
 | Primary file URL    | [`home-case-study-arcs`](https://www.figma.com/design/j9ZdwBIIcyFowh9zpDNrYZ) |
 | As-is frame(s)      | `01 As-is` (page `0:1`): live Home case studies, 1440 `1:3`, 390 `1:6`, captured 2026-12-04 |
-| Proposed frame(s)   | `02 Proposed` (page `1:2`), round 1 = the approved mock at 1440 / 390: Home `1:11` / `1:13`, Leadership `1:15` / `1:17`, Zero to one `1:19` / `1:21`, Complex data `1:23` / `1:25`, Craft `1:27` / `1:29`, Process `1:31` / `1:33`. **Round 2:** [`02.1 Proposed — heading above the row`](https://www.figma.com/design/j9ZdwBIIcyFowh9zpDNrYZ?node-id=6-2) (page `6:2`): arc headings above the cards at every width, arrow on the heading's line, the mock at 1080: `5:2` |
+| Proposed frame(s)   | `02 Proposed` (page `1:2`), round 1 = the approved mock at 1440 / 390: Home `1:11` / `1:13`, Leadership `1:15` / `1:17`, Zero to one `1:19` / `1:21`, Complex data `1:23` / `1:25`, Craft `1:27` / `1:29`, Process `1:31` / `1:33`. **Round 2:** [`02.1 Proposed — heading above the row`](https://www.figma.com/design/j9ZdwBIIcyFowh9zpDNrYZ?node-id=6-2) (page `6:2`): arc headings above the cards at every width, arrow on the heading's line, the mock at 1080: `5:2`. **Round 3:** [`02.2 Proposed — label above the cards, blank left column`](https://www.figma.com/design/j9ZdwBIIcyFowh9zpDNrYZ?node-id=7-2) (page `7:2`): the "Case studies" section header, the left column left blank, the arc label and arrow above the cards in the right column; 1440 `7:3`, 390 `7:4` |
 | Libraries / version | None. The portfolio runs on Super, not MVDS: frames use the live site's values (Fraunces / Roboto, the `--th-*` greens), as `portfolio-header-hero` rounds 1–2 did |
 | Code Connect        | N/A — Super markup, no component code to map |
-| Breakpoints         | By container width: arc rows are stacked at every width; ≤1100 the index stacks too, ≤820 two-up, ≤560 phone. Round 1 shows 1440 and 390 only; the in-between widths are checked on a preview build, not drawn |
-| Status              | Round 1 approved as test 21 (2026-12-04). Round 2 (`02.1`) records Katy's change to the arc rows, 2026-12-04 |
+| Breakpoints         | By container width: arc rows keep the 25/75 columns down to 1100, with the label above the cards in the right column; ≤1100 the index stacks too, ≤820 two-up, ≤560 phone. Round 1 shows 1440 and 390 only; the in-between widths are checked on a preview build, not drawn |
+| Status              | Round 1 approved as test 21 (2026-12-04). Round 2 (`02.1`) records Katy's change to the arc rows, 2026-12-04. Round 3 (`02.2`) keeps the cards where they are today, with a blank left column, and is the one this design describes |
 
 ## Decisions
 
@@ -89,47 +90,49 @@ are kept as they are today, the same header every Home section has (Katy,
 dropped it). Under it, 32px of space, not a rule, then the first row.
 
 
-Each featured arc is a Notion column list, 25/75 like every other Home section.
-On the site, though, an arc row is **stacked at every width**: the left
-column's heading block sits above the cards and spans the row, the year span
-under the H2, and the arrow on the H2's line at the far right (a `[1fr auto]`
-grid). The cards take the full row width, three across. This is the mock's
-≤1100 layout, which Katy chose for desktop too (2026-12-04: "the arrow … in
-the same line as the 'Leadership' header aligned all the way right. That
-header was also above the row of cards, not next to it."). The index keeps the
-mock's side-by-side desktop layout (Decision 6).
+Each featured arc is a Notion column list, 25/75 like every other Home section,
+and the cards stay where today's gallery is: in the right column, with the
+**left column left blank** (Katy, 2026-12-04: "Keep the cards aligned like they
+are now, with a blank col to the left. But the larger label above w/ button
+looks good."). Everything in the row is a Notion block:
 
-- **Left:** H2 with the arc name, linked to the arc page; under it a plain
-  paragraph with the year span.
-- **Right:** a linked view of the BHD Database, gallery layout, filter
-  `Arcs contains <arc>` (Zero to one also `Page is not Atlas…`), sort
-  Home order, load limit 3, card preview Cover Image (fit cover), visible
-  properties Company, Year, Description.
+- **Left:** empty.
+- **Right, top to bottom:**
+  - H2 with the arc name, linked to the arc page. The arrow sits on this line
+    at the far right (Decision 5).
+  - A plain paragraph with the year span.
+  - A linked view of the BHD Database, gallery layout, filter
+    `Arcs contains <arc>` (Zero to one also `Page is not Atlas…`), sort
+    Home order, load limit 3, card preview Cover Image (fit cover), visible
+    properties Company, Year, Description.
+
+Spacing: 32px from the H2 block to the cards. At ≤1100 the empty column
+collapses, as Super's columns already do, and the row takes the full width.
 
 The index is a third column list: H2 "All case studies" (not a link) on the
 left, a gallery of `Home order is not empty` on the right, visible properties
 Company, Year, Arcs.
 
-*Why:* every choice is something Katy already edits in Notion (filters,
-sorts, limits, which properties show). The site never needs to know which
-case is in which arc.
+*Why:* Katy asked that this be "in notion to the biggest extent we can -- not
+custom coded displays". The label, the year, the link, the cases, their order
+and the limit are all Notion blocks and view settings she already edits. The
+site only restyles them; it never needs to know which case is in which arc.
 
-### 2. Telling rows from the index: the heading's link
+### 2. Telling rows from the index: where the heading sits
 
-The site finds a column list in `main.page__index` whose right column holds a
-`.notion-collection` gallery, then reads its left column's first heading:
+The two shapes are already different in Notion, so CSS tells them apart with
+no marker and no script:
 
-- **Heading contains a link → arc row.** The link is the row's destination.
-- **Heading without a link → the index.**
+- **Arc row:** a column whose first block is a heading containing a link,
+  followed by a gallery in the same column:
+  `.notion-column:has(> .notion-heading a):has(.notion-collection-gallery)`.
+- **Index:** a column list whose left column holds a heading without a link and
+  whose right column holds the gallery.
 
-This is structural and visible in Notion (linking a heading is something
-Katy does, and sees), with no block IDs and no hidden marker. The alternative,
-showing the gallery view's title as a marker, puts a visible header on the
-page that CSS then has to hide, and a rename silently breaks it.
-
-The component adds `data-bhd-arc-row` or `data-bhd-arc-index` to the column
-list; all CSS keys off those attributes, so the styles never depend on the
-heading test directly. Until the script runs, Super's default gallery shows.
+Both are visible in Notion (linking a heading, putting it in the left or right
+column), with no block IDs and no hidden marker. `check.mjs` asserts that Home
+has exactly two arc rows and one index, so a moved block fails the check
+rather than silently falling back to Super's default gallery.
 
 ### 3. Card kicker: restyle Super's property pills
 
@@ -154,26 +157,39 @@ extra link is added and there is one tab stop per card. Hover: card ground
 underline. Focus draws the ring on the card (`:focus-within`), like §13.
 Reduced motion: no transitions and no cover scale.
 
-### 5. The arrow: built from the heading, inserted by script
+### 5. The arrow: drawn from the heading link, no script
 
-A new component (`public/super/components/arcs.js`, registered in the loader)
-inserts one `a.bhd-arc__more` per arc row:
+The arrow is the H2's own link, styled in CSS. Nothing is inserted:
 
-- `href` copied from the heading link.
-- `aria-label` "All n <arc> case studies", where n comes from the arc page's
-  case count. The arc page is fetched once, like `closing.js` reads linked
-  pages, and cached in `sessionStorage`. Until it loads, or if the fetch
-  fails, the label falls back to "All <arc> case studies".
+- The heading link stretches across the heading line (`display:flex`,
+  `justify-content:space-between`), and its `::after` draws the arrow at the
+  far right, top-aligned with the H2. Clicking the label or the arrow opens
+  the same arc page, with one tab stop.
 - Look: 44px circle, `#112829`, 1px `#2c5558` border, 20px chevron with a 2px
-  stroke. Hover fills `#a3dadf` with a `#112829` chevron.
-- Placement, at every width: on the heading's own line, at the far right of
-  the row, top-aligned with the H2 (Katy, 2026-12-04). The mock's desktop
-  variant, with the arrow hanging off the row's edge and centred on the
-  covers, is not built.
+  stroke. Hover and focus fill it `#a3dadf` with a `#112829` chevron; focus
+  also draws a 2px title-colour outline around the whole heading link.
+- The accessible name is the heading text Katy writes ("Leadership"). The
+  earlier "All n <arc> case studies" label is dropped: it needed a script and
+  a fetch of the arc page to count cases, which is a coded display. If Katy
+  wants the count read out, she writes it into the year line in Notion.
+- At every width the arrow stays on the heading's line (Katy, 2026-12-04).
 
-### 6. The filter: built from the cards' Arcs values
+### 6. The filter: Notion views first, a script only if Super can't
 
-The same component builds `ul.bhd-arc__filter` in the index's left column:
+**First choice: Notion's own views.** The index gallery gets one view per arc
+(All, Leadership, Zero to one, Complex data, Craft, Process), each a filter
+Katy sets in Notion. If Super renders a linked database's view tabs, CSS moves
+and restyles that tab bar into the mock's list below, and the filter is
+Notion's. The counts are the one part Notion's tabs do not carry; with this
+path they are dropped unless Katy writes them into the view names.
+
+Whether Super renders view tabs is unknown (its renderer notes do not say).
+Task 1 checks it on a test page before any filter code is written, and the
+result goes back to Katy before choosing.
+
+**Fallback: a small script.** If Super renders only the default view, a
+component (`public/super/components/arcs.js`) builds `ul.bhd-arc__filter` in
+the index's left column:
 
 - All, plus one button per arc value found on the cards, in the order the
   values first appear in Notion's option list. Each shows its count.
@@ -311,12 +327,11 @@ local fixture of it, so it does not wait on Notion.
 ### 10. Tests
 
 - **Vitest (jsdom), on a fixture of the target Home markup:**
-  - Rows and the index are told apart by the heading link.
-  - The arrow copies its href and builds its label.
-  - The filter lists the arcs found, with counts, and toggles `aria-pressed`
+  - If the fallback filter is built: it lists the arcs found, with counts, and toggles `aria-pressed`
     and `hidden`.
   - A section with no gallery or no heading is left alone.
-- **CSS assertions:** no `#block-` selectors, and reduced motion turns off the
+- **CSS assertions:** rows and the index are selected by structure
+  (Decision 2), the arrow is the heading link's `::after`, no `#block-` selectors, and reduced motion turns off the
   transitions and the cover scale.
 - **`check.mjs`:** the property paragraphs and page classes this relies on.
 - **Manual:** a preview at 1440, 1100, 820, 560 and 390, compared with Figma
@@ -328,15 +343,19 @@ local fixture of it, so it does not wait on Notion.
   Katy reorders visible properties in a view, the kicker shows the wrong
   value. `check.mjs` catches it on the next run; the hash classes are the
   fallback.
-- **The arrow's count needs a fetch.** One request per arc row, cached for the
-  session. Without it the label still names the arc.
+- **`:has()` support.** Decision 2 needs `:has()`, which every current browser
+  supports. Older browsers fall back to Super's default gallery, which still
+  works, just unstyled.
+- **No count on the arrow.** Dropped to keep the row Notion-only (Decision 5).
 - **Super rebuilds Home only when Home itself is edited.** A change to an arc
   row's filter is part of Home, so it rebuilds. A change to a case's Arcs
   value is not, and Home can show the old membership until Home is
   republished. This is the same staleness PR 721 met on `/projects-by-company`.
   The mitigation is Super's per-page rebuild, noted in the Katy checklist.
-- **Mock vs brief.** Round 1 shows desktop and phone only; the 1100 / 820
-  layouts follow the brief and are checked on a preview, not drawn. If Katy
-  wants them drawn, that is round 2.
+- **Mock vs brief.** The rounds show desktop and phone only; the 1100 / 820
+  layouts follow the brief and are checked on a preview, not drawn.
+- **Section header vs arc labels.** The H4 "Case studies" (22px) is smaller
+  than the arc H2s (28px), as Home's section headers are smaller than its
+  body headings today. Round 3 shows it as built; it is not restyled here.
 - **Zero to one excludes Atlas by name.** If Atlas is renamed, the exclusion
   is a Notion filter Katy can see and fix, but it fails silently.

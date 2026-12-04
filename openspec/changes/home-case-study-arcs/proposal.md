@@ -71,9 +71,11 @@ filters in Notion, the same afternoon.
      Complex data, Craft, Process), with a starting membership Katy adjusts.
 2. **Notion structure on Home.** The "Case studies" section header stays
    (Katy, 2026-12-04: "bring back a section header for the two swimlanes").
-   The single gallery under it gives way to one column list per featured arc: on the left an H2
-   linked to the arc page and a year-span line; on the right a linked gallery
-   view filtered to the arc, sorted by Home order, three cards. Zero to one
+   The single gallery under it gives way to one column list per featured arc:
+   the left column blank, and in the right column an H2 linked to the arc page,
+   a year-span line, then a linked gallery view filtered to the arc, sorted by
+   Home order, three cards (Katy, 2026-12-04: "Keep the cards aligned like they
+   are now, with a blank col to the left"). Zero to one
    leaves out Atlas so no case repeats. Then an **All case studies** column
    list whose gallery shows every case, with Arcs as a hidden property that
    feeds the filter.
@@ -81,9 +83,10 @@ filters in Notion, the same afternoon.
    `complex-data`, `craft`, `process`: H1, lede, meta line, a gallery of the
    arc with Card outcome, and a CTA with the same booking link as Home.
 4. **Site code** (`public/super/site.css`, `public/super/components/`):
-   - Arc rows: the two-column grid, card styling, and the plain arrow, whose
-     link and label are read from the row's own heading.
-   - All case studies: compact cards, and a filter list built from the Arcs
+   - Arc rows: card styling, and the plain arrow, drawn in CSS from the row's
+     own heading link.
+   - All case studies: compact cards, and the filter: Notion's own views if
+     Super renders them, otherwise a small script that builds it from the Arcs
      values on the cards, with counts and `aria-pressed`.
    - Arc pages: hero, full cards with the outcome line, CTA band.
    - Breakpoints by container width (1100, 820, 560), the phone swipe row,

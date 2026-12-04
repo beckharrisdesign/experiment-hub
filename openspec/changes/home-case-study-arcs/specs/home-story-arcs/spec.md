@@ -47,7 +47,7 @@ Every arc-row card SHALL show its cover, a "Company · Year" line, the title and
 
 ### Requirement: Each arc row leads to its arc page
 
-Each arc row SHALL have a plain round arrow that opens the arc page its heading links to, with an accessible name that says how many case studies are behind it.
+Each arc row SHALL have a plain round arrow on its heading's line that opens the arc page its heading links to. The arrow SHALL be part of the heading's own link in Notion, not a separate control added by code.
 
 **Fails until:** Home has no arc rows and no arc pages.
 
@@ -56,10 +56,10 @@ Each arc row SHALL have a plain round arrow that opens the arc page its heading 
 - **WHEN** a reader activates a row's arrow
 - **THEN** the browser SHALL open the same page as the row's heading link, and the arrow's link SHALL be read from that heading rather than written into code
 
-#### Scenario: The arrow's name says how many case studies it leads to
+#### Scenario: The heading and the arrow are one link
 
-- **WHEN** a screen reader reaches a row's arrow
-- **THEN** it SHALL announce "All n <arc> case studies", where n is the number of cases with that arc in Notion
+- **WHEN** a reader tabs through an arc row's heading line
+- **THEN** the heading and the arrow SHALL be a single tab stop, announced with the heading text Katy wrote in Notion
 
 ### Requirement: All case studies can be filtered by arc
 
@@ -81,10 +81,15 @@ The All case studies index SHALL list every case study as a compact card and off
 
 The arc rows and the index SHALL follow the approved mock at desktop and phone widths, change layout at container widths of 1100, 820 and 560 as the brief sets, and SHALL not animate under reduced motion.
 
-#### Scenario: Each arc row's heading sits above its cards with the arrow at the far right
+#### Scenario: Each arc row's heading sits above its cards in the right column
 
-- **WHEN** an arc row renders at any width
-- **THEN** its heading and year span SHALL sit above the cards, and the arrow SHALL sit on the heading's line at the far right of the row
+- **WHEN** an arc row renders wider than 1100px
+- **THEN** the left column SHALL be blank, and the right column SHALL hold the heading and year span above the cards, with the arrow on the heading's line at the far right, the cards in the same place as today's gallery
+
+#### Scenario: At 1100 and below the arc row takes the full width
+
+- **WHEN** the section is 1100px wide or less
+- **THEN** the blank column SHALL collapse and the heading, year span and cards SHALL take the full width, the arrow still on the heading's line
 
 #### Scenario: At 1100 and below the index stacks and its filter becomes pills
 
