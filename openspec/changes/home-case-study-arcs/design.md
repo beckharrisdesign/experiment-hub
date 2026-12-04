@@ -73,10 +73,10 @@ Notion.
 | ------------------- | ----- |
 | Primary file URL    | [`home-case-study-arcs`](https://www.figma.com/design/j9ZdwBIIcyFowh9zpDNrYZ) |
 | As-is frame(s)      | `01 As-is` (page `0:1`): live Home case studies, 1440 `1:3`, 390 `1:6`, captured 2026-12-04 |
-| Proposed frame(s)   | `02 Proposed` (page `1:2`), round 1 = the approved mock at 1440 / 390: Home `1:11` / `1:13`, Leadership `1:15` / `1:17`, Zero to one `1:19` / `1:21`, Complex data `1:23` / `1:25`, Craft `1:27` / `1:29`, Process `1:31` / `1:33` |
+| Proposed frame(s)   | `02 Proposed` (page `1:2`), round 1 = the approved mock at 1440 / 390: Home `1:11` / `1:13`, Leadership `1:15` / `1:17`, Zero to one `1:19` / `1:21`, Complex data `1:23` / `1:25`, Craft `1:27` / `1:29`, Process `1:31` / `1:33`. Chosen arc-row layout for every width (heading above, arrow on its line), the mock at 1080: `5:2` |
 | Libraries / version | None. The portfolio runs on Super, not MVDS: frames use the live site's values (Fraunces / Roboto, the `--th-*` greens), as `portfolio-header-hero` rounds 1–2 did |
 | Code Connect        | N/A — Super markup, no component code to map |
-| Breakpoints         | By container width: ≤1100 heading stacks, ≤820 two-up, ≤560 phone. Round 1 shows 1440 and 390 only; the in-between widths are checked on a preview build, not drawn |
+| Breakpoints         | By container width: arc rows are stacked at every width; ≤1100 the index stacks too, ≤820 two-up, ≤560 phone. Round 1 shows 1440 and 390 only; the in-between widths are checked on a preview build, not drawn |
 | Status              | Round 1 approved as test 21 (2026-12-04). No round 2 planned unless the build departs from the mock |
 
 ## Decisions
@@ -89,7 +89,15 @@ are kept as they are today, the same header every Home section has (Katy,
 dropped it). Under it, 32px of space, not a rule, then the first row.
 
 
-Each featured arc is a Notion column list, 25/75 like every other Home section:
+Each featured arc is a Notion column list, 25/75 like every other Home section.
+On the site, though, an arc row is **stacked at every width**: the left
+column's heading block sits above the cards and spans the row, the year span
+under the H2, and the arrow on the H2's line at the far right (a `[1fr auto]`
+grid). The cards take the full row width, three across. This is the mock's
+≤1100 layout, which Katy chose for desktop too (2026-12-04: "the arrow … in
+the same line as the 'Leadership' header aligned all the way right. That
+header was also above the row of cards, not next to it."). The index keeps the
+mock's side-by-side desktop layout (Decision 6).
 
 - **Left:** H2 with the arc name, linked to the arc page; under it a plain
   paragraph with the year span.
@@ -158,10 +166,10 @@ inserts one `a.bhd-arc__more` per arc row:
   fails, the label falls back to "All <arc> case studies".
 - Look: 44px circle, `#112829`, 1px `#2c5558` border, 20px chevron with a 2px
   stroke. Hover fills `#a3dadf` with a `#112829` chevron.
-- Placement: desktop, absolute on the row's right edge (`right: -22px`),
-  centred on the covers (`top` = card width × 0.3125, set as a custom
-  property by the script). At ≤1100 it moves into the stacked heading, which
-  becomes a `[1fr auto]` grid.
+- Placement, at every width: on the heading's own line, at the far right of
+  the row, top-aligned with the H2 (Katy, 2026-12-04). The mock's desktop
+  variant, with the arrow hanging off the row's edge and centred on the
+  covers, is not built.
 
 ### 6. The filter: built from the cards' Arcs values
 

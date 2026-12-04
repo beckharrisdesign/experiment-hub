@@ -81,10 +81,15 @@ The All case studies index SHALL list every case study as a compact card and off
 
 The arc rows and the index SHALL follow the approved mock at desktop and phone widths, change layout at container widths of 1100, 820 and 560 as the brief sets, and SHALL not animate under reduced motion.
 
-#### Scenario: At 1100 and below the heading stacks above the cards
+#### Scenario: Each arc row's heading sits above its cards with the arrow at the far right
+
+- **WHEN** an arc row renders at any width
+- **THEN** its heading and year span SHALL sit above the cards, and the arrow SHALL sit on the heading's line at the far right of the row
+
+#### Scenario: At 1100 and below the index stacks and its filter becomes pills
 
 - **WHEN** the section is 1100px wide or less
-- **THEN** each row's heading SHALL sit above its cards with the arrow at the far right of the heading, and the index filter SHALL become wrapping pills
+- **THEN** the All case studies heading and filter SHALL sit above its cards, and the filter SHALL become wrapping pills
 
 #### Scenario: At 820 and below the cards go two-up
 
