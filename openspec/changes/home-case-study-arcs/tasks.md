@@ -34,20 +34,20 @@ There is no prototype app: the site is Notion rendered by Super, styled by
 `public/super/site.css` and components. The shell is a local fixture of the
 target markup.
 
-- [ ] 2.1 Save today's live Home markup (case-studies section only) as a reference fixture, then hand-edit a copy into the target structure from design Decisions 1 and 6: two arc-row column lists (empty left column; linked H2, year paragraph, 3-card gallery in the right), then divider, H4 "All case studies" and a full-width 9-card gallery with Company, Year, Arcs. Fixture lives under `tests/fixtures/super/`
-- [ ] 2.2 Save one arc page fixture (H1, lede, meta, gallery with Card outcome, CTA block) built the same way
-- [ ] 2.3 A scratch page that loads a fixture with `public/super/site.css` and the components, so 1440 / 1100 / 820 / 560 / 390 can be screenshotted locally (Playwright, as for the Figma rounds)
+- [x] 2.1 Save today's live Home markup (case-studies section only) as a reference fixture, then hand-edit a copy into the target structure from design Decisions 1 and 6: two arc-row column lists (empty left column; linked H2, year paragraph, 3-card gallery in the right), then divider, H4 "All case studies" and a full-width 9-card gallery with Company, Year, Arcs. Fixture lives under `tests/fixtures/super/`
+- [x] 2.2 Save one arc page fixture (H1, lede, meta, gallery with Card outcome, CTA block) built the same way
+- [x] 2.3 A scratch page that loads a fixture with `public/super/site.css` and the components, so 1440 / 1100 / 820 / 560 / 390 can be screenshotted locally (Playwright, as for the Figma rounds) — `node scripts/super-css/preview-arcs.mjs [outDir]`: loads the live page, serves `public/super/*` from the checkout, swaps in the fixture
 
 ## 3. Implementation
 
 - [ ] 3.1 **Filter spike, first.** On a test Notion page published by Super, add a linked BHD Database gallery with two views and check whether Super renders the view tabs and switches them client-side. Report to Katy and get her pick before 3.6: Notion views (no counts) or the script filter (with counts)
-- [ ] 3.2 `site.css` §18 "HOME STORY ARCS AND ARC PAGES": tokens from Decision 8; remove the old Home case-studies gallery rules (§6 "Galleries & cards": the Home case-study card rules and the Card outcome rule) rather than layering over them
-- [ ] 3.3 Arc rows: structural selectors from Decision 2 (`:has()`), right-column layout with blank left column, collapse at ≤1100, 3-up cards, swipe row at ≤560
-- [ ] 3.4 Card anatomy shared by rows and index: kicker from the Company/Year multi-select paragraphs by order (Decision 3), title moved under it, whole-card link and focus ring, hover, reduced motion (Decision 4)
-- [ ] 3.5 Arrow: H2 link stretched across the heading line with the 44px circle chevron as `::after`, hover/focus states (Decision 5). No script
+- [x] 3.2 `site.css` §18 "HOME STORY ARCS AND ARC PAGES": tokens from Decision 8; remove the old Home case-studies gallery rules (§6 "Galleries & cards": the Home case-study card rules and the Card outcome rule) rather than layering over them
+- [x] 3.3 Arc rows: structural selectors from Decision 2 (`:has()`), right-column layout with blank left column, collapse at ≤1100, 3-up cards, swipe row at ≤560
+- [x] 3.4 Card anatomy shared by rows and index: kicker from the Company/Year multi-select paragraphs by order (Decision 3), title moved under it, whole-card link and focus ring, hover, reduced motion (Decision 4)
+- [x] 3.5 Arrow: H2 link stretched across the heading line with the 44px circle chevron as `::after`, hover/focus states (Decision 5). No script
 - [ ] 3.6 Index: full-width gallery under its section header, 4-up / 3-up ≤1100 / 2-up ≤820 / sideways cards ≤560, Arcs pills hidden; filter per 3.1 (restyled Notion tabs, or `public/super/components/arcs.js` registered in the loader), pill styles and pressed ring from Decision 6
-- [ ] 3.7 Arc pages: shared page-class selector list, hero, full cards with Card outcome, CTA band (Decision 7)
-- [ ] 3.8 `scripts/super-css/check.mjs`: Home has two arc rows and one index; the Company/Year/Arcs property paragraphs exist; the five arc page classes exist
+- [x] 3.7 Arc pages: shared page-class selector list, hero, full cards with Card outcome, CTA band (Decision 7)
+- [x] 3.8 `scripts/super-css/check.mjs`: Home has two arc rows and one index; the Company/Year/Arcs property paragraphs exist; the five arc page classes exist
 - [ ] 3.9 If any component file changed: bump `VERSION` in `public/super/components.js` and `public/super/components/loader.js`
 - [ ] 3.10 Notion, with Katy's OK before each write (Decision 9): trim the "Use the Force" Description; add the Arcs multi-select; set the nine rows' starting membership
 - [ ] 3.11 Notion structure, with Katy's OK before each write: the five arc pages, and Home's new rows and index. Whatever the API can't set (linked-view filters, sorts, load limit, card preview, view tabs, the Notion button) goes to Katy as a numbered checklist with deep links

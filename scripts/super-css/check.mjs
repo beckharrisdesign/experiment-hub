@@ -9,6 +9,9 @@
  *   2. FRESHNESS — does the served file match the repo file, and if not, WHY?
  *   3. VARIABLES — every Super theme variable the library reads: still defined?
  *   4. SELECTORS — every class the library targets: still present in the DOM?
+ *   5. HOME ARCS — does Home still have the Notion shape §18 styles: two arc
+ *                  rows, one All case studies index, the card properties in
+ *                  the order the kicker reads them (home-case-study-arcs)?
  *
  * Exit code 0 = clean, 1 = something needs attention.
  *
@@ -60,6 +63,12 @@ const ROUTES = [
   '/bhd-consultation', // section 5: the accent-coloured H2 labels
   '/katy-harris', // About: the subpage hero band (portfolio-header-hero)
   '/bhd-labs/figma-grabber', // section 7: a page carrying URL properties
+  // section 18: the arc pages (home-case-study-arcs)
+  '/leadership',
+  '/zero-to-one',
+  '/complex-data',
+  '/craft',
+  '/process',
 ];
 
 /** Variables the library defines itself — not Super's to provide. */
@@ -95,6 +104,43 @@ const SELF_DEFINED = new Set([
 ]);
 
 const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
+
+/**
+ * Home's case-study structure, as site.css §18 reads it (design.md decisions
+ * 1–3). Takes a DOM Document; returns the counts and a problem per mismatch,
+ * so a block moved in Notion fails here instead of silently falling back to
+ * Super's default gallery.
+ *
+ *   arc row  a column list whose column holds an H2 with a link and a gallery
+ *   index    a gallery straight under .notion-root (not in a column)
+ */
+export function homeArcStructure(doc) {
+  const root = doc.querySelector('main.page__index .notion-root');
+  const problems = [];
+  if (!root) return { rows: 0, index: 0, problems: ['Home has no main.page__index .notion-root.'] };
+  const rows = [...root.querySelectorAll('.notion-column-list')].filter((list) =>
+    [...list.children].some(
+      (col) =>
+        col.classList.contains('notion-column') &&
+        [...col.children].some((c) => c.matches('h2.notion-heading') && c.querySelector('a')) &&
+        col.querySelector('.notion-collection-gallery'),
+    ),
+  );
+  const index = [...root.children].filter((c) => c.matches('.notion-collection.inline'));
+  if (rows.length !== 2) problems.push(`Home has ${rows.length} arc rows; §18 expects 2 (Leadership, Zero to one).`);
+  if (index.length !== 1) problems.push(`Home has ${index.length} full-width galleries; §18 expects 1 (All case studies).`);
+  const selects = (el) =>
+    el ? el.querySelectorAll('.notion-collection-card__property-list > .notion-property__select').length : 0;
+  for (const row of rows) {
+    const n = selects(row.querySelector('.notion-collection-card'));
+    if (n < 2) problems.push(`An arc row's cards show ${n} select properties; the kicker reads Company then Year.`);
+  }
+  for (const g of index) {
+    const n = selects(g.querySelector('.notion-collection-card'));
+    if (n < 3) problems.push(`The index cards show ${n} select properties; it reads Company, Year, then Arcs.`);
+  }
+  return { rows: rows.length, index: index.length, problems };
+}
 
 async function get(url) {
   const res = await fetch(url, { cache: 'no-store' });
@@ -401,6 +447,12 @@ async function main() {
     report.problems.push(`Selector .${s.name} no longer appears on any sampled route.`);
   }
 
+  // 5. HOME ARCS -------------------------------------------------------------
+  const { JSDOM } = await import('jsdom');
+  const arcs = homeArcStructure(new JSDOM(home.text).window.document);
+  report.arcs = { rows: arcs.rows, index: arcs.index };
+  report.problems.push(...arcs.problems);
+
   // OUTPUT ------------------------------------------------------------------
   if (asJson) {
     console.log(JSON.stringify(report, null, 2));
@@ -415,8 +467,9 @@ async function main() {
       `  variables: ${report.variables.length - missingVars.length}/${report.variables.length} present`,
     );
     console.log(
-      `  selectors: ${report.selectors.length - missingSels.length}/${report.selectors.length} present\n`,
+      `  selectors: ${report.selectors.length - missingSels.length}/${report.selectors.length} present`,
     );
+    console.log(`  home arcs: ${report.arcs.rows} arc rows, ${report.arcs.index} index\n`);
     for (const v of missingVars) console.log(`  ${mark(false)} var ${v.name}`);
     for (const s of missingSels) console.log(`  ${mark(false)} sel .${s.name}`);
     if (report.notes.length) {
