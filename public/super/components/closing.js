@@ -4,7 +4,7 @@
  * A case study ends with three Notion blocks:
  *
  *   ## Related projects
- *   • [Title](/slug) — optional one-line description
+ *   • optional theme line — [Title](/slug) — optional one-line description
  *   Want to talk about work like this? [Book a 30m call](calendar link)
  *
  * CSS cannot match a heading by its text or split one paragraph into a
@@ -21,6 +21,13 @@
  * The footer is Super's, and offers only a logo and icons. `buildFooter()`
  * adds the site's own footer inside it; site.css hides Super's content once
  * ours is there. No script: Super's footer, unchanged.
+ *
+ * In a Related projects item, words typed before the title link become a
+ * small line above the card ("On the theme of …"); words after it, a
+ * description below. Each card shows the project's own Notion thumbnail:
+ * its Cover Image, read from the "Projects by company" gallery on the site
+ * (COVERS). No image is stored in code; a project with no card cover there
+ * shows none.
  *
  * Every function is idempotent: the loader runs them on every DOM pass,
  * including the passes their own changes trigger.
@@ -39,6 +46,9 @@ function ownLink(el, sel) {
 }
 /** Leading separators between a title link and its description. */
 const SEP = /^[\s ]*(?:[—–\-|:·•]+[\s ]*)?/;
+
+/** A site page whose gallery shows every project's Cover Image as its card. */
+export const COVERS = '/projects-by-company';
 
 const text = (el) => (el.textContent || '').replace(/\s+/g, ' ').trim();
 
@@ -69,6 +79,123 @@ export function wrapDescription(li) {
   if (span.firstChild && span.firstChild.nodeName === 'BR') span.firstChild.remove();
 }
 
+/** Trailing separators between a theme line and the title link. */
+const SEP_END = /[\s\u00a0]*(?:[—–\-|:·•]+[\s\u00a0]*)?$/;
+
+/**
+ * The text before an item's title link becomes its theme line.
+ * @param {Element} li
+ */
+export function wrapTheme(li) {
+  if (li.querySelector('.bhd-related__theme')) return;
+  const link = ownLink(li, 'a');
+  if (!link) return;
+  const before = [];
+  for (let n = link.parentNode.firstChild; n && n !== link; n = n.nextSibling) before.push(n);
+  if (!before.some((n) => (n.textContent || '').trim())) return;
+  const span = li.ownerDocument.createElement('span');
+  span.className = 'bhd-related__theme';
+  before[0].before(span);
+  for (const n of before) span.append(n);
+  // A soft line break before the link stays out: the span is its own line.
+  while (span.lastChild && (span.lastChild.nodeName === 'BR' || (span.lastChild.nodeType === 3 && !span.lastChild.textContent.trim()))) {
+    span.lastChild.remove();
+  }
+  const last = span.lastChild;
+  if (last && last.nodeType === 3) last.textContent = (last.textContent || '').replace(SEP_END, '');
+}
+
+/** The page path a link points to on this site, or null for another site. */
+export function sitePath(href, base) {
+  try {
+    const u = new URL(href, base);
+    if (!/(^|\.)beckharrisdesign\.com$/.test(u.hostname) && u.origin !== new URL(base).origin) return null;
+    return u.pathname.replace(/\/+$/, '') || '/';
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Page path -> card cover URL, from a page holding a Notion gallery.
+ * @param {Document} doc  the parsed gallery page
+ * @returns {Record<string, string>}
+ */
+export function coversFrom(doc) {
+  /** @type {Record<string, string>} */
+  const map = {};
+  for (const card of doc.querySelectorAll('.notion-collection-card')) {
+    const a = card.querySelector('a.notion-collection-card__anchor[href]');
+    const img = card.querySelector('img.notion-collection-card__cover');
+    const holder = img && img.closest('[data-full-size]');
+    const src = (holder && holder.getAttribute('data-full-size')) || (img && img.getAttribute('src'));
+    const path = a && sitePath(a.getAttribute('href') || '', 'https://beckharrisdesign.com/');
+    if (path && src && !(path in map)) map[path] = src;
+  }
+  return map;
+}
+
+/**
+ * Put each item's cover in front of its title, linked like the title.
+ * @param {Element} list  the marked Related projects list
+ * @param {Record<string, string>} covers
+ */
+export function addThumbs(list, covers) {
+  const doc = list.ownerDocument;
+  for (const li of list.querySelectorAll(':scope > li')) {
+    if (li.querySelector(':scope > .bhd-related__thumb')) continue;
+    const link = /** @type {HTMLAnchorElement | null} */ (ownLink(li, 'a'));
+    const path = link && sitePath(link.getAttribute('href') || '', doc.location ? doc.location.href : 'https://beckharrisdesign.com/');
+    const src = path && covers[path];
+    if (!src) continue;
+    const a = doc.createElement('a');
+    a.className = 'bhd-related__thumb';
+    a.href = link.href;
+    a.tabIndex = -1;                       // the title link is the one stop
+    a.setAttribute('aria-hidden', 'true');
+    const img = doc.createElement('img');
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    const base = src.split('?')[0];
+    img.src = `${base}?width=640`;
+    img.srcset = `${base}?width=640 640w, ${base}?width=1080 1080w, ${base}?width=1600 1600w`;
+    img.sizes = '(max-width: 900px) 100vw, 33vw';
+    a.append(img);
+    li.prepend(a);
+  }
+}
+
+/** @type {Promise<Record<string, string>> | null} */
+let coversLoad = null;
+const KEY = 'bhd-related-covers';
+
+/** Fetch the covers once per page load; reuse them across the session. */
+function loadCovers(doc) {
+  if (coversLoad) return coversLoad;
+  const win = doc.defaultView;
+  coversLoad = (async () => {
+    try {
+      const hit = win && win.sessionStorage.getItem(KEY);
+      if (hit) return JSON.parse(hit);
+    } catch {}
+    if (!win || typeof win.fetch !== 'function') return {};
+    const res = await win.fetch(COVERS, { credentials: 'same-origin' });
+    if (!res.ok) return {};
+    const map = coversFrom(new win.DOMParser().parseFromString(await res.text(), 'text/html'));
+    try {
+      win.sessionStorage.setItem(KEY, JSON.stringify(map));
+    } catch {}
+    return map;
+  })().catch(() => ({}));
+  return coversLoad;
+}
+
+/** Test hook: forget the fetched covers. */
+export function resetCovers() {
+  coversLoad = null;
+}
+
 /**
  * Mark the Related projects heading and its list.
  * @param {Element} root  .notion-root
@@ -85,7 +212,10 @@ export function markRelated(root) {
   const list = heading.nextElementSibling;
   if (!list || !list.matches(LIST)) return null;
   if (list.getAttribute('data-bhd-related') !== 'list') list.setAttribute('data-bhd-related', 'list');
-  for (const li of list.querySelectorAll(':scope > li')) wrapDescription(li);
+  for (const li of list.querySelectorAll(':scope > li')) {
+    wrapTheme(li);
+    wrapDescription(li);
+  }
   return list;
 }
 
@@ -126,7 +256,13 @@ export function markCta(root) {
 export function markClosing(doc) {
   const root = doc.querySelector('main.super-content .notion-root');
   if (!root) return;
-  markRelated(root);
+  const list = markRelated(root);
+  if (list) {
+    loadCovers(doc).then((covers) => {
+      const live = doc.querySelector('[data-bhd-related="list"]');
+      if (live) addThumbs(live, covers);
+    });
+  }
   markCta(root);
 }
 

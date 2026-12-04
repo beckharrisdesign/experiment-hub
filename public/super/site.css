@@ -2085,6 +2085,7 @@ main[tabindex="-1"]:focus {
   --close-aqua: #A3DADF;
   --close-aqua-hover: #c4ebee;
   --close-muted: #9fb7b5;        /* 7.3:1 on --close-ink */
+  --close-theme: #3c5f60;        /* theme line: 5.9:1 on --close-mint */
   --close-space-1: .25rem;
   --close-space-2: .5rem;
   --close-space-4: 1rem;
@@ -2169,6 +2170,43 @@ main[tabindex="-1"]:focus {
   font-size: .875rem;
   line-height: 1.5;
   text-wrap: pretty;
+}
+/* Above the card: the words typed before the title in Notion
+   ("On the theme of …"). Then the project's Notion card cover, linked like
+   the title (closing.js). Source order differs, so `order` sets the stack. */
+.bhd-related__theme {
+  order: -2;
+  display: block;
+  margin-bottom: var(--close-space-2);
+  color: var(--close-theme);
+  font-size: .875rem;
+  line-height: 1.25rem;
+  text-wrap: pretty;
+}
+.notion-root > [data-bhd-related="list"] > li > .bhd-related__thumb {
+  order: -1;
+  display: block;
+  margin-bottom: var(--close-space-2);
+  aspect-ratio: 3 / 1;                  /* the Cover Image files are ~1470 × 500 */
+  overflow: hidden;
+  border-radius: var(--close-space-1);
+  background: rgb(17 40 41 / .08);
+  text-decoration: none;
+}
+.bhd-related__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform var(--close-ease);
+}
+.bhd-related__thumb:hover img {
+  transform: scale(1.02);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bhd-related__thumb img { transition: none; }
+  .bhd-related__thumb:hover img { transform: none; }
 }
 /* Links in the band: thin translucent underline, full and 2px on hover. */
 .notion-root > [data-bhd-related] a.notion-link,
