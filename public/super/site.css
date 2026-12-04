@@ -3082,7 +3082,20 @@ main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-di
   }
 }
 @media only screen and (max-width: 600px) {
-  main:is(.page__index, .page__bhd-consultation, .page__bhd-labs)[data-bhd-top] .notion-root > [data-bhd-top-first] { padding-top: 48px !important; }
+  /* Phones: a tighter hero, so the tag under the button clears the first
+     screen with room to spare (Katy, 2026-12-03). The lede drops to 18/28
+     whatever the height, and the gaps above it and the button to 24px. */
+  main:is(.page__index, .page__bhd-consultation, .page__bhd-labs)[data-bhd-top] .notion-root > [data-bhd-top-first] { padding-top: 32px !important; }
+  main.page__index .notion-root > .notion-column-list:first-child ~ .notion-text__content:not(.notion-divider ~ *),
+  main.page__bhd-labs .notion-root > .notion-text__content:not(:not(.notion-heading__anchor, .notion-heading, .notion-text) ~ *) {
+    margin-top: 24px !important;
+    font-size: 18px;
+    line-height: 28px;
+  }
+  main.page__index .notion-root > .notion-column-list:first-child ~ .notion-button:not(.notion-divider ~ *),
+  main.page__bhd-consultation .notion-root > .notion-button:not(.notion-divider ~ *) {
+    margin-top: 24px !important;
+  }
   main:is(.page__index, .page__bhd-consultation, .page__bhd-labs)[data-bhd-top] .notion-root > [data-bhd-top-last] { padding-bottom: 2rem !important; }
   /* No room beside the button: the tag drops under it. */
   main.page__index[data-bhd-top-row] .notion-root > [data-bhd-top-last] { padding-bottom: 5rem !important; }
