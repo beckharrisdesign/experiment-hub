@@ -234,6 +234,9 @@ From `kit-product-types`:
   so the pill is 143px at 1024 and 480, in the frames' place. All three rows on page 05 were
   recaptured at that commit.*
   *Katy compared page 05 and approved it 2026-12-04 ("Yes, tick 4.3").*
-- [ ] 4.4 **One live purchase per type** (Katy, after each PR merges), in a browser without the
+- [~] 4.4 **One live purchase per type** (Katy, after each PR merges), in a browser without the
   analytics opt-out, to confirm the order row's `product_type`, the email, the zip and the Ads
   purchase tag. Refund afterwards.
+  *Skipped as a gate for PR 2, 2026-12-04 (Katy: "skip 4.4 -- I can just purchase live bc my
+  incognito browser doesn't have any cc info saved"). She will buy the wall-art pack live in an
+  incognito window after merge; that purchase stands in for this check.*
