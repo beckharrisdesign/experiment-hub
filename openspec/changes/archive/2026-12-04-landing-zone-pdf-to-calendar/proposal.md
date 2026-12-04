@@ -44,7 +44,7 @@
 
 ## Why
 
-The business case (`experiments/ai-event-landing-zone/docs/business-case.md`) names willingness
+The business case (`experiments/landing-zone/docs/business-case.md`) names willingness
 to pay as the biggest unknown and recommends "GO on validation, not on a big build". No test has
 run since it was written: the hub shows no Landing Zone campaign, waitlist or page beyond the
 labs summary.
@@ -108,8 +108,8 @@ None.
 
 ## Optional links
 
-- Experiment directory: `experiments/ai-event-landing-zone/` (becomes `experiments/landing-zone/`)
-- Business case and market research: `experiments/ai-event-landing-zone/docs/`
+- Experiment directory: `experiments/landing-zone/` (was `experiments/ai-event-landing-zone/`)
+- Business case and market research: `experiments/landing-zone/docs/`
 - Keyword research: Notion note "Keyword strategy: BHD Labs projects + Peace Love & Compost"
   (2026-11-11)
 - Burst pattern: `experiments/etsy-listing-kit/ads/burst3-wall-art.json`, `docs/ADS.md`

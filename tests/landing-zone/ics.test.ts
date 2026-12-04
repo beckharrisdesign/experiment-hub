@@ -46,7 +46,7 @@ describe("buildIcs", () => {
   });
 
   it("escapes commas and semicolons in titles", () => {
-    expect(ics).toContain("SUMMARY:Spring concert\; bring chairs\\, please");
+    expect(ics).toContain("SUMMARY:Spring concert\\; bring chairs\\, please");
     expect(ics).toContain("SUMMARY:No school\\, teacher in-service");
   });
 

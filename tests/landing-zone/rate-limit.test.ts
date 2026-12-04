@@ -34,4 +34,16 @@ describe("createRateLimiter", () => {
     limiter.check("y", HOUR - 1); // refused
     expect(limiter.check("y", HOUR + 1).ok).toBe(true);
   });
+
+  it("keeps its memory bounded: past the cap, expired keys go first, then the oldest", () => {
+    const limiter = createRateLimiter(1, HOUR, 2);
+    expect(limiter.check("old", 0).ok).toBe(true);
+    expect(limiter.check("a", HOUR + 1).ok).toBe(true);
+    expect(limiter.check("b", HOUR + 2).ok).toBe(true);
+    // Over the cap: "old" has expired and is dropped first.
+    expect(limiter.check("c", HOUR + 3).ok).toBe(true);
+    // Still over: the oldest live key, "a", is dropped; "b" is still counted.
+    expect(limiter.check("b", HOUR + 4).ok).toBe(false);
+    expect(limiter.check("a", HOUR + 5).ok).toBe(true);
+  });
 });

@@ -48,7 +48,13 @@ async function main() {
       console.log("   refused: not a PDF\n");
       continue;
     }
-    const pages = (await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false })).getPageCount();
+    let pages: number;
+    try {
+      pages = (await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false })).getPageCount();
+    } catch {
+      console.log("   refused: couldn't read the PDF\n");
+      continue;
+    }
     const tooLong = checkPageCount(pages);
     if (tooLong) {
       console.log(`   refused: ${tooLong.message}\n`);
