@@ -25,12 +25,12 @@
     join. Ad visits carry `utm_campaign=landing-zone-burst1`.
   - Before any spend, 4 of 5 of Katy's own PDFs give events she'd keep with 2 fixes or fewer
     each.
-- **Decision rule after burst 1** ($15 over 3 days, US, exact match):
+- **Decision rule after burst 1** ($10 over 3 days, US, exact match):
   - **Keep:** at least 1 stranger joins the priced waitlist, or at least 5 upload starts from ad
     clicks with 3 or more taking events away.
   - **Narrow:** uploads and downloads but no waitlist joins. The page stays as a free SEO tool and
     the paid product is shelved.
-  - **Close:** fewer than 2 upload starts from 12 or more clicks. Status goes back to Ideation in
+  - **Close:** fewer than 2 upload starts from 10 or more clicks. Status goes back to Ideation in
     Notion, with the reason in the README.
 - **Not doing:**
   - No email forwarding, newsletter parsing, Outlook, accounts or payments. They wait for a keep.
@@ -56,7 +56,7 @@ under it measures the paid product. One page tests both.
 
 The results page is already busy: Taskade has a free converter, there are a few App Store apps,
 and one Product Hunt launch. Keyword difficulty for "pdf to calendar" is still unchecked, so SEO
-is the slow read and the burst is the fast one. 12 to 15 clicks at $0.95 gives a direction, not
+is the slow read and the burst is the fast one. About 10 clicks at $0.95 gives a direction, not
 proof. The bar and dollars match ELK burst 3 on purpose, so readouts compare across experiments.
 
 Extraction quality is the product. A wrong date on a school calendar breaks trust faster than a
@@ -73,7 +73,7 @@ missing one, which is why the dogfood check comes before any spend.
 - **Waitlist offer** with the price shown, one email field and one Ads conversion action. The
   action is recorded as a BHD Labs Assets row in Notion (Hub use: Ads conversion action), written
   only with Katy's OK.
-- **Ads plan** `experiments/landing-zone/ads/burst1.json`, per `docs/ADS.md`: $15, 3 days,
+- **Ads plan** `experiments/landing-zone/ads/burst1.json`, per `docs/ADS.md`: $10, 3 days,
   location US, exact match on pdf to calendar, convert pdf to calendar, school calendar pdf to
   google calendar, sports schedule to calendar, pdf to ics. Created paused; only `start`, from
   Katy's terminal, turns spend on.
@@ -103,7 +103,7 @@ None.
 - Edited: `docs/ADS.md` (Landing Zone row), `business-case.md` (status line removed)
 - Notion: one BHD Labs Assets row for the conversion action, and Day 0 on the Landing Zone row,
   both only with Katy's OK
-- Spend, each only with Katy's yes: $15 in Google Ads, plus an OpenAI top-up (about $3 was left
+- Spend, each only with Katy's yes: $10 in Google Ads, plus an OpenAI top-up (about $3 was left
   at the Nov 23 notice)
 
 ## Optional links
