@@ -6,6 +6,9 @@ import {
   buildFooter,
   closingPass,
   footerElement,
+  coversFrom,
+  addThumbs,
+  sitePath,
 } from '../../public/super/components/closing.js';
 
 /**
@@ -134,5 +137,63 @@ describe('footer', () => {
   it('does nothing without a Super footer', () => {
     document.querySelector('footer')!.remove();
     expect(() => closingPass(document)).not.toThrow();
+  });
+});
+
+describe('theme line', () => {
+  it('wraps the words before the title, without the separator', () => {
+    page(li('On the theme of trust — <a class="notion-link" href="/a">Alpha</a> — About alpha.'));
+    markClosing(document);
+    expect(q('.bhd-related__theme')!.textContent).toBe('On the theme of trust');
+    expect(q('.bhd-related__desc')!.textContent).toBe('About alpha.');
+    expect(q('li > a.notion-link')!.textContent).toBe('Alpha');
+  });
+
+  it('drops a soft line break before the title', () => {
+    page(li('On the theme of systems<br><a class="notion-link" href="/a">Alpha</a>'));
+    markClosing(document);
+    expect(q('.bhd-related__theme')!.innerHTML).toBe('On the theme of systems');
+  });
+
+  it('adds nothing when the title comes first', () => {
+    page(li('<a class="notion-link" href="/a">Alpha</a> — About alpha.'));
+    markClosing(document);
+    expect(q('.bhd-related__theme')).toBeNull();
+  });
+});
+
+describe('thumbnails from the Notion gallery', () => {
+  const gallery = () => {
+    const d = document.implementation.createHTMLDocument('g');
+    d.body.innerHTML =
+      `<div class="notion-collection-card gallery"><a class="notion-link notion-collection-card__anchor" href="/a">Alpha</a>` +
+      `<span data-full-size="https://assets.super.so/x/alpha.png" style="display:contents"><img class="notion-collection-card__cover" src="https://assets.super.so/x/alpha.png?width=1200"></span></div>` +
+      `<div class="notion-collection-card gallery"><a class="notion-link notion-collection-card__anchor" href="/c">Gamma</a></div>`;
+    return d;
+  };
+
+  it('maps page paths to card covers, skipping cards without one', () => {
+    expect(coversFrom(gallery())).toEqual({ '/a': 'https://assets.super.so/x/alpha.png' });
+  });
+
+  it('matches absolute links to this site and adds one linked, decorative image', () => {
+    page(li('<a class="notion-link" href="https://beckharrisdesign.com/a">Alpha</a>') + li('<a class="notion-link" href="/b">Beta</a>'));
+    markClosing(document);
+    const list = q('[data-bhd-related="list"]')!;
+    addThumbs(list, coversFrom(gallery()));
+    addThumbs(list, coversFrom(gallery()));
+    const thumbs = document.querySelectorAll('.bhd-related__thumb');
+    expect(thumbs).toHaveLength(1);
+    const t = thumbs[0] as HTMLAnchorElement;
+    expect(t.getAttribute('aria-hidden')).toBe('true');
+    expect(t.tabIndex).toBe(-1);
+    expect(t.href).toBe('https://beckharrisdesign.com/a');
+    expect(t.querySelector('img')!.getAttribute('src')).toBe('https://assets.super.so/x/alpha.png?width=640');
+    expect(t.querySelector('img')!.alt).toBe('');
+  });
+
+  it('ignores links to other sites', () => {
+    expect(sitePath('https://example.com/a', 'https://beckharrisdesign.com/x')).toBeNull();
+    expect(sitePath('https://beckharrisdesign.com/a/', 'http://localhost/')).toBe('/a');
   });
 });
