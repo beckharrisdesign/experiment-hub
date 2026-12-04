@@ -159,7 +159,7 @@ export default function PdfToCalendarPage() {
     else if (p === "toolong") setPhase({ kind: "refused", message: checkText("x".repeat(31_200))!.message });
   }, []);
 
-  const refuse = useCallback((limit: LimitName, message: string, props: { kind?: UploadKind; pages?: number } = {}) => {
+  const refuse = useCallback((limit: LimitName, message: string, props: { kind?: UploadKind; pages?: number; image_count?: number } = {}) => {
     track("upload_rejected", { limit, ...props });
     setPhase({ kind: "refused", message });
   }, []);
