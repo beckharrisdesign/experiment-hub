@@ -53,7 +53,9 @@ campaign made before plan files on the experiment's Links card.
 
 `create`, `start` and `readout` read Notion once per run, before calling Google. An experiment with no
 Ads conversion action row can't create campaigns: add the action in Google Ads first, then add its
-Assets row. If Notion doesn't answer, the commands stop before any Google call.
+Assets row. `scripts/ads/conversion-actions.ts` lists the account's actions with their IDs;
+`scripts/ads/create-conversion-action.ts "<name>"` makes a website action (or finds it by name) and prints
+its ID and the `send_to` the page fires. If Notion doesn't answer, the commands stop before any Google call.
 `scripts/registry/snapshot.ts` saves what the tests read (`tests/fixtures/registry-snapshot.json`).
 
 [`lib/google-ads/registry.ts`](../lib/google-ads/registry.ts) keeps the two rules about names:
@@ -114,7 +116,7 @@ below except where noted.
 | Best Day Ever | Reddit, Meta and TikTok; five variants; $300–600 ([ad-campaign-content.md](../experiments/best-day-ever/docs/ad-campaign-content.md)) | Whether it ran is unresolved (two conflicting accounts). Experiment paused. |
 | Etsy Listing Kit | Burst 2: rewrite `etsy-listing-kit-test1` keywords de-niched, then a second burst. [LAUNCH_PLAN.md](LAUNCH_PLAN.md) also offered Meta. | Open as item 5 in [ETSY_ECOSYSTEM_REVIEW_2026-09.md](ETSY_ECOSYSTEM_REVIEW_2026-09.md); keywords not rewritten. Tracking verified 2026-11-30 ([AD_CAMPAIGN_GOOGLE.md](AD_CAMPAIGN_GOOGLE.md)). Draft plan: `experiments/etsy-listing-kit/ads/burst2.json`. |
 | Estate Sale Planner | Optional $15 Google Search burst (3 days × $5) on queries like "what to keep when cleaning out parents house" ([propose.md](../openspec/changes/estate-sale-planner/propose.md)) | Never created; left as Katy's call. Draft plan: `experiments/estate-sale-planner/ads/burst1.json`, refused until the planner has a conversion action. |
-| Landing Zone | "Targeted ads on coordination pain" plus Reddit, as a demand test ([business-case.md](../experiments/landing-zone/docs/business-case.md)); now a $10 Google Search burst on the free PDF to calendar page ([landing-zone-pdf-to-calendar](../openspec/changes/archive/2026-12-04-landing-zone-pdf-to-calendar/proposal.md)) | Not run yet. Draft plan: `experiments/landing-zone/ads/burst1.json`, refused until the waitlist conversion action has its Assets row. Status lives on the Notion row. |
+| Landing Zone | "Targeted ads on coordination pain" plus Reddit, as a demand test ([business-case.md](../experiments/landing-zone/docs/business-case.md)); now a $10 Google Search burst on the free PDF to calendar page ([landing-zone-pdf-to-calendar](../openspec/changes/archive/2026-12-04-landing-zone-pdf-to-calendar/proposal.md)) | Not run yet. Plan: `experiments/landing-zone/ads/burst1.json`. Conversion action "Landing Zone waitlist join" (id 7930107495) made 2026-12-04 with `scripts/ads/create-conversion-action.ts`; the waitlist fires it. Status lives on the Notion row. |
 
 **Running outside this account, not tracked in the hub.** Watermark & Hue (the Etsy shop) had a live
 Pinterest ad on beginner botanical and shop-wide Etsy Ads (~$1.50 a month, 12% of visits) at the
