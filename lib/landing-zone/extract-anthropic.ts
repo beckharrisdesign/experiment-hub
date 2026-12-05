@@ -10,6 +10,7 @@
  * "default"`), so a visitor still gets an answer from another model.
  */
 import Anthropic from "@anthropic-ai/sdk";
+import { anthropicHeaders } from "@/lib/anthropic-workspace";
 import { askText, ExtractFailed, extractModel, ExtractUnavailable, INSTRUCTIONS, SCHEMA, type ExtractInput, type ProviderReply } from "./extract";
 
 /** Nullable fields as anyOf, the form structured outputs documents. */
@@ -53,7 +54,7 @@ export function anthropicContent(input: ExtractInput, today: string): Anthropic.
 export async function readWithAnthropic(input: ExtractInput, today: string, fetchImpl: typeof fetch = fetch): Promise<ProviderReply> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) throw new ExtractUnavailable("No Anthropic key is configured");
-  const client = new Anthropic({ apiKey, fetch: fetchImpl, maxRetries: 1 });
+  const client = new Anthropic({ apiKey, fetch: fetchImpl, maxRetries: 1, defaultHeaders: anthropicHeaders("dropzone") });
 
   let response;
   try {

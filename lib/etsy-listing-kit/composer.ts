@@ -15,6 +15,7 @@
  *   UNAVAILABLE (kit still ships images + template; never junk).
  */
 
+import { anthropicHeaders } from '@/lib/anthropic-workspace';
 import type { ListingBrief } from './brief';
 
 export interface ComposePhoto {
@@ -183,6 +184,7 @@ export class HaikuComposer implements Composer {
         'content-type': 'application/json',
         'x-api-key': this.apiKey,
         'anthropic-version': '2023-06-01',
+        ...anthropicHeaders('etsy-listing-kit'),
       },
       body: JSON.stringify({
         model: MODEL,

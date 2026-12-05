@@ -5,6 +5,7 @@
  * walkthrough pass and the detail-shot re-read.
  */
 import type { z } from "zod";
+import { anthropicHeaders } from "@/lib/anthropic-workspace";
 import { VISION_MODELS } from "../config";
 import { FlagResponseSchema, SYSTEM_PROMPT, knownContext, parseFlagResponse, type FlagResult, type FrameInput, type KnownItem } from "../flag";
 import { REFINE_PROMPT, RefineResponseSchema, parseRefineResponse, refineUserText, type RefineInput, type RefineResult } from "../refine";
@@ -18,7 +19,7 @@ const imagePart = (f: FrameInput): Part => ({ type: "image", source: { type: "ba
 async function structured<T extends z.ZodType>(system: string, content: Part[], schema: T, apiKey: string) {
   const { default: Anthropic } = await import("@anthropic-ai/sdk");
   const { zodOutputFormat } = await import("@anthropic-ai/sdk/helpers/zod");
-  const client = new Anthropic({ apiKey });
+  const client = new Anthropic({ apiKey, defaultHeaders: anthropicHeaders("estate-sale-planner") });
   const response = await client.messages.parse({
     model: VISION_MODELS.anthropic,
     max_tokens: 16000,

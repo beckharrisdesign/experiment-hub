@@ -54,6 +54,11 @@ APPLY=false
 MANIFEST=$(cat <<'EOF'
 OPENAI_API_KEY|op://BHD Labs/OpenAI/credential|vercel
 ANTHROPIC_API_KEY|op://BHD Labs/Anthropic API Key/credential|vercel
+# The key is org-scoped, so each project names its Anthropic workspace
+# (lib/anthropic-workspace.ts). IDs aren't secret; they're fields on the item.
+ANTHROPIC_WORKSPACE_DROPZONE|op://BHD Labs/Anthropic API Key/workspace dropzone|vercel
+ANTHROPIC_WORKSPACE_ESP|op://BHD Labs/Anthropic API Key/workspace esp|vercel
+ANTHROPIC_WORKSPACE_ELK|op://BHD Labs/Anthropic API Key/workspace elk|vercel
 STRIPE_SECRET_KEY_LIVE|op://BHD Labs/Stripe/secret key live|vercel
 STRIPE_SECRET_KEY_TEST|op://BHD Labs/Stripe/secret key test|vercel
 STRIPE_WEBHOOK_SECRET_LIVE|op://BHD Labs/Stripe/webhook secret live|vercel

@@ -5,6 +5,7 @@
  * Returns null when no model key is set (fixture mode); the caller decides what that means.
  */
 import { z } from "zod";
+import { anthropicHeaders } from "@/lib/anthropic-workspace";
 import { TEXT_MODELS, type TextStep } from "../config";
 import { visionProvider, type VisionProvider } from "../flag";
 import { OPENAI_URL } from "../vision/openai";
@@ -76,7 +77,7 @@ export async function textStructured<T extends z.ZodType>(
 
   const { default: Anthropic } = await import("@anthropic-ai/sdk");
   const { zodOutputFormat } = await import("@anthropic-ai/sdk/helpers/zod");
-  const client = new Anthropic({ apiKey: chosen.apiKey });
+  const client = new Anthropic({ apiKey: chosen.apiKey, defaultHeaders: anthropicHeaders("estate-sale-planner") });
   const response = await client.messages.parse({
     model: TEXT_MODELS.anthropic[request.step],
     max_tokens: 1000,
