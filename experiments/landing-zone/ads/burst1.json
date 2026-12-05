@@ -5,16 +5,44 @@
   "totalBudgetUsd": 10,
   "days": 3,
   "maxCpcUsd": 1.4,
-  "locations": [2840],
+  "locations": [
+    2840
+  ],
   "languageId": 1000,
   "keywords": [
-    { "text": "pdf to calendar", "matchType": "EXACT" },
-    { "text": "convert pdf to calendar", "matchType": "EXACT" },
-    { "text": "school calendar pdf to google calendar", "matchType": "EXACT" },
-    { "text": "sports schedule to calendar", "matchType": "EXACT" },
-    { "text": "pdf to ics", "matchType": "EXACT" }
+    {
+      "text": "pdf to calendar",
+      "matchType": "EXACT"
+    },
+    {
+      "text": "convert pdf to calendar",
+      "matchType": "EXACT"
+    },
+    {
+      "text": "school calendar pdf to google calendar",
+      "matchType": "EXACT"
+    },
+    {
+      "text": "sports schedule to calendar",
+      "matchType": "EXACT"
+    },
+    {
+      "text": "pdf to ics",
+      "matchType": "EXACT"
+    }
   ],
-  "negativeKeywords": ["template", "printable", "blank", "editor", "maker", "excel", "word", "job", "jobs", "tutorial"],
+  "negativeKeywords": [
+    "template",
+    "printable",
+    "blank",
+    "editor",
+    "maker",
+    "excel",
+    "word",
+    "job",
+    "jobs",
+    "tutorial"
+  ],
   "headlines": [
     "PDF to Calendar, Free",
     "School Calendar to Google",
@@ -34,5 +62,6 @@
     "Fix anything we got wrong, untick what you don't want, and download a .ics file.",
     "Free, no account. We read your PDF to find the dates, then forget it.",
     "Add events to Google Calendar one by one, or all at once with a .ics file."
-  ]
+  ],
+  "campaignId": "24599377376"
 }
