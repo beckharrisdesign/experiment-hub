@@ -128,12 +128,13 @@ export function trackAdsConversion(orderId: string): void {
 
 /**
  * The order's traffic class as an event param (instrument-from-day-one 3.18).
- * An order with no class (placed before migration 038) sends none, so readouts
- * count it as unlabelled rather than as a visitor.
+ * The key is always present, so it replaces any `traffic_type` a caller put in
+ * params. An order with no class (placed before migration 038) gets
+ * `undefined`, which JSON drops, so readouts count it as unlabelled rather
+ * than as a visitor.
  */
-function trafficParam(trafficType: string | null | undefined): { traffic_type?: string } {
-  const t = parseTrafficType(trafficType);
-  return t ? { traffic_type: t } : {};
+function trafficParam(trafficType: string | null | undefined): { traffic_type: string | undefined } {
+  return { traffic_type: parseTrafficType(trafficType) ?? undefined };
 }
 
 /**

@@ -104,6 +104,12 @@ describe("ELK's server events", () => {
     expect(sentParams()).toMatchObject({ traffic_type: "internal" });
   });
 
+  it("drops a caller's traffic_type when the order has no class, rather than let it label the order", async () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    await trackServerEvent("order-1", "generation_completed", { traffic_type: "visitor" }, null);
+    expect(sentParams()).not.toHaveProperty("traffic_type");
+  });
+
   it("posts nothing from a preview", async () => {
     vi.stubEnv("VERCEL_ENV", "preview");
     await trackPurchaseServer({ id: "order-1" });
