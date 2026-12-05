@@ -501,8 +501,9 @@ describe("EXPERIMENT_CODE", () => {
     const elk = readFileSync("lib/etsy-listing-kit/analytics.ts", "utf8");
     const lz = readFileSync("lib/landing-zone/waitlist.ts", "utf8");
     expect(elk).toMatch(/sendAdsConversion\(ADS_CONVERSION_PURCHASE\b/);
+    expect(elk).toMatch(/sendAdsConversion\(ADS_CONVERSION_CHECKOUT_STARTED\b/);
     expect(lz).toMatch(/sendAdsConversion\(ADS_CONVERSION_WAITLIST\b/);
-    expect(EXPERIMENT_CODE.flatMap((c) => c.gatedConversions)).toHaveLength(2);
+    expect(EXPERIMENT_CODE.flatMap((c) => c.gatedConversions)).toHaveLength(3);
   });
 });
 

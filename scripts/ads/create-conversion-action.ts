@@ -5,7 +5,9 @@
  * campaigns don't start counting it; the service sets it as the experiment's
  * own campaign goal.
  *
- *   op run --env-file=.env.local -- pnpm tsx scripts/ads/create-conversion-action.ts "<name>"
+ *   op run --env-file=.env.local -- pnpm tsx scripts/ads/create-conversion-action.ts "<name>" [category]
+ *
+ * category is a ConversionActionCategory name (default SIGNUP), e.g. BEGIN_CHECKOUT.
  */
 import { enums } from "google-ads-api";
 import { getGoogleAdsCustomer } from "../../lib/google-ads/client";
@@ -20,8 +22,10 @@ async function find(customer: ReturnType<typeof getGoogleAdsCustomer>, name: str
 
 async function main(): Promise<void> {
   const name = process.argv[2];
-  if (!name) {
-    console.error('Usage: scripts/ads/create-conversion-action.ts "<name>"');
+  const categoryName = process.argv[3] ?? "SIGNUP";
+  const category = enums.ConversionActionCategory[categoryName as keyof typeof enums.ConversionActionCategory];
+  if (!name || typeof category !== "number") {
+    console.error('Usage: scripts/ads/create-conversion-action.ts "<name>" [category, e.g. SIGNUP or BEGIN_CHECKOUT]');
     process.exit(2);
   }
   const customer = getGoogleAdsCustomer();
@@ -33,7 +37,7 @@ async function main(): Promise<void> {
       {
         name,
         type: enums.ConversionActionType.WEBPAGE,
-        category: enums.ConversionActionCategory.SIGNUP,
+        category,
         status: enums.ConversionActionStatus.ENABLED,
         counting_type: enums.ConversionActionCountingType.ONE_PER_CLICK,
         primary_for_goal: false,

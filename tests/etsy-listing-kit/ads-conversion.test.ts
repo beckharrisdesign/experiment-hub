@@ -1,6 +1,7 @@
 /**
- * Tests for the Google Ads conversion fired on the paid image view:
- *   lib/etsy-listing-kit/analytics.ts — trackAdsConversion()
+ * Tests for the kit's Google Ads conversions:
+ *   lib/etsy-listing-kit/analytics.ts — trackAdsConversion() (paid image view)
+ *   and trackCheckoutConversion() (pay button)
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
@@ -8,9 +9,9 @@ import { join } from "node:path";
 import {
   attributionFromLocation,
   trackAdsConversion,
-  trackFormSubmit,
+  trackCheckoutConversion,
   ADS_CONVERSION_PURCHASE,
-  GA4_FORM_SUBMIT_EVENT,
+  ADS_CONVERSION_CHECKOUT_STARTED,
 } from "@/lib/etsy-listing-kit/analytics";
 import { GOOGLE_ADS_ID } from "@/lib/analytics/ga";
 
@@ -84,54 +85,61 @@ describe("trackAdsConversion", () => {
   });
 });
 
-describe("trackFormSubmit (GA4 event imported as Ads conversion 7917759574)", () => {
-  let store: Record<string, string>;
-
+describe("trackCheckoutConversion (webpage action 7931492591)", () => {
   beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "production");
     window.gtag = vi.fn();
-    store = {};
-    Object.defineProperty(window, "localStorage", {
-      configurable: true,
-      value: {
-        getItem: (k: string) => store[k] ?? null,
-        setItem: (k: string, v: string) => {
-          store[k] = v;
-        },
-      },
-    });
   });
 
   afterEach(() => {
     delete window.gtag;
+    vi.unstubAllEnvs();
+    document.cookie = "bhd_traffic=; max-age=0; path=/";
   });
 
-  it("uses the exact event name the Ads import expects", () => {
-    // GA4 event names are case-sensitive; "form_submit" or "formsubmit" will
-    // silently never match the imported conversion.
-    expect(GA4_FORM_SUBMIT_EVENT).toBe("FormSubmit");
+  it("send_to matches the snippet Google Ads shows for the checkout action", () => {
+    // Copied from the "Etsy Listing Kit checkout started (web)" event snippet in
+    // Ads account 671-160-6591, read live 2026-12-05. Re-read it there before
+    // changing this.
+    expect(ADS_CONVERSION_CHECKOUT_STARTED).toBe("AW-10904266222/REHgCO_xg8YdEO7Lx88o");
+    expect(ADS_CONVERSION_CHECKOUT_STARTED).not.toBe(ADS_CONVERSION_PURCHASE);
   });
 
-  it("sends FormSubmit tagged with the experiment id and slug", () => {
-    trackFormSubmit();
+  it("sends a visitor's checkout to Ads", () => {
+    trackCheckoutConversion();
 
-    expect(window.gtag).toHaveBeenCalledWith("event", "FormSubmit", {
-      experiment_id: "etsy-listing-kit",
-      experiment_slug: "etsy-listing-kit",
+    expect(window.gtag).toHaveBeenCalledWith("event", "conversion", {
+      send_to: ADS_CONVERSION_CHECKOUT_STARTED,
     });
+  });
+
+  it("sends nothing for Katy's marked browser (design D7)", () => {
+    document.cookie = "bhd_traffic=internal; path=/";
+    trackCheckoutConversion();
+
+    expect(window.gtag).not.toHaveBeenCalled();
+  });
+
+  it("sends nothing from a preview deploy", () => {
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "preview");
+    trackCheckoutConversion();
+
+    expect(window.gtag).not.toHaveBeenCalled();
   });
 
   it("no-ops when gtag is not loaded", () => {
     delete window.gtag;
-    expect(() => trackFormSubmit()).not.toThrow();
+    expect(() => trackCheckoutConversion()).not.toThrow();
   });
 
-  it("is recorded for every browser, labelled rather than blocked", () => {
-    // The opt-out flag is gone (3.5); a leftover one changes nothing.
-    window.localStorage.setItem("analytics_optout", "true");
-    trackFormSubmit();
-
-    expect(window.gtag).toHaveBeenCalledTimes(1);
-  });
+  it.each(["app/etsy-listing-kit/page.tsx", "app/etsy-listing-kit/evaluation.tsx"])(
+    "%s fires it on checkout and no longer sends FormSubmit",
+    (file) => {
+      const src = readFileSync(join(process.cwd(), file), "utf8");
+      expect(src).toContain("trackCheckoutConversion()");
+      expect(src).not.toContain("trackFormSubmit");
+    },
+  );
 });
 
 /**

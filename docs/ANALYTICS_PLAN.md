@@ -14,7 +14,7 @@ Every step a visitor can *attempt* has a **start** event and a **terminal** even
 | `preview_viewed` | 6 previews rendered | client | image_count, **duration_ms** | Value (ok) | — |
 | `preview_failed` | Preview request errored | client | reason, duration_ms | Value (fail) | — |
 | `checkout_started` | Pay button clicked | client | — | Intent (start) | — |
-| `FormSubmit` | Pay button clicked | client | experiment_id | Intent (start) | — |
+| `FormSubmit` | **No longer sent since 2026-12-05.** Was: pay button clicked | client | experiment_id | Intent (start) | — |
 | `checkout_failed` | Never reached Stripe | client | reason | Intent (fail) | — |
 | `payment_completed` | (reserved) verified pay | — | — | Conversion | — |
 | `purchase` (GA4 std) | Fulfillment (verified) | **server** (Measurement Protocol) | transaction_id, value, currency | Conversion | once/order (fires on first fulfilment) |
@@ -34,7 +34,8 @@ Every step a visitor can *attempt* has a **start** event and a **terminal** even
 | Ads action | Id | How it is fed |
 | --- | --- | --- |
 | `Etsy Listing Kit purchase` | 7917701953 | Created 2026-11-25. Event snippet `AW-10904266222/824ACMGWur8dEO7Lx88o`, fired by `trackAdsConversion()` on the result page once the order reaches `fulfilled`. `transaction_id = order.id` dedupes refreshes. Purchase, primary, counts every sale, uses the sale's value ($3 if missing), 90-day click window, data-driven. |
-| `Etsy Listing Kit checkout started` | 7917759574 | Created 2026-11-25. GA4 import of `FormSubmit` from Beck Harris Design (506820302, `G-120M120GDY`), where it is a key event with no value. Sent by `trackFormSubmit()` on checkout submit; the name is case-sensitive. Begin checkout, secondary (reported, not bid on), one per click, no value. No `FormSubmit` reached that property in the 28 days before it was created. |
+| `Etsy Listing Kit checkout started (web)` | 7931492591 | Created 2026-12-05. Event snippet `AW-10904266222/REHgCO_xg8YdEO7Lx88o`, fired by `trackCheckoutConversion()` on checkout submit, through `sendAdsConversion`, so visitors only. Begin checkout, secondary (reported, not bid on), one per click, $1 fixed value. |
+| `Etsy Listing Kit checkout started` | 7917759574 | **Replaced 2026-12-05 by the webpage action above**, and removed in Google Ads once that deploy is live. It was a GA4 import of `FormSubmit` from Beck Harris Design (506820302, `G-120M120GDY`), which counted every browser, Katy's included. The code no longer sends `FormSubmit`. |
 | `SwiftSketchAI (web) FormSubmit` | 6657647682 | **Old import, removed in Google Ads 2026-11-25.** It read GA4 SwiftSketchAI (408528688), which receives no data, and had 0 conversions all-time. |
 
 `Sign-up` (7659388987, `AW-10904266222/dX8MCLuApMQcEO7Lx88o`) now belongs to simple-seed-organizer alone, which fires it when an account is created. The seed code sends no value, so the fallback applies to every signup. It was the kit's $3 until 2026-11-25 and is now $0: signups still count, with no revenue attached.

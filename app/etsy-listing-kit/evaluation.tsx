@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import styles from './elk.module.css';
-import { track, trackFormSubmit, attributionFromLocation } from '../../lib/etsy-listing-kit/analytics';
+import { track, trackCheckoutConversion, attributionFromLocation } from '../../lib/etsy-listing-kit/analytics';
 import { currentTrafficType } from '../../lib/analytics/traffic';
 import {
   parseEtsyUrl,
@@ -416,7 +416,7 @@ export default function EvaluationSection({ mode, initialUrl }: { mode: 'landing
     setBuyErrorAt(placement === 'hero_skip' ? 'hero' : 'report');
     track('kit_cta_click', { placement, listing_id: listingId });
     track('checkout_started', { listing_id: listingId, placement });
-    trackFormSubmit();
+    trackCheckoutConversion();
     try {
       const res = await fetch('/etsy-listing-kit/api/checkout', {
         method: 'POST',

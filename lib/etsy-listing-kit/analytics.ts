@@ -21,12 +21,13 @@ import { EXPERIMENT_ID, PRICE_CENTS, CURRENCY } from './config';
 export const ADS_CONVERSION_PURCHASE = `${GOOGLE_ADS_ID}/824ACMGWur8dEO7Lx88o`;
 
 /**
- * GA4 event name backing the imported Ads conversion "Etsy Listing Kit checkout
- * started" (id 7917759574).
- * Must stay exactly this string — GA4 event names are case-sensitive and the Ads
- * import matches literally, so the usual snake_case convention does not apply here.
+ * Google Ads conversion "Etsy Listing Kit checkout started (web)" (action id
+ * 7931492591) = the pay button pressed. A webpage action, secondary, one per
+ * click. send_to read from its event snippet in Ads account 671-160-6591,
+ * 2026-12-05. It replaces the imported GA4 `FormSubmit` action 7917759574,
+ * which counted every browser (instrument-from-day-one 3.12, D7).
  */
-export const GA4_FORM_SUBMIT_EVENT = 'FormSubmit' as const;
+export const ADS_CONVERSION_CHECKOUT_STARTED = `${GOOGLE_ADS_ID}/REHgCO_xg8YdEO7Lx88o`;
 
 /**
  * Funnel events. Every step a visitor can *attempt* has a start event and a
@@ -37,7 +38,7 @@ export const GA4_FORM_SUBMIT_EVENT = 'FormSubmit' as const;
  *   landing_view
  *     └─ upload_picker_opened → upload_started | upload_rejected
  *          └─ preview_requested → preview_viewed | preview_failed
- *               └─ checkout_started (+FormSubmit) → [Stripe] | checkout_failed
+ *               └─ checkout_started (+Ads conversion) → [Stripe] | checkout_failed
  *                    └─ result_delivered → download_clicked | restart_clicked | processing_failed
  *                       payment_cancelled (returned from Stripe unpaid)
  */
@@ -73,7 +74,10 @@ export const EVENTS = [
   // Sent server-side by trackPurchaseServer after a verified payment. The
   // Notion Success event row for this experiment names it.
   'purchase',
-  // GA4_FORM_SUBMIT_EVENT: imported by Google Ads as a conversion (trackFormSubmit).
+  /**
+   * Fed the imported Ads action 7917759574 until 2026-12-05; superseded by
+   * trackCheckoutConversion (3.12). Kept for history.
+   */
   'FormSubmit',
 ] as const;
 
@@ -104,13 +108,12 @@ export function attributionFromLocation(): Record<string, string | undefined> {
 }
 
 /**
- * GA4 `FormSubmit` — the event Google Ads imports as conversion 7917759574.
- * Fired on checkout submit (the pay button), alongside the snake_case
- * `checkout_started` funnel event: `checkout_started` is ours for funnel
- * analysis, `FormSubmit` exists solely to feed the Ads import. Keep both.
+ * Google Ads "checkout started" conversion, fired on checkout submit (the pay
+ * button) alongside the `checkout_started` funnel event. Goes through the
+ * shared gate, so only a visitor's checkout reaches Ads (D7).
  */
-export function trackFormSubmit(props: EventProps = {}): void {
-  track(GA4_FORM_SUBMIT_EVENT, props);
+export function trackCheckoutConversion(): void {
+  sendAdsConversion(ADS_CONVERSION_CHECKOUT_STARTED);
 }
 
 /**

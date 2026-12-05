@@ -50,8 +50,8 @@ Each step is one action. Do them in order. Steps 2.1–2.6 can happen before any
   - 2026-12-05: filter already in Testing; both dimensions created.
 - [x] 2.10 In [Google Cloud](https://console.cloud.google.com/apis/library/analyticsadmin.googleapis.com?project=228581324607), enable the **Google Analytics Admin API** for project 228581324607.
   - 2026-12-05: enabled on `bhd-experiment-hub`.
-- [ ] 2.11 In [Google Ads conversions](https://ads.google.com/aw/conversions?ocid=671-160-6591), switch off the four 2022 Smart campaign actions and **SwiftSketchAI (web) form_start**.
-  - 2026-12-05: SwiftSketchAI `form_start` set to secondary through the API. The four Smart campaign actions refuse changes through the API ("immutable field"). They stay primary but don't touch burst 1, which uses its own campaign goal.
+- [x] 2.11 In [Google Ads conversions](https://ads.google.com/aw/conversions?ocid=671-160-6591), switch off the four 2022 Smart campaign actions and **SwiftSketchAI (web) form_start**.
+  - 2026-12-05: SwiftSketchAI `form_start` set to secondary through the API. The four Smart campaign actions refuse changes through the API ("immutable field") and in the Ads UI (locked). Three were already excluded from account-level goals. The fourth, "Smart campaign ad clicks to call", counted through the Contacts goal, which no campaign uses; Contacts is no longer an account-default goal, so it counts nowhere.
 - [x] 2.12 Open **Landing Zone waitlist join** and confirm it is the goal on campaign `landing-zone-burst1`. Report what the campaign's Goals panel shows.
   - 2026-12-05: burst 1 uses a campaign-level custom goal, "landing-zone goal", holding one action: 7930107495 (Landing Zone waitlist join). Enabled. No spend in the last 7 days.
 - [x] 2.13 In Notion → BHD Labs Assets, add the options **Hub route** and **Success event** to the **Hub use** select.
@@ -72,6 +72,7 @@ Each step is one action. Do them in order. Steps 2.1–2.6 can happen before any
 - [x] 3.6 Add `NEXT_PUBLIC_GA_DEV_MEASUREMENT_ID` (`G-4P9SE74BPG`) and `NEXT_PUBLIC_GA_PORTFOLIO_MEASUREMENT_ID` (`G-W45PM741QQ`) to `.env.example` as plaintext config, to `scripts/sync-secrets.sh`, and to the preview env block in `deploy-hub.yml`. Katy runs `./scripts/sync-secrets.sh --apply`.
   - Done differently: both are public IDs, so no secret sync. `.env.example` lists them, and the Build step in `deploy-hub.yml` sets `NEXT_PUBLIC_VERCEL_ENV` from the deploy target and `NEXT_PUBLIC_GA_DEV_MEASUREMENT_ID` for every deploy. The Portfolio ID waits for 3.7.
 - [ ] 3.7 Point the portfolio's pages at the Portfolio property once 2.5 exists, and drop its stream from Labs.
+  - 2026-12-05: Super's Google Analytics ID for beckharrisdesign.com changed from `G-HYPTGX2BV0` (the "BHD Portfolio" stream in Labs) to `G-W45PM741QQ`. The live page configures only the new ID and sent a hit. Left: delete the "BHD Portfolio" stream from Labs (Katy; a stream can't be restored).
 
 **Surfaces and contract (experiment-instrumentation)**
 
@@ -81,6 +82,7 @@ Each step is one action. Do them in order. Steps 2.1–2.6 can happen before any
 - [x] 3.10 The tracker fetches the map once per tab, holds the first page view for up to 1.5 s, and resolves surfaces from it. `EXPERIMENT_SURFACES` is deleted. Test: a route that exists only in the map is tagged.
 - [x] 3.11 `createExperimentTracker(SLUG, EVENTS)` (D9). Migrate ELK, Dropzone and Estate Sale Planner onto it, with their conversions going through `sendAdsConversion`. Each one's existing event tests still pass.
 - [ ] 3.12 Replace ELK's imported "checkout started" action. Create a webpage action in Ads (Katy, or the Ads client with her OK), fire it through `sendAdsConversion`, add its Assets row, then switch the imported action off (D7).
+  - 2026-12-05: webpage action "Etsy Listing Kit checkout started (web)" (7931492591) created in Ads: Begin checkout, secondary, one per click. `trackCheckoutConversion()` sends it through `sendAdsConversion`, and the code no longer sends `FormSubmit` (PR 734). Assets row added with Hub use empty, since the hub reads one Ads conversion action per experiment and the kit's is the purchase. Left: remove the imported action 7917759574 once PR 734 is live.
 - [x] 3.13 `lib/google-ads/registry.ts`: `successEventFor(slug)`. The ad plan command refuses a plan without one (D12). Add a fixture to the plan-refusal tests. The rest of level 2 (the event in `EVENTS`, marked as a key event) is reported by the collector (3.15), not checked here.
 
 - [x] 3.17 Server events choose their property by deploy too (D4). The Measurement Protocol helpers (`trackPurchaseServer`, `trackServerEvent`) send to the production property only when the runtime `VERCEL_ENV` is `production`, and to Labs (dev) otherwise, or not at all without a dev API secret. Tests cover a production and a preview send.

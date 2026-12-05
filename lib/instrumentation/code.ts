@@ -17,7 +17,7 @@ export const EXPERIMENT_CODE: readonly ExperimentCode[] = [
   {
     slug: etsyListingKit.SLUG,
     events: etsyListingKit.EVENTS,
-    gatedConversions: [etsyListingKit.ADS_CONVERSION_PURCHASE],
+    gatedConversions: [etsyListingKit.ADS_CONVERSION_PURCHASE, etsyListingKit.ADS_CONVERSION_CHECKOUT_STARTED],
   },
   { slug: landingZone.SLUG, events: landingZone.EVENTS, gatedConversions: [ADS_CONVERSION_WAITLIST] },
   { slug: estateSalePlanner.SLUG, events: estateSalePlanner.EVENTS, gatedConversions: [] },
