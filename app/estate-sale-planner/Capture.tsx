@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { Button, Callout, Field, Input, Stack } from "@beckharrisdesign/mvds";
 import ButtonGroup from "./ButtonGroup";
+import { SLUG } from "../../lib/estate-sale-planner/analytics";
 
 interface CaptureProps {
   busy: boolean;
@@ -71,13 +72,13 @@ export default function Capture({ busy, progress, error, onFiles, mode = "new", 
           <Button size="lg" variant="secondary" disabled={busy} onClick={onStartEmpty}>
             Start without photos
           </Button>
-          <Button size="lg" disabled={busy} onClick={() => cameraRef.current?.click()} data-analytics-event="esp_capture_open">
+          <Button size="lg" disabled={busy} onClick={() => cameraRef.current?.click()} data-analytics-event="esp_capture_open" data-analytics-experiment-slug={SLUG}>
             {busy ? "Preparing your photos…" : "Add photos"}
           </Button>
         </ButtonGroup>
       ) : (
         <div className="flex justify-center">
-          <Button size="lg" disabled={busy} onClick={() => cameraRef.current?.click()} data-analytics-event="esp_capture_open">
+          <Button size="lg" disabled={busy} onClick={() => cameraRef.current?.click()} data-analytics-event="esp_capture_open" data-analytics-experiment-slug={SLUG}>
             {busy ? "Preparing your photos…" : "Add photos"}
           </Button>
         </div>

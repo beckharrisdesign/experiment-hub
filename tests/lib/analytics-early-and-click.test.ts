@@ -120,6 +120,15 @@ describe("Estate Sale Planner's click-tracked events", () => {
     for (const event of clickEvents) expect(EVENTS).toContain(event);
   });
 
+  it("name their slug on the element, so a click before the route map loads, or when it fails, still counts", () => {
+    for (const file of files) {
+      const text = readFileSync(file, "utf8");
+      const tagged = text.match(/data-analytics-event="esp_[a-z_]+"/g)?.length ?? 0;
+      const named = text.match(/data-analytics-experiment-slug=\{SLUG\}/g)?.length ?? 0;
+      expect({ file, named }).toEqual({ file, named: tagged });
+    }
+  });
+
   it("aren't also sent by track(), which would count them twice", () => {
     expect([...clickEvents].filter((e) => trackedEvents.has(e))).toEqual([]);
   });
