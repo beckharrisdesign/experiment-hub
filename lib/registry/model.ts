@@ -31,6 +31,10 @@ export const HUB_USES = [
   "Site admin",
   "Hosting",
   "Repository",
+  // instrument-from-day-one (design D8): the routes that tag page views with the
+  // experiment's slug, and the one GA4 event that counts as its conversion.
+  "Hub route",
+  "Success event",
 ] as const;
 export type HubUse = (typeof HUB_USES)[number];
 
@@ -46,6 +50,8 @@ const READS: Record<HubUse, readonly (keyof RegistryAsset)[]> = {
   "Site admin": ["url"],
   Hosting: ["provider", "url"],
   Repository: ["identifier"],
+  "Hub route": ["identifier"],
+  "Success event": ["identifier"],
 };
 
 /** Hosting providers the Links card can link to. */
@@ -156,6 +162,13 @@ const VERCEL_PROJECT_URL = /^https:\/\/vercel\.com\/[^/\s]+\/([^/\s]+)\/?$/;
 const DOWNLOAD_PATH = /^(\/(?:[^/\s]+\/)+)([^/\s]+)$/;
 const EVENT_NAME = /^[A-Za-z0-9_.:-]+$/;
 const REPOSITORY = /^([\w.-]+)\/([\w.-]+)$/;
+/**
+ * A path under the hub's root: /etsy-listing-kit, not / or a full URL, no trailing slash,
+ * and no "." or ".." segment (those normalise to somewhere else, possibly /).
+ */
+const HUB_ROUTE = /^(\/(?!\.\.?(?:\/|$))[A-Za-z0-9._~-]+)+$/;
+/** GA4's event-name rules: a leading letter, then letters, digits or underscores, 40 at most. */
+const GA4_EVENT_NAME = /^[A-Za-z][A-Za-z0-9_]{0,39}$/;
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}/;
 
 /** The fields each Hub use needs, checked before the row is used. Returns problems. */
@@ -202,6 +215,12 @@ function checkAsset(a: RegistryAsset): string[] {
         `Provider "${a.provider ?? ""}" isn't one the Links card knows (${HOSTING_PROVIDERS.join(", ")})`,
       );
       break;
+    case "Hub route":
+      need(!!id && HUB_ROUTE.test(id), `Resource identifier "${id ?? ""}" should be the route's path, like /etsy-listing-kit`);
+      break;
+    case "Success event":
+      need(!!id && GA4_EVENT_NAME.test(id), `Resource identifier "${id ?? ""}" should be the GA4 event name, like waitlist_join`);
+      break;
     case "Repository": {
       const m = id ? REPOSITORY.exec(id) : null;
       need(!!m, `Resource identifier "${id ?? ""}" should be owner/repo`);
@@ -228,6 +247,7 @@ function checkExperiment(exp: ExperimentFacts): string[] {
     ["Ads conversion action", undefined, "Ads conversion action"],
     ["Site admin", undefined, "Site admin"],
     ["Repository", undefined, "Repository"],
+    ["Success event", undefined, "Success event"],
   ];
   for (const [use, retired, label] of atMostOne) {
     const found = rows(use, retired);

@@ -131,6 +131,43 @@ describe('site.css §14: arc pages use the case-study hero', () => {
   });
 });
 
+describe('site.css §18: booking link', () => {
+  // The pill's selectors, as written in site.css (inside the arc-page block).
+  const PILL = ':is(.notion-button a, .notion-text:last-child > a.notion-link:only-child, .notion-text:last-child > .notion-semantic-string:only-child > a.notion-link:only-child)';
+  const CTA = 'main.page__leadership .notion-root > .notion-callout:last-of-type';
+  const link = 'Book a 30m call';
+  // The arc-page fixture with its Notion button swapped for a link-only
+  // paragraph, in each shape Super renders rich text.
+  const shapes = {
+    direct: `<p class="notion-text notion-text__content notion-semantic-string"><a href="https://calendar.app.google/x" class="notion-link link">${link}</a></p>`,
+    wrapped: `<p class="notion-text notion-text__content"><span class="notion-semantic-string"><a href="https://calendar.app.google/x" class="notion-link link">${link}</a></span></p>`,
+  };
+  const withLink = (p: string) => doc(fixture('arc-page.html').replace(/<div class="notion-button[\s\S]*?<\/a><\/div>/, p));
+
+  it('draws the pill for a Notion button and for a link-only paragraph alike', () => {
+    expect(section).toContain(`${PILL} {`);
+    expect(section).toMatch(new RegExp(`${PILL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{[^}]*border-radius: 999px;`));
+  });
+
+  for (const [shape, p] of Object.entries(shapes)) {
+    it(`matches the ${shape} link-only paragraph in the closing callout`, () => {
+      const d = withLink(p);
+      expect(d.querySelector(`${CTA} .notion-button`)).toBeNull();
+      expect(d.querySelector(`${CTA} ${PILL}`)?.textContent).toBe(link);
+    });
+  }
+
+  it('leaves a link in an earlier paragraph of the callout alone', () => {
+    const d = withLink(`${shapes.direct}<p class="notion-text notion-text__content">Thanks.</p>`);
+    expect(d.querySelector(`${CTA} ${PILL}`)).toBeNull();
+  });
+
+  it('turns off the hover transition under reduced motion', () => {
+    const rm = section.slice(section.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
+    expect(rm).toMatch(/\.notion-callout:last-of-type \.notion-text a\.notion-link \{\s*transition: none !important;/);
+  });
+});
+
 describe('Arc page fixture', () => {
   it('has the shape §18 styles: page-title header, intro, meta, gallery with Card outcome, booking band', () => {
     const d = doc(fixture('arc-page.html'));
