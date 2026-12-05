@@ -39,6 +39,8 @@ export const EVENTS = [
   "esp_match_picked",
   // esp-server-sales: how many sales the first open of the server version sent up
   "esp_server_first_upload",
+  // Camera button and "Add photos": sent by the hub's click tracker (data-analytics-event)
+  "esp_capture_open",
 ] as const;
 
 export type FunnelEvent = (typeof EVENTS)[number];

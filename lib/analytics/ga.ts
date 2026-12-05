@@ -110,15 +110,34 @@ export function buildPageViewPayload(pathname: string): AnalyticsEventParams {
   };
 }
 
+/**
+ * Events sent before AnalyticsTracker starts the tag, such as one fired when
+ * an app mounts. The tag starts in an effect that can run after the page's
+ * own, so without this they were dropped (instrument-from-day-one 1.13).
+ * Capped, since a page with no tag never flushes.
+ */
+const MAX_PENDING_EVENTS = 50;
+let pendingEvents: Array<[string, AnalyticsEventParams]> = [];
+
 export function trackEvent(
   eventName: string,
   params: AnalyticsEventParams = {},
 ) {
-  if (typeof window === "undefined" || typeof window.gtag !== "function") {
+  if (typeof window === "undefined") return;
+  if (typeof window.gtag !== "function") {
+    if (pendingEvents.length < MAX_PENDING_EVENTS) pendingEvents.push([eventName, params]);
     return;
   }
 
   window.gtag("event", eventName, params);
+}
+
+/** Send the held events. AnalyticsTracker calls it once the tag is configured. */
+export function flushPendingEvents() {
+  if (typeof window === "undefined" || typeof window.gtag !== "function") return;
+  const queued = pendingEvents;
+  pendingEvents = [];
+  for (const [eventName, params] of queued) window.gtag("event", eventName, params);
 }
 
 /**
@@ -197,6 +216,13 @@ export function getAnalyticsDataFromElement(element: HTMLElement) {
 
   if (!params.source_url && typeof window !== "undefined") {
     params.source_url = window.location.href;
+  }
+
+  // A click on an experiment's route belongs to that experiment, as its page
+  // views do (instrument-from-day-one 1.13).
+  if (!params.experiment_slug && typeof window !== "undefined") {
+    const { experiment_slug } = resolveSurface(window.location.pathname);
+    if (experiment_slug) params.experiment_slug = experiment_slug;
   }
 
   if (element instanceof HTMLAnchorElement) {

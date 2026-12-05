@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   GOOGLE_ADS_ID,
+  flushPendingEvents,
   getAnalyticsDataFromElement,
   getHubGaMeasurementId,
   setSurfaceMap,
@@ -52,6 +53,8 @@ function startTag(id: string) {
   window.gtag("config", id, { send_page_view: false });
   // Ads only hears from the production deploy; previews and localhost stay out of it.
   if (deployEnv() === "production") window.gtag("config", GOOGLE_ADS_ID);
+  // Events the page sent before this ran, labelled now that `set` has.
+  flushPendingEvents();
 }
 
 function readCachedMap(): Surface[] | null {
