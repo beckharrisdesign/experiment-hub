@@ -59,7 +59,7 @@ Home
 └─ Speaking + teaching, Let's connect, Lagniappe (unchanged)
 
 /leadership, /zero-to-one, /complex-data, /craft, /process
-├─ H1, lede, "n case studies · years"
+├─ page title, lede, "n case studies · years"
 ├─ every case in the arc, full cards with Card outcome → case studies
 └─ CTA band: question, paragraph, "Book a 30-minute call"
 ```
@@ -270,7 +270,9 @@ departures; everything else above is the mock's own value.
 
 ### 7. Arc pages: Notion pages, styled by page class
 
-Each arc page is a plain Notion page under Home: H1, lede paragraph, meta
+Each arc page is a plain Notion page under Home: its page title (which
+Super renders in the page header, as on every Home child page, so the page
+carries no H1 block of its own), lede paragraph, meta
 paragraph, a gallery (filter `Arcs contains <arc>`, sort Home order, no load
 limit, visible Company, Year, Description, Card outcome), then a column list
 or callout for the CTA with an H2, a paragraph and a Notion button.

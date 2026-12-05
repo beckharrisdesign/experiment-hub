@@ -31,6 +31,7 @@ const article = (file) => {
   return {
     main: html.match(/<main class="([^"]+)"/)[1],
     inner: html.match(/<article[^>]*>([\s\S]*)<\/article>/)[1],
+    title: html.match(/<h1 class="notion-header__title">([^<]*)</)?.[1] ?? null,
   };
 };
 
@@ -117,9 +118,10 @@ for (const width of WIDTHS) {
   // Arc page: a Home child page with its content replaced.
   const q = await page(browser, width);
   await q.goto('https://beckharrisdesign.com/projects-by-theme', { waitUntil: 'networkidle' });
-  await q.evaluate(({ main, inner }) => {
+  await q.evaluate(({ main, inner, title }) => {
     document.querySelector('main').className = main;
     document.querySelector('.notion-root').innerHTML = inner;
+    if (title) document.querySelector('.notion-header__title').textContent = title;
   }, arc);
   await settle(q);
   await q.screenshot({ path: join(out, `arc-${width}.png`), fullPage: true });

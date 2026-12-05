@@ -117,9 +117,10 @@ describe('site.css §18: Notion-only rows and index', () => {
 });
 
 describe('Arc page fixture', () => {
-  it('has the shape §18 styles: H1, intro, meta, gallery with Card outcome, booking band', () => {
+  it('has the shape §18 styles: page-title header, intro, meta, gallery with Card outcome, booking band', () => {
     const d = doc(fixture('arc-page.html'));
-    expect(d.querySelector('main.page__leadership .notion-root > h1.notion-heading')?.textContent).toBe('Leadership');
+    expect(d.querySelector('main.page__leadership .notion-header__title')?.textContent).toBe('Leadership');
+    expect(d.querySelector('.notion-root > h1')).toBeNull();
     const card = d.querySelector('.notion-collection-card')!;
     expect(card.querySelectorAll('.notion-property__text')).toHaveLength(2);
     expect(d.querySelector('.notion-root > .notion-callout:last-of-type .notion-button a')?.textContent).toBe('Book a 30-minute call');

@@ -3976,15 +3976,16 @@ main.page__index .notion-root > .notion-collection.inline .notion-collection-car
 }
 
 /* --- Arc pages ---------------------------------------------------------- */
+/* The title is the Notion page title, which Super renders in the page header. */
+main:is(.page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-header__title {
+  color: var(--arc-title);
+}
 main:is(.page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-root {
-  > h1.notion-heading {
-    color: var(--arc-title);
-  }
-  > h1.notion-heading ~ .notion-text:nth-child(1 of .notion-text) {
+  > .notion-text:nth-child(1 of .notion-text) {
     max-width: 66%;
     color: var(--arc-ink);
   }
-  > h1.notion-heading ~ .notion-text:nth-child(2 of .notion-text) {
+  > .notion-text:nth-child(2 of .notion-text) {
     margin-bottom: 32px;
     font: 400 14px/20px var(--secondary-font);
     color: var(--arc-muted);
@@ -4115,7 +4116,7 @@ main:is(.page__leadership, .page__zero-to-one, .page__complex-data, .page__craft
   }
   main:is(.page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-root {
     .notion-collection-gallery { grid-template-columns: 1fr; }
-    > h1.notion-heading ~ .notion-text:nth-child(1 of .notion-text) { max-width: none; }
+    > .notion-text:nth-child(1 of .notion-text) { max-width: none; }
     > .notion-callout:last-of-type { padding: 64px 0; }
   }
 }
