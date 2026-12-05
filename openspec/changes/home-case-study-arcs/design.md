@@ -25,6 +25,9 @@ Relevant BHD Database facts (fetched 2026-12-04):
 - **Home order** is a number; nine rows have one.
 - There is no **Arcs** property yet.
 
+
+**Revised 2026-12-05 (Katy: "the new theme pages should have the same header as case studies - this is a legacy hero design").** Arc pages join §14's case-study hero scope: title, serif lede, and the meta line in the facts row's place, on the hero ground with the page's Notion cover (or the generic art) on the right. §18 no longer styles the title, lede or meta.
+
 ## Goals / Non-Goals
 
 **Goals:**

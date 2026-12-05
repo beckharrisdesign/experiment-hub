@@ -2460,6 +2460,9 @@ main[tabindex="-1"]:focus {
    row (.notion-page__properties-layout), so the collection pages under
    it (projects-by-*, checkpoints) keep §4. The :has() also lifts these
    rules above §4's, which this section replaces on these pages.
+   The five arc pages (§18) share this hero too (Katy, 2026-12-05: "the
+   same header as case studies"). They have no details row: their second
+   paragraph, the "4 case studies · 2018–2022" line, takes its place.
 
    The hero is chrome.js's: the title, then the run of details,
    paragraphs and buttons at the top of .notion-root, up to the first
@@ -2481,7 +2484,7 @@ main[tabindex="-1"]:focus {
    data-bhd-hero="cover" | "plain". Without the script the text still
    loses the card, and the cover stays where Super puts it.
    ============================================================ */
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) {
   --rb-ground: #112829;
   --rb-panel: #173638;
   --rb-ink: #e6eeed;
@@ -2500,11 +2503,11 @@ main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__kat
   isolation: isolate;
 }
 @media only screen and (max-width: 576px) {
-  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) { --rb-band: 240px; }
+  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) { --rb-band: 240px; }
 }
 
 /* --- Hero: drop the card, and §4's band ------------------------ */
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) :is(
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) :is(
   .notion-header .notion-header__content,
   .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *)
 ) {
@@ -2513,20 +2516,20 @@ main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__kat
   margin-top: 0 !important;
   margin-bottom: 0 !important;
 }
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-header {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-header {
   margin-bottom: 0 !important;
 }
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-header .notion-header__content {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-header .notion-header__content {
   max-width: var(--site-max-width) !important;
   padding-top: var(--rb-64) !important;
   padding-bottom: var(--rb-32) !important;  /* title to lede */
 }
 /* Title: light, at §4's 2.5rem (45px), on 72px lines. */
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-header__title-wrapper {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-header__title-wrapper {
   max-width: var(--rb-measure);
   margin: 0 !important;
 }
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-header__title {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-header__title {
   color: var(--rb-title);
   font-weight: 300;
   line-height: 72px;
@@ -2534,12 +2537,12 @@ main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__kat
 }
 /* Lede: serif 21/32, under the title. Every paragraph and button in the
    hero comes before the facts; two paragraphs sit 16px apart. */
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-root > :is(.notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-root > :is(.notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) {
   order: -2;
   max-width: var(--rb-lede) !important;
   padding: 0 0 var(--rb-32) !important;     /* lede to facts */
 }
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-root > .notion-text__content:not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-root > .notion-text__content:not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) {
   color: var(--rb-ink);
   font-family: var(--primary-font);
   font-size: 21px;
@@ -2548,11 +2551,11 @@ main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__kat
   text-wrap: pretty;
   text-box: normal;
 }
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-root > .notion-text__content:not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *):has(~ .notion-text__content:not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *)) {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-root > .notion-text__content:not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *):has(~ .notion-text__content:not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *)) {
   padding-bottom: var(--rb-16) !important;
 }
 /* Facts: one wrapping row under the lede, label over value. */
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-root > .notion-page__properties-layout {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-root > .notion-page__properties-layout {
   order: -1;
   display: flex !important;
   flex-wrap: wrap;
@@ -2561,18 +2564,18 @@ main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__kat
   max-width: var(--rb-measure) !important;
   padding: 0 0 var(--rb-96) !important;     /* the hero's bottom padding */
 }
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-page__properties-layout .notion-page__layout-property {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-page__properties-layout .notion-page__layout-property {
   flex: 0 1 auto;                        /* a long value wraps inside the measure */
   min-width: 0;
   padding: 0 !important;
   border: 0 !important;
 }
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) :is(.notion-page__property-name-wrapper, .notion-page__property) {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) :is(.notion-page__property-name-wrapper, .notion-page__property) {
   padding: 0 !important;
   margin: 0 !important;
 }
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-page__property-name,
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-page__property-name span {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-page__property-name,
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-page__property-name span {
   margin: 0 !important;
   padding: 0 !important;
   color: var(--rb-muted);
@@ -2580,8 +2583,8 @@ main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__kat
   font-weight: 400;
   line-height: 24px !important;
 }
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-page__property .notion-property,
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-page__property .notion-pill {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-page__property .notion-property,
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-page__property .notion-pill {
   margin: 0 !important;
   padding: 0 !important;
   background: none !important;           /* Year is a select pill in Notion */
@@ -2591,8 +2594,18 @@ main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__kat
   line-height: 24px;
 }
 
+/* Arc pages: the meta line under the lede stands in for the facts row,
+   in the facts' type and colour, and ends the hero the same way. */
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process):is(.page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-root > .notion-text__content:nth-child(2 of .notion-text__content):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) {
+  padding: 0 0 var(--rb-96) !important;
+  color: var(--rb-muted);
+  font-family: var(--secondary-font);
+  font-size: 17px;
+  line-height: 24px;
+}
+
 /* --- Hero: ground and art (needs chrome.js) -------------------- */
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout)[data-bhd-hero]::before {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process)[data-bhd-hero]::before {
   content: "";
   position: absolute;
   z-index: -2;
@@ -2603,7 +2616,7 @@ main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__kat
 }
 /* The art box: the right of the hero, faded in from the left. It holds
    the page's Notion cover, or with no cover the default art. */
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout)[data-bhd-hero] .notion-header__cover:is(.has-cover, .no-cover) {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process)[data-bhd-hero] .notion-header__cover:is(.has-cover, .no-cover) {
   position: absolute !important;
   z-index: -1;
   top: 0;
@@ -2624,7 +2637,7 @@ main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__kat
   pointer-events: none;
 }
 /* A Notion cover fills the box, kept to its right edge. */
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout)[data-bhd-hero] .notion-header__cover.has-cover img {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process)[data-bhd-hero] .notion-header__cover.has-cover img {
   position: absolute !important;
   inset: 0 !important;
   width: 100% !important;
@@ -2634,39 +2647,39 @@ main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__kat
   object-position: right center !important;
   visibility: visible !important;        /* §4 hides it to tile past 1920px */
 }
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout)[data-bhd-hero] .notion-header__cover.no-cover {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process)[data-bhd-hero] .notion-header__cover.no-cover {
   background: var(--rb-ground) url("hero/generic.png") right center / cover no-repeat;
 }
 /* 960px and below: the art is a band across the top, fading down, and the
    title starts under it. */
 @media only screen and (max-width: 960px) {
-  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout)[data-bhd-hero] .notion-header__cover:is(.has-cover, .no-cover) {
+  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process)[data-bhd-hero] .notion-header__cover:is(.has-cover, .no-cover) {
     width: 100%;
     height: var(--rb-band) !important;
     -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent);
     mask-image: linear-gradient(to bottom, #000 40%, transparent);
   }
-  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout)[data-bhd-hero] .notion-header .notion-header__content {
+  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process)[data-bhd-hero] .notion-header .notion-header__content {
     padding-top: var(--rb-band) !important;
   }
-  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-header__title {
+  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-header__title {
     line-height: 56px;
   }
 }
 @media only screen and (max-width: 576px) {
-  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-header__title {
+  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-header__title {
     line-height: 48px;
   }
 }
 
 /* --- Challenges / Approach / Outcomes -------------------------- */
 /* The callout straight after the hero, with three columns of lists. */
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout {
   margin-top: 0 !important;              /* meets the hero's bottom edge */
   padding-block: 0 !important;           /* Super's 27px would add to the 64 */
   background: var(--rb-panel);
 }
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout > .notion-callout__content {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout > .notion-callout__content {
   padding-block: var(--rb-64);
   font-size: 17px;
   color: var(--rb-ink);
@@ -2675,7 +2688,7 @@ main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__kat
    only as tall as its own content. Rows are not shared across columns: a
    long bullet in one column no longer opens a gap in the others
    (Katy, 2026-12-04, Unified Data Protection). */
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout .notion-column-list {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout .notion-column-list {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
@@ -2683,16 +2696,16 @@ main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__kat
   row-gap: 0;
   margin: 0;
 }
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout .notion-column {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout .notion-column {
   display: block !important;
   width: auto !important;
   margin: 0 !important;                  /* Super writes the gutter inline */
   padding: 0 !important;
 }
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout .notion-column > .notion-text:empty {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout .notion-column > .notion-text:empty {
   display: none;
 }
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout .notion-column > .notion-text__content {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout .notion-column > .notion-text__content {
   min-height: 0;                         /* Super's 36px blank-line height */
   margin: 0;
   padding: 0 0 var(--rb-8);
@@ -2701,15 +2714,15 @@ main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__kat
   line-height: 24px;
   border: 0;
 }
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout .notion-column > .notion-text__content strong {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout .notion-column > .notion-text__content strong {
   font-weight: inherit;
 }
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout .notion-column > ul {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout .notion-column > ul {
   display: block;
   margin: 0;
   padding: 0;
 }
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout .notion-column > ul > li {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout .notion-column > ul > li {
   position: relative;
   margin: 0;
   padding: var(--rb-8) 0 var(--rb-8) var(--rb-32);
@@ -2717,11 +2730,11 @@ main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__kat
   font-size: 17px;
   line-height: 24px;
 }
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout .notion-column > ul > li * {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout .notion-column > ul > li * {
   color: inherit !important;             /* a Notion text colour on one item */
   background: none !important;
 }
-main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout .notion-column > ul > li::before {
+main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout .notion-column > ul > li::before {
   content: "\203A";                      /* › */
   position: absolute;
   left: 12px;
@@ -2730,7 +2743,7 @@ main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__kat
   line-height: 24px;
 }
 @media only screen and (max-width: 960px) {
-  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):has(.notion-root > .notion-page__properties-layout) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout .notion-column-list {
+  main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-root > :is(.notion-page__properties-layout, .notion-text__content, .notion-button):not(.notion-root > :not(.notion-page__properties-layout, .notion-text__content, .notion-button, .notion-heading__anchor) ~ *) + .notion-callout .notion-column-list {
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--rb-32);
   }
@@ -3976,19 +3989,10 @@ main.page__index .notion-root > .notion-collection.inline .notion-collection-car
 }
 
 /* --- Arc pages ---------------------------------------------------------- */
-/* The title is the Notion page title, which Super renders in the page header. */
-main:is(.page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-header__title {
-  color: var(--arc-title);
-}
+/* The hero (page title, lede, meta line) is §14's case-study hero. */
 main:is(.page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-root {
-  > .notion-text:nth-child(1 of .notion-text) {
-    max-width: 66%;
-    color: var(--arc-ink);
-  }
-  > .notion-text:nth-child(2 of .notion-text) {
-    margin-bottom: 32px;
-    font: 400 14px/20px var(--secondary-font);
-    color: var(--arc-muted);
+  > .notion-collection.inline {
+    margin-top: 64px;
   }
   .notion-collection-gallery {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -4116,7 +4120,6 @@ main:is(.page__leadership, .page__zero-to-one, .page__complex-data, .page__craft
   }
   main:is(.page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-root {
     .notion-collection-gallery { grid-template-columns: 1fr; }
-    > .notion-text:nth-child(1 of .notion-text) { max-width: none; }
     > .notion-callout:last-of-type { padding: 64px 0; }
   }
 }

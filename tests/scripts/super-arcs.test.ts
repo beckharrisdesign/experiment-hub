@@ -116,6 +116,21 @@ describe('site.css §18: Notion-only rows and index', () => {
   });
 });
 
+describe('site.css §14: arc pages use the case-study hero', () => {
+  const ARCS = '.page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process';
+  it('puts the five arc pages in the case-study hero scope, not §4\'s legacy card', () => {
+    const at14 = css.slice(css.indexOf('--rb-ground:') - 400, css.indexOf('--rb-ground:'));
+    expect(at14).toContain(`:is(:has(.notion-root > .notion-page__properties-layout), ${ARCS})`);
+  });
+  it('sets the meta line in the facts row\'s type and ends the hero with it', () => {
+    expect(css).toMatch(/nth-child\(2 of \.notion-text__content\)[^{]*\{\s*padding: 0 0 var\(--rb-96\) !important;\s*color: var\(--rb-muted\);/);
+  });
+  it('§18 no longer styles the arc title, lede or meta itself', () => {
+    expect(section).not.toMatch(/notion-header__title\s*\{\s*color: var\(--arc-title\)/);
+    expect(section).not.toMatch(/nth-child\(1 of \.notion-text\)/);
+  });
+});
+
 describe('Arc page fixture', () => {
   it('has the shape §18 styles: page-title header, intro, meta, gallery with Card outcome, booking band', () => {
     const d = doc(fixture('arc-page.html'));
