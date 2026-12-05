@@ -4,7 +4,7 @@
  * per-action counts) and GA4 (events by host, slug and traffic type; key
  * events). Writes the instrumentation page's four data files:
  *
- *   op run --env-file=.env.local -- pnpm tsx scripts/instrumentation/collect.ts [outdir] [--labelled-since YYYY-MM-DD]
+ *   op run --env-file=.env.local -- pnpm tsx scripts/instrumentation/collect.ts [outdir]
  *
  * outdir defaults to .cache/instrumentation (gitignored). Each file is
  * `{ rows, meta }`: experiments.json, campaigns.json, conversion_actions.json,
@@ -13,8 +13,8 @@
 import { execSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { enums } from "google-ads-api";
 import { getGoogleAdsCustomer, resolveCustomerId } from "../../lib/google-ads/client";
+import { readAds } from "../../lib/instrumentation/ads";
 import { EXPERIMENT_CODE } from "../../lib/instrumentation/code";
 import { LABELLED_DIMENSIONS, readProperty, UNLABELLED_DIMENSIONS } from "../../lib/instrumentation/ga";
 import {
@@ -31,8 +31,6 @@ import {
   ownedProperties,
   WINDOW_DAYS,
   windowFor,
-  type AdsAction,
-  type AdsCampaign,
   type AdsRead,
   type DataFile,
   type MetaItem,
@@ -41,113 +39,23 @@ import {
 import { accessToken, readoutCredentials } from "../../lib/organic/google";
 import { loadRegistry } from "../../lib/registry/load";
 
-const USAGE = "Usage: scripts/instrumentation/collect.ts [outdir] [--labelled-since YYYY-MM-DD]";
-const ADS_SINCE = "2025-01-01";
+const USAGE = "Usage: scripts/instrumentation/collect.ts [outdir]";
 
-function parse(args: string[]): { outDir: string; labelledSince: string | null } {
-  let labelledSince = LABELLING_DEPLOYED_ON;
-  const rest: string[] = [];
-  for (let i = 0; i < args.length; i++) {
-    const a = args[i];
-    if (a === "--labelled-since" || a.startsWith("--labelled-since=")) {
-      const v = a.includes("=") ? a.split("=")[1] : args[++i];
-      if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v)) throw new Error(USAGE);
-      labelledSince = v;
-    } else if (a.startsWith("--")) throw new Error(USAGE);
-    else rest.push(a);
-  }
-  if (rest.length > 1) throw new Error(USAGE);
-  return { outDir: resolve(rest[0] ?? ".cache/instrumentation"), labelledSince };
+function parse(args: string[]): { outDir: string } {
+  if (args.length > 1 || args.some((a) => a.startsWith("--"))) throw new Error(USAGE);
+  return { outDir: resolve(args[0] ?? ".cache/instrumentation") };
 }
 
-const label = (e: Record<string | number, unknown>, v: unknown): string =>
-  typeof v === "number" ? String(e[v] ?? v) : String(v ?? "");
-
-async function readAds(to: string): Promise<AdsRead> {
+async function readAccount(): Promise<AdsRead> {
+  let ads: AdsRead;
   try {
-    const c = getGoogleAdsCustomer();
-    const rows = (await c.query(`
-      SELECT campaign.id, campaign.name, campaign.status, campaign.start_date_time,
-             campaign_budget.total_amount_micros,
-             metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.all_conversions
-      FROM campaign
-      WHERE segments.date BETWEEN '${ADS_SINCE}' AND '${to}'`)) as any[];
-    const byId = new Map<string, AdsCampaign>();
-    for (const r of rows) {
-      const id = String(r.campaign.id);
-      const cur =
-        byId.get(id) ??
-        ({
-          id,
-          name: r.campaign.name,
-          status: label(enums.CampaignStatus, r.campaign.status),
-          start: r.campaign.start_date_time,
-          cap: Number(r.campaign_budget?.total_amount_micros ?? 0) / 1e6 || null,
-          impressions: 0,
-          clicks: 0,
-          cost: 0,
-          conversions: 0,
-          allConversions: 0,
-        } satisfies AdsCampaign);
-      cur.impressions += Number(r.metrics.impressions ?? 0);
-      cur.clicks += Number(r.metrics.clicks ?? 0);
-      cur.cost += Number(r.metrics.cost_micros ?? 0) / 1e6;
-      cur.conversions += Number(r.metrics.conversions ?? 0);
-      cur.allConversions += Number(r.metrics.all_conversions ?? 0);
-      byId.set(id, cur);
-    }
-    // Campaigns with no metric rows in the range.
-    for (const r of (await c.query(`SELECT campaign.id, campaign.name, campaign.status, campaign.start_date_time FROM campaign`)) as any[]) {
-      const id = String(r.campaign.id);
-      if (!byId.has(id)) {
-        byId.set(id, {
-          id,
-          name: r.campaign.name,
-          status: label(enums.CampaignStatus, r.campaign.status),
-          start: r.campaign.start_date_time,
-          impressions: 0,
-          clicks: 0,
-          cost: 0,
-          conversions: 0,
-          allConversions: 0,
-        });
-      }
-    }
-
-    const counts = new Map<string, number>();
-    for (const r of (await c.query(`
-      SELECT segments.conversion_action, metrics.all_conversions
-      FROM customer WHERE segments.date BETWEEN '${ADS_SINCE}' AND '${to}'`)) as any[]) {
-      const id = String(r.segments.conversion_action).split("/").pop()!;
-      counts.set(id, (counts.get(id) ?? 0) + Number(r.metrics.all_conversions ?? 0));
-    }
-    const actions: AdsAction[] = ((await c.query(`
-      SELECT conversion_action.id, conversion_action.name, conversion_action.type, conversion_action.status,
-             conversion_action.primary_for_goal, conversion_action.tag_snippets
-      FROM conversion_action`)) as any[]).map((r) => {
-      const a = r.conversion_action;
-      const sendTo =
-        (a.tag_snippets ?? [])
-          .map((s: { event_snippet?: string }) => /send_to': '([^']+)'/.exec(s.event_snippet ?? "")?.[1])
-          .find(Boolean) ?? null;
-      const status = label(enums.ConversionActionStatus, a.status);
-      return {
-        id: String(a.id),
-        name: a.name,
-        status: status.charAt(0) + status.slice(1).toLowerCase(),
-        type: label(enums.ConversionActionType, a.type),
-        primary: !!a.primary_for_goal,
-        sendTo,
-        allTime: counts.get(String(a.id)) ?? 0,
-      };
-    });
-    console.log(`ads: ${byId.size} campaigns, ${actions.length} conversion actions`);
-    return { campaigns: [...byId.values()], actions };
+    ads = await readAds(getGoogleAdsCustomer());
   } catch (err) {
-    const msg = err instanceof Error ? err.message : JSON.stringify((err as { errors?: unknown })?.errors ?? err).slice(0, 400);
-    console.error(`ads: ${msg}`);
-    return { error: msg };
+    ads = { error: err instanceof Error ? err.message : String(err) };
   }
+  if ("error" in ads) console.error(`ads: ${ads.error}`);
+  else console.log(`ads: ${ads.campaigns.length} campaigns, ${ads.actions.length} conversion actions`);
+  return ads;
 }
 
 async function readGa(propertyIds: string[], window: { from: string; to: string }): Promise<{ reads: PropertyRead[]; error?: string }> {
@@ -181,7 +89,7 @@ function sourceVersion(): string {
 }
 
 async function main(): Promise<void> {
-  const { outDir, labelledSince } = parse(process.argv.slice(2));
+  const { outDir } = parse(process.argv.slice(2));
   const readAt = new Date();
   const window = windowFor(readAt);
 
@@ -191,7 +99,7 @@ async function main(): Promise<void> {
   const propertyIds = [
     ...new Set([LABS_PROPERTY_ID, LABS_DEV_PROPERTY_ID, ...[...ownedProperties(registry).values()].flat()]),
   ];
-  const [ads, ga] = await Promise.all([readAds(window.to), readGa(propertyIds, window)]);
+  const [ads, ga] = await Promise.all([readAccount(), readGa(propertyIds, window)]);
   const attribution = attributeEvents(ga.reads, registry, EXPERIMENT_CODE);
 
   const common: MetaItem[] = [
@@ -250,7 +158,7 @@ async function main(): Promise<void> {
       meta: [
         ...common,
         gaWindow,
-        labellingNote(labelledSince),
+        labellingNote(LABELLING_DEPLOYED_ON),
         trafficNote,
         {
           label: "Inputs",
@@ -281,7 +189,7 @@ async function main(): Promise<void> {
     },
     ga_hosts: {
       rows: hostRows(ga.reads),
-      meta: [...common, gaWindow, labellingNote(labelledSince), trafficNote, gaQuery, gaFallbacks],
+      meta: [...common, gaWindow, labellingNote(LABELLING_DEPLOYED_ON), trafficNote, gaQuery, gaFallbacks],
     },
     campaigns: {
       rows: "error" in ads ? [] : campaignRows(ads.campaigns, registry),
@@ -289,7 +197,7 @@ async function main(): Promise<void> {
         ...common,
         {
           label: "Query",
-          value: `Google Ads ${adsAccount}: FROM campaign, segments.date ${ADS_SINCE} to ${window.to}, summed; campaigns with no rows from a second query with no metrics. Experiment from its Ads campaign row, else the slug-run naming convention.`,
+          value: `Google Ads ${adsAccount}: FROM campaign, lifetime totals (no date filter); campaigns with no rows from a second query with no metrics. Experiment from its Ads campaign row, else the slug-run naming convention.`,
         },
         ...adsMeta,
       ],
@@ -300,7 +208,7 @@ async function main(): Promise<void> {
         ...common,
         {
           label: "Query",
-          value: `Google Ads ${adsAccount}: FROM conversion_action; counts FROM customer with segments.conversion_action, ${ADS_SINCE} to ${window.to}. Experiment from Notion Ads conversion action rows; gated = the action's send_to is passed to sendAdsConversion in the experiment's code.`,
+          value: `Google Ads ${adsAccount}: FROM conversion_action; lifetime counts FROM customer with segments.conversion_action (no date filter). Experiment from Notion Ads conversion action rows; gated = the action's send_to is passed to sendAdsConversion in the experiment's code.`,
         },
         ...adsMeta,
       ],

@@ -22,7 +22,9 @@ export const HUB_HOSTS: readonly string[] = ["labs.beckharrisdesign.com"];
 /**
  * The day the traffic labels went live in production. Events before it carry
  * no `traffic_type` and are counted as unlabelled. PR #731 reached
- * production on 2026-12-05 (merge bbdc9594); `--labelled-since` overrides it.
+ * production on 2026-12-05 (merge bbdc9594). This date only feeds the
+ * page's note: the label on each event is what splits the counts, and no
+ * event from before the deploy can carry one.
  */
 export const LABELLING_DEPLOYED_ON: string | null = "2026-12-05";
 
@@ -365,7 +367,9 @@ export function computeLevel(input: LevelInput): LevelResult {
   if (!rung2) {
     const gap = !successEvent
       ? "level 2 needs a Success event row in Notion naming an event in EVENTS"
-      : `level 2 needs: ${mismatches.join("; ")}`;
+      : mismatches.length
+        ? `level 2 needs: ${mismatches.join("; ")}`
+        : `level 2 needs "${successEvent}" confirmed as a key event, which couldn't be checked: ${keyEventCheck || "no GA4 property read"}`;
     return { level: 1, gap, mismatches, keyEventCheck };
   }
   if (!rung3) return { level: 2, gap: adsGap, mismatches, keyEventCheck };
@@ -603,12 +607,12 @@ export function experimentRows(input: {
 
 // --- window and meta -------------------------------------------------------------------
 
-/** The window's first and last day in `timeZone`: `days` days back from the read date, inclusive of today. */
+/** The window's first and last day in `timeZone`: `days` calendar days ending on the read date, both ends inclusive. */
 export function windowFor(readAt: Date, days = WINDOW_DAYS, timeZone = "America/Chicago"): { from: string; to: string } {
   const day = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
   const to = day(readAt);
   const start = new Date(`${to}T12:00:00Z`);
-  start.setUTCDate(start.getUTCDate() - days);
+  start.setUTCDate(start.getUTCDate() - (days - 1));
   return { from: start.toISOString().slice(0, 10), to };
 }
 

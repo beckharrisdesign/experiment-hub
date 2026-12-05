@@ -393,6 +393,13 @@ describe("Notion and code mismatches (task 1.15)", () => {
     expect(r.mismatches).toEqual([`Analytics doesn't list "purchase" as a key event on property ${LABS_PROPERTY_ID}`]);
   });
 
+  it("says why level 2 is out of reach when no GA4 property could be read", () => {
+    const r = computeLevel(levelInput({ properties: [] }));
+    expect(r.level).toBe(1);
+    expect(r.mismatches).toEqual([]);
+    expect(r.gap).toBe(`level 2 needs "purchase" confirmed as a key event, which couldn't be checked: no GA4 property read`);
+  });
+
   it("flags a success event for an experiment with no EVENTS export at all", () => {
     const r = computeLevel(levelInput({ slug: "seeds", hubRoutes: [], code: undefined, successEvent: "sign_up" }));
     expect(r.mismatches[0]).toBe(`Success event "sign_up" is in Notion, but the code exports no EVENTS for seeds`);
@@ -500,8 +507,8 @@ describe("EXPERIMENT_CODE", () => {
 });
 
 describe("windowFor", () => {
-  it("runs 60 days back from the read date in Chicago", () => {
-    // 03:00 UTC on Dec 6 is still Dec 5 in Chicago.
-    expect(windowFor(new Date("2026-12-06T03:00:00Z"))).toEqual({ from: "2026-10-06", to: "2026-12-05" });
+  it("covers 60 calendar days ending on the read date in Chicago", () => {
+    // 03:00 UTC on Dec 6 is still Dec 5 in Chicago; Oct 7 to Dec 5 inclusive is 60 days.
+    expect(windowFor(new Date("2026-12-06T03:00:00Z"))).toEqual({ from: "2026-10-07", to: "2026-12-05" });
   });
 });
