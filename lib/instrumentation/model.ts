@@ -21,10 +21,10 @@ export const HUB_HOSTS: readonly string[] = ["labs.beckharrisdesign.com"];
 
 /**
  * The day the traffic labels went live in production. Events before it carry
- * no `traffic_type` and are counted as unlabelled. Null until the
- * instrument-from-day-one deploy; `--labelled-since` overrides it.
+ * no `traffic_type` and are counted as unlabelled. PR #731 reached
+ * production on 2026-12-05 (merge bbdc9594); `--labelled-since` overrides it.
  */
-export const LABELLING_DEPLOYED_ON: string | null = null;
+export const LABELLING_DEPLOYED_ON: string | null = "2026-12-05";
 
 export const WINDOW_DAYS = 60;
 
