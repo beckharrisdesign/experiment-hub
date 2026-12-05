@@ -8,7 +8,8 @@
  *
  *   node scripts/super-css/preview-arcs.mjs [outDir]
  *
- * Writes home-<width>.png and arc-<width>.png. Fixtures:
+ * Writes home-<width>.png, home-<width>-filtered.png (first arc pressed)
+ * and arc-<width>.png. Fixtures:
  * tests/fixtures/super/home-arcs.html, tests/fixtures/super/arc-page.html.
  */
 import { createRequire } from 'node:module';
@@ -92,6 +93,25 @@ for (const width of WIDTHS) {
     fullPage: true,
     clip: { x: 0, y: Math.max(0, box.top - 48), width, height: box.bottom - box.top + 96 },
   });
+  // The same section with the filter on its second entry (the first arc).
+  const pressed = await p.evaluate(() => {
+    const b = document.querySelectorAll('ul.bhd-arc__filter button')[1];
+    b?.click();
+    return b?.dataset.f ?? null;
+  });
+  if (pressed) {
+    await p.waitForTimeout(500);
+    const all = await p.evaluate(() => {
+      const f = document.querySelector('ul.bhd-arc__filter').getBoundingClientRect();
+      const g = document.getElementById('block-gall').getBoundingClientRect();
+      return { top: f.top + scrollY, bottom: g.bottom + scrollY };
+    });
+    await p.screenshot({
+      path: join(out, `home-${width}-filtered.png`),
+      fullPage: true,
+      clip: { x: 0, y: Math.max(0, all.top - 120), width, height: all.bottom - all.top + 168 },
+    });
+  }
   await p.close();
 
   // Arc page: a Home child page with its content replaced.

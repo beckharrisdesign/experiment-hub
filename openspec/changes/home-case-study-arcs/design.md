@@ -196,7 +196,9 @@ component (`public/super/components/arcs.js`) builds `ul.bhd-arc__filter`
 between the "All case studies" section header and its gallery:
 
 - All, plus one button per arc value found on the cards, in the order the
-  values first appear in Notion's option list. Each shows its count.
+  values first appear on the cards (Home order). Super's markup does not
+  carry Notion's option-list order, so that order is not available. Each
+  shows its count.
 - `aria-pressed` on the active one. Choosing an arc sets `hidden` on cards
   without it.
 - The Arcs pills themselves are visually hidden but stay in the DOM as the

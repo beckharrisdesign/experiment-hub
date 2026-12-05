@@ -67,6 +67,7 @@
  * passes; see that file. The end of a case study (Related projects, the call
  * to action) and the site footer are ./closing.js, on the same passes too.
  * Image-caption placement markers ([middle], [right]) are ./captions.js.
+ * The Home All case studies filter is ./arcs.js.
  */
 
 import { chromePass, startChrome } from './chrome.js';
@@ -74,8 +75,9 @@ import { closingPass } from './closing.js';
 import { captionsPass } from './captions.js';
 import { topHeroPass, startTopHero } from './tophero.js';
 import { aboutPass } from './about.js';
+import { arcsPass } from './arcs.js';
 
-export const VERSION = '22';
+export const VERSION = '23';
 
 /** Marker name → module file in this directory. Add new components here. */
 export const REGISTRY = {
@@ -412,6 +414,7 @@ export function boot() {
       captionsPass();
       topHeroPass();
       aboutPass();
+      arcsPass();
     });
   };
   new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
@@ -420,5 +423,6 @@ export function boot() {
   captionsPass();
   startTopHero(window);
   aboutPass();
+  arcsPass();
   enhance().then(() => console.debug(`[bhd] components v${VERSION}: ${seen.length} block(s) seen — bhdComponents.report() for detail`));
 }

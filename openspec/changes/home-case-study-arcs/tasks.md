@@ -46,10 +46,10 @@ target markup.
 - [x] 3.3 Arc rows: structural selectors from Decision 2 (`:has()`), right-column layout with blank left column, collapse at ≤1100, 3-up cards, swipe row at ≤560
 - [x] 3.4 Card anatomy shared by rows and index: kicker from the Company/Year multi-select paragraphs by order (Decision 3), title moved under it, whole-card link and focus ring, hover, reduced motion (Decision 4)
 - [x] 3.5 Arrow: H2 link stretched across the heading line with the 44px circle chevron as `::after`, hover/focus states (Decision 5). No script
-- [ ] 3.6 Index: full-width gallery under its section header, 4-up / 3-up ≤1100 / 2-up ≤820 / sideways cards ≤560, Arcs pills hidden; filter per 3.1 (restyled Notion tabs, or `public/super/components/arcs.js` registered in the loader), pill styles and pressed ring from Decision 6
+- [x] 3.6 Index: full-width gallery under its section header, 4-up / 3-up ≤1100 / 2-up ≤820 / sideways cards ≤560, Arcs pills hidden; filter per 3.1 (restyled Notion tabs, or `public/super/components/arcs.js` registered in the loader), pill styles and pressed ring from Decision 6
 - [x] 3.7 Arc pages: shared page-class selector list, hero, full cards with Card outcome, CTA band (Decision 7)
 - [x] 3.8 `scripts/super-css/check.mjs`: Home has two arc rows and one index; the Company/Year/Arcs property paragraphs exist; the five arc page classes exist
-- [ ] 3.9 If any component file changed: bump `VERSION` in `public/super/components.js` and `public/super/components/loader.js`
+- [x] 3.9 If any component file changed: bump `VERSION` in `public/super/components.js` and `public/super/components/loader.js`
 - [ ] 3.10 Notion, with Katy's OK before each write (Decision 9): trim the "Use the Force" Description; add the Arcs multi-select; set the nine rows' starting membership
 - [ ] 3.11 Notion structure, with Katy's OK before each write: the five arc pages, and Home's new rows and index. Whatever the API can't set (linked-view filters, sorts, load limit, card preview, view tabs, the Notion button) goes to Katy as a numbered checklist with deep links
 
