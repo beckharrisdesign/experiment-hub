@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   flushPendingEvents,
   getAnalyticsDataFromElement,
+  setDebugMode,
   setSurfaceMap,
   trackEvent,
   type Surface,
@@ -59,6 +60,20 @@ describe("events sent before the tag starts", () => {
     window.gtag = gtag;
     flushPendingEvents();
     expect(gtag).toHaveBeenCalledWith("event", "esp_start", {});
+  });
+
+  it("carry debug_mode once it is on, held ones included", () => {
+    trackEvent("esp_start");
+    const gtag = vi.fn<(...args: unknown[]) => void>();
+    window.gtag = gtag;
+    setDebugMode(true);
+    flushPendingEvents();
+    trackEvent("esp_menu_open");
+    setDebugMode(false);
+    expect(gtag.mock.calls).toEqual([
+      ["event", "esp_start", { debug_mode: true }],
+      ["event", "esp_menu_open", { debug_mode: true }],
+    ]);
   });
 
   it("are capped, so a page with no tag can't grow the queue without end", () => {
