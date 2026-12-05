@@ -32,6 +32,7 @@ export { getPerformance, type PerformanceRow, type PerformanceQuery } from "./re
 export {
   LEGACY_CAMPAIGNS,
   adsRefusal,
+  successEventFor,
   attributeCampaign,
   campaignName,
   experimentAds,

@@ -64,29 +64,31 @@ Each step is one action. Do them in order. Steps 2.1–2.6 can happen before any
 
 **Classification and tag (traffic-classification)**
 
-- [ ] 3.1 `lib/analytics/traffic.ts`: a pure `classifyTraffic()` that checks dev, then `?as=`, then the cookie, then falls back to visitor (D3). Also a pure `measurementIdFor(vercelEnv)` (D4). Unit tests cover every branch, including a leftover `analytics_optout` being ignored.
-- [ ] 3.2 Move the `gtag('config', …)` calls from `app/layout.tsx` into `AnalyticsTracker`. Before them, run `gtag('set', { traffic_type, debug_mode })`. Choose the property with `measurementIdFor`, and load no tag when it returns nothing.
-- [ ] 3.3 `app/api/admin/login/route.ts` sets `bhd_traffic=internal` (D1). The admin header shows "This browser is marked as yours" when the cookie is present. Route test: the cookie's attributes on a good login, and none on a bad one.
-- [ ] 3.4 `sendAdsConversion(sendTo, params)` in `lib/analytics/ga.ts` sends only for `visitor` (D7). Tests: internal and dev send nothing, visitor sends once.
-- [ ] 3.5 Remove `isOptedOut` and every read of `analytics_optout`, and update the Estate Sale Planner README. A test greps the repo for the flag.
-- [ ] 3.6 Add `NEXT_PUBLIC_GA_DEV_MEASUREMENT_ID` (`G-4P9SE74BPG`) and `NEXT_PUBLIC_GA_PORTFOLIO_MEASUREMENT_ID` (`G-W45PM741QQ`) to `.env.example` as plaintext config, to `scripts/sync-secrets.sh`, and to the preview env block in `deploy-hub.yml`. Katy runs `./scripts/sync-secrets.sh --apply`.
+- [x] 3.1 `lib/analytics/traffic.ts`: a pure `classifyTraffic()` that checks dev, then `?as=`, then the cookie, then falls back to visitor (D3). Also a pure `measurementIdFor(vercelEnv)` (D4). Unit tests cover every branch, including a leftover `analytics_optout` being ignored.
+- [x] 3.2 Move the `gtag('config', …)` calls from `app/layout.tsx` into `AnalyticsTracker`. Before them, run `gtag('set', { traffic_type, debug_mode })`. Choose the property with `measurementIdFor`, and load no tag when it returns nothing.
+- [x] 3.3 `app/api/admin/login/route.ts` sets `bhd_traffic=internal` (D1). The admin header shows "This browser is marked as yours" when the cookie is present. Route test: the cookie's attributes on a good login, and none on a bad one.
+- [x] 3.4 `sendAdsConversion(sendTo, params)` in `lib/analytics/ga.ts` sends only for `visitor` (D7). Tests: internal and dev send nothing, visitor sends once.
+- [x] 3.5 Remove `isOptedOut` and every read of `analytics_optout`, and update the Estate Sale Planner README. A test greps the repo for the flag.
+- [x] 3.6 Add `NEXT_PUBLIC_GA_DEV_MEASUREMENT_ID` (`G-4P9SE74BPG`) and `NEXT_PUBLIC_GA_PORTFOLIO_MEASUREMENT_ID` (`G-W45PM741QQ`) to `.env.example` as plaintext config, to `scripts/sync-secrets.sh`, and to the preview env block in `deploy-hub.yml`. Katy runs `./scripts/sync-secrets.sh --apply`.
+  - Done differently: both are public IDs, so no secret sync. `.env.example` lists them, and the Build step in `deploy-hub.yml` sets `NEXT_PUBLIC_VERCEL_ENV` from the deploy target and `NEXT_PUBLIC_GA_DEV_MEASUREMENT_ID` for every deploy. The Portfolio ID waits for 3.7.
 - [ ] 3.7 Point the portfolio's pages at the Portfolio property once 2.5 exists, and drop its stream from Labs.
 
 **Surfaces and contract (experiment-instrumentation)**
 
 - [x] 3.8 `lib/registry/model.ts`: add `Hub route` and `Success event` to `HUB_USES`, with what each must hold and an at-most-one rule for `Success event`. Parser tests cover both.
   - Done early in PR #729 (merged 2026-12-05): a Hub route is a path with no `.` or `..` segment, and a Success event follows GA4's naming rules (a leading letter, then letters, digits or underscores, 40 at most). The tests use inline rows, not the saved snapshot.
-- [ ] 3.9 `GET /api/analytics/surfaces` (D8): returns the route map from `loadRegistry()` with the cache headers, serves its last good copy when Notion fails, and adds `/experiments/<slug>` with `surface_type: hub`. Route tests cover a fresh read, a Notion failure with a cached copy, and a failure with none.
-- [ ] 3.10 The tracker fetches the map once per tab, holds the first page view for up to 1.5 s, and resolves surfaces from it. `EXPERIMENT_SURFACES` is deleted. Test: a route that exists only in the map is tagged.
-- [ ] 3.11 `createExperimentTracker(SLUG, EVENTS)` (D9). Migrate ELK, Dropzone and Estate Sale Planner onto it, with their conversions going through `sendAdsConversion`. Each one's existing event tests still pass.
+- [x] 3.9 `GET /api/analytics/surfaces` (D8): returns the route map from `loadRegistry()` with the cache headers, serves its last good copy when Notion fails, and adds `/experiments/<slug>` with `surface_type: hub`. Route tests cover a fresh read, a Notion failure with a cached copy, and a failure with none.
+- [x] 3.10 The tracker fetches the map once per tab, holds the first page view for up to 1.5 s, and resolves surfaces from it. `EXPERIMENT_SURFACES` is deleted. Test: a route that exists only in the map is tagged.
+- [x] 3.11 `createExperimentTracker(SLUG, EVENTS)` (D9). Migrate ELK, Dropzone and Estate Sale Planner onto it, with their conversions going through `sendAdsConversion`. Each one's existing event tests still pass.
 - [ ] 3.12 Replace ELK's imported "checkout started" action. Create a webpage action in Ads (Katy, or the Ads client with her OK), fire it through `sendAdsConversion`, add its Assets row, then switch the imported action off (D7).
-- [ ] 3.13 `lib/google-ads/registry.ts`: `successEventFor(slug)`. The ad plan command refuses a plan without one (D12). Add a fixture to the plan-refusal tests. The rest of level 2 (the event in `EVENTS`, marked as a key event) is reported by the collector (3.15), not checked here.
+- [x] 3.13 `lib/google-ads/registry.ts`: `successEventFor(slug)`. The ad plan command refuses a plan without one (D12). Add a fixture to the plan-refusal tests. The rest of level 2 (the event in `EVENTS`, marked as a key event) is reported by the collector (3.15), not checked here.
 
-- [ ] 3.17 Server events choose their property by deploy too (D4). The Measurement Protocol helpers (`trackPurchaseServer`, `trackServerEvent`) send to the production property only when the runtime `VERCEL_ENV` is `production`, and to Labs (dev) otherwise, or not at all without a dev API secret. Tests cover a production and a preview send.
+- [x] 3.17 Server events choose their property by deploy too (D4). The Measurement Protocol helpers (`trackPurchaseServer`, `trackServerEvent`) send to the production property only when the runtime `VERCEL_ENV` is `production`, and to Labs (dev) otherwise, or not at all without a dev API secret. Tests cover a production and a preview send.
 
 **Seed Organizer**
 
-- [ ] 3.14 Copy `classifyTraffic` and `sendAdsConversion` into the Seed Organizer app, and move `trackAdsSignUp()`'s Ads `conversion` onto that gate. Set the cookie on sign-in for ids in `NEXT_PUBLIC_INTERNAL_USER_IDS`, stop sending to the Labs property, and remove its opt-out (D11). Tests: an internal or dev sign-up sends no Ads conversion, a visitor's sends one. App tests pass.
+- [x] 3.14 Copy `classifyTraffic` and `sendAdsConversion` into the Seed Organizer app, and move `trackAdsSignUp()`'s Ads `conversion` onto that gate. Set the cookie on sign-in for ids in `NEXT_PUBLIC_INTERNAL_USER_IDS`, stop sending to the Labs property, and remove its opt-out (D11). Tests: an internal or dev sign-up sends no Ads conversion, a visitor's sends one. App tests pass.
+  - The live app already sent only to its own property (`G-YL355ESTTX`, from its Vercel env), so there was no Labs send to stop. The tag moved into `components/AnalyticsTag.tsx`; production is `NEXT_PUBLIC_VERCEL_ENV`, with the custom domain as a backstop. Katy adds `NEXT_PUBLIC_INTERNAL_USER_IDS` in Vercel, and the change reaches the live app only on her next manual deploy.
 
 **Instrumentation page**
 

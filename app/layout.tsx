@@ -3,7 +3,8 @@ import localFont from "next/font/local";
 import { Suspense } from "react";
 import Script from "next/script";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
-import { getHubGaMeasurementId, GOOGLE_ADS_ID } from "@/lib/analytics/ga";
+import { getHubGaMeasurementId } from "@/lib/analytics/ga";
+import { deployEnv, measurementIdFor } from "@/lib/analytics/traffic";
 import "./globals.css";
 
 // Self-hosted rather than fetched from Google at build time. `next/font/google`
@@ -61,7 +62,13 @@ export const viewport: Viewport = {
   themeColor: "#113723",
 };
 
-const GA_ID = getHubGaMeasurementId();
+// The production property only on the production deploy; previews and
+// localhost use Labs (dev), or load no tag when it isn't set (design D4).
+// AnalyticsTracker labels the visit and makes every `config` call.
+const GA_ID = measurementIdFor(deployEnv(), {
+  production: getHubGaMeasurementId(),
+  dev: process.env.NEXT_PUBLIC_GA_DEV_MEASUREMENT_ID,
+});
 
 export default function RootLayout({
   children,
@@ -77,15 +84,6 @@ export default function RootLayout({
               src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
               strategy="afterInteractive"
             />
-            <Script id="google-analytics" strategy="afterInteractive">
-              {`
-                window.dataLayer = window.dataLayer || [];
-                function gtag(){dataLayer.push(arguments);}
-                gtag('js', new Date());
-                gtag('config', '${GA_ID}', { send_page_view: false });
-                gtag('config', '${GOOGLE_ADS_ID}');
-              `}
-            </Script>
             <Suspense fallback={null}>
               <AnalyticsTracker />
             </Suspense>

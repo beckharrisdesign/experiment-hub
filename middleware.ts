@@ -70,7 +70,8 @@ export async function middleware(request: NextRequest) {
 
   // ── Etsy Listing Kit vanity host → rewrite to the funnel routes ────────────
   const host = request.headers.get("host") ?? request.nextUrl.host;
-  if (host === ELK_HOST && !pathname.startsWith("/etsy-listing-kit")) {
+  // The tracker's surface map is the hub's, wherever the page is served.
+  if (host === ELK_HOST && !pathname.startsWith("/etsy-listing-kit") && pathname !== "/api/analytics/surfaces") {
     const url = request.nextUrl.clone();
     url.pathname = `/etsy-listing-kit${pathname === "/" ? "" : pathname}`;
     return NextResponse.rewrite(url);

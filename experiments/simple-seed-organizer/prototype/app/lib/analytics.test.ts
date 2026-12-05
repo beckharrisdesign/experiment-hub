@@ -137,8 +137,10 @@ describe("analytics — with gtag", () => {
     });
   });
 
-  it("trackAdsSignUp fires conversion with the correct send_to label", () => {
+  it("trackAdsSignUp fires conversion with the correct send_to label on production", () => {
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "production");
     trackAdsSignUp();
+    vi.unstubAllEnvs();
     expect(gtag).toHaveBeenCalledWith("event", "conversion", {
       send_to: "AW-10904266222/dX8MCLuApMQcEO7Lx88o",
     });

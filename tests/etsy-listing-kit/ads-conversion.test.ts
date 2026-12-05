@@ -19,6 +19,8 @@ describe("trackAdsConversion", () => {
   let store: Record<string, string>;
 
   beforeEach(() => {
+    // A stranger on the production deploy: the only traffic that reaches Ads.
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "production");
     window.gtag = vi.fn();
     store = {};
     Object.defineProperty(window, "localStorage", {
@@ -34,6 +36,8 @@ describe("trackAdsConversion", () => {
 
   afterEach(() => {
     delete window.gtag;
+    vi.unstubAllEnvs();
+    document.cookie = "bhd_traffic=; max-age=0; path=/";
   });
 
   it("sends a conversion with the Ads label, value, and transaction id", () => {
@@ -65,8 +69,15 @@ describe("trackAdsConversion", () => {
     expect(() => trackAdsConversion("order-abc-123")).not.toThrow();
   });
 
-  it("respects the analytics opt-out", () => {
-    window.localStorage.setItem("analytics_optout", "true");
+  it("sends nothing for Katy's marked browser (design D7)", () => {
+    document.cookie = "bhd_traffic=internal; path=/";
+    trackAdsConversion("order-abc-123");
+
+    expect(window.gtag).not.toHaveBeenCalled();
+  });
+
+  it("sends nothing from a preview deploy", () => {
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "preview");
     trackAdsConversion("order-abc-123");
 
     expect(window.gtag).not.toHaveBeenCalled();
@@ -113,11 +124,12 @@ describe("trackFormSubmit (GA4 event imported as Ads conversion 7917759574)", ()
     expect(() => trackFormSubmit()).not.toThrow();
   });
 
-  it("respects the analytics opt-out", () => {
+  it("is recorded for every browser, labelled rather than blocked", () => {
+    // The opt-out flag is gone (3.5); a leftover one changes nothing.
     window.localStorage.setItem("analytics_optout", "true");
     trackFormSubmit();
 
-    expect(window.gtag).not.toHaveBeenCalled();
+    expect(window.gtag).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -135,10 +147,13 @@ describe("trackFormSubmit (GA4 event imported as Ads conversion 7917759574)", ()
 describe("Google Ads tag scoping", () => {
   const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
-  it("root layout configures the Ads account", () => {
-    expect(read("app/layout.tsx")).toContain(
-      "gtag('config', '${GOOGLE_ADS_ID}')",
+  it("the root tracker configures the Ads account, once", () => {
+    // Moved out of the root layout's inline script so the visit is labelled
+    // before any config call (instrument-from-day-one D2).
+    expect(read("components/AnalyticsTracker.tsx")).toContain(
+      'window.gtag("config", GOOGLE_ADS_ID)',
     );
+    expect(read("app/layout.tsx")).not.toContain("gtag('config'");
   });
 
   it("ELK segment layout configures no Ads account of its own", () => {
@@ -147,6 +162,7 @@ describe("Google Ads tag scoping", () => {
 
   it.each([
     "app/layout.tsx",
+    "components/AnalyticsTracker.tsx",
     "app/etsy-listing-kit/layout.tsx",
     "lib/analytics/ga.ts",
     "lib/etsy-listing-kit/analytics.ts",

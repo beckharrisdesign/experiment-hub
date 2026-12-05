@@ -167,6 +167,14 @@ jobs:
 
       - name: Build
         if: steps.guard.outputs.skip != 'true'
+        # NEXT_PUBLIC_* values are baked into the bundle at build, so they are
+        # set here rather than stored in Vercel. Measurement IDs are public config,
+        # not secrets (instrument-from-day-one 3.6). The deploy target decides the
+        # Analytics property: production sends to Labs, everything else to
+        # Labs (dev) (design D4), and the tracker labels the visit from it.
+        env:
+          NEXT_PUBLIC_VERCEL_ENV: ${{ steps.target.outputs.env }}
+          NEXT_PUBLIC_GA_DEV_MEASUREMENT_ID: G-4P9SE74BPG
         run: vercel build ${{ steps.target.outputs.prod_flag }} --token=${{ secrets.VERCEL_TOKEN }}
 
       - name: Deploy

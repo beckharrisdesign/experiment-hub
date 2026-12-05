@@ -41,6 +41,6 @@ Every step a visitor can *attempt* has a **start** event and a **terminal** even
 
 `Etsy Listing Kit purchase` and `Sign-up` are both in account-default goals, so a campaign using the account defaults would count both. Since 2026-11-25 each campaign has its own goal instead: `SSO-validation-phase1` uses Sign-ups (it had no goal selected), and `etsy-listing-kit-test1` uses Purchases (it was on Sign-ups). The kit campaign bids Maximize clicks, so its goal affects reporting only. A new campaign still starts from the account defaults, so set its goal too.
 
-**Consent:** client events respect the hub's `analytics_optout` (via `trackEvent`). The server purchase event is first-party (no cookie).
+**Whose events:** every client event carries `traffic_type` (`visitor`, `internal` or `dev`), and readouts count visitors. Katy's browsers are marked by signing in to `/admin`; nothing is blocked except Google Ads conversions, which go out for visitors only (`sendAdsConversion` in `lib/analytics/ga.ts`). The server purchase event is first-party (no cookie) and carries no traffic type yet.
 
 **Verification:** GA4 realtime should show `landing_view → checkout_started → purchase`; the server `purchase` carries `transaction_id = order.id` so it de-dupes against any client purchase event.
