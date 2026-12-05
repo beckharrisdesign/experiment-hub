@@ -22,12 +22,11 @@ import sharp from "sharp";
 import type { ShrinkDeps } from "../../lib/etsy-listing-kit/shrink";
 import { checkPageCount, classifyFile, IMAGE_MIME, MAX_BYTES, MAX_IMAGES, MAX_MB, sniff } from "../../lib/landing-zone/limits";
 import { prepareImages } from "../../lib/landing-zone/shrink";
-import { extractEvents, extractModel, type ExtractInput } from "../../lib/landing-zone/extract";
+import { extractEvents, extractModel, extractProvider, type ExtractInput } from "../../lib/landing-zone/extract";
 import { formatTime } from "../../lib/landing-zone/rows";
 
-// The hub's recorded gpt-6.2-sol rates, US$ per million tokens.
-const INPUT_PER_M = 2;
-const OUTPUT_PER_M = 10;
+// US$ per million tokens: the hub's recorded gpt-6.2-sol rates, and Claude Opus 5.5's.
+const RATES = { openai: { input: 2, output: 10 }, anthropic: { input: 4, output: 20 } };
 
 /** The browser's canvas shrink, done with sharp. */
 const sharpShrink: ShrinkDeps = {
@@ -112,7 +111,7 @@ async function main() {
     console.error(`No PDFs, images or image subfolders in ${folder}`);
     process.exit(1);
   }
-  console.log(`Model: ${extractModel()} · ${all.length} reads\n`);
+  console.log(`Model: ${extractProvider()} ${extractModel()} · ${all.length} reads\n`);
 
   let totalCost = 0;
   for (const read of all) {
@@ -132,7 +131,7 @@ async function main() {
     try {
       const { events, usage } = await extractEvents(prepared.input);
       const seconds = ((Date.now() - started) / 1000).toFixed(1);
-      const cost = usage ? (usage.inputTokens * INPUT_PER_M + usage.outputTokens * OUTPUT_PER_M) / 1_000_000 : 0;
+      const cost = usage ? (usage.inputTokens * RATES[extractProvider()].input + usage.outputTokens * RATES[extractProvider()].output) / 1_000_000 : 0;
       totalCost += cost;
       console.log(
         `   ${prepared.note} · ${events.length} events · ${seconds}s` +
