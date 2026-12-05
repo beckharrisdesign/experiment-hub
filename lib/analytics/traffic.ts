@@ -9,6 +9,18 @@
 
 export type TrafficType = "visitor" | "internal" | "dev";
 
+export const TRAFFIC_TYPES: readonly TrafficType[] = ["visitor", "internal", "dev"];
+
+/**
+ * A class sent by a browser (a checkout form, say), allow-listed. Anything
+ * else is null, which readouts count as unlabelled, never as visitor.
+ */
+export function parseTrafficType(value: unknown): TrafficType | null {
+  return typeof value === "string" && (TRAFFIC_TYPES as readonly string[]).includes(value)
+    ? (value as TrafficType)
+    : null;
+}
+
 /**
  * Set by the admin login route (design D1) on `.beckharrisdesign.com`, so one
  * sign-in marks the browser for every experiment on the domain. Readable by

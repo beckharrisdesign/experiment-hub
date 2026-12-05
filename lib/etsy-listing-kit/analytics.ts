@@ -9,6 +9,7 @@ import { sendAdsConversion, GOOGLE_ADS_ID } from '../analytics/ga';
 import { createExperimentTracker } from '../analytics/experiment';
 import { serverMeasurement } from '../analytics/server';
 import { attributionFromLocation as sharedAttribution } from '../analytics/attribution';
+import { parseTrafficType } from '../analytics/traffic';
 import { EXPERIMENT_ID, PRICE_CENTS, CURRENCY } from './config';
 
 /**
@@ -126,10 +127,27 @@ export function trackAdsConversion(orderId: string): void {
 }
 
 /**
+ * The order's traffic class as an event param (instrument-from-day-one 3.18).
+ * The key is always present, so it replaces any `traffic_type` a caller put in
+ * params. An order with no class (placed before migration 038) gets
+ * `undefined`, which JSON drops, so readouts count it as unlabelled rather
+ * than as a visitor.
+ */
+function trafficParam(trafficType: string | null | undefined): { traffic_type: string | undefined } {
+  return { traffic_type: parseTrafficType(trafficType) ?? undefined };
+}
+
+/**
  * Server-side GA4 purchase event (Measurement Protocol) after verified payment.
  * Idempotency is the caller's responsibility (fire once per fulfilled order).
  */
-export async function trackPurchaseServer(order: { id: string; amount_total?: number | null; currency?: string | null; click_id?: string | null }): Promise<void> {
+export async function trackPurchaseServer(order: {
+  id: string;
+  amount_total?: number | null;
+  currency?: string | null;
+  click_id?: string | null;
+  traffic_type?: string | null;
+}): Promise<void> {
   const target = serverMeasurement();
   if (!target) return; // not configured for this deploy → no-op
   const { measurementId, apiSecret } = target;
@@ -146,6 +164,7 @@ export async function trackPurchaseServer(order: { id: string; amount_total?: nu
             transaction_id: order.id,
             value,
             currency,
+            ...trafficParam(order.traffic_type),
             experiment_id: EXPERIMENT_ID,
             experiment_slug: SLUG,
             items: [{ item_id: EXPERIMENT_ID, item_name: 'Etsy Listing Kit — 6 images', price: value, quantity: 1 }],
@@ -162,8 +181,14 @@ export async function trackPurchaseServer(order: { id: string; amount_total?: nu
  * Server-side funnel event via Measurement Protocol (E7 generation_completed
  * — the 02.27 legend's product-health number: the "about a minute" promise,
  * measured). Same no-op/never-throw posture as trackPurchaseServer.
+ * `trafficType` is the order's class; it wins over a `traffic_type` in params.
  */
-export async function trackServerEvent(clientId: string, event: FunnelEvent, params: EventProps): Promise<void> {
+export async function trackServerEvent(
+  clientId: string,
+  event: FunnelEvent,
+  params: EventProps,
+  trafficType?: string | null,
+): Promise<void> {
   const target = serverMeasurement();
   if (!target) return;
   const { measurementId, apiSecret } = target;
@@ -173,7 +198,7 @@ export async function trackServerEvent(clientId: string, event: FunnelEvent, par
       body: JSON.stringify({
         client_id: clientId,
         // Reserved fields last, so a caller can't re-attribute the event.
-        events: [{ name: event, params: { ...params, experiment_id: EXPERIMENT_ID, experiment_slug: SLUG } }],
+        events: [{ name: event, params: { ...params, ...trafficParam(trafficType), experiment_id: EXPERIMENT_ID, experiment_slug: SLUG } }],
       }),
     });
   } catch {

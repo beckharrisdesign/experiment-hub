@@ -54,7 +54,7 @@ export async function fulfillOrder(orderId: string): Promise<{ alreadyDone: bool
         scene_count: kit.images.length,
         wording_thin: kit.brief.wordingThin,
         text_available: kit.kitText !== null,
-      });
+      }, order.traffic_type);
     } else {
       // Upload order: the six scenes for the type (and wall art's vibe) stored on the order.
       const design = await downloadInput(order.input_ref);
@@ -69,8 +69,12 @@ export async function fulfillOrder(orderId: string): Promise<{ alreadyDone: bool
       .update({ status: 'fulfilled', output_ref: outputRef, fulfilled_at: new Date().toISOString(), updated_at: new Date().toISOString() })
       .eq('id', orderId);
 
-    // Verified purchase → GA4 (server-side, fires once on first fulfillment).
-    await trackPurchaseServer({ id: orderId, amount_total: order.amount_total, currency: order.currency, click_id: order.click_id });
+    // Verified purchase → GA4 (server-side, fires once on first fulfillment),
+    // labelled with the buyer's class when the order has one (3.18).
+    await trackPurchaseServer({
+      id: orderId, amount_total: order.amount_total, currency: order.currency, click_id: order.click_id,
+      traffic_type: order.traffic_type,
+    });
 
     // Confirmation email — idempotent: only if we have a recipient and haven't sent.
     // A failed send must never break fulfillment, but it must never be silent
