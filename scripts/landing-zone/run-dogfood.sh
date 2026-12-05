@@ -10,6 +10,7 @@ cd "$(dirname "$0")/../.."
 FOLDER="${1:?give a folder of PDFs and screenshots}"
 # Each key is optional on its own; the read needs at least one.
 if ANTHROPIC_API_KEY="$(op read 'op://BHD Labs/Anthropic API Key/credential' 2>/dev/null)"; then export ANTHROPIC_API_KEY; else unset ANTHROPIC_API_KEY; fi
+if ANTHROPIC_WORKSPACE_DROPZONE="$(op read 'op://BHD Labs/Anthropic API Key/workspace dropzone' 2>/dev/null)"; then export ANTHROPIC_WORKSPACE_DROPZONE; fi
 if OPENAI_API_KEY="$(op read 'op://BHD Labs/OpenAI/credential' 2>/dev/null)"; then export OPENAI_API_KEY; else unset OPENAI_API_KEY; fi
 if [ -z "${ANTHROPIC_API_KEY:-}" ] && [ -z "${OPENAI_API_KEY:-}" ]; then
   echo "Neither the Anthropic API Key nor the OpenAI vault item could be read (is op signed in?)" >&2

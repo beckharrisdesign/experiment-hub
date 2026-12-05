@@ -68,6 +68,17 @@ describe("reading with Anthropic", () => {
     expect(body.fallbacks).toBe("default");
   });
 
+  it("names Dropzone's workspace on every request, as the org-scoped key needs", async () => {
+    process.env.ANTHROPIC_WORKSPACE_DROPZONE = "wrkspc_dropzone";
+    try {
+      await extractEvents({ kind: "text", text: "Picture day Feb 3 at 8:15" }, "2026-12-04", fetchMock);
+      const headers = new Headers(fetchMock.mock.calls[0][1].headers);
+      expect(headers.get("anthropic-workspace-id")).toBe("wrkspc_dropzone");
+    } finally {
+      delete process.env.ANTHROPIC_WORKSPACE_DROPZONE;
+    }
+  });
+
   it("sends a PDF as a document and images as image blocks in order, then the ask", () => {
     const pdf = anthropicContent({ kind: "pdf", bytes: new Uint8Array([37, 80, 68, 70]) }, "2026-12-04");
     expect(pdf[0]).toMatchObject({ type: "document", source: { type: "base64", media_type: "application/pdf" } });
