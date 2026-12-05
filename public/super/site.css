@@ -4036,13 +4036,14 @@ main:is(.page__leadership, .page__zero-to-one, .page__complex-data, .page__craft
     max-width: 36rem;
     color: var(--arc-ink);
   }
-  /* The booking button: a Notion button, or a paragraph that is only a
-     link (the API can write a link but not a button). Either becomes the
-     same pill. */
-  > .notion-callout:last-of-type :is(.notion-button, .notion-text:has(> a.notion-link:only-child)) {
+  /* The booking button: a Notion button, or the callout's last paragraph
+     when it holds one link (the API can write a link but not a button).
+     Either becomes the same pill. CSS cannot see bare text beside the
+     link, so keep that last line to the link alone. */
+  > .notion-callout:last-of-type :is(.notion-button, .notion-text:last-child:has(> a.notion-link:only-child, > .notion-semantic-string:only-child > a.notion-link:only-child)) {
     margin-top: 32px;
   }
-  > .notion-callout:last-of-type :is(.notion-button a, .notion-text > a.notion-link:only-child) {
+  > .notion-callout:last-of-type :is(.notion-button a, .notion-text:last-child > a.notion-link:only-child, .notion-text:last-child > .notion-semantic-string:only-child > a.notion-link:only-child) {
     display: inline-block;
     padding: 12px 24px;
     border-radius: 999px;
@@ -4052,7 +4053,7 @@ main:is(.page__leadership, .page__zero-to-one, .page__complex-data, .page__craft
     text-decoration: none !important;
     transition: background var(--arc-ease);
   }
-  > .notion-callout:last-of-type .notion-text > a.notion-link:only-child {
+  > .notion-callout:last-of-type :is(.notion-text:last-child > a.notion-link:only-child, .notion-text:last-child > .notion-semantic-string:only-child > a.notion-link:only-child) {
     &:hover { background: var(--arc-ink); }
     &:focus-visible { outline: 2px solid var(--arc-title); outline-offset: 3px; }
   }
@@ -4137,7 +4138,8 @@ main:is(.page__leadership, .page__zero-to-one, .page__complex-data, .page__craft
   :is(main.page__index, main:is(.page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process)) .notion-collection-card.gallery,
   :is(main.page__index, main:is(.page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process)) .notion-collection-card__cover,
   main.page__index h2.notion-heading a::after,
-  main.page__index ul.bhd-arc__filter button {
+  main.page__index ul.bhd-arc__filter button,
+  main:is(.page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) .notion-root > .notion-callout:last-of-type .notion-text a.notion-link {
     transition: none !important;
   }
   main.page__index .notion-collection-card.bhd-arc-in {
