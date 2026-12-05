@@ -98,6 +98,27 @@ describe("AnalyticsTracker", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it("sends an event fired before it mounts once, after set and every config (1.13)", async () => {
+    vi.resetModules();
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "production");
+    nav.pathname = "/estate-sale-planner";
+    window.history.replaceState(null, "", "/estate-sale-planner");
+    // What Estate Sale Planner's store does on mount, before the tag exists.
+    const { trackEvent } = await import("@/lib/analytics/ga");
+    trackEvent("esp_start", { experiment_slug: "estate-sale-planner" });
+    expect(calls()).toEqual([]);
+
+    const { default: AnalyticsTracker } = await import("@/components/AnalyticsTracker");
+    render(<AnalyticsTracker />);
+
+    const order = calls().map((c) => (c[0] === "event" ? `event ${c[1]}` : String(c[0])));
+    const start = order.indexOf("event esp_start");
+    expect(order.filter((n) => n === "event esp_start")).toHaveLength(1);
+    expect(start).toBeGreaterThan(order.indexOf("set"));
+    expect(start).toBeGreaterThan(order.lastIndexOf("config"));
+    expect(calls()[start][2]).toEqual({ experiment_slug: "estate-sale-planner" });
+  });
+
   it("still sends the page view, untagged, when the map never comes", async () => {
     fetchMock.mockImplementation(async () => new Response("{}", { status: 503 }));
     await mount("/estate-sale-planner", "production");
