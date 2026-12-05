@@ -32,8 +32,9 @@ Code tasks are test-first: the failing test lands with the task, then the code t
   - 2026-12-05: the collector's 19:39 read lists all 26 Notion experiments with a level; Best Day Ever and 18 others show `0 Slug` with "no route: add a Hub route row, or send experiment_slug from its own app".
 - [x] 1.15 **A mismatch between Notion and the code is flagged.** A success event that the code doesn't define, or that Analytics doesn't list as a key event, drops the experiment a level and names what's missing.
   - 2026-12-05: the same read held Landing Zone at level 1 with "Analytics doesn't list `waitlist_join` as a key event on property 506820302", and flagged Simple Seed Organizer's `sign_up` as missing from the code and from key events.
-- [ ] 1.16 **An ad plan without a success event is refused.** The ad plan command for an experiment with no `Success event` row exits before writing to Ads, and says it needs one.
+- [x] 1.16 **An ad plan without a success event is refused.** The ad plan command for an experiment with no `Success event` row exits before writing to Ads, and says it needs one.
   - 2026-12-05: covered by `tests/google-ads-service.test.ts` (refusal before any Ads call). A live run against Estate Sale Planner needs Katy's terminal: `op run --env-file=.env.local -- pnpm tsx scripts/ads/create.ts estate-sale-planner burst1`.
+  - 2026-12-05, live: Katy ran it on current main. It stopped before any Ads call: "estate-sale-planner needs a success event before it can run ads", and named the missing Ads conversion action row too. (A run on a checkout older than #729 failed earlier, on the registry's Hub use values, not on this check.)
 
 ## 2. Katy's setup in Google and Notion
 
