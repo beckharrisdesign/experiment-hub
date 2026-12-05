@@ -45,7 +45,7 @@ The shared tracker adds it, so no experiment has to remember. Analytics keeps in
 
 **2. Katy's browsers mark themselves.** Signing in to `/admin` sets a long-lived first-party cookie on `.beckharrisdesign.com`. The server sets it, so Safari doesn't cut it to a week. That one cookie covers the labs site, the portfolio and every `*.beckharrisdesign.com` experiment.
 
-Simple Seed Organizer marks Katy's own account when she signs in. Her home network's address goes into Analytics as a backstop rule.
+Simple Seed Organizer marks Katy's own account when she signs in.
 
 Two URL switches cover the edge cases: `?as=visitor` for the session when she needs to walk a funnel as a stranger, Ads conversion included, and `?as=me` on a device where she won't sign in.
 
@@ -77,7 +77,7 @@ The level is worked out from what is wired, never typed in, so it can't go stale
 - **Beck Harris Design account.** A new property for the portfolio alone, so job-application traffic stops mixing with experiments.
 - **Left alone:** Peace Love and Compost and Atlas, which are other people's sites.
 - **Deleted:** SwiftSketchAI and Two places at once, both empty. Analytics keeps deleted ones recoverable for 35 days.
-- **Ads clean-up:** the four 2022 Smart campaign actions and SwiftSketchAI's `form_start` are switched off. The Dropzone waitlist action is checked, and fixed if needed, so it counts as the burst's goal.
+- **Ads clean-up:** SwiftSketchAI's `form_start` is switched off. The four 2022 Smart campaign actions were meant to be too, but Google Ads refuses that change through the API, so they stay primary for now (task 2.11). They don't affect the Dropzone burst, which counts only its own goal. The Dropzone waitlist action is checked, and fixed if needed, so it counts as the burst's goal.
 
 **9. The opt-out flag goes.** `analytics_optout` is removed from the hub, ELK and Seed Organizer, and from the Estate Sale Planner README. While it exists, it is a second way to be invisible.
 

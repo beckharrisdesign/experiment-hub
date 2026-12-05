@@ -85,6 +85,8 @@ The instrumentation page's "internal only" switch is a filter on the claude.ai a
 
 **D4. The property is chosen by deploy, not hostname.**
 - **What:** `NEXT_PUBLIC_VERCEL_ENV === 'production'` selects `G-120M120GDY`. Anything else selects `NEXT_PUBLIC_GA_DEV_MEASUREMENT_ID`. If that is unset, no Analytics tag loads at all.
+- **Where the value comes from:** Vercel exposes only `VERCEL_ENV` on the server, and the hub builds in GitHub Actions. So the deploy workflow's Build step sets `NEXT_PUBLIC_VERCEL_ENV` to its own target (`production` on main, `preview` otherwise), and the value is baked into the bundle. Unset (localhost) counts as dev.
+- **Server events:** the Measurement Protocol helpers choose their property the same way, from the runtime `VERCEL_ENV`, so a preview's server-side purchase never reaches production either (task 3.17).
 - **Why:** Hostname lists drift. Choosing by deploy also covers the production deploy's own `*.vercel.app` alias correctly. The spec's production scenario was reworded to match (approved wording said "host").
 
 **D5. `traffic_type` is the parameter, and GA's internal filter stays in testing.**

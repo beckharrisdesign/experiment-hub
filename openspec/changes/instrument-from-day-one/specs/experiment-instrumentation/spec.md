@@ -39,7 +39,7 @@ The instrumentation page shows how far each experiment's measurement goes. It re
 - The instrumentation page has a Level column (0 Slug, 1 Funnel, 2 Success, 3 Paid) for every Notion experiment.
 - An ad plan for an experiment with no `Success event` row is refused in the plan-command test fixtures.
 
-SHALL compute each experiment's level from the registry, the code and Analytics, and refuse an ad plan for an experiment below level 2.
+SHALL compute each experiment's level from the registry, the code and Analytics, and refuse an ad plan for an experiment with no `Success event` row. The rest of level 2 (the event in `EVENTS`, marked as a key event) is reported on the instrumentation page, not enforced by the plan command, because checking key events needs the Analytics Admin API at plan time.
 
 #### Scenario: The page shows each experiment's level
 

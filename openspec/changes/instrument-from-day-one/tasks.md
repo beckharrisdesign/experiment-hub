@@ -34,11 +34,11 @@ Each step is one action. Do them in order. Steps 2.1–2.6 can happen before any
   - 2026-12-05: account 418711947. Google Analytics terms accepted with Katy's OK in chat; the optional GDPR data processing terms were left unticked. All four data-sharing options are off (the most private choice). Moved properties take on these settings.
 - [x] 2.2 Move property **Beck Harris Design (506820302)** into BHD Labs, then rename it **Labs**. The property keeps its history and the hub's measurement ID.
   - 2026-12-05: moved with its permissions kept, and renamed. Still `G-120M120GDY`.
-- [x] 2.3 In BHD Labs, create a property **Labs (dev)** with one web stream. Put its measurement ID in the vault as `NEXT_PUBLIC_GA_DEV_MEASUREMENT_ID`.
+- [x] 2.3 In BHD Labs, create a property **Labs (dev)** with one web stream. Record its measurement ID for task 3.6.
   - 2026-12-05: property 567482636, stream "Hub previews and localhost" (`https://vercel.app`, Analytics refuses `localhost`), measurement ID `G-4P9SE74BPG`. Chicago time, like Labs. Both custom dimensions registered. Not vaulted: a measurement ID ships in every page's HTML, so it is plaintext config like `SUPABASE_URL` (task 3.6).
 - [x] 2.4 Move **Simple Seed Organizer (383008267)** into BHD Labs.
   - 2026-12-05: moved with its permissions kept.
-- [x] 2.5 In the **Beck Harris Design** account, create a property **Portfolio** with one web stream for `beckharrisdesign.com`. Put its measurement ID in the vault as `NEXT_PUBLIC_GA_PORTFOLIO_MEASUREMENT_ID`.
+- [x] 2.5 In the **Beck Harris Design** account, create a property **Portfolio** with one web stream for `beckharrisdesign.com`. Record its measurement ID for task 3.6.
   - 2026-12-05: property 567528857, stream `https://beckharrisdesign.com`, measurement ID `G-W45PM741QQ`, Chicago time. Plaintext config, as in 2.3.
 - [x] 2.6 Delete property **SwiftSketchAI (408528688)** and account **Two places at once (177297099)**. Both can be recovered for 35 days.
   - 2026-12-05: both in the Trash Can. The account had no properties and Katy as its only user.
@@ -74,17 +74,19 @@ Each step is one action. Do them in order. Steps 2.1–2.6 can happen before any
 
 **Surfaces and contract (experiment-instrumentation)**
 
-- [x] 3.8 `lib/registry/model.ts`: add `Hub route` and `Success event` to `HUB_USES`, with what each must hold and an at-most-one rule for `Success event`. Parser tests use the saved snapshot.
+- [x] 3.8 `lib/registry/model.ts`: add `Hub route` and `Success event` to `HUB_USES`, with what each must hold and an at-most-one rule for `Success event`. Parser tests cover both.
   - Done early in PR #729 (merged 2026-12-05): a Hub route is a path with no `.` or `..` segment, and a Success event follows GA4's naming rules (a leading letter, then letters, digits or underscores, 40 at most). The tests use inline rows, not the saved snapshot.
 - [ ] 3.9 `GET /api/analytics/surfaces` (D8): returns the route map from `loadRegistry()` with the cache headers, serves its last good copy when Notion fails, and adds `/experiments/<slug>` with `surface_type: hub`. Route tests cover a fresh read, a Notion failure with a cached copy, and a failure with none.
 - [ ] 3.10 The tracker fetches the map once per tab, holds the first page view for up to 1.5 s, and resolves surfaces from it. `EXPERIMENT_SURFACES` is deleted. Test: a route that exists only in the map is tagged.
 - [ ] 3.11 `createExperimentTracker(SLUG, EVENTS)` (D9). Migrate ELK, Dropzone and Estate Sale Planner onto it, with their conversions going through `sendAdsConversion`. Each one's existing event tests still pass.
 - [ ] 3.12 Replace ELK's imported "checkout started" action. Create a webpage action in Ads (Katy, or the Ads client with her OK), fire it through `sendAdsConversion`, add its Assets row, then switch the imported action off (D7).
-- [ ] 3.13 `lib/google-ads/registry.ts`: `successEventFor(slug)`. The ad plan command refuses a plan without one (D12). Add a fixture to the plan-refusal tests.
+- [ ] 3.13 `lib/google-ads/registry.ts`: `successEventFor(slug)`. The ad plan command refuses a plan without one (D12). Add a fixture to the plan-refusal tests. The rest of level 2 (the event in `EVENTS`, marked as a key event) is reported by the collector (3.15), not checked here.
+
+- [ ] 3.17 Server events choose their property by deploy too (D4). The Measurement Protocol helpers (`trackPurchaseServer`, `trackServerEvent`) send to the production property only when the runtime `VERCEL_ENV` is `production`, and to Labs (dev) otherwise, or not at all without a dev API secret. Tests cover a production and a preview send.
 
 **Seed Organizer**
 
-- [ ] 3.14 Copy `classifyTraffic` and `sendAdsConversion` into the Seed Organizer app. Set the cookie on sign-in for ids in `NEXT_PUBLIC_INTERNAL_USER_IDS`, stop sending to the Labs property, and remove its opt-out (D11). App tests pass.
+- [ ] 3.14 Copy `classifyTraffic` and `sendAdsConversion` into the Seed Organizer app, and move `trackAdsSignUp()`'s Ads `conversion` onto that gate. Set the cookie on sign-in for ids in `NEXT_PUBLIC_INTERNAL_USER_IDS`, stop sending to the Labs property, and remove its opt-out (D11). Tests: an internal or dev sign-up sends no Ads conversion, a visitor's sends one. App tests pass.
 
 **Instrumentation page**
 
