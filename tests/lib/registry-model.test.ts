@@ -330,6 +330,60 @@ describe("format checks", () => {
     ).toMatch(/simple-seed-organizer.*2 current Search Console property rows/);
   });
 
+  it("reads Hub route and Success event rows, keeping only the identifier", () => {
+    const raw = liveRows();
+    raw.assets.push(
+      asset("ELK · Hub route: /etsy-listing-kit", "Hub route", KIT, { identifier: "/etsy-listing-kit", text: "notes" }),
+      asset("ELK · Hub route: /etsy-listing-kit/order", "Hub route", KIT, { identifier: "/etsy-listing-kit/order" }),
+      asset("ELK · Success event: purchase", "Success event", KIT, { identifier: "purchase" }),
+    );
+    const assets = parseRegistry(raw).experiments["etsy-listing-kit"].assets;
+    expect(assets.filter((a) => a.hubUse === "Hub route").map((a) => a.identifier)).toEqual([
+      "/etsy-listing-kit",
+      "/etsy-listing-kit/order",
+    ]);
+    expect(assets.find((a) => a.hubUse === "Success event")).toEqual({
+      row: "ELK · Success event: purchase",
+      hubUse: "Success event",
+      identifier: "purchase",
+      retired: false,
+    });
+  });
+
+  it("refuses a Hub route that isn't a path under the hub's root", () => {
+    for (const bad of [
+      "etsy-listing-kit",
+      "/",
+      "https://labs.beckharrisdesign.com/etsy-listing-kit",
+      "/etsy-listing-kit/",
+      "/..",
+      "/.",
+      "/etsy-listing-kit/..",
+      "/etsy-listing-kit/./order",
+    ]) {
+      expect(refusal(withAsset(asset("ELK · bad route", "Hub route", KIT, { identifier: bad })))).toMatch(
+        /"ELK · bad route".*Resource identifier/,
+      );
+    }
+  });
+
+  it("refuses a Success event that isn't an event name, and a second one for the same experiment", () => {
+    // GA4's rules: a leading letter, then letters, digits or underscores, 40 characters at most.
+    for (const bad of ["checkout started", "checkout-started", "1purchase", "purchase.done", "a".repeat(41)]) {
+      expect(
+        refusal(withAsset(asset("ELK · bad event", "Success event", KIT, { identifier: bad }))),
+      ).toMatch(/"ELK · bad event".*event name/);
+    }
+    expect(
+      refusal(
+        withAsset(
+          asset("ELK · Success event: purchase", "Success event", KIT, { identifier: "purchase" }),
+          asset("ELK · Success event: begin_checkout", "Success event", KIT, { identifier: "begin_checkout" }),
+        ),
+      ),
+    ).toMatch(/etsy-listing-kit.*2 Success event rows/);
+  });
+
   it("refuses a Hub use row that links to no experiment with a slug", () => {
     expect(refusal(withAsset(asset("Orphan GA4", "GA4 property", null, { identifier: "123" })))).toMatch(
       /"Orphan GA4".*Product/,
