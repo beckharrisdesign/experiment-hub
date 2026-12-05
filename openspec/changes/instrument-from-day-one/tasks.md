@@ -92,7 +92,8 @@ Each step is one action. Do them in order. Steps 2.1–2.6 can happen before any
 
 **Instrumentation page**
 
-- [ ] 3.15 Move the collector to `scripts/instrumentation/`. It filters GA reads by traffic type, keeps a visitor-only count and an internal-only count, computes levels (D10) with the Admin API's key events (falling back when it's off), and writes the four data files.
+- [x] 3.15 Move the collector to `scripts/instrumentation/`. It filters GA reads by traffic type, keeps a visitor-only count and an internal-only count, computes levels (D10) with the Admin API's key events (falling back when it's off), and writes the four data files.
+  - Done differently: Seed Organizer has no `EVENTS` export, so it tops out below level 1 and its `sign_up` Success event is flagged; the experiments file swaps the old hand-typed columns (`ga`, `custom_events`, `real_conversions`, `coverage`) for the level, its gap, the mismatches and the four traffic counts. Run: `pnpm instrumentation:collect [outdir]`.
 - [ ] 3.16 Republish the instrumentation page from the new collector's files: a Level column, visitor-only counts by default, an "internal only" switch, and the deploy date marked as the start of clean data.
 
 ## 4. QA
