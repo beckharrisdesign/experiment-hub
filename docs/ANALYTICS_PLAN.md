@@ -14,7 +14,7 @@ Every step a visitor can *attempt* has a **start** event and a **terminal** even
 | `preview_viewed` | 6 previews rendered | client | image_count, **duration_ms** | Value (ok) | — |
 | `preview_failed` | Preview request errored | client | reason, duration_ms | Value (fail) | — |
 | `checkout_started` | Pay button clicked | client | — | Intent (start) | — |
-| `FormSubmit` | Pay button clicked | client | experiment_id | Intent (start) | — |
+| `FormSubmit` | **No longer sent since 2026-12-05.** Was: pay button clicked | client | experiment_id | Intent (start) | — |
 | `checkout_failed` | Never reached Stripe | client | reason | Intent (fail) | — |
 | `payment_completed` | (reserved) verified pay | — | — | Conversion | — |
 | `purchase` (GA4 std) | Fulfillment (verified) | **server** (Measurement Protocol) | transaction_id, value, currency | Conversion | once/order (fires on first fulfilment) |
