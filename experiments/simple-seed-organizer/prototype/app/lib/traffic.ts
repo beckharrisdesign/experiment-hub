@@ -60,11 +60,14 @@ const CANONICAL_HOST = new URL(CANONICAL_SITE_URL).hostname;
 
 /**
  * The production deploy. Vercel builds this app itself and exposes
- * NEXT_PUBLIC_VERCEL_ENV; the custom domain is a backstop in case a deploy
- * was built without it, so live sign-ups never go quiet in Ads.
+ * NEXT_PUBLIC_VERCEL_ENV, which decides whenever it is set: a preview stays a
+ * preview even on the custom domain. Only a deploy built without it falls
+ * back to the hostname, so live sign-ups never go quiet in Ads.
  */
 export function isProductionDeploy(hostname?: string): boolean {
-  return process.env.NEXT_PUBLIC_VERCEL_ENV === "production" || hostname === CANONICAL_HOST;
+  const env = process.env.NEXT_PUBLIC_VERCEL_ENV;
+  if (env) return env === "production";
+  return hostname === CANONICAL_HOST;
 }
 
 /** This tab's class, from the browser. */

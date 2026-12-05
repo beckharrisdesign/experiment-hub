@@ -60,6 +60,16 @@ describe("ELK's server events", () => {
     expect(JSON.parse(String(init.body)).events[0].params).toMatchObject({ experiment_slug: "etsy-listing-kit" });
   });
 
+  it("keeps the slug and id even when a caller passes its own", async () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    await trackServerEvent("client-1", "generation_completed", { experiment_slug: "other", experiment_id: "other" });
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(JSON.parse(String(init.body)).events[0].params).toMatchObject({
+      experiment_slug: "etsy-listing-kit",
+      experiment_id: "etsy-listing-kit",
+    });
+  });
+
   it("posts nothing from a preview", async () => {
     vi.stubEnv("VERCEL_ENV", "preview");
     await trackPurchaseServer({ id: "order-1" });

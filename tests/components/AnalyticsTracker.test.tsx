@@ -29,6 +29,7 @@ function calls(): GtagCall[] {
 }
 
 const MAP = {
+  success: true,
   surfaces: [
     { prefix: "/estate-sale-planner", slug: "estate-sale-planner", name: "Estate Sale Planner", surface_type: "landing" },
   ],

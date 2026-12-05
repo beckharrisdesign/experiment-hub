@@ -85,6 +85,8 @@ Each step is one action. Do them in order. Steps 2.1–2.6 can happen before any
 
 - [x] 3.17 Server events choose their property by deploy too (D4). The Measurement Protocol helpers (`trackPurchaseServer`, `trackServerEvent`) send to the production property only when the runtime `VERCEL_ENV` is `production`, and to Labs (dev) otherwise, or not at all without a dev API secret. Tests cover a production and a preview send.
 
+- [ ] 3.18 Label ELK's server events. The browser's class rides with checkout (both the upload and the evaluation paths), is stored on the order (a nullable `traffic_type` column on `elk_orders`), and `trackPurchaseServer` and `trackServerEvent` send it. Orders from before the column count as unlabelled. Tests: a visitor's and an internal order each send their class. (Raised by Copilot on PR #731; it needs a hub migration, so it is its own step.)
+
 **Seed Organizer**
 
 - [x] 3.14 Copy `classifyTraffic` and `sendAdsConversion` into the Seed Organizer app, and move `trackAdsSignUp()`'s Ads `conversion` onto that gate. Set the cookie on sign-in for ids in `NEXT_PUBLIC_INTERNAL_USER_IDS`, stop sending to the Labs property, and remove its opt-out (D11). Tests: an internal or dev sign-up sends no Ads conversion, a visitor's sends one. App tests pass.
