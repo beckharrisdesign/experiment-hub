@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import styles from './elk.module.css';
 import { PRICE_CENTS, UPLOAD, VIBES, VIBE_LABELS, type ProductType, type Vibe } from '../../lib/etsy-listing-kit/config';
-import { track, trackFormSubmit, attributionFromLocation } from '../../lib/etsy-listing-kit/analytics';
+import { track, trackCheckoutConversion, attributionFromLocation } from '../../lib/etsy-listing-kit/analytics';
 import { validateUpload, uploadMaxMb, landingProductType, landingVibe, CHOOSE_TYPE_FIRST, SMALL_FILE_WARNING, isSmallPrint } from '../../lib/etsy-listing-kit/upload';
 import { prepareUpload } from '../../lib/etsy-listing-kit/shrink';
 import { currentTrafficType } from '../../lib/analytics/traffic';
@@ -117,8 +117,7 @@ export default function EtsyListingKitLanding() {
     if (!file || !productType) return;
     setCheckingOut(true); setError(null);
     track('checkout_started', { product_type: productType });
-    // Feeds the Ads conversion "Etsy Listing Kit checkout started" (7917759574).
-    trackFormSubmit();
+    trackCheckoutConversion();
     try {
       const fd = new FormData();
       fd.append('type', productType);
