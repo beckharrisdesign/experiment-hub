@@ -4036,16 +4036,25 @@ main:is(.page__leadership, .page__zero-to-one, .page__complex-data, .page__craft
     max-width: 36rem;
     color: var(--arc-ink);
   }
-  > .notion-callout:last-of-type .notion-button {
+  /* The booking button: a Notion button, or a paragraph that is only a
+     link (the API can write a link but not a button). Either becomes the
+     same pill. */
+  > .notion-callout:last-of-type :is(.notion-button, .notion-text:has(> a.notion-link:only-child)) {
     margin-top: 32px;
   }
-  > .notion-callout:last-of-type .notion-button a {
+  > .notion-callout:last-of-type :is(.notion-button a, .notion-text > a.notion-link:only-child) {
     display: inline-block;
     padding: 12px 24px;
     border-radius: 999px;
     background: var(--arc-title);
-    color: var(--arc-band);
-    text-decoration: none;
+    color: var(--arc-band) !important;
+    font: 500 17px/24px var(--secondary-font);
+    text-decoration: none !important;
+    transition: background var(--arc-ease);
+  }
+  > .notion-callout:last-of-type .notion-text > a.notion-link:only-child {
+    &:hover { background: var(--arc-ink); }
+    &:focus-visible { outline: 2px solid var(--arc-title); outline-offset: 3px; }
   }
 }
 

@@ -131,6 +131,12 @@ describe('site.css §14: arc pages use the case-study hero', () => {
   });
 });
 
+describe('site.css §18: booking link', () => {
+  it('turns a link-only paragraph in the last callout into the same pill as a Notion button', () => {
+    expect(section).toMatch(/:is\(\.notion-button a, \.notion-text > a\.notion-link:only-child\) \{[^}]*border-radius: 999px;/);
+  });
+});
+
 describe('Arc page fixture', () => {
   it('has the shape §18 styles: page-title header, intro, meta, gallery with Card outcome, booking band', () => {
     const d = doc(fixture('arc-page.html'));
