@@ -16,7 +16,14 @@
       "keyUrls": [],
       "keywordFamily": [],
       "checkpoints": [],
-      "assets": []
+      "assets": [
+        {
+          "row": "Estate Sale Planner · Hub route: /estate-sale-planner",
+          "hubUse": "Hub route",
+          "identifier": "/estate-sale-planner",
+          "retired": false
+        }
+      ]
     },
     "etsy-listing-kit": {
       "slug": "etsy-listing-kit",
@@ -38,6 +45,18 @@
           "hubUse": "Ads conversion action",
           "identifier": "7917701953",
           "text": "Etsy Listing Kit purchase",
+          "retired": false
+        },
+        {
+          "row": "Etsy Listing Kit · Hub route: /etsy-listing-kit",
+          "hubUse": "Hub route",
+          "identifier": "/etsy-listing-kit",
+          "retired": false
+        },
+        {
+          "row": "Etsy Listing Kit · Success event: purchase",
+          "hubUse": "Success event",
+          "identifier": "purchase",
           "retired": false
         }
       ]
@@ -67,7 +86,14 @@
       "keyUrls": [],
       "keywordFamily": [],
       "checkpoints": [],
-      "assets": []
+      "assets": [
+        {
+          "row": "Executive Function Assessment · Hub route: /exec-function-assessment",
+          "hubUse": "Hub route",
+          "identifier": "/exec-function-assessment",
+          "retired": false
+        }
+      ]
     },
     "experience-principles-repository": {
       "slug": "experience-principles-repository",
@@ -112,7 +138,14 @@
       "keyUrls": [],
       "keywordFamily": [],
       "checkpoints": [],
-      "assets": []
+      "assets": [
+        {
+          "row": "Generative Sandbox · Hub route: /generative-sandbox",
+          "hubUse": "Hub route",
+          "identifier": "/generative-sandbox",
+          "retired": false
+        }
+      ]
     },
     "image-dithering": {
       "slug": "image-dithering",
@@ -206,10 +239,31 @@
       "slug": "landing-zone",
       "name": "Landing Zone",
       "public": true,
+      "day0": "2026-12-05",
       "keyUrls": [],
       "keywordFamily": [],
       "checkpoints": [],
-      "assets": []
+      "assets": [
+        {
+          "row": "Landing Zone · Ads conversion: waitlist join",
+          "hubUse": "Ads conversion action",
+          "identifier": "7930107495",
+          "text": "Landing Zone waitlist join",
+          "retired": false
+        },
+        {
+          "row": "Landing Zone · Hub route: /pdf-to-calendar",
+          "hubUse": "Hub route",
+          "identifier": "/pdf-to-calendar",
+          "retired": false
+        },
+        {
+          "row": "Landing Zone · Success event: waitlist_join",
+          "hubUse": "Success event",
+          "identifier": "waitlist_join",
+          "retired": false
+        }
+      ]
     },
     "mvds": {
       "slug": "mvds",
@@ -268,7 +322,14 @@
       "keyUrls": [],
       "keywordFamily": [],
       "checkpoints": [],
-      "assets": []
+      "assets": [
+        {
+          "row": "PDF Organizer · Hub route: /pdf-metadata-viewer",
+          "hubUse": "Hub route",
+          "identifier": "/pdf-metadata-viewer",
+          "retired": false
+        }
+      ]
     },
     "peace-love-and-compost": {
       "slug": "peace-love-and-compost",
@@ -396,6 +457,12 @@
           "hubUse": "Search Console property",
           "identifier": "sc-domain:simpleseedorganizer.app",
           "retired": false
+        },
+        {
+          "row": "Simple Seed Organizer · Success event: sign_up",
+          "hubUse": "Success event",
+          "identifier": "sign_up",
+          "retired": false
         }
       ]
     },
@@ -415,7 +482,14 @@
       "keyUrls": [],
       "keywordFamily": [],
       "checkpoints": [],
-      "assets": []
+      "assets": [
+        {
+          "row": "Stitch Check · Hub route: /svg-to-stitch",
+          "hubUse": "Hub route",
+          "identifier": "/svg-to-stitch",
+          "retired": false
+        }
+      ]
     },
     "the-illuminator": {
       "slug": "the-illuminator",

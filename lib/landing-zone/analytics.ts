@@ -11,20 +11,25 @@
  * Properties are an allow-list, so no email, filename, pasted text or event
  * text can reach GA4 by accident.
  */
-import { trackEvent } from "../analytics/ga";
+import { createExperimentTracker } from "../analytics/experiment";
 import { attributionFromLocation } from "../analytics/attribution";
 import type { LimitName, UploadKind } from "./limits";
 
-export const EXPERIMENT_SLUG = "landing-zone";
+export const SLUG = "landing-zone";
+/** Kept for the waitlist signup, which names the experiment by it. */
+export const EXPERIMENT_SLUG = SLUG;
 const ATTRIBUTION_KEY = "lz_attribution";
 
-export type FunnelEvent =
-  | "upload_started"
-  | "events_extracted"
-  | "events_exported"
-  | "waitlist_join"
-  | "upload_rejected"
-  | "extract_failed";
+export const EVENTS = [
+  "upload_started",
+  "events_extracted",
+  "events_exported",
+  "waitlist_join",
+  "upload_rejected",
+  "extract_failed",
+] as const;
+
+export type FunnelEvent = (typeof EVENTS)[number];
 
 export interface FunnelProps {
   pages?: number;
@@ -48,18 +53,10 @@ const ALLOWED: ReadonlyArray<keyof FunnelProps> = [
   "image_count",
 ];
 
-export function track(event: FunnelEvent, props: FunnelProps = {}): void {
-  const safe: Record<string, string | number> = {};
-  for (const key of ALLOWED) {
-    const value = props[key];
-    if (typeof value === "string" || typeof value === "number") safe[key] = value;
-  }
-  trackEvent(event, {
-    experiment_slug: EXPERIMENT_SLUG,
-    ...attributionFromLocation(ATTRIBUTION_KEY),
-    ...safe,
-  });
-}
+export const track = createExperimentTracker<typeof EVENTS, FunnelProps>(SLUG, EVENTS, {
+  allow: ALLOWED,
+  base: () => attributionFromLocation(ATTRIBUTION_KEY),
+});
 
 /** The visit's ad tags, for the waitlist signup's metadata. */
 export function visitAttribution(): Record<string, string | undefined> {

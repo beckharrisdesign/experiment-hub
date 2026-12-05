@@ -33,6 +33,15 @@ describe("middleware ELK vanity host rewrite", () => {
     expect(rewriteTarget(res)).toContain("/etsy-listing-kit/api/checkout");
   });
 
+  it("serves the hub's analytics surface map unrewritten (instrument-from-day-one D8)", async () => {
+    const { middleware } = await import("@/middleware");
+    const res = await middleware(
+      new NextRequest(`https://${ELK_HOST}/api/analytics/surfaces`),
+    );
+
+    expect(rewriteTarget(res)).toBeNull();
+  });
+
   it("preserves query strings through the rewrite", async () => {
     const { middleware } = await import("@/middleware");
     const res = await middleware(

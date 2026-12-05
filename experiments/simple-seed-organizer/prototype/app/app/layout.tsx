@@ -4,10 +4,11 @@ import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
 import { AppShell } from "@/components/AppShell";
 import { AppToaster } from "@/components/AppToaster";
+import { AnalyticsTag } from "@/components/AnalyticsTag";
+import { AW_ID } from "@/lib/analytics";
 import { getSiteUrl } from "@/lib/site-url";
 
 const GA_ID = process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID;
-const AW_ID = "AW-10904266222";
 const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
@@ -67,19 +68,7 @@ export default function RootLayout({
           src={`https://www.googletagmanager.com/gtag/js?id=${AW_ID}`}
           strategy="afterInteractive"
         />
-        <Script id="google-ads" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', '${AW_ID}');
-          `}
-        </Script>
-        {GA_ID && (
-          <Script id="google-analytics" strategy="afterInteractive">
-            {`gtag('config', '${GA_ID}');`}
-          </Script>
-        )}
+        <AnalyticsTag gaId={GA_ID} />
         <AuthProvider>
           <AppShell>
             <div id="app-container" className="flex-1 flex flex-col">

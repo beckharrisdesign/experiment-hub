@@ -2,14 +2,18 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { joinWaitlist, emailProblem, OFFER_PRICE_USD } from "@/lib/landing-zone/waitlist";
 
 describe("landing-zone waitlist", () => {
-  let gtag: ReturnType<typeof vi.fn>;
+  let gtag: ReturnType<typeof vi.fn<(...args: unknown[]) => void>>;
   beforeEach(() => {
-    gtag = vi.fn();
+    // A stranger on the production deploy, whose join reaches Ads.
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "production");
+    gtag = vi.fn<(...args: unknown[]) => void>();
     window.gtag = gtag;
     window.history.replaceState(null, "", "/pdf-to-calendar?utm_campaign=landing-zone-burst1&utm_source=google");
   });
   afterEach(() => {
     delete window.gtag;
+    vi.unstubAllEnvs();
+    document.cookie = "bhd_traffic=; max-age=0; path=/";
   });
 
   it("shows its price (1.9)", () => {
@@ -48,6 +52,14 @@ describe("landing-zone waitlist", () => {
     expect(JSON.stringify(joins[0][2])).not.toContain("Example.com");
     const conversions = gtag.mock.calls.filter((c) => c[1] === "conversion");
     expect(conversions).toEqual([["event", "conversion", { send_to: "AW-10904266222/KdkLCOesr8UdEO7Lx88o" }]]);
+  });
+
+  it("records Katy's own join in Analytics but sends Ads nothing (design D7)", async () => {
+    document.cookie = "bhd_traffic=internal; path=/";
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify({ success: true, id: "x" }), { status: 200 }));
+    await joinWaitlist("katy@example.com", fetchImpl);
+    expect(gtag.mock.calls.filter((c) => c[1] === "waitlist_join")).toHaveLength(1);
+    expect(gtag.mock.calls.filter((c) => c[1] === "conversion")).toHaveLength(0);
   });
 
   it("shows the field error on a 400 and fires nothing (1.11)", async () => {

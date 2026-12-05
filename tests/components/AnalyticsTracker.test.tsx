@@ -1,0 +1,107 @@
+/**
+ * AnalyticsTracker (instrument-from-day-one 3.2, 3.10): labels the visit before
+ * any `config`, chooses the property by deploy, and tags page views from the
+ * surface map it fetches once per tab.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { render, waitFor } from "@testing-library/react";
+
+const nav = vi.hoisted(() => ({ pathname: "/", search: "" }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => nav.pathname,
+  useSearchParams: () => new URLSearchParams(nav.search),
+}));
+
+type GtagCall = unknown[];
+
+async function mount(path: string, env: string) {
+  vi.resetModules();
+  vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", env);
+  nav.pathname = path;
+  window.history.replaceState(null, "", path);
+  const { default: AnalyticsTracker } = await import("@/components/AnalyticsTracker");
+  render(<AnalyticsTracker />);
+}
+
+/** gtag pushes its Arguments object onto dataLayer; read them back as arrays. */
+function calls(): GtagCall[] {
+  return (window.dataLayer ?? []).map((entry) => Array.from(entry as ArrayLike<unknown>));
+}
+
+const MAP = {
+  success: true,
+  surfaces: [
+    { prefix: "/estate-sale-planner", slug: "estate-sale-planner", name: "Estate Sale Planner", surface_type: "landing" },
+  ],
+};
+
+describe("AnalyticsTracker", () => {
+  let fetchMock: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    delete window.gtag;
+    window.dataLayer = [];
+    window.sessionStorage.clear();
+    document.cookie = "bhd_traffic=; max-age=0; path=/";
+    vi.stubEnv("NEXT_PUBLIC_GA_DEV_MEASUREMENT_ID", "G-DEV");
+    vi.stubEnv("NEXT_PUBLIC_GOOGLE_ANALYTICS_ID", "G-PROD");
+    fetchMock = vi.fn(async () => new Response(JSON.stringify(MAP), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    document.cookie = "bhd_traffic=; max-age=0; path=/";
+  });
+
+  it("labels the visit before configuring the production property and Ads", async () => {
+    await mount("/", "production");
+    const names = calls().map((c) => `${c[0]} ${typeof c[1] === "string" ? c[1] : ""}`.trim());
+    expect(names.slice(0, 4)).toEqual(["js", "set", "config G-PROD", "config AW-10904266222"]);
+    expect(calls()[1][1]).toEqual({ traffic_type: "visitor" });
+  });
+
+  it("labels a marked browser internal and turns on DebugView", async () => {
+    document.cookie = "bhd_traffic=internal; path=/";
+    await mount("/", "production");
+    expect(calls().find((c) => c[0] === "set")?.[1]).toEqual({ traffic_type: "internal", debug_mode: true });
+  });
+
+  it("sends a preview to the dev property, labelled dev, and configures no Ads account", async () => {
+    await mount("/", "preview");
+    const configs = calls().filter((c) => c[0] === "config").map((c) => c[1]);
+    expect(configs).toEqual(["G-DEV"]);
+    expect(calls().find((c) => c[0] === "set")?.[1]).toEqual({ traffic_type: "dev", debug_mode: true });
+  });
+
+  it("loads no tag off production without a dev property", async () => {
+    vi.stubEnv("NEXT_PUBLIC_GA_DEV_MEASUREMENT_ID", "");
+    await mount("/", "preview");
+    expect(calls()).toEqual([]);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("tags a route that exists only in the Notion map (3.10)", async () => {
+    await mount("/estate-sale-planner", "production");
+    await waitFor(() => expect(calls().some((c) => c[1] === "page_view")).toBe(true));
+    const view = calls().find((c) => c[1] === "page_view")!;
+    expect(view[2]).toMatchObject({ experiment_slug: "estate-sale-planner", surface_type: "landing" });
+    expect(fetchMock).toHaveBeenCalledWith("/api/analytics/surfaces");
+  });
+
+  it("fetches the map once per tab", async () => {
+    await mount("/estate-sale-planner", "production");
+    await waitFor(() => expect(calls().some((c) => c[1] === "page_view")).toBe(true));
+    await mount("/estate-sale-planner/sale/1", "production");
+    await waitFor(() => expect(calls().filter((c) => c[1] === "page_view")).toHaveLength(2));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("still sends the page view, untagged, when the map never comes", async () => {
+    fetchMock.mockImplementation(async () => new Response("{}", { status: 503 }));
+    await mount("/estate-sale-planner", "production");
+    await waitFor(() => expect(calls().some((c) => c[1] === "page_view")).toBe(true));
+    expect(calls().find((c) => c[1] === "page_view")![2]).toMatchObject({ surface_type: "hub" });
+  });
+});

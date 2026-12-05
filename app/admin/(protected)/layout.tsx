@@ -1,5 +1,7 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireAdminCookie } from "@/lib/admin-auth";
+import { TRAFFIC_COOKIE, TRAFFIC_COOKIE_VALUE } from "@/lib/analytics/traffic";
 import Link from "next/link";
 
 interface AdminLayoutProps {
@@ -13,6 +15,10 @@ export default async function AdminLayout({ children }: AdminLayoutProps) {
     redirect("/admin/login");
   }
 
+  // Set at sign-in (design D1). If this line is missing, the browser's visits
+  // count as a stranger's until the next sign-in.
+  const marked = (await cookies()).get(TRAFFIC_COOKIE)?.value === TRAFFIC_COOKIE_VALUE;
+
   return (
     <div className="min-h-screen bg-background-primary">
       <header className="border-b border-border-dark px-6 py-3 flex items-center justify-between">
@@ -24,6 +30,9 @@ export default async function AdminLayout({ children }: AdminLayoutProps) {
             ← Hub
           </Link>
           <span className="text-text-primary font-semibold">Admin</span>
+          {marked ? (
+            <span className="text-sm text-text-secondary">This browser is marked as yours</span>
+          ) : null}
         </div>
         <form action="/api/admin/logout" method="POST">
           <button

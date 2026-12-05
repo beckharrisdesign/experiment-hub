@@ -30,9 +30,9 @@ vi.mock("google-ads-api", async (importOriginal) => {
   };
 });
 
-import { adsRefusal, attributeCampaign, campaignName } from "@/lib/google-ads/registry";
+import { adsRefusal, attributeCampaign, campaignName, successEventFor } from "@/lib/google-ads/registry";
 import { RegistryUnavailableError } from "@/lib/registry/load";
-import { registrySnapshot } from "./fixtures/registry";
+import { registrySnapshot, registryWith } from "./fixtures/registry";
 
 /** The registry as Notion held it, saved; tests never call Notion. */
 const REGISTRY = registrySnapshot();
@@ -185,6 +185,26 @@ describe("plan checks (1.3, 1.4)", () => {
     expect((result as { problems: string[] }).problems.join("\n")).toContain(
       "estate-sale-planner has no BHD Labs Assets row with Hub use = Ads conversion action",
     );
+  });
+
+  it("refuses an experiment with no success event, naming the row to add (instrument-from-day-one 3.13)", () => {
+    // A conversion action alone isn't enough: the ladder's level 2 comes first (design D12).
+    const registry = registryWith("demo-experiment", [
+      { hubUse: "Ads conversion action", identifier: "123456", text: "Demo signup" },
+    ]);
+    const result = checkPlan(VALID_PLAN, "demo-experiment", "burst1", registry);
+    const problems = (result as { problems: string[] }).problems.join("\n");
+    expect(problems).toContain("demo-experiment needs a success event before it can run ads");
+    expect(problems).toContain("Hub use = Success event");
+    expect(successEventFor("demo-experiment", registry)).toBeUndefined();
+  });
+
+  it("reads an experiment's success event, ignoring a retired one", () => {
+    const registry = registryWith("demo-experiment", [
+      { hubUse: "Success event", identifier: "old_signup", retired: true },
+      { hubUse: "Success event", identifier: "sign_up" },
+    ]);
+    expect(successEventFor("demo-experiment", registry)).toBe("sign_up");
   });
 
   it("refuses a slug Notion doesn't have, naming the database (spec 1.3)", () => {

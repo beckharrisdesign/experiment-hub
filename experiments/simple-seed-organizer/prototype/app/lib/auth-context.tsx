@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { User, Session, AuthChangeEvent } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
 import { setAnalyticsUser } from "./analytics";
+import { markInternalIfListed } from "./traffic";
 
 interface AuthContextType {
   user: User | null;
@@ -38,6 +39,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setSession(session);
         setUser(session?.user ?? null);
         setAnalyticsUser(session?.user?.id ?? null);
+        // Katy's accounts mark this browser as hers (instrument-from-day-one D11).
+        markInternalIfListed(session?.user?.id);
         if (event === "INITIAL_SESSION") {
           setLoading(false);
         }

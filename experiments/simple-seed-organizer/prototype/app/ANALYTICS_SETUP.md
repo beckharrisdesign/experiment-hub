@@ -20,9 +20,17 @@ NEXT_PUBLIC_GOOGLE_ANALYTICS_ID=G-XXXXXXXXXX
 
 ## 3. Where it's used
 
-The GA script is loaded in `app/layout.tsx`. It only runs when `NEXT_PUBLIC_GOOGLE_ANALYTICS_ID` is set. Page views are tracked automatically.
+The GA script is loaded in `app/layout.tsx`, configured by `components/AnalyticsTag.tsx`. Analytics only runs when `NEXT_PUBLIC_GOOGLE_ANALYTICS_ID` is set; Google Ads is configured only on the production deploy. Page views are tracked automatically.
 
-## 4. Custom events
+## 4. Katy's visits are labelled, not dropped
+
+Every event carries `traffic_type`: `visitor`, `internal` (Katy) or `dev` (previews and localhost). Filter reports to `traffic_type = visitor` for the real numbers.
+
+- **Mark your browser:** sign in with an account whose Supabase user id is listed in `NEXT_PUBLIC_INTERNAL_USER_IDS` (comma-separated, set in Vercel). That sets a `bhd_traffic=internal` cookie for 400 days.
+- **See the site as a visitor:** add `?as=visitor` to any URL; `?as=me` switches back. The choice lasts until the tab closes.
+- **Google Ads:** the sign-up conversion goes out only for `visitor` traffic (`sendAdsConversion` in `lib/analytics.ts`), because Ads can't un-count one.
+
+## 5. Custom events
 
 Don't call `gtag` directly. Use the typed helpers in [`lib/analytics.ts`](lib/analytics.ts),
 which no-op safely when GA is not loaded (local dev, tests, GA ID unset):

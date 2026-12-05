@@ -52,10 +52,28 @@ export function adsRefusal(slug: string, registry: Registry): string | null {
   if (!facts) {
     return `No experiment has repo = "${slug}" in the ${EXPERIMENTS_DB}. Check the slug, or add the experiment's row there.`;
   }
-  if (!experimentAds(slug, registry)) {
-    return `${slug} has no ${ASSETS_DB} row with Hub use = Ads conversion action, so its campaign would have no goal. Create the conversion action in Google Ads, then add its row (the action ID in Resource identifier, its name in Text), linked to the experiment in Product.`;
+  const problems: string[] = [];
+  // Level 2 of the instrumentation ladder before level 3 (instrument-from-day-one D12).
+  if (!successEventFor(slug, registry)) {
+    problems.push(
+      `${slug} needs a success event before it can run ads. Add its ${ASSETS_DB} row with Hub use = Success event (the GA4 event name in Resource identifier), linked to the experiment in Product.`,
+    );
   }
-  return null;
+  if (!experimentAds(slug, registry)) {
+    problems.push(
+      `${slug} has no ${ASSETS_DB} row with Hub use = Ads conversion action, so its campaign would have no goal. Create the conversion action in Google Ads, then add its row (the action ID in Resource identifier, its name in Text), linked to the experiment in Product.`,
+    );
+  }
+  return problems.length ? problems.join(" ") : null;
+}
+
+/**
+ * The GA4 event an experiment counts as success: its live `Success event`
+ * row's identifier (instrument-from-day-one, design D12). The parser allows
+ * at most one per experiment.
+ */
+export function successEventFor(slug: string, registry: Registry): string | undefined {
+  return registry.experiments[slug]?.assets.find((a) => a.hubUse === "Success event" && !a.retired)?.identifier;
 }
 
 /** The conventional campaign name for an experiment's run. */

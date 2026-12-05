@@ -60,11 +60,12 @@ never counts.
   visits that never start a sale. GA4's `esp_new_walkthrough` isn't usable either: it only fires
   when the person already has a sale, so it misses everyone's first one.
 - **Finished sort:** GA4 `G-120M120GDY`, event `esp_swipe_complete` (filter
-  `experiment_slug = estate-sale-planner`). GA4 events carry no device, so **before day 0 Katy
-  turns GA off on her own devices**: in each browser's console on the hub, run
-  `localStorage.setItem("analytics_optout", "true")`. The hub's `trackEvent` sends nothing while
-  that is set ([`lib/analytics/ga.ts`](../../lib/analytics/ga.ts)). Set on Katy's desktop
-  browser 2026-11-12; her phone is not done yet.
+  `experiment_slug = estate-sale-planner`) and `traffic_type = visitor`. Since
+  instrument-from-day-one, Katy's visits are labelled rather than blocked: signing in to the
+  hub's `/admin` marks a browser (`traffic_type = internal`), and readouts count visitors only.
+  On her phone, sign in to `/admin` once (`?as=me` lasts only for the tab). Events before
+  that change's deploy carry no label; Katy's desktop browser had the old opt-out flag set from
+  2026-11-12, so its events from before the deploy are missing, not mixed in.
 - **Pickup taps:** `esp_events` rows with `event = 'esp_exit_tap'` (only exit taps and checkout
   starts are written there). That table has no device column either: don't tap the pickup link
   while the test runs.

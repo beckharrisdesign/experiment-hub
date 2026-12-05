@@ -1,3 +1,5 @@
+import { currentTrafficType } from "./traffic";
+
 export const HUB_GA_MEASUREMENT_ID = "G-120M120GDY";
 // The one Google Ads id: account 671-160-6591, where both campaigns live
 // (Etsy Listing Kit, Simple Seed Organizer). Configured once, in the root layout.
@@ -43,22 +45,22 @@ export function getHubGaMeasurementId() {
   return process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID || HUB_GA_MEASUREMENT_ID;
 }
 
-export function isOptedOut() {
-  try {
-    return window.localStorage.getItem("analytics_optout") === "true";
-  } catch {
-    return false;
-  }
-}
-
-export function isAnalyticsEnabled() {
-  return Boolean(getHubGaMeasurementId()) && !isOptedOut();
-}
-
 interface SurfaceDescriptor {
   surface_name: string;
   surface_type: AnalyticsSurfaceType;
   experiment_slug?: string;
+}
+
+/**
+ * One entry of the surface map: a route prefix and the experiment it belongs
+ * to. The map comes from Notion `Hub route` rows, plus every experiment's
+ * detail page, through GET /api/analytics/surfaces (design D8).
+ */
+export interface Surface {
+  prefix: string;
+  slug: string;
+  name: string;
+  surface_type: AnalyticsSurfaceType;
 }
 
 const HUB_SURFACE: SurfaceDescriptor = {
@@ -66,40 +68,30 @@ const HUB_SURFACE: SurfaceDescriptor = {
   surface_type: "hub",
 };
 
+/** The map AnalyticsTracker fetched for this tab. Empty until it arrives. */
+let surfaceMap: readonly Surface[] = [];
+
+export function setSurfaceMap(surfaces: readonly Surface[]) {
+  surfaceMap = surfaces;
+}
+
 /**
- * Experiments that live inside the hub app but are their own product surface.
- * Without an entry here their pageviews report as generic "BHD Labs" hub
- * traffic, so per-experiment funnels and ad-campaign traffic can't be separated
- * from ordinary hub browsing in GA4. Longest-prefix wins, so a nested
- * experiment route can override a parent.
+ * Map a pathname to the surface that owns it (query string ignored). Longest
+ * prefix wins, so a nested route can override a parent. A path on no route is
+ * hub traffic.
  */
-const EXPERIMENT_SURFACES: ReadonlyArray<readonly [string, SurfaceDescriptor]> = [
-  [
-    "/etsy-listing-kit",
-    {
-      surface_name: "Etsy Listing Kit",
-      surface_type: "landing",
-      experiment_slug: "etsy-listing-kit",
-    },
-  ],
-  [
-    "/pdf-to-calendar",
-    {
-      surface_name: "Landing Zone",
-      surface_type: "landing",
-      experiment_slug: "landing-zone",
-    },
-  ],
-];
-
-/** Map a pathname to the surface that owns it (query string ignored). */
-export function resolveSurface(pathname: string): SurfaceDescriptor {
+export function resolveSurface(
+  pathname: string,
+  surfaces: readonly Surface[] = surfaceMap,
+): SurfaceDescriptor {
   const path = pathname.split(/[?#]/)[0];
-  const matches = EXPERIMENT_SURFACES.filter(
-    ([prefix]) => path === prefix || path.startsWith(`${prefix}/`),
-  ).sort((a, b) => b[0].length - a[0].length);
+  const match = surfaces
+    .filter(({ prefix }) => path === prefix || path.startsWith(`${prefix}/`))
+    .sort((a, b) => b.prefix.length - a.prefix.length)[0];
 
-  return matches.length ? matches[0][1] : HUB_SURFACE;
+  return match
+    ? { surface_name: match.name, surface_type: match.surface_type, experiment_slug: match.slug }
+    : HUB_SURFACE;
 }
 
 export function buildPageViewPayload(pathname: string): AnalyticsEventParams {
@@ -122,15 +114,27 @@ export function trackEvent(
   eventName: string,
   params: AnalyticsEventParams = {},
 ) {
-  if (
-    typeof window === "undefined" ||
-    typeof window.gtag !== "function" ||
-    isOptedOut()
-  ) {
+  if (typeof window === "undefined" || typeof window.gtag !== "function") {
     return;
   }
 
   window.gtag("event", eventName, params);
+}
+
+/**
+ * The only place a Google Ads `conversion` is sent (design D7). Ads can't
+ * un-count one, so it goes out for `visitor` traffic only: never from Katy's
+ * marked browsers, previews or localhost. Analytics still records the
+ * experiment's own event, labelled. Take both halves of `sendTo` from the
+ * action's event snippet in Google Ads.
+ */
+export function sendAdsConversion(
+  sendTo: string,
+  params: Record<string, string | number | undefined> = {},
+) {
+  if (typeof window === "undefined" || typeof window.gtag !== "function") return;
+  if (currentTrafficType() !== "visitor") return;
+  window.gtag("event", "conversion", { send_to: sendTo, ...params });
 }
 
 export function trackPageView(pathnameOrParams: string | AnalyticsEventParams) {

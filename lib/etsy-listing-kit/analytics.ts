@@ -5,7 +5,9 @@
  * system). The server-side verified purchase uses the GA4 Measurement Protocol.
  * All no-op safely when GA isn't configured — nothing is faked.
  */
-import { trackEvent, isOptedOut, GOOGLE_ADS_ID } from '../analytics/ga';
+import { sendAdsConversion, GOOGLE_ADS_ID } from '../analytics/ga';
+import { createExperimentTracker } from '../analytics/experiment';
+import { serverMeasurement } from '../analytics/server';
 import { attributionFromLocation as sharedAttribution } from '../analytics/attribution';
 import { EXPERIMENT_ID, PRICE_CENTS, CURRENCY } from './config';
 
@@ -38,42 +40,55 @@ export const GA4_FORM_SUBMIT_EVENT = 'FormSubmit' as const;
  *                    └─ result_delivered → download_clicked | restart_clicked | processing_failed
  *                       payment_cancelled (returned from Stripe unpaid)
  */
-export type FunnelEvent =
-  | 'landing_view'
-  | 'upload_picker_opened'
-  | 'upload_started'
-  | 'upload_rejected'
-  | 'preview_requested'
-  | 'preview_viewed'
-  | 'preview_failed'
-  | 'checkout_started'
-  | 'checkout_failed'
-  | 'payment_completed'
-  | 'result_delivered'
-  | 'download_clicked'
-  | 'restart_clicked'
-  | 'payment_cancelled'
-  | 'processing_failed'
+export const EVENTS = [
+  'landing_view',
+  'upload_picker_opened',
+  'upload_started',
+  'upload_rejected',
+  'preview_requested',
+  'preview_viewed',
+  'preview_failed',
+  'checkout_started',
+  'checkout_failed',
+  'payment_completed',
+  'result_delivered',
+  'download_clicked',
+  'restart_clicked',
+  'payment_cancelled',
+  'processing_failed',
   // elk-listing-evaluation funnel (spec: evaluation events fire without PII)
-  | 'evaluation_started'
-  | 'evaluation_completed'
-  | 'evaluation_failed'
+  'evaluation_started',
+  'evaluation_completed',
+  'evaluation_failed',
   /** Superseded by kit_cta_click (Figma 02.27 legend, E4) — kept for history. */
-  | 'pack_offer_click'
+  'pack_offer_click',
   // First-pass instrumentation per the approved 02.27 legend (task 3.9):
-  | 'kit_cta_click' // E4 — props.placement: hero_skip | report_offer | kit_box
-  | 'generation_completed' // E7 — server-side; duration_ms, scene_count, wording_thin
-  | 'copy_clicked' // E8 — props.block: title | tags | alt
+  'kit_cta_click', // E4 — props.placement: hero_skip | report_offer | kit_box
+  'generation_completed', // E7 — server-side; duration_ms, scene_count, wording_thin
+  'copy_clicked', // E8 — props.block: title | tags | alt
   // elk-wall-art-pack 3.13: which type and vibe sellers pick (props.product_type, props.vibe, props.rerun)
-  | 'product_type_chosen'
-  | 'vibe_chosen';
+  'product_type_chosen',
+  'vibe_chosen',
+  // Sent server-side by trackPurchaseServer after a verified payment. The
+  // Notion Success event row for this experiment names it.
+  'purchase',
+  // GA4_FORM_SUBMIT_EVENT: imported by Google Ads as a conversion (trackFormSubmit).
+  'FormSubmit',
+] as const;
+
+export type FunnelEvent = (typeof EVENTS)[number];
+
+export const SLUG = EXPERIMENT_ID;
 
 type EventProps = Record<string, string | number | boolean | undefined>;
 
-/** Client-side funnel event — delegates to the hub GA helper (safe no-op if GA off). */
-export function track(event: FunnelEvent, props: EventProps = {}): void {
-  trackEvent(event, { experiment_id: EXPERIMENT_ID, ...props });
-}
+/**
+ * Client-side funnel event, tagged with the slug by the shared tracker.
+ * `experiment_id` stays on every event so reports built on it keep working.
+ */
+export const track = createExperimentTracker(SLUG, EVENTS, {
+  base: () => ({ experiment_id: EXPERIMENT_ID }),
+});
 
 /** sessionStorage key holding the visit's ad tags (one tab, one visit). */
 const ATTRIBUTION_KEY = 'elk_attribution';
@@ -94,24 +109,16 @@ export function attributionFromLocation(): Record<string, string | undefined> {
  * analysis, `FormSubmit` exists solely to feed the Ads import. Keep both.
  */
 export function trackFormSubmit(props: EventProps = {}): void {
-  trackEvent(GA4_FORM_SUBMIT_EVENT, { experiment_id: EXPERIMENT_ID, ...props });
+  track(GA4_FORM_SUBMIT_EVENT, props);
 }
 
 /**
  * Google Ads conversion — fired when the paid image view loads (result page
  * reaches 'fulfilled'). transaction_id lets Google Ads dedupe page refreshes.
- * Safe no-op when gtag isn't loaded or analytics is opted out.
+ * Goes through the shared gate, so only a visitor's purchase reaches Ads.
  */
 export function trackAdsConversion(orderId: string): void {
-  if (
-    typeof window === 'undefined' ||
-    typeof window.gtag !== 'function' ||
-    isOptedOut()
-  ) {
-    return;
-  }
-  window.gtag('event', 'conversion', {
-    send_to: ADS_CONVERSION_PURCHASE,
+  sendAdsConversion(ADS_CONVERSION_PURCHASE, {
     value: PRICE_CENTS / 100,
     currency: CURRENCY.toUpperCase(),
     transaction_id: orderId,
@@ -123,9 +130,9 @@ export function trackAdsConversion(orderId: string): void {
  * Idempotency is the caller's responsibility (fire once per fulfilled order).
  */
 export async function trackPurchaseServer(order: { id: string; amount_total?: number | null; currency?: string | null; click_id?: string | null }): Promise<void> {
-  const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID;
-  const apiSecret = process.env.GA_API_SECRET;
-  if (!measurementId || !apiSecret) return; // not configured → no-op
+  const target = serverMeasurement();
+  if (!target) return; // not configured for this deploy → no-op
+  const { measurementId, apiSecret } = target;
   const value = (order.amount_total ?? PRICE_CENTS) / 100;
   const currency = (order.currency ?? CURRENCY).toUpperCase();
   try {
@@ -140,6 +147,7 @@ export async function trackPurchaseServer(order: { id: string; amount_total?: nu
             value,
             currency,
             experiment_id: EXPERIMENT_ID,
+            experiment_slug: SLUG,
             items: [{ item_id: EXPERIMENT_ID, item_name: 'Etsy Listing Kit — 6 images', price: value, quantity: 1 }],
           },
         }],
@@ -156,15 +164,16 @@ export async function trackPurchaseServer(order: { id: string; amount_total?: nu
  * measured). Same no-op/never-throw posture as trackPurchaseServer.
  */
 export async function trackServerEvent(clientId: string, event: FunnelEvent, params: EventProps): Promise<void> {
-  const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID;
-  const apiSecret = process.env.GA_API_SECRET;
-  if (!measurementId || !apiSecret) return;
+  const target = serverMeasurement();
+  if (!target) return;
+  const { measurementId, apiSecret } = target;
   try {
     await fetch(`https://www.google-analytics.com/mp/collect?measurement_id=${measurementId}&api_secret=${apiSecret}`, {
       method: 'POST',
       body: JSON.stringify({
         client_id: clientId,
-        events: [{ name: event, params: { experiment_id: EXPERIMENT_ID, ...params } }],
+        // Reserved fields last, so a caller can't re-attribute the event.
+        events: [{ name: event, params: { ...params, experiment_id: EXPERIMENT_ID, experiment_slug: SLUG } }],
       }),
     });
   } catch {

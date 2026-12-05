@@ -15,6 +15,8 @@
  *   - save_error/import_error → save/load/import reliability
  */
 
+import { currentTrafficType } from "./traffic";
+
 type GtagParams = Record<string, string | number | boolean | undefined>;
 
 declare global {
@@ -29,17 +31,11 @@ export type SeedAddMethod = "manual" | "import_review" | "import_auto";
  * Resolve `gtag` off the global. Uses `globalThis` (=== `window` in the
  * browser, always defined under Node/test) so the module never references a
  * bare `window` that would throw outside the browser.
+ *
+ * Every event goes out, Katy's included: the layout labels each visit with
+ * `traffic_type`, and readouts decide what to count.
  */
-function isOptedOut(): boolean {
-  try {
-    return window.localStorage.getItem("analytics_optout") === "true";
-  } catch {
-    return false;
-  }
-}
-
 function getGtag(): ((...args: unknown[]) => void) | undefined {
-  if (isOptedOut()) return undefined;
   const g = globalThis as { gtag?: (...args: unknown[]) => void };
   return typeof g.gtag === "function" ? g.gtag : undefined;
 }
@@ -104,15 +100,24 @@ export function trackUseFirstFilter(opts: { resultCount: number }): void {
   trackEvent("use_first_filter_used", { result_count: opts.resultCount });
 }
 
+/** Google Ads account 671-160-6591. */
+export const AW_ID = "AW-10904266222";
+/** Its sign-up conversion action. */
+export const ADS_CONVERSION_SIGN_UP = `${AW_ID}/dX8MCLuApMQcEO7Lx88o`;
+
 /**
- * Fire a Google Ads conversion event for new account sign-up.
- * Conversion action: AW-10904266222/dX8MCLuApMQcEO7Lx88o
- * Safe no-op when gtag is absent.
+ * The one way this app sends a Google Ads conversion. Only a visitor's goes
+ * out: Ads can't un-count a conversion, so Katy's and dev ones are held back
+ * here. Their Analytics events still go out, labelled.
  */
+export function sendAdsConversion(sendTo: string, params: GtagParams = {}): void {
+  if (currentTrafficType() !== "visitor") return;
+  getGtag()?.("event", "conversion", { send_to: sendTo, ...params });
+}
+
+/** New account sign-up, for Google Ads. Safe no-op when gtag is absent. */
 export function trackAdsSignUp(): void {
-  getGtag()?.("event", "conversion", {
-    send_to: "AW-10904266222/dX8MCLuApMQcEO7Lx88o",
-  });
+  sendAdsConversion(ADS_CONVERSION_SIGN_UP);
 }
 
 /** A save/import failed (PRD: reliability — error rate low enough to trust). */

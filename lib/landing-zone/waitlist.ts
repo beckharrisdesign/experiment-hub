@@ -4,7 +4,7 @@
  * only on a 200, with the Google Ads conversion beside it. Early-bird price,
  * set by Katy 2026-12-04.
  */
-import { GOOGLE_ADS_ID } from "@/lib/analytics/ga";
+import { GOOGLE_ADS_ID, sendAdsConversion } from "@/lib/analytics/ga";
 import { track, visitAttribution, EXPERIMENT_SLUG } from "./analytics";
 
 /**
@@ -52,8 +52,9 @@ export async function joinWaitlist(raw: string, fetchImpl: typeof fetch = fetch)
 
   if (response.status === 200) {
     track("waitlist_join", { price: OFFER_PRICE_USD });
-    // No value: the waitlist is a sign of intent, not a sale.
-    window.gtag?.("event", "conversion", { send_to: ADS_CONVERSION_WAITLIST });
+    // No value: the waitlist is a sign of intent, not a sale. Only a
+    // visitor's join reaches Ads (design D7).
+    sendAdsConversion(ADS_CONVERSION_WAITLIST);
     return { ok: true };
   }
   if (response.status === 400) {
