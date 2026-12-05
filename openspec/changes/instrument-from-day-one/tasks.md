@@ -10,21 +10,30 @@ Code tasks are test-first: the failing test lands with the task, then the code t
 - [ ] 1.2 **A marked browser's visit arrives labelled and live.** Katy opens an experiment in a marked browser. Its page views and funnel events reach the production property labelled `internal`, and show in DebugView within a minute.
 - [ ] 1.3 **Seed Organizer marks Katy's own account.** Katy signs in to Seed Organizer with her account, and the rest of the visit is labelled `internal`.
 - [ ] 1.4 **Katy can walk a funnel as a stranger.** Katy opens an experiment with `?as=visitor`. That tab counts as a visitor, Ads conversion included, until it closes or she opens `?as=me`.
-- [ ] 1.5 **The opt-out flag is gone.** A browser that still has `analytics_optout` set is labelled like any other, and no file in the repo reads the flag.
-- [ ] 1.6 **A preview deploy sends to the dev property.** A page on a Vercel preview or on localhost sends to Labs (dev), labelled `dev`, and nothing reaches production.
-- [ ] 1.7 **Production deploys send to production.** A page from the production deploy sends to the production property, at any domain that deploy serves.
+- [x] 1.5 **The opt-out flag is gone.** A browser that still has `analytics_optout` set is labelled like any other, and no file in the repo reads the flag.
+  - 2026-12-05: with `analytics_optout=true` in localStorage, labs.beckharrisdesign.com/estate-sale-planner still sent its page view to `G-120M120GDY` labelled `visitor`. The repo check is `tests/ci/no-analytics-optout.test.ts`, green in CI.
+- [x] 1.6 **A preview deploy sends to the dev property.** A page on a Vercel preview or on localhost sends to Labs (dev), labelled `dev`, and nothing reaches production.
+  - 2026-12-05: preview `experiment-7kmvan23h…vercel.app/experiments/landing-zone` loaded only `G-4P9SE74BPG`, set `traffic_type: dev`, and every hit went to that ID; no Ads config. Localhost follows the same `measurementIdFor()` branch (unit-tested), not loaded by hand.
+- [x] 1.7 **Production deploys send to production.** A page from the production deploy sends to the production property, at any domain that deploy serves.
+  - 2026-12-05: labs.beckharrisdesign.com, etsy-listing-kit.vercel.app and experiment-hub-eight.vercel.app (the project's three production domains) all load `G-120M120GDY`, and Labs page views reached it.
 - [ ] 1.8 **Katy's test purchase is not an Ads conversion.** Katy completes an ELK checkout or joins the Dropzone waitlist in a marked browser. Analytics records it as `internal`, and Ads receives no conversion.
 - [ ] 1.9 **A stranger's purchase is an Ads conversion.** An unmarked visitor completes the same checkout, and Ads receives the conversion with the experiment's label.
-- [ ] 1.10 **Readouts leave internal and dev out.** The instrumentation page counts visitors only, says so beside the date range, and has a switch that shows internal traffic alone.
+- [x] 1.10 **Readouts leave internal and dev out.** The instrumentation page counts visitors only, says so beside the date range, and has a switch that shows internal traffic alone.
+  - 2026-12-05: the Instrumentation across experiments page reads "Counting visitors: your own marked browsers, previews and localhost are left out" under the 60-day window, and its Visitors / Internal only switch swaps every count column.
 
 **experiment-instrumentation**
 
 - [ ] 1.11 **A new route in Notion is tagged with no code.** Katy adds a `Hub route` row for `/new-thing`. Within five minutes, page views there carry `experiment_slug: new-thing`.
 - [ ] 1.12 **Two experiments' events can be told apart.** An Analytics report filtered by `experiment_slug` shows ELK's and Dropzone's `upload_started` counts separately.
-- [ ] 1.13 **Estate Sale Planner is on the list.** Page views and `esp_` events on Estate Sale Planner's route carry `experiment_slug: estate-sale-planner`.
-- [ ] 1.14 **The page shows each experiment's level.** Every Notion experiment shows a level from 0 to 3 on the instrumentation page, and one with nothing shows 0 with "no route".
-- [ ] 1.15 **A mismatch between Notion and the code is flagged.** A success event that the code doesn't define, or that Analytics doesn't list as a key event, drops the experiment a level and names what's missing.
+- [x] 1.13 **Estate Sale Planner is on the list.** Page views and `esp_` events on Estate Sale Planner's route carry `experiment_slug: estate-sale-planner`.
+  - 2026-12-05, first check: page views carried it, but three `esp_` hits didn't. `esp_start` fires when the app mounts, before the tag exists on a hard load, so it was dropped. `esp_capture_open` (TabBar and Capture, via `data-analytics-event`) went out through the generic click handler with no `experiment_slug`, and wasn't in `EVENTS`. PhotoGrid click-tracked `esp_frames_confirmed`, which the store also sends, so each confirm was counted twice, once with no slug.
+  - 2026-12-05, after #738: a hard load of labs.beckharrisdesign.com/estate-sale-planner sent `esp_start` with the slug, after `set` and both `config` calls, and the camera button sent `esp_capture_open` with `experiment_slug: estate-sale-planner`. PhotoGrid no longer sends its copy.
+- [x] 1.14 **The page shows each experiment's level.** Every Notion experiment shows a level from 0 to 3 on the instrumentation page, and one with nothing shows 0 with "no route".
+  - 2026-12-05: the collector's 19:39 read lists all 26 Notion experiments with a level; Best Day Ever and 18 others show `0 Slug` with "no route: add a Hub route row, or send experiment_slug from its own app".
+- [x] 1.15 **A mismatch between Notion and the code is flagged.** A success event that the code doesn't define, or that Analytics doesn't list as a key event, drops the experiment a level and names what's missing.
+  - 2026-12-05: the same read held Landing Zone at level 1 with "Analytics doesn't list `waitlist_join` as a key event on property 506820302", and flagged Simple Seed Organizer's `sign_up` as missing from the code and from key events.
 - [ ] 1.16 **An ad plan without a success event is refused.** The ad plan command for an experiment with no `Success event` row exits before writing to Ads, and says it needs one.
+  - 2026-12-05: covered by `tests/google-ads-service.test.ts` (refusal before any Ads call). A live run against Estate Sale Planner needs Katy's terminal: `op run --env-file=.env.local -- pnpm tsx scripts/ads/create.ts estate-sale-planner burst1`.
 
 ## 2. Katy's setup in Google and Notion
 
@@ -108,7 +117,7 @@ Each step is one action. Do them in order. Steps 2.1–2.6 can happen before any
   2. Open Dropzone and upload a PDF. See `upload_started` in DebugView with `traffic_type: internal` and `experiment_slug: landing-zone`.
   3. Join the waitlist. See no new conversion in Ads the next day.
   4. Open Dropzone with `?as=visitor` and repeat. See it labelled `visitor`.
-  5. Load a preview deploy. Confirm nothing arrives in Labs.
+  5. Load a preview deploy. Confirm nothing arrives in the production property (it goes to Labs (dev)).
 - [ ] 4.2 **Notion route.** Add a `Hub route` row for an existing unmapped page, wait five minutes, load it, and see its slug in DebugView. Then delete the row.
 - [ ] 4.3 **Readout check.** Run the collector, then confirm the visitor-only 60-day count for one experiment matches a GA4 exploration filtered to `traffic_type = visitor` for the same dates.
 - [x] 4.4 **Automated.** `pnpm test` passes, including the new traffic, surface, login-cookie, conversion-gate, registry and plan-refusal tests and the repo grep for `analytics_optout`.
