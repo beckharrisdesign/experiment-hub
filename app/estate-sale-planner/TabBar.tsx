@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Button, Chrome, Container, Inline } from "@beckharrisdesign/mvds";
 import { cameraTarget, paths, type Tab } from "../../lib/estate-sale-planner/routes";
+import { SLUG } from "../../lib/estate-sale-planner/analytics";
 
 interface TabBarProps {
   active: Tab | null;
@@ -76,7 +77,7 @@ export default function TabBar({ active, saleId, left, reading = false }: TabBar
             {tab("home", "Home", paths.home())}
             {tab("items", "Items", saleId ? paths.sale(saleId) : null)}
             <Button size="icon-lg" className="mx-1 size-14 shrink-0 rounded-full shadow-lg [&_svg]:size-6" asChild>
-              <Link href={cameraTarget(saleId)} aria-label={saleId ? "Photograph another room" : "Start a sale"} data-analytics-event="esp_capture_open">
+              <Link href={cameraTarget(saleId)} aria-label={saleId ? "Photograph another room" : "Start a sale"} data-analytics-event="esp_capture_open" data-analytics-experiment-slug={SLUG}>
                 <CameraGlyph />
               </Link>
             </Button>

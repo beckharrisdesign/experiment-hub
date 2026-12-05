@@ -55,7 +55,7 @@ export default function PhotoGrid({ photos, sending, onSend, onRemove, onBack, s
       </Grid>
 
       <div className="flex justify-center">
-        <Button size="lg" disabled={sending || photos.length === 0} onClick={onSend} data-analytics-event="esp_frames_confirmed">
+        <Button size="lg" disabled={sending || photos.length === 0} onClick={onSend}>
           {sending ? "Looking at your photos…" : `Add ${photos.length} ${photos.length === 1 ? "photo" : "photos"}`}
         </Button>
       </div>
