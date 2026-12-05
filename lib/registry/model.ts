@@ -162,8 +162,13 @@ const VERCEL_PROJECT_URL = /^https:\/\/vercel\.com\/[^/\s]+\/([^/\s]+)\/?$/;
 const DOWNLOAD_PATH = /^(\/(?:[^/\s]+\/)+)([^/\s]+)$/;
 const EVENT_NAME = /^[A-Za-z0-9_.:-]+$/;
 const REPOSITORY = /^([\w.-]+)\/([\w.-]+)$/;
-/** A path under the hub's root: /etsy-listing-kit, not / or a full URL, no trailing slash. */
-const HUB_ROUTE = /^(\/[A-Za-z0-9._~-]+)+$/;
+/**
+ * A path under the hub's root: /etsy-listing-kit, not / or a full URL, no trailing slash,
+ * and no "." or ".." segment (those normalise to somewhere else, possibly /).
+ */
+const HUB_ROUTE = /^(\/(?!\.\.?(?:\/|$))[A-Za-z0-9._~-]+)+$/;
+/** GA4's event-name rules: a leading letter, then letters, digits or underscores, 40 at most. */
+const GA4_EVENT_NAME = /^[A-Za-z][A-Za-z0-9_]{0,39}$/;
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}/;
 
 /** The fields each Hub use needs, checked before the row is used. Returns problems. */
@@ -214,7 +219,7 @@ function checkAsset(a: RegistryAsset): string[] {
       need(!!id && HUB_ROUTE.test(id), `Resource identifier "${id ?? ""}" should be the route's path, like /etsy-listing-kit`);
       break;
     case "Success event":
-      need(!!id && EVENT_NAME.test(id), `Resource identifier "${id ?? ""}" should be the GA4 event name, like waitlist_join`);
+      need(!!id && GA4_EVENT_NAME.test(id), `Resource identifier "${id ?? ""}" should be the GA4 event name, like waitlist_join`);
       break;
     case "Repository": {
       const m = id ? REPOSITORY.exec(id) : null;

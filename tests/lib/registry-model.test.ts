@@ -351,7 +351,16 @@ describe("format checks", () => {
   });
 
   it("refuses a Hub route that isn't a path under the hub's root", () => {
-    for (const bad of ["etsy-listing-kit", "/", "https://labs.beckharrisdesign.com/etsy-listing-kit", "/etsy-listing-kit/"]) {
+    for (const bad of [
+      "etsy-listing-kit",
+      "/",
+      "https://labs.beckharrisdesign.com/etsy-listing-kit",
+      "/etsy-listing-kit/",
+      "/..",
+      "/.",
+      "/etsy-listing-kit/..",
+      "/etsy-listing-kit/./order",
+    ]) {
       expect(refusal(withAsset(asset("ELK · bad route", "Hub route", KIT, { identifier: bad })))).toMatch(
         /"ELK · bad route".*Resource identifier/,
       );
@@ -359,9 +368,12 @@ describe("format checks", () => {
   });
 
   it("refuses a Success event that isn't an event name, and a second one for the same experiment", () => {
-    expect(
-      refusal(withAsset(asset("ELK · bad event", "Success event", KIT, { identifier: "checkout started" }))),
-    ).toMatch(/"ELK · bad event".*event name/);
+    // GA4's rules: a leading letter, then letters, digits or underscores, 40 characters at most.
+    for (const bad of ["checkout started", "checkout-started", "1purchase", "purchase.done", "a".repeat(41)]) {
+      expect(
+        refusal(withAsset(asset("ELK · bad event", "Success event", KIT, { identifier: bad }))),
+      ).toMatch(/"ELK · bad event".*event name/);
+    }
     expect(
       refusal(
         withAsset(
