@@ -50,7 +50,8 @@ target markup.
 - [x] 3.7 Arc pages: shared page-class selector list, hero, full cards with Card outcome, CTA band (Decision 7)
 - [x] 3.8 `scripts/super-css/check.mjs`: Home has two arc rows and one index; the Company/Year/Arcs property paragraphs exist; the five arc page classes exist
 - [x] 3.9 If any component file changed: bump `VERSION` in `public/super/components.js` and `public/super/components/loader.js`
-- [ ] 3.10 Notion, with Katy's OK before each write (Decision 9): trim the "Use the Force" Description; add the Arcs multi-select; set the nine rows' starting membership
+- [x] 3.10 Notion, with Katy's OK before each write (Decision 9): trim the "Use the Force" Description; add the Arcs multi-select; set the nine rows' starting membership
+  - Done 2026-12-05, each with Katy's OK: Arcs multi-select added to the BHD Database (five options, sidebar hide-if-empty); the nine Home rows set to the mock's membership (Leadership: Rebuilding, Atlas, Use the Force, Unified Data Protection; Zero to one: Atlas, BHD Labs, Unified Data Protection, Trill; Complex data: Memento, Connected China, Datlas; Craft: BHD Labs, Memento, Connected China, Datlas; Process: Rebuilding, BHD Labs, Use the Force, Unified Data Protection, Trill); "— and then running it like a product" cut from Use the Force's Description
 - [ ] 3.11 Notion structure, with Katy's OK before each write: the five arc pages, and Home's new rows and index. Whatever the API can't set (linked-view filters, sorts, load limit, card preview, view tabs, the Notion button) goes to Katy as a numbered checklist with deep links
 
 ## 4. QA
