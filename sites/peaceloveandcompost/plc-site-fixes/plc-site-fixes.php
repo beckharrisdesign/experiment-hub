@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PLC Site Fixes
  * Description: Small fixes for Peace Love & Compost. Removes the duplicate <title> tag that WordPress core prints for block themes when Yoast SEO already prints one, and picks the current month's planting guide for the homepage lead.
- * Version: 1.1.0
+ * Version: 1.1.1
  * Author: Peace Love & Compost
  * Requires at least: 6.1
  * Requires PHP: 7.4
@@ -60,20 +60,22 @@ function plc_current_month_guide_id() {
 
 add_filter(
 	'query_loop_block_query_vars',
-	function ( $query, $block ) {
+	function ( $query, $block, $page ) {
 		if ( (int) ( $block->context['queryId'] ?? 0 ) !== PLC_LEAD_QUERY_ID ) {
 			return $query;
 		}
 		$id = plc_current_month_guide_id();
-		// Lead shows on the first page of the homepage only.
-		$query['post__in']            = ( $id && ! is_paged() ) ? array( $id ) : array( 0 );
+		// Lead shows on the first page of the homepage only, and never on a
+		// later page of its own query.
+		$first_page                   = ! is_paged() && 1 === (int) $page;
+		$query['post__in']            = ( $id && $first_page ) ? array( $id ) : array( 0 );
 		$query['posts_per_page']      = 1;
 		$query['ignore_sticky_posts'] = true;
 		$query['offset']              = 0;
 		return $query;
 	},
 	10,
-	2
+	3
 );
 
 add_action(
