@@ -4,6 +4,7 @@
  */
 import { createAdminSupabaseClient } from './supabase-admin';
 import { EXPERIMENT_ID, type ProductType, type Vibe } from './config';
+import type { TrafficType } from '../analytics/traffic';
 
 const INPUT_BUCKET = 'elk-inputs';
 const OUTPUT_BUCKET = 'elk-outputs';
@@ -16,6 +17,26 @@ export interface NewOrder {
   productType?: ProductType;
   /** Wall-art orders only (migration 037). */
   vibe?: Vibe | null;
+  /** The buying browser's class (migration 038); null when it sent none. */
+  trafficType?: TrafficType | null;
+}
+
+type Db = NonNullable<ReturnType<typeof createAdminSupabaseClient>>;
+
+/**
+ * Insert an order row and return its id. `traffic_type` is only sent when
+ * set, and if the database doesn't have the column yet (038 not applied), the
+ * insert is retried without it: a missing label must never block a sale.
+ */
+async function insertOrder(db: Db, row: Record<string, unknown>, trafficType: TrafficType | null | undefined, label: string): Promise<string> {
+  const insert = (r: Record<string, unknown>) => db.from('elk_orders').insert(r).select('id').single();
+  let { data, error } = await insert(trafficType ? { ...row, traffic_type: trafficType } : row);
+  if (error && trafficType && /traffic_type/.test(error.message ?? '')) {
+    console.warn(`${label}: elk_orders.traffic_type unavailable, order stored unlabelled (${error.message})`);
+    ({ data, error } = await insert(row));
+  }
+  if (error || !data) throw new Error(`${label} failed: ${error?.message}`);
+  return data.id as string;
 }
 
 /** Create an order row + store the uploaded design privately. Returns order id. */
@@ -23,24 +44,18 @@ export async function createOrder(design: Buffer, mime: string, o: NewOrder): Pr
   const db = createAdminSupabaseClient();
   if (!db) throw new Error('Supabase not configured');
   const a = o.attribution ?? {};
-  const { data, error } = await db
-    .from('elk_orders')
-    .insert({
-      experiment_id: EXPERIMENT_ID,
-      status: 'created',
-      product_type: o.productType ?? null,
-      // Only sent when set, so embroidery checkout keeps working on a database
-      // that doesn't have the column yet.
-      ...(o.vibe ? { vibe: o.vibe } : {}),
-      amount_total: o.amountTotal,
-      currency: o.currency,
-      utm_source: a.utm_source, utm_medium: a.utm_medium, utm_campaign: a.utm_campaign,
-      utm_content: a.utm_content, utm_term: a.utm_term, click_id: a.click_id, landing_path: a.landing_path,
-    })
-    .select('id')
-    .single();
-  if (error || !data) throw new Error(`createOrder failed: ${error?.message}`);
-  const id = data.id as string;
+  const id = await insertOrder(db, {
+    experiment_id: EXPERIMENT_ID,
+    status: 'created',
+    product_type: o.productType ?? null,
+    // Only sent when set, so embroidery checkout keeps working on a database
+    // that doesn't have the column yet.
+    ...(o.vibe ? { vibe: o.vibe } : {}),
+    amount_total: o.amountTotal,
+    currency: o.currency,
+    utm_source: a.utm_source, utm_medium: a.utm_medium, utm_campaign: a.utm_campaign,
+    utm_content: a.utm_content, utm_term: a.utm_term, click_id: a.click_id, landing_path: a.landing_path,
+  }, o.trafficType, 'createOrder');
 
   const ext = mime === 'image/png' ? 'png' : mime === 'image/svg+xml' ? 'svg' : 'jpg';
   const path = `${id}/design.${ext}`;
@@ -59,22 +74,16 @@ export async function createListingOrder(listingId: number, listingTitle: string
   const db = createAdminSupabaseClient();
   if (!db) throw new Error('Supabase not configured');
   const a = o.attribution ?? {};
-  const { data, error } = await db
-    .from('elk_orders')
-    .insert({
-      experiment_id: EXPERIMENT_ID,
-      status: 'created',
-      listing_id: listingId,
-      listing_title: listingTitle,
-      amount_total: o.amountTotal,
-      currency: o.currency,
-      utm_source: a.utm_source, utm_medium: a.utm_medium, utm_campaign: a.utm_campaign,
-      utm_content: a.utm_content, utm_term: a.utm_term, click_id: a.click_id, landing_path: a.landing_path,
-    })
-    .select('id')
-    .single();
-  if (error || !data) throw new Error(`createListingOrder failed: ${error?.message}`);
-  return data.id as string;
+  return insertOrder(db, {
+    experiment_id: EXPERIMENT_ID,
+    status: 'created',
+    listing_id: listingId,
+    listing_title: listingTitle,
+    amount_total: o.amountTotal,
+    currency: o.currency,
+    utm_source: a.utm_source, utm_medium: a.utm_medium, utm_campaign: a.utm_campaign,
+    utm_content: a.utm_content, utm_term: a.utm_term, click_id: a.click_id, landing_path: a.landing_path,
+  }, o.trafficType, 'createListingOrder');
 }
 
 export async function attachCheckoutSession(orderId: string, sessionId: string) {

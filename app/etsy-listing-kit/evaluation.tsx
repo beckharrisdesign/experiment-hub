@@ -14,6 +14,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import styles from './elk.module.css';
 import { track, trackFormSubmit, attributionFromLocation } from '../../lib/etsy-listing-kit/analytics';
+import { currentTrafficType } from '../../lib/analytics/traffic';
 import {
   parseEtsyUrl,
   type EvaluationResult,
@@ -420,7 +421,7 @@ export default function EvaluationSection({ mode, initialUrl }: { mode: 'landing
       const res = await fetch('/etsy-listing-kit/api/checkout', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ listing_id: listingId, ...attributionFromLocation() }),
+        body: JSON.stringify({ listing_id: listingId, ...attributionFromLocation(), traffic_type: currentTrafficType() }),
       });
       const json = await res.json();
       if (!res.ok || !json.url) throw new Error(json.error || 'Could not start checkout.');

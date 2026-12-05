@@ -6,6 +6,7 @@ import { PRICE_CENTS, UPLOAD, VIBES, VIBE_LABELS, type ProductType, type Vibe } 
 import { track, trackFormSubmit, attributionFromLocation } from '../../lib/etsy-listing-kit/analytics';
 import { validateUpload, uploadMaxMb, landingProductType, landingVibe, CHOOSE_TYPE_FIRST, SMALL_FILE_WARNING, isSmallPrint } from '../../lib/etsy-listing-kit/upload';
 import { prepareUpload } from '../../lib/etsy-listing-kit/shrink';
+import { currentTrafficType } from '../../lib/analytics/traffic';
 
 /** A reply the route sent, or the platform's plain-text refusal turned into a plain message. */
 async function readReply<T extends object>(res: Response): Promise<Partial<T> & { error?: string }> {
@@ -130,6 +131,8 @@ export default function EtsyListingKitLanding() {
       for (const [k, v] of Object.entries(attributionFromLocation())) {
         if (v) fd.append(k, v);
       }
+      // Who is buying, so the server's purchase event carries the class (3.18).
+      fd.append('traffic_type', currentTrafficType());
       const res = await fetch('/etsy-listing-kit/api/checkout', { method: 'POST', body: fd });
       const json = await readReply<{ url: string }>(res);
       if (!res.ok || !json.url) throw new Error(json.error || 'Could not start checkout.');

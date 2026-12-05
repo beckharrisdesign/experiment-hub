@@ -86,6 +86,24 @@ describe('POST /etsy-listing-kit/api/checkout', () => {
     expect(createOrder.mock.calls[0][2]).toMatchObject({ productType: 'wall-art', vibe: 'woodsy-apothecary' });
   });
 
+  // instrument-from-day-one 3.18: the browser's class is stored on the order,
+  // allow-listed; anything else is stored null (unlabelled).
+  it.each([
+    ['visitor', 'visitor'],
+    ['internal', 'internal'],
+    ['dev', 'dev'],
+    ['bot', null],
+    [undefined, null],
+  ])('stores traffic_type %s as %s', async (sent, stored) => {
+    const fd = new FormData();
+    fd.append('type', 'embroidery');
+    fd.append('design', pngFile());
+    if (sent) fd.append('traffic_type', sent);
+    const res = await POST(req(fd));
+    expect(res.status).toBe(200);
+    expect(createOrder.mock.calls[0][2]).toMatchObject({ trafficType: stored });
+  });
+
   // elk-wall-art-pack: "Unknown type is refused" — and no order is created
   it.each([
     ['missing', null],
@@ -138,6 +156,18 @@ describe('POST /etsy-listing-kit/api/checkout (listing path)', () => {
     const args = create.mock.calls[0][0];
     expect(args.line_items[0].price_data.product_data.description).toBe('Custom engraved pet keychain');
     expect(attachCheckoutSession).toHaveBeenCalledWith('ord_L1', 'cs_123');
+  });
+
+  // instrument-from-day-one 3.18, the evaluation path
+  it.each([
+    ['internal', 'internal'],
+    ['visitor', 'visitor'],
+    ['VISITOR', null],
+    [42, null],
+  ])('stores traffic_type %s as %s', async (sent, stored) => {
+    const res = await POST(jsonReq({ listing_id: 4522917501, traffic_type: sent }));
+    expect(res.status).toBe(200);
+    expect(createListingOrder.mock.calls[0][2]).toMatchObject({ trafficType: stored });
   });
 
   it('404s when the listing is unreadable, creating nothing', async () => {

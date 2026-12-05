@@ -85,7 +85,8 @@ Each step is one action. Do them in order. Steps 2.1–2.6 can happen before any
 
 - [x] 3.17 Server events choose their property by deploy too (D4). The Measurement Protocol helpers (`trackPurchaseServer`, `trackServerEvent`) send to the production property only when the runtime `VERCEL_ENV` is `production`, and to Labs (dev) otherwise, or not at all without a dev API secret. Tests cover a production and a preview send.
 
-- [ ] 3.18 Label ELK's server events. The browser's class rides with checkout (both the upload and the evaluation paths), is stored on the order (a nullable `traffic_type` column on `elk_orders`), and `trackPurchaseServer` and `trackServerEvent` send it. Orders from before the column count as unlabelled. Tests: a visitor's and an internal order each send their class. (Raised by Copilot on PR #731; it needs a hub migration, so it is its own step.)
+- [x] 3.18 Label ELK's server events. The browser's class rides with checkout (both the upload and the evaluation paths), is stored on the order (a nullable `traffic_type` column on `elk_orders`), and `trackPurchaseServer` and `trackServerEvent` send it. Orders from before the column count as unlabelled. Tests: a visitor's and an internal order each send their class. (Raised by Copilot on PR #731; it needs a hub migration, so it is its own step.)
+  - Migration `038_elk_orders_traffic_type.sql` (nullable, checked to the three classes) is in the repo, not yet applied to the hub project; until it is, orders are stored unlabelled rather than refused.
 
 **Seed Organizer**
 

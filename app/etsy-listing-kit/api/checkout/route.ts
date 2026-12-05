@@ -3,6 +3,7 @@ import { stripe } from '../../../../lib/etsy-listing-kit/stripe';
 import { createOrder, createListingOrder, attachCheckoutSession } from '../../../../lib/etsy-listing-kit/orders';
 import { fetchListingRaw } from '../../../../lib/etsy-listing-kit/listing-fetch';
 import { EXPERIMENT_ID, PRICE_CENTS, CURRENCY, UPLOAD, requireProductType, requireVibe } from '../../../../lib/etsy-listing-kit/config';
+import { parseTrafficType } from '../../../../lib/analytics/traffic';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
@@ -17,6 +18,9 @@ export const maxDuration = 30;
  *   A missing or unknown type is refused before any order is created, and the
  *   type is stored on the order (elk-wall-art-pack, migration 036), and so is a
  *   wall-art order's vibe (migration 037).
+ * Both also carry the browser's traffic class (`traffic_type`), allow-listed to
+ * visitor | internal | dev and stored on the order (migration 038), so the
+ * server-side purchase event can say who bought. Anything else is stored null.
  * Both create an internal order, then a one-time Stripe Checkout session
  * carrying experiment_id + order_id metadata. Returns { url }.
  */
@@ -57,6 +61,7 @@ export async function POST(request: NextRequest) {
     const design = Buffer.from(await file.arrayBuffer());
     const orderId = await createOrder(design, file.type, {
       amountTotal: PRICE_CENTS, currency: CURRENCY, attribution, productType: product.type, vibe: style.vibe,
+      trafficType: parseTrafficType(form.get('traffic_type')),
     });
 
     const origin = request.headers.get('origin') || request.nextUrl.origin;
@@ -113,7 +118,9 @@ async function listingCheckout(request: NextRequest) {
       return NextResponse.json({ error: 'That listing has no photos to build from yet.' }, { status: 422 });
     }
     const title = (listing.title ?? '').trim() || `Listing ${listingId}`;
-    const orderId = await createListingOrder(listingId, title, { amountTotal: PRICE_CENTS, currency: CURRENCY, attribution });
+    const orderId = await createListingOrder(listingId, title, {
+      amountTotal: PRICE_CENTS, currency: CURRENCY, attribution, trafficType: parseTrafficType(body.traffic_type),
+    });
 
     const origin = request.headers.get('origin') || request.nextUrl.origin;
     const session = await stripe!.checkout.sessions.create({

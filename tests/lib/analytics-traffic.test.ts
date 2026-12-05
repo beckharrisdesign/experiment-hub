@@ -3,6 +3,7 @@ import {
   asSwitch,
   classifyTraffic,
   measurementIdFor,
+  parseTrafficType,
   TRAFFIC_COOKIE,
 } from "@/lib/analytics/traffic";
 
@@ -76,5 +77,15 @@ describe("measurementIdFor (design D4: by deploy, not hostname)", () => {
 
   it("loads no tag off production when there is no dev property", () => {
     expect(measurementIdFor("preview", { production: "G-PROD" })).toBeUndefined();
+  });
+});
+
+describe("parseTrafficType (a class sent by a browser, allow-listed)", () => {
+  it.each(["visitor", "internal", "dev"])("keeps %s", (value) => {
+    expect(parseTrafficType(value)).toBe(value);
+  });
+
+  it.each([null, undefined, "", "Internal", "bot", 1])("drops %s to null", (value) => {
+    expect(parseTrafficType(value)).toBeNull();
   });
 });
