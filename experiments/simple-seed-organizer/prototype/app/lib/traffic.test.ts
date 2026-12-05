@@ -45,6 +45,8 @@ describe("isProductionDeploy", () => {
     expect(isProductionDeploy("simple-seed-organizer.vercel.app")).toBe(true);
     vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "preview");
     expect(isProductionDeploy("simple-seed-organizer-git-x.vercel.app")).toBe(false);
+    // A preview served on the custom domain is still a preview.
+    expect(isProductionDeploy("simpleseedorganizer.app")).toBe(false);
     vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "");
     expect(isProductionDeploy("simpleseedorganizer.app")).toBe(true);
     expect(isProductionDeploy("localhost")).toBe(false);

@@ -39,7 +39,12 @@ export function resetTagForTests(): void {
   started = false;
 }
 
-export function AnalyticsTag({ gaId }: { gaId?: string }) {
+export interface AnalyticsTagProps {
+  /** The app's own Analytics property; no Analytics config when unset. */
+  gaId?: string;
+}
+
+export function AnalyticsTag({ gaId }: AnalyticsTagProps) {
   useEffect(() => startTag(gaId), [gaId]);
   return null;
 }

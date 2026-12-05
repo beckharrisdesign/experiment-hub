@@ -44,7 +44,8 @@ describe("GET /api/analytics/surfaces", () => {
     loadRegistry.mockResolvedValue(REGISTRY);
     const response = await get();
     expect(response.status).toBe(200);
-    const { surfaces } = await response.json();
+    const { success, surfaces } = await response.json();
+    expect(success).toBe(true);
     expect(surfaces).toEqual(
       expect.arrayContaining([
         { prefix: "/etsy-listing-kit", slug: "etsy-listing-kit", name: "Etsy Listing Kit", surface_type: "landing" },
@@ -60,6 +61,13 @@ describe("GET /api/analytics/surfaces", () => {
     loadRegistry.mockResolvedValue(REGISTRY);
     const response = await get();
     expect(response.headers.get("cache-control")).toBe("public, s-maxage=300, stale-while-revalidate=86400");
+  });
+
+  it("leaves out a private experiment's detail page, but keeps its live routes", async () => {
+    const hidden = experiment("image-dithering", "Dither", ["/dither"], { public: false });
+    loadRegistry.mockResolvedValue({ experiments: { "image-dithering": hidden } });
+    const { surfaces } = await (await get()).json();
+    expect(surfaces.map((s: { prefix: string }) => s.prefix)).toEqual(["/dither"]);
   });
 
   it("leaves out a retired route", async () => {
@@ -80,11 +88,11 @@ describe("GET /api/analytics/surfaces", () => {
     expect((await response.json()).surfaces).toHaveLength(5);
   });
 
-  it("answers 503 with an empty map, uncached, when Notion fails and there is no copy", async () => {
+  it("answers 503 with an error, uncached, when Notion fails and there is no copy", async () => {
     loadRegistry.mockRejectedValue(new Error("Notion didn't answer"));
     const response = await get();
     expect(response.status).toBe(503);
-    expect((await response.json()).surfaces).toEqual([]);
+    expect(await response.json()).toEqual({ error: "The surface map is unavailable" });
     expect(response.headers.get("cache-control")).toBe("no-store");
   });
 });

@@ -24,8 +24,11 @@ export async function GET() {
     console.error("[analytics/surfaces] registry read failed:", err instanceof Error ? err.message : err);
     if (!lastGood) {
       // No map at all: page views go out untagged and count as "unmapped".
-      return NextResponse.json({ surfaces: [] }, { status: 503, headers: { "Cache-Control": "no-store" } });
+      return NextResponse.json(
+        { error: "The surface map is unavailable" },
+        { status: 503, headers: { "Cache-Control": "no-store" } },
+      );
     }
   }
-  return NextResponse.json({ surfaces: lastGood }, { headers: { "Cache-Control": CACHED } });
+  return NextResponse.json({ success: true, surfaces: lastGood }, { headers: { "Cache-Control": CACHED } });
 }

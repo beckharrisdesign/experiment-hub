@@ -111,11 +111,12 @@ describe("trackFormSubmit (GA4 event imported as Ads conversion 7917759574)", ()
     expect(GA4_FORM_SUBMIT_EVENT).toBe("FormSubmit");
   });
 
-  it("sends FormSubmit tagged with the experiment id", () => {
+  it("sends FormSubmit tagged with the experiment id and slug", () => {
     trackFormSubmit();
 
     expect(window.gtag).toHaveBeenCalledWith("event", "FormSubmit", {
       experiment_id: "etsy-listing-kit",
+      experiment_slug: "etsy-listing-kit",
     });
   });
 

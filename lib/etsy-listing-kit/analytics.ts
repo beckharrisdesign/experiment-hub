@@ -5,7 +5,7 @@
  * system). The server-side verified purchase uses the GA4 Measurement Protocol.
  * All no-op safely when GA isn't configured — nothing is faked.
  */
-import { trackEvent, sendAdsConversion, GOOGLE_ADS_ID } from '../analytics/ga';
+import { sendAdsConversion, GOOGLE_ADS_ID } from '../analytics/ga';
 import { createExperimentTracker } from '../analytics/experiment';
 import { serverMeasurement } from '../analytics/server';
 import { attributionFromLocation as sharedAttribution } from '../analytics/attribution';
@@ -72,6 +72,8 @@ export const EVENTS = [
   // Sent server-side by trackPurchaseServer after a verified payment. The
   // Notion Success event row for this experiment names it.
   'purchase',
+  // GA4_FORM_SUBMIT_EVENT: imported by Google Ads as a conversion (trackFormSubmit).
+  'FormSubmit',
 ] as const;
 
 export type FunnelEvent = (typeof EVENTS)[number];
@@ -107,7 +109,7 @@ export function attributionFromLocation(): Record<string, string | undefined> {
  * analysis, `FormSubmit` exists solely to feed the Ads import. Keep both.
  */
 export function trackFormSubmit(props: EventProps = {}): void {
-  trackEvent(GA4_FORM_SUBMIT_EVENT, { experiment_id: EXPERIMENT_ID, ...props });
+  track(GA4_FORM_SUBMIT_EVENT, props);
 }
 
 /**
@@ -170,7 +172,8 @@ export async function trackServerEvent(clientId: string, event: FunnelEvent, par
       method: 'POST',
       body: JSON.stringify({
         client_id: clientId,
-        events: [{ name: event, params: { experiment_id: EXPERIMENT_ID, experiment_slug: SLUG, ...params } }],
+        // Reserved fields last, so a caller can't re-attribute the event.
+        events: [{ name: event, params: { ...params, experiment_id: EXPERIMENT_ID, experiment_slug: SLUG } }],
       }),
     });
   } catch {
