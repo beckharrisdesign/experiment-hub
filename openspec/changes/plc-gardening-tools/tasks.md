@@ -10,9 +10,9 @@ Each box is checked only after it is confirmed on the live site, logged out.
 - [x] 1.6 The affiliate disclosure is unchanged: the gift guide's affiliate disclosure reads as before, and the "I built this" line is separate from it
 - [x] 1.7 Each link carries its spot's tag: every Simple Seed link on PL&C carries `utm_source=plc`, `utm_medium=referral` and its spot's campaign name
 - [x] 1.8 Simple Seed records the source before launch: a tagged test visit from each spot shows in Simple Seed's GA4 with source `plc` and the right campaign, before the links go live
-- [ ] 1.9 The comparison weighs every kind of option fairly: it covers boxes and binders, spreadsheets and apps, gives each app's price (Simple Seed at $15 a year) and says plainly that Katy built Simple Seed
-- [ ] 1.10 The seed viability explainer links to Simple Seed where it fits: it answers "how long do seeds last" from sources first, and any Simple Seed mention carries the disclosure and the article's campaign tag
-- [ ] 1.11 Nothing publishes without Katy: each article stays a WordPress draft until Katy approves it, and publishes only with Yoast SEO at 85 or higher
+- [x] 1.9 The comparison weighs every kind of option fairly: it covers boxes and binders, spreadsheets and apps, gives each app's price (Simple Seed at $15 a year) and says plainly that Katy built Simple Seed
+- [x] 1.10 The seed viability explainer links to Simple Seed where it fits: it answers "how long do seeds last" from sources first, and any Simple Seed mention carries the disclosure and the article's campaign tag
+- [x] 1.11 Nothing publishes without Katy: each article stays a WordPress draft until Katy approves it, and publishes only with Yoast SEO at 85 or higher
 
 ## 2. Prototype shell
 
@@ -34,7 +34,7 @@ Order matters: tracking is checked before any link goes live, and the footer get
 - [x] 3.8 Note in `sites/peaceloveandcompost/README.md` that the "Primary" and "Footer" menus must be kept in sync, and where the Tools CSS lives
 - [x] 3.9 Draft the seed organizing comparison as a WordPress draft: research competitor apps and prices on the day, cover boxes and binders and spreadsheets, disclose Katy's connection, tag links with the article slug, add a painted cover in the month-thumbnail style, Yoast SEO ≥85 (→ 1.9) (draft post 1518, "Seed Organizer Options: Boxes, Binders, Spreadsheets and Apps"; six apps priced as listed 2026-12-06, Seed Stash's billing period not stated on its store page and the article says so; cover media 1519; Yoast SEO 94, readability 90)
 - [x] 3.10 Draft the "how long do seeds last" explainer the same way, answering from extension sources before any app mention (→ 1.10) (draft post 1522; chart from six extension sources; app mention last, with disclosure and `utm_campaign=how-long-do-seeds-last`; cover media 1523; Yoast SEO 93, readability 90. Both covers are on Figma page `11 Proposed — seed article covers`)
-- [ ] 3.11 Send Katy both drafts for review; publish each only on her OK (→ 1.11)
+- [x] 3.11 Send Katy both drafts for review; publish each only on her OK (→ 1.11) (Katy approved both 2026-12-06; published the explainer first so the comparison's link to it never 404s; both live logged out with one title, og:image, canonical, tagged app links and working internal links)
 
 ## 4. QA
 
