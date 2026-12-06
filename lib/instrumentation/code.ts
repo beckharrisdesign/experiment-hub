@@ -8,8 +8,8 @@
  * Compost's WordPress plugin). JSON, not TypeScript, so this import never
  * loads an app's own tsconfig (Dither's extends Astro's, which CI lacks).
  *
- * Seed Organizer is a separate app with no `EVENTS` export, so it isn't
- * listed: its level stops below 1 until it has one.
+ * Seed Organizer is a separate app, so its exports live in its own
+ * `lib/analytics-events.ts`, a module with no browser code.
  */
 import * as etsyListingKit from "../etsy-listing-kit/analytics";
 import * as estateSalePlanner from "../estate-sale-planner/analytics";
@@ -18,6 +18,7 @@ import dither from "../../experiments/image-dithering/prototype/src/lib/analytic
 import bestDayEver from "../../experiments/best-day-ever/landing/analytics-events.json";
 import peaceLoveAndCompost from "../../sites/peaceloveandcompost/plc-site-fixes/analytics-events.json";
 import { ADS_CONVERSION_WAITLIST } from "../landing-zone/waitlist";
+import * as seedOrganizer from "../../experiments/simple-seed-organizer/prototype/app/lib/analytics-events";
 import type { ExperimentCode } from "./model";
 
 export const EXPERIMENT_CODE: readonly ExperimentCode[] = [
@@ -28,6 +29,7 @@ export const EXPERIMENT_CODE: readonly ExperimentCode[] = [
   },
   { slug: landingZone.SLUG, events: landingZone.EVENTS, gatedConversions: [ADS_CONVERSION_WAITLIST] },
   { slug: estateSalePlanner.SLUG, events: estateSalePlanner.EVENTS, gatedConversions: [] },
+  { slug: seedOrganizer.SLUG, events: seedOrganizer.EVENTS, gatedConversions: [seedOrganizer.ADS_CONVERSION_SIGN_UP] },
   { slug: bestDayEver.slug, events: bestDayEver.events, gatedConversions: [] },
   { slug: dither.slug, events: dither.events, gatedConversions: [] },
   { slug: peaceLoveAndCompost.slug, events: peaceLoveAndCompost.events, gatedConversions: [] },

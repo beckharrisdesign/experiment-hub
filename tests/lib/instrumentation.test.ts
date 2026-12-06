@@ -495,6 +495,7 @@ describe("EXPERIMENT_CODE", () => {
       "etsy-listing-kit",
       "landing-zone",
       "estate-sale-planner",
+      "simple-seed-organizer",
       "best-day-ever",
       "image-dithering",
       "peace-love-and-compost",
@@ -503,9 +504,18 @@ describe("EXPERIMENT_CODE", () => {
     expect(events("etsy-listing-kit")).toContain("purchase");
     expect(events("landing-zone")).toContain("waitlist_join");
     expect(events("estate-sale-planner").every((e) => e.startsWith("esp_"))).toBe(true);
+    expect(events("simple-seed-organizer")).toEqual(expect.arrayContaining(["sign_up", "seed_added"]));
     expect(events("best-day-ever").every((e) => e.startsWith("bde_waitlist_"))).toBe(true);
     expect(events("image-dithering")).toEqual(["png_downloaded"]);
     expect(events("peace-love-and-compost")).toEqual(["plc_simple_seed_click"]);
+  });
+
+  it("lists only events Seed Organizer's code sends", () => {
+    // trackEvent takes only EVENTS names (a type error otherwise); this checks the other way.
+    const sends = readFileSync("experiments/simple-seed-organizer/prototype/app/lib/analytics.ts", "utf8");
+    for (const event of EXPERIMENT_CODE.find((c) => c.slug === "simple-seed-organizer")!.events) {
+      expect(sends).toContain(`"${event}"`);
+    }
   });
 
   it("gives the three off-hub experiments event names no other experiment uses", () => {
@@ -521,8 +531,10 @@ describe("EXPERIMENT_CODE", () => {
     const lz = readFileSync("lib/landing-zone/waitlist.ts", "utf8");
     expect(elk).toMatch(/sendAdsConversion\(ADS_CONVERSION_PURCHASE\b/);
     expect(elk).toMatch(/sendAdsConversion\(ADS_CONVERSION_CHECKOUT_STARTED\b/);
+    const sso = readFileSync("experiments/simple-seed-organizer/prototype/app/lib/analytics.ts", "utf8");
     expect(lz).toMatch(/sendAdsConversion\(ADS_CONVERSION_WAITLIST\b/);
-    expect(EXPERIMENT_CODE.flatMap((c) => c.gatedConversions)).toHaveLength(3);
+    expect(sso).toMatch(/sendAdsConversion\(ADS_CONVERSION_SIGN_UP\b/);
+    expect(EXPERIMENT_CODE.flatMap((c) => c.gatedConversions)).toHaveLength(4);
   });
 });
 

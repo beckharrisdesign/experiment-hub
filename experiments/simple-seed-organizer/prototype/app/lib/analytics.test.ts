@@ -52,15 +52,15 @@ describe("analytics — with gtag", () => {
     vi.unstubAllEnvs();
   });
 
-  it("trackEvent forwards name and params", () => {
-    trackEvent("custom", { a: 1 });
-    expect(gtag).toHaveBeenCalledWith("event", "custom", { a: 1 });
+  it("trackEvent forwards name and params, with the experiment_slug", () => {
+    trackEvent("seed_opened", { a: 1 });
+    expect(gtag).toHaveBeenCalledWith("event", "seed_opened", { experiment_slug: "simple-seed-organizer", a: 1 });
   });
 
   it("trackEvent adds debug_mode to a dev event, since Analytics ignores it on set", () => {
     vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "preview");
-    trackEvent("custom", { a: 1 });
-    expect(gtag).toHaveBeenCalledWith("event", "custom", { a: 1, debug_mode: true });
+    trackEvent("seed_opened", { a: 1 });
+    expect(gtag).toHaveBeenCalledWith("event", "seed_opened", { experiment_slug: "simple-seed-organizer", a: 1, debug_mode: true });
   });
 
   it("setAnalyticsUser sets user_id", () => {
@@ -75,12 +75,12 @@ describe("analytics — with gtag", () => {
 
   it("trackSignUp defaults method to email", () => {
     trackSignUp();
-    expect(gtag).toHaveBeenCalledWith("event", "sign_up", { method: "email" });
+    expect(gtag).toHaveBeenCalledWith("event", "sign_up", { experiment_slug: "simple-seed-organizer", method: "email" });
   });
 
   it("trackSeedAdded carries method and seed_type", () => {
     trackSeedAdded({ method: "import_auto", seedType: "tomato" });
-    expect(gtag).toHaveBeenCalledWith("event", "seed_added", {
+    expect(gtag).toHaveBeenCalledWith("event", "seed_added", { experiment_slug: "simple-seed-organizer",
       method: "import_auto",
       seed_type: "tomato",
     });
@@ -88,7 +88,7 @@ describe("analytics — with gtag", () => {
 
   it("trackSeedAdded falls back to unknown seed_type", () => {
     trackSeedAdded({ method: "manual" });
-    expect(gtag).toHaveBeenCalledWith("event", "seed_added", {
+    expect(gtag).toHaveBeenCalledWith("event", "seed_added", { experiment_slug: "simple-seed-organizer",
       method: "manual",
       seed_type: "unknown",
     });
@@ -100,7 +100,7 @@ describe("analytics — with gtag", () => {
       resultCount: 3,
       msToResults: 120.7,
     });
-    expect(gtag).toHaveBeenCalledWith("event", "search_performed", {
+    expect(gtag).toHaveBeenCalledWith("event", "search_performed", { experiment_slug: "simple-seed-organizer",
       query_length: 5,
       result_count: 3,
       ms_to_results: 121,
@@ -109,14 +109,14 @@ describe("analytics — with gtag", () => {
 
   it("trackSeedOpened omits ms_since_search_start when absent", () => {
     trackSeedOpened({ fromSearch: false });
-    expect(gtag).toHaveBeenCalledWith("event", "seed_opened", {
+    expect(gtag).toHaveBeenCalledWith("event", "seed_opened", { experiment_slug: "simple-seed-organizer",
       from_search: false,
     });
   });
 
   it("trackSeedOpened includes rounded time-to-find when from search", () => {
     trackSeedOpened({ fromSearch: true, msSinceSearchStart: 4321.9 });
-    expect(gtag).toHaveBeenCalledWith("event", "seed_opened", {
+    expect(gtag).toHaveBeenCalledWith("event", "seed_opened", { experiment_slug: "simple-seed-organizer",
       from_search: true,
       ms_since_search_start: 4322,
     });
@@ -124,14 +124,14 @@ describe("analytics — with gtag", () => {
 
   it("trackUseFirstFilter reports result_count", () => {
     trackUseFirstFilter({ resultCount: 7 });
-    expect(gtag).toHaveBeenCalledWith("event", "use_first_filter_used", {
+    expect(gtag).toHaveBeenCalledWith("event", "use_first_filter_used", { experiment_slug: "simple-seed-organizer",
       result_count: 7,
     });
   });
 
   it("trackSaveError uses save_error for manual context", () => {
     trackSaveError({ context: "manual", message: "boom" });
-    expect(gtag).toHaveBeenCalledWith("event", "save_error", {
+    expect(gtag).toHaveBeenCalledWith("event", "save_error", { experiment_slug: "simple-seed-organizer",
       context: "manual",
       message: "boom",
     });
@@ -140,7 +140,7 @@ describe("analytics — with gtag", () => {
   it("trackSaveError uses import_error for import contexts and truncates message", () => {
     const long = "x".repeat(150);
     trackSaveError({ context: "import_auto", message: long });
-    expect(gtag).toHaveBeenCalledWith("event", "import_error", {
+    expect(gtag).toHaveBeenCalledWith("event", "import_error", { experiment_slug: "simple-seed-organizer",
       context: "import_auto",
       message: "x".repeat(100),
     });

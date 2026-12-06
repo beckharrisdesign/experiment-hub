@@ -81,7 +81,7 @@ describe("the sign-up conversion", () => {
     trackAdsSignUp();
     trackEvent("sign_up", { method: "email" });
     expect(conversions()).toHaveLength(0);
-    expect(gtag).toHaveBeenCalledWith("event", "sign_up", { method: "email", debug_mode: true });
+    expect(gtag).toHaveBeenCalledWith("event", "sign_up", { experiment_slug: "simple-seed-organizer", method: "email", debug_mode: true });
   });
 
   it("is held back off production", () => {
@@ -95,7 +95,7 @@ describe("the sign-up conversion", () => {
     window.localStorage.setItem("analytics_optout", "true");
     trackEvent("seed_added", { method: "manual" });
     window.localStorage.removeItem("analytics_optout");
-    expect(gtag).toHaveBeenCalledWith("event", "seed_added", { method: "manual" });
+    expect(gtag).toHaveBeenCalledWith("event", "seed_added", { experiment_slug: "simple-seed-organizer", method: "manual" });
   });
 });
 
