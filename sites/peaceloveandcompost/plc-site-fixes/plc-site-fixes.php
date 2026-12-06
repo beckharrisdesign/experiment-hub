@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: PLC Site Fixes
- * Description: Small fixes for Peace Love & Compost. Removes the duplicate <title> tag that WordPress core prints for block themes when Yoast SEO already prints one, picks the current month's planting guide for the homepage lead, and shows the month guides' titled card images in post lists.
- * Version: 1.2.1
+ * Description: Small fixes for Peace Love & Compost. Removes the duplicate <title> tag that WordPress core prints for block themes when Yoast SEO already prints one, picks the current month's planting guide for the homepage lead, shows the month guides' titled card images in post lists, and labels Google Analytics traffic (experiment slug, internal or visitor) and Simple Seed Organizer clicks.
+ * Version: 1.3.0
  * Author: Peace Love & Compost
  * Requires at least: 6.1
  * Requires PHP: 7.4
@@ -144,4 +144,94 @@ add_filter(
 	},
 	10,
 	2
+);
+
+
+/*
+ * Analytics (instrument-level-one, design D4). Site Kit sends page views to
+ * GA4 property 388472804. Every hit is labelled with this site's experiment
+ * slug and who sent it: `internal` when Katy is signed in to WordPress,
+ * otherwise `visitor`. Signed-in pages skip the page cache, so a cached page
+ * is always a visitor's. There is no preview site, so nothing is `dev`.
+ *
+ * Event names and the slug must match analytics-events.json, which the hub's
+ * instrumentation collector reads (tests/experiments/plc-analytics.test.ts).
+ */
+const PLC_EXPERIMENT_SLUG   = 'peace-love-and-compost';
+const PLC_SIMPLE_SEED_EVENT = 'plc_simple_seed_click';
+
+function plc_traffic_type() {
+	return is_user_logged_in() ? 'internal' : 'visitor';
+}
+
+function plc_analytics_labels() {
+	return array(
+		'experiment_slug' => PLC_EXPERIMENT_SLUG,
+		'traffic_type'    => plc_traffic_type(),
+	);
+}
+
+// Site Kit's own config: labels land on the page view itself. GA4 treats any
+// debug_mode as on, so a visitor's config carries none.
+add_filter(
+	'googlesitekit_gtag_opt',
+	function ( $opt ) {
+		$opt = array_merge( (array) $opt, plc_analytics_labels() );
+		if ( 'internal' === plc_traffic_type() ) {
+			$opt['debug_mode'] = true;
+		}
+		return $opt;
+	}
+);
+
+// Fallback if this Site Kit version never ran the filter above: label every
+// later hit with gtag('set'). (The page view itself goes unlabelled then.)
+add_action(
+	'wp_head',
+	function () {
+		if ( did_filter( 'googlesitekit_gtag_opt' ) ) {
+			return;
+		}
+		printf(
+			"<script>window.gtag && gtag('set', %s);</script>\n",
+			wp_json_encode( plc_analytics_labels() )
+		);
+	},
+	100
+);
+
+/*
+ * plc_simple_seed_click: a click on any link to simpleseedorganizer.app.
+ * link_area says where the link sits: the header Tools menu, the footer's
+ * closing call to action, or anywhere else (gift guide, articles). Links
+ * carry utm_campaign=header / footer, which decides first; the page's
+ * header or footer is the backup.
+ */
+add_action(
+	'wp_footer',
+	function () {
+		$params = plc_analytics_labels();
+		?>
+<script>
+(function () {
+	var params = <?php echo wp_json_encode( $params ); ?>;
+	var eventName = <?php echo wp_json_encode( PLC_SIMPLE_SEED_EVENT ); ?>;
+	if (params.traffic_type !== 'visitor') params.debug_mode = true;
+	function linkArea(a) {
+		var campaign = '';
+		try { campaign = new URL(a.href).searchParams.get('utm_campaign') || ''; } catch (e) {}
+		if (campaign === 'header' || a.closest('header, nav')) return 'tools_menu';
+		if (campaign === 'footer' || a.closest('footer')) return 'closing_cta';
+		return 'other';
+	}
+	document.addEventListener('click', function (e) {
+		var a = e.target.closest && e.target.closest('a[href*="simpleseedorganizer.app"]');
+		if (!a || !window.gtag) return;
+		var p = Object.assign({ link_area: linkArea(a), transport_type: 'beacon' }, params);
+		gtag('event', eventName, p);
+	});
+})();
+</script>
+		<?php
+	}
 );

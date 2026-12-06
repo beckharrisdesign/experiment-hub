@@ -400,7 +400,7 @@ function wire() {
   $("#download").addEventListener("click", download);
 }
 
-startAnalytics(); // production host only; no-op locally, in tests and in CI
+startAnalytics(); // Google everywhere but automated browsers; Vercel on the production host only
 wire();
 updateSteps();
 setSource(loads.next(), null, 800, 600, "Sample photo");

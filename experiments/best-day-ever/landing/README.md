@@ -64,3 +64,12 @@ Submissions go to the Experiment Hub `/api/landing-submission` with:
 ## Layout
 
 Page follows Figma spec: flex column, align start, max-width 992px, white background. Design: warm neutrals, accent color, print-inspired typography per `docs/landing-page-content.md`.
+
+## Analytics
+
+Google Analytics only, like every other site (instrument-level-one).
+
+- `scripts/build.js` writes the Google tag where `index.html` has `<!-- analytics -->`: the BHD Labs property (`G-120M120GDY`) when `VERCEL_ENV` is `production`, Labs (dev) (`G-4P9SE74BPG`) for every other build. Opening `index.html` unbuilt sends nothing.
+- Events come only from `analytics-events.json`: `bde_waitlist_form_started`, `bde_waitlist_joined`, `bde_waitlist_error`. Each carries `experiment_slug: best-day-ever` and `traffic_type`.
+- `traffic.js` labels the visit: `dev` off production, `internal` once this browser has opened the page with `?as=me` (kept until `?as=visitor`), otherwise `visitor`.
+- Tests: `tests/experiments/best-day-ever-analytics.test.ts` in the hub.

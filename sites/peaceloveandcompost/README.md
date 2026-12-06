@@ -7,7 +7,7 @@ that runs there and isn't part of a theme or a third-party plugin.
 ## PLC Site Fixes plugin
 
 [`plc-site-fixes/plc-site-fixes.php`](plc-site-fixes/plc-site-fixes.php) is the
-source of the active "PLC Site Fixes" plugin. It does three things:
+source of the active "PLC Site Fixes" plugin. It does four things:
 
 1. **One `<title>` tag.** Riverbank's block templates make core print a second
    `<title>` after Yoast's. The plugin removes core's while Yoast is active.
@@ -27,6 +27,16 @@ source of the active "PLC Site Fixes" plugin. It does three things:
    `plc_card_image_ids()` (media 1530–1540, Jan→Dec, July skipped because it
    keeps its basil photo). The designs are on Figma page "12 Proposed — month
    thumbnails with text" in the plc-month-covers file.
+
+4. **Analytics labels and Simple Seed clicks.** Site Kit's tag config gets
+   `experiment_slug: peace-love-and-compost` and `traffic_type`: `internal`
+   when signed in to WordPress, otherwise `visitor` (through Site Kit's
+   `googlesitekit_gtag_opt` filter, with a `gtag('set')` fallback if that
+   filter never runs). A click on any simpleseedorganizer.app link sends
+   `plc_simple_seed_click` with `link_area` `tools_menu`, `closing_cta` or
+   `other`. The slug and event name must match
+   [`analytics-events.json`](plc-site-fixes/analytics-events.json), which the
+   hub's instrumentation collector reads. Upload both files together.
 
 The month → post ID map is in `plc_current_month_guide_id()`. July is post
 189, the retitled 2023 post at its old slug. If a guide is replaced by a new

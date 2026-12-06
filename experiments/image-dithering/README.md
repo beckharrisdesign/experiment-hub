@@ -102,20 +102,25 @@ Earlier Node-only signal (no canvas or worker): 12 MP Floyd–Steinberg 231 ms; 
 
 ## Analytics
 
-Cookieless **Vercel Web Analytics** (approved 2026-11-12). Every download is recorded **two ways**
-(Katy: "Yes, do both"):
+**Google Analytics, like every other site** (instrument-level-one; Katy, 2026-12-06: "all of my web
+analytics should be using google"). Every download sends `png_downloaded {mode, export_for}` to the
+BHD Labs property (`G-120M120GDY`) from `dither.beckharrisdesign.com`, and to Labs (dev)
+(`G-4P9SE74BPG`) from previews and localhost. Each carries `experiment_slug: image-dithering` and
+`traffic_type`: `internal` in a browser marked by the hub's admin sign-in (the `bhd_traffic` cookie,
+which Dither reads and never writes) or opened with `?as=me`, `dev` off the production host,
+otherwise `visitor`. The instrumentation collector counts it like the hub's events. Automated
+browsers (Playwright, Lighthouse) load no tag, so the privacy test still sees no requests.
 
-1. **Custom event `png_downloaded {exportFor, mode}`.** Pro records at most 2 properties per custom
-   event, so the two kept answer the experiment: designers (`screen`) vs laser makers (`laser`), and
-   `dither` vs `halftone`. Custom events need Pro, which is a **14-day trial started 2026-11-12**.
-   Without a card, the team reverts to Hobby when the trial ends and custom events stop.
-2. **Page view of `/downloaded/<exportFor>-<mode>`**, e.g. `/downloaded/laser-dither`, in the
-   Pages panel. Page views work on Hobby (50,000 events/month), so the count **survives the trial**.
-   Side effect: total page views include downloads, so subtract the `/downloaded/*` rows when reading traffic.
+**Vercel Web Analytics runs alongside until 2026-12-24,** because the organic readout reads Dither's
+Week 6 row from it. After that row is pasted below, Vercel comes out (instrument-level-one task 5.1).
+Until then every download is also recorded there two ways:
 
-Never sent: the file name, image data, the effect or material names (unit-tested in
-`tests/unit/analytics.test.ts`). Only loads on `dither.beckharrisdesign.com` (and the old `dither-halftone-generator.vercel.app`, which now redirects); local runs,
-tests and CI send nothing. Code: [`src/lib/analytics.ts`](prototype/src/lib/analytics.ts).
+1. **Custom event `png_downloaded {exportFor, mode}`** (Pro only).
+2. **Page view of `/downloaded/<exportFor>-<mode>`**, e.g. `/downloaded/laser-dither`. Total page
+   views include downloads, so subtract the `/downloaded/*` rows when reading traffic.
+
+Never sent, to either tool: the file name, image data, the effect or material names (unit-tested in
+`tests/unit/analytics.test.ts`). Code: [`src/lib/analytics.ts`](prototype/src/lib/analytics.ts).
 
 **Reporting window:** Hobby keeps 1 month and Pro 12 months, so **write the numbers below at each
 checkpoint** rather than relying on the dashboard later.
