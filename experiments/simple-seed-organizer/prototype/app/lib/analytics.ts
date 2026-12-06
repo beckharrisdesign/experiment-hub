@@ -15,7 +15,7 @@
  *   - save_error/import_error → save/load/import reliability
  */
 
-import { currentTrafficType } from "./traffic";
+import { currentTrafficType, debugParams } from "./traffic";
 
 type GtagParams = Record<string, string | number | boolean | undefined>;
 
@@ -40,9 +40,15 @@ function getGtag(): ((...args: unknown[]) => void) | undefined {
   return typeof g.gtag === "function" ? g.gtag : undefined;
 }
 
-/** Fire a raw GA4 event. Safe no-op when gtag is unavailable. */
+/**
+ * Fire a raw GA4 event. Safe no-op when gtag is unavailable. Internal and dev
+ * events carry `debug_mode` themselves, so they reach DebugView even after a
+ * sign-in relabels the tab (see `debugParams`).
+ */
 export function trackEvent(name: string, params: GtagParams = {}): void {
-  getGtag()?.("event", name, params);
+  const gtag = getGtag();
+  if (!gtag) return;
+  gtag("event", name, { ...params, ...debugParams(currentTrafficType()) });
 }
 
 /** Associate subsequent events with a user, for return-session analysis. */

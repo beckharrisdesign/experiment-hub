@@ -43,15 +43,24 @@ describe("analytics — with gtag", () => {
   beforeEach(() => {
     gtag.mockReset();
     (globalThis as { gtag?: unknown }).gtag = gtag;
+    // A visitor on the production deploy, so events carry no debug_mode.
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "production");
   });
 
   afterEach(() => {
     delete (globalThis as { gtag?: unknown }).gtag;
+    vi.unstubAllEnvs();
   });
 
   it("trackEvent forwards name and params", () => {
     trackEvent("custom", { a: 1 });
     expect(gtag).toHaveBeenCalledWith("event", "custom", { a: 1 });
+  });
+
+  it("trackEvent adds debug_mode to a dev event, since Analytics ignores it on set", () => {
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "preview");
+    trackEvent("custom", { a: 1 });
+    expect(gtag).toHaveBeenCalledWith("event", "custom", { a: 1, debug_mode: true });
   });
 
   it("setAnalyticsUser sets user_id", () => {
