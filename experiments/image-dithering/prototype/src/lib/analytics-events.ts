@@ -1,11 +1,13 @@
 /**
- * Dither's Analytics events, kept free of browser code so the hub's
- * instrumentation collector can import them (`lib/instrumentation/code.ts`).
- * `./analytics` sends only these names (instrument-level-one D1).
+ * Dither's Analytics events (instrument-level-one D1). The list lives in
+ * `analytics-events.json` so the hub's instrumentation collector can read it
+ * (`lib/instrumentation/code.ts`) without loading this app's Astro tsconfig.
+ * `./analytics` sends only these names.
  */
+import list from "./analytics-events.json";
 
-export const SLUG = "image-dithering";
+export type DitherEvent = "png_downloaded";
 
-export const EVENTS = ["png_downloaded"] as const;
+export const SLUG: string = list.slug;
 
-export type DitherEvent = (typeof EVENTS)[number];
+export const EVENTS = list.events as readonly DitherEvent[];

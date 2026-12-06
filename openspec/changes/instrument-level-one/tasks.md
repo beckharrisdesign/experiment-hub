@@ -39,6 +39,7 @@ Code tasks are test-first: the failing test lands with the task, then the code t
 **Dither** (`experiments/image-dithering/prototype/`)
 
 - [x] 3.5 `src/lib/analytics-events.ts` with `SLUG = "image-dithering"` and `EVENTS = ["png_downloaded"]`, free of browser code. Test: every event the app sends is in `EVENTS`.
+  - The names live in `analytics-events.json`, which the `.ts` re-exports: the hub importing the `.ts` loaded Dither's Astro tsconfig, which CI can't resolve.
 - [x] 3.6 `src/lib/traffic.ts`, a copy of the hub's order: dev off `dither.beckharrisdesign.com`, then `?as=`, then the `bhd_traffic` cookie, then `visitor`. It reads the cookie and never writes one. Unit tests for each branch.
 - [x] 3.7 Load the Google tag (production ID on the production host, dev ID elsewhere). `trackDownload` sends `png_downloaded` with `mode`, `export_for`, `experiment_slug` and `traffic_type`. Vercel Analytics stays. Update `tests/unit/analytics.test.ts`, including that no file name, image data or free text is sent.
 - [x] 3.8 Dither's README Analytics section: Google is the source; Vercel runs alongside until the Week 6 row, then comes out (5.1).
