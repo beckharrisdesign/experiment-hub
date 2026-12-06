@@ -7,7 +7,7 @@ that runs there and isn't part of a theme or a third-party plugin.
 ## PLC Site Fixes plugin
 
 [`plc-site-fixes/plc-site-fixes.php`](plc-site-fixes/plc-site-fixes.php) is the
-source of the active "PLC Site Fixes" plugin. It does two things:
+source of the active "PLC Site Fixes" plugin. It does three things:
 
 1. **One `<title>` tag.** Riverbank's block templates make core print a second
    `<title>` after Yoast's. The plugin removes core's while Yoast is active.
@@ -18,9 +18,19 @@ source of the active "PLC Site Fixes" plugin. It does two things:
    only on the first page, and leaves that guide out of the main grid so it
    isn't shown twice. The lead changes on the 1st with no manual step.
 
+3. **Card images for the month guides.** Wherever a month guide is shown as
+   a card (homepage lead, homepage grid, category, tag and search pages), it
+   shows a version of its painted cover with "What to plant in {Month},
+   Central Texas" on it. The guide's own page keeps the plain painting in its
+   top banner, and wp-admin, the REST API and Yoast's social image all use the
+   real featured image. The post → card image map is in
+   `plc_card_image_ids()` (media 1530–1540, Jan→Dec, July skipped because it
+   keeps its basil photo). The designs are on Figma page "12 Proposed — month
+   thumbnails with text" in the plc-month-covers file.
+
 The month → post ID map is in `plc_current_month_guide_id()`. July is post
 189, the retitled 2023 post at its old slug. If a guide is replaced by a new
-post, update the map.
+post, update both maps.
 
 Small PHP fixes belong here, not in Riverbank (IONOS auto-updates themes) and
 not in a child theme (Site Editor customizations are tied to the `riverbank`
@@ -50,6 +60,33 @@ screen width:
 
 A new month guide needs no change here. If a guide's URL changes, edit the
 link in the pattern and in this copy.
+
+## Header and footer menus, and the Tools section
+
+There are two navigation menus:
+
+- **Primary** (`wp_navigation` 99) is the header menu: Blog, Guides,
+  Projects, Gifts, a **Tools** submenu, and About.
+- **Footer** (`wp_navigation` 1512) is the footer's Explore column: the same
+  five links, without Tools. It exists so the Tools submenu doesn't repeat in
+  Explore next to the footer's own Tools column.
+
+Only the five shared links are kept in step by hand: a change to Blog,
+Guides, Projects, Gifts or About goes in both menus. Tools is header-only.
+A new tool goes in Primary's Tools submenu, never in Footer; the footer's
+Tools column is part of the Footer template part and is edited there.
+
+The Tools submenu has no URL of its own. Its one child, Simple Seed
+Organizer, links to the app with
+`utm_source=plc&utm_medium=referral&utm_campaign=header`. The footer's Tools
+column (class `plc-tools-col`) and the gift guide entry use the same tags with
+`utm_campaign=footer` and `utm_campaign=gift-guide`. An article that mentions
+the app uses its own slug as the campaign. A new tool is one more child link
+in the submenu.
+
+The dropdown and phone-overlay styles live in Additional CSS between the
+`/* Gardening Tools */` and `/* /Gardening Tools */` comments. Delete that
+block, the submenu and the footer column to roll the section back.
 
 ## Deploying a change
 
