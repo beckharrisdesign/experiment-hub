@@ -64,6 +64,7 @@ Code tasks are test-first: the failing test lands with the task, then the code t
 - [ ] 4.3 Deploy Dither from Katy's terminal at the merged commit. A download in a fresh browser arrives as `visitor`, and in a marked browser as `internal`. Vercel still records it (1.7, 1.8).
 - [x] 4.4 Upload the plugin to peaceloveandcompost.com. A signed-in page view arrives `internal`, a private window's `visitor`, and a Tools-menu click sends `plc_simple_seed_click` (`link_area: tools_menu`) (1.9).
   - 2026-12-06: 1.3.0 saved through the Plugin File Editor (live file matched 1.2.1 first; WordPress's save check passed, so it parses). Site Kit 1.193.0 ran `googlesitekit_gtag_opt`, so the labels sit on the page view and the fallback stayed silent. DebugView (property 388472804): page_view + `plc_simple_seed_click` with `link_area` `tools_menu` and `closing_cta`, both internal.
+  - 2026-12-06: 1.3.1 saved the same way (review fixes: app host checked, `utm_campaign` before ancestors). Logged-out HTML serves the new script; on the homepage the header and footer links still read `tools_menu` and `closing_cta`.
 - [ ] 4.5 A day after the deploys, Katy runs the collector and the artifact's datasets are updated. Best Day Ever, Dither and Peace Love & Compost show level 1, Estate Sale Planner 1 or higher, and "Split by traffic: yes" for peaceloveandcompost.com (1.1–1.4).
 
 ## 5. After Dither's Week 6 row (2026-12-24)
