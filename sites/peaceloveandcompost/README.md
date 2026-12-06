@@ -7,7 +7,7 @@ that runs there and isn't part of a theme or a third-party plugin.
 ## PLC Site Fixes plugin
 
 [`plc-site-fixes/plc-site-fixes.php`](plc-site-fixes/plc-site-fixes.php) is the
-source of the active "PLC Site Fixes" plugin. It does two things:
+source of the active "PLC Site Fixes" plugin. It does three things:
 
 1. **One `<title>` tag.** Riverbank's block templates make core print a second
    `<title>` after Yoast's. The plugin removes core's while Yoast is active.
@@ -18,9 +18,19 @@ source of the active "PLC Site Fixes" plugin. It does two things:
    only on the first page, and leaves that guide out of the main grid so it
    isn't shown twice. The lead changes on the 1st with no manual step.
 
+3. **Card images for the month guides.** Wherever a month guide is shown as
+   a card (homepage lead, homepage grid, category, tag and search pages), it
+   shows a version of its painted cover with "What to plant in {Month},
+   Central Texas" on it. The guide's own page keeps the plain painting in its
+   top banner, and wp-admin, the REST API and Yoast's social image all use the
+   real featured image. The post → card image map is in
+   `plc_card_image_ids()` (media 1530–1540, Jan→Dec, July skipped because it
+   keeps its basil photo). The designs are on Figma page "12 Proposed — month
+   thumbnails with text" in the plc-month-covers file.
+
 The month → post ID map is in `plc_current_month_guide_id()`. July is post
 189, the retitled 2023 post at its old slug. If a guide is replaced by a new
-post, update the map.
+post, update both maps.
 
 Small PHP fixes belong here, not in Riverbank (IONOS auto-updates themes) and
 not in a child theme (Site Editor customizations are tied to the `riverbank`
