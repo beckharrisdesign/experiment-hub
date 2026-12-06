@@ -90,9 +90,20 @@ export function currentTrafficType(): TrafficType {
   });
 }
 
-/** The `set` payload for a class. GA4 treats any `debug_mode` value as on. */
-export function trafficLabel(traffic: TrafficType): Record<string, string | boolean> {
-  return traffic === "visitor" ? { traffic_type: traffic } : { traffic_type: traffic, debug_mode: true };
+/** The `set` payload for a class. */
+export function trafficLabel(traffic: TrafficType): Record<string, string> {
+  return { traffic_type: traffic };
+}
+
+/**
+ * The `debug_mode` parameter for a class, which puts internal and dev hits in
+ * DebugView (design D6). It goes on the Analytics `config` and on each event,
+ * never on `set`: Analytics ignores it there (the hub found this on
+ * 2026-12-05, PR 740). GA4 treats any `debug_mode` value as on, so a visitor
+ * gets none at all.
+ */
+export function debugParams(traffic: TrafficType): { debug_mode?: true } {
+  return traffic === "visitor" ? {} : { debug_mode: true };
 }
 
 /** NEXT_PUBLIC_INTERNAL_USER_IDS: comma-separated Supabase user ids. */

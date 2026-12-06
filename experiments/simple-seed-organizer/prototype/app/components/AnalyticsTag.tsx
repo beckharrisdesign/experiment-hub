@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { AW_ID } from "@/lib/analytics";
-import { currentTrafficType, isProductionDeploy, trafficLabel } from "@/lib/traffic";
+import { currentTrafficType, debugParams, isProductionDeploy, trafficLabel } from "@/lib/traffic";
 
 declare global {
   interface Window {
@@ -15,7 +15,9 @@ let started = false;
 /**
  * Label the visit, then configure (instrument-from-day-one D11). `set` runs
  * before any `config`, so page views and automatic events carry the label
- * too. Ads is configured only on the production deploy.
+ * too. Internal and dev visits put `debug_mode` on the Analytics `config`,
+ * which covers the page view and automatic events. Ads is configured only on
+ * the production deploy.
  */
 export function startTag(gaId: string | undefined): void {
   if (started) return;
@@ -29,9 +31,10 @@ export function startTag(gaId: string | undefined): void {
       window.dataLayer!.push(arguments);
     };
   window.gtag("js", new Date());
-  window.gtag("set", trafficLabel(currentTrafficType()));
+  const traffic = currentTrafficType();
+  window.gtag("set", trafficLabel(traffic));
   if (isProductionDeploy(window.location.hostname)) window.gtag("config", AW_ID);
-  if (gaId) window.gtag("config", gaId);
+  if (gaId) window.gtag("config", gaId, debugParams(traffic));
 }
 
 /** Test hook: let a fresh test start the tag again. */

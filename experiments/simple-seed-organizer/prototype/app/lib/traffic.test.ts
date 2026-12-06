@@ -81,7 +81,7 @@ describe("the sign-up conversion", () => {
     trackAdsSignUp();
     trackEvent("sign_up", { method: "email" });
     expect(conversions()).toHaveLength(0);
-    expect(gtag).toHaveBeenCalledWith("event", "sign_up", { method: "email" });
+    expect(gtag).toHaveBeenCalledWith("event", "sign_up", { method: "email", debug_mode: true });
   });
 
   it("is held back off production", () => {
@@ -118,7 +118,7 @@ describe("marking Katy's accounts", () => {
     window.gtag = gtag;
     expect(markInternalIfListed("katy-2")).toBe(true);
     expect(document.cookie).toContain("bhd_traffic=internal");
-    expect(gtag).toHaveBeenCalledWith("set", { traffic_type: "internal", debug_mode: true });
+    expect(gtag).toHaveBeenCalledWith("set", { traffic_type: "internal" });
   });
 
   it("leaves anyone else's browser alone", () => {
@@ -150,12 +150,22 @@ describe("the tag", () => {
       ["config", "AW-10904266222"],
       ["config", "G-SSO"],
     ]);
+    expect(commands().find((c) => c[1] === "G-SSO")?.[2]).toEqual({});
+  });
+
+  it("puts debug_mode on the Analytics config, not on set, for an internal visit", () => {
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "production");
+    document.cookie = "bhd_traffic=internal; Path=/";
+    startTag("G-SSO");
+    expect(commands()).toContainEqual(["set", { traffic_type: "internal" }]);
+    expect(commands()).toContainEqual(["config", "G-SSO", { debug_mode: true }]);
   });
 
   it("labels a preview dev and leaves Ads out", () => {
     vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "preview");
     startTag("G-SSO");
-    expect(commands()).toContainEqual(["set", { traffic_type: "dev", debug_mode: true }]);
+    expect(commands()).toContainEqual(["set", { traffic_type: "dev" }]);
+    expect(commands()).toContainEqual(["config", "G-SSO", { debug_mode: true }]);
     expect(commands().some((c) => c[0] === "config" && c[1] === "AW-10904266222")).toBe(false);
   });
 });
