@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { AW_ID } from "@/lib/analytics";
+import { SLUG } from "@/lib/analytics-events";
 import { currentTrafficType, debugParams, isProductionDeploy, trafficLabel } from "@/lib/traffic";
 
 declare global {
@@ -34,7 +35,9 @@ export function startTag(gaId: string | undefined): void {
   const traffic = currentTrafficType();
   window.gtag("set", trafficLabel(traffic));
   if (isProductionDeploy(window.location.hostname)) window.gtag("config", AW_ID);
-  if (gaId) window.gtag("config", gaId, debugParams(traffic));
+  // The slug goes on config, not set: set drops custom parameters, so only
+  // config puts it on the page view (and every event after it).
+  if (gaId) window.gtag("config", gaId, { experiment_slug: SLUG, ...debugParams(traffic) });
 }
 
 /** Test hook: let a fresh test start the tag again. */
