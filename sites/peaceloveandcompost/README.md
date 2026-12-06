@@ -26,6 +26,31 @@ Small PHP fixes belong here, not in Riverbank (IONOS auto-updates themes) and
 not in a child theme (Site Editor customizations are tied to the `riverbank`
 slug).
 
+## Month guide navigation (synced pattern)
+
+The "Planting guides for every month" box at the bottom of all 12 month
+guides is one synced pattern: **Patterns → "Planting guides for every month"**
+(`wp_block` 1441). Each guide holds only `<!-- wp:block {"ref":1441} /-->`,
+so an edit to the pattern changes every guide at once.
+
+It uses core blocks only: a Group (class `plc-month-nav`, background `ti-bg`)
+with the heading and a Grid group (minimum column width 140px, so 4 seasons on
+desktop and 2 on phones). Each season is a Group with a 3px top border in its
+colour; each month is a linked Paragraph (class `plc-month`). There is no
+current-month highlight, so the block is identical on every guide.
+
+[`patterns/month-guide-nav.html`](patterns/month-guide-nav.html) is a copy of
+the pattern's block markup. Phone sizing lives in Additional CSS (Styles →
+Additional CSS), because block supports can't vary padding or font size by
+screen width:
+
+```css
+@media (max-width:600px){.plc-month-nav{padding:24px 20px!important}.plc-month-nav .plc-month{font-size:18px!important}}
+```
+
+A new month guide needs no change here. If a guide's URL changes, edit the
+link in the pattern and in this copy.
+
 ## Deploying a change
 
 Use **Plugins → Plugin File Editor** and pick PLC Site Fixes. WordPress checks
