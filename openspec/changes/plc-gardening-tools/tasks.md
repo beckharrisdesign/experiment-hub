@@ -32,8 +32,8 @@ Order matters: tracking is checked before any link goes live, and the footer get
 - [x] 3.6 Add the footer's fourth column (widths 40/25/25/rest): label "TOOLS", the line "Simple Seed Organizer keeps your seed stash and a use-first list on your phone. I made it." and an outline "Try Simple Seed" button with `utm_campaign=footer` (→ 1.3, 1.4, 1.7)
 - [x] 3.7 Add the gift guide entry to post 324 in the ADHD section, right after the VIVOSUN heat mat: heading "Simple Seed Organizer (I made this)", two sentences on what it does, the price as the app shows it that day, and a note that it's Katy's own app, not an affiliate link; `utm_campaign=gift-guide` (→ 1.5, 1.6, 1.7)
 - [x] 3.8 Note in `sites/peaceloveandcompost/README.md` that the "Primary" and "Footer" menus must be kept in sync, and where the Tools CSS lives
-- [ ] 3.9 Draft the seed organizing comparison as a WordPress draft: research competitor apps and prices on the day, cover boxes and binders and spreadsheets, disclose Katy's connection, tag links with the article slug, add a painted cover in the month-thumbnail style, Yoast SEO ≥85 (→ 1.9)
-- [ ] 3.10 Draft the "how long do seeds last" explainer the same way, answering from extension sources before any app mention (→ 1.10)
+- [x] 3.9 Draft the seed organizing comparison as a WordPress draft: research competitor apps and prices on the day, cover boxes and binders and spreadsheets, disclose Katy's connection, tag links with the article slug, add a painted cover in the month-thumbnail style, Yoast SEO ≥85 (→ 1.9) (draft post 1518, "Seed Organizer Options: Boxes, Binders, Spreadsheets and Apps"; six apps priced as listed 2026-12-06, Seed Stash's billing period not stated on its store page and the article says so; cover media 1519; Yoast SEO 94, readability 90)
+- [x] 3.10 Draft the "how long do seeds last" explainer the same way, answering from extension sources before any app mention (→ 1.10) (draft post 1522; chart from six extension sources; app mention last, with disclosure and `utm_campaign=how-long-do-seeds-last`; cover media 1523; Yoast SEO 93, readability 90. Both covers are on Figma page `11 Proposed — seed article covers`)
 - [ ] 3.11 Send Katy both drafts for review; publish each only on her OK (→ 1.11)
 
 ## 4. QA
@@ -41,4 +41,4 @@ Order matters: tracking is checked before any link goes live, and the footer get
 - [x] 4.1 Manual walkthrough, logged out: homepage, one post, one category page and the gift guide at 1440, 1024, 980 and 390px. Open the dropdown, tap the phone chevron, click each Simple Seed link and confirm it lands on the app with the right tags
 - [x] 4.2 Automated smoke (checklist): fetch the homepage, a post, a category page and post 324 logged out, list every `simpleseedorganizer.app` link, and confirm each carries `utm_source=plc&utm_medium=referral` and a known campaign; fetch `wp_navigation` 99 and "Footer" and confirm only 99 holds the submenu
 - [x] 4.3 Capture the live header, footer and phone menu onto Figma page 10.2 beside the approved frames, and note any mismatch (done: LIVE column on page 10.2, frames `21:4`–`21:14`; no mismatches)
-- [ ] 4.4 Open one draft PR with the change artifacts and the README note
+- [x] 4.4 Open one draft PR with the change artifacts and the README note (PR #745)
