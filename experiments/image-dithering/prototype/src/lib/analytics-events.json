@@ -1,0 +1,4 @@
+{
+  "slug": "image-dithering",
+  "events": ["png_downloaded"]
+}

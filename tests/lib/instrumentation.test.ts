@@ -490,11 +490,30 @@ describe("Ads rows", () => {
 // --- the real code contract ----------------------------------------------------------------------
 
 describe("EXPERIMENT_CODE", () => {
-  it("reads the three experiments' own EVENTS exports", () => {
-    expect(EXPERIMENT_CODE.map((c) => c.slug)).toEqual(["etsy-listing-kit", "landing-zone", "estate-sale-planner"]);
-    expect(EXPERIMENT_CODE[0].events).toContain("purchase");
-    expect(EXPERIMENT_CODE[1].events).toContain("waitlist_join");
-    expect(EXPERIMENT_CODE[2].events.every((e) => e.startsWith("esp_"))).toBe(true);
+  it("reads each experiment's own event list", () => {
+    expect(EXPERIMENT_CODE.map((c) => c.slug)).toEqual([
+      "etsy-listing-kit",
+      "landing-zone",
+      "estate-sale-planner",
+      "best-day-ever",
+      "image-dithering",
+      "peace-love-and-compost",
+    ]);
+    const events = (slug: string) => EXPERIMENT_CODE.find((c) => c.slug === slug)!.events;
+    expect(events("etsy-listing-kit")).toContain("purchase");
+    expect(events("landing-zone")).toContain("waitlist_join");
+    expect(events("estate-sale-planner").every((e) => e.startsWith("esp_"))).toBe(true);
+    expect(events("best-day-ever").every((e) => e.startsWith("bde_waitlist_"))).toBe(true);
+    expect(events("image-dithering")).toEqual(["png_downloaded"]);
+    expect(events("peace-love-and-compost")).toEqual(["plc_simple_seed_click"]);
+  });
+
+  it("gives the three off-hub experiments event names no other experiment uses", () => {
+    for (const slug of ["best-day-ever", "image-dithering", "peace-love-and-compost"]) {
+      const own = EXPERIMENT_CODE.find((c) => c.slug === slug)!.events;
+      const others = EXPERIMENT_CODE.filter((c) => c.slug !== slug).flatMap((c) => c.events);
+      expect(own.filter((e) => others.includes(e))).toEqual([]);
+    }
   });
 
   it("lists only send_to values the code really passes to sendAdsConversion", () => {

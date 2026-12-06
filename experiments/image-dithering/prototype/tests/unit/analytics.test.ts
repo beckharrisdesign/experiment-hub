@@ -1,5 +1,16 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { analyticsEnabledOn, downloadEvent, downloadPageview } from "../../src/lib/analytics";
+import {
+  GA_DEV_ID,
+  GA_PRODUCTION_ID,
+  analyticsEnabledOn,
+  downloadEvent,
+  downloadPageview,
+  gaDownloadEvent,
+  measurementIdFor,
+} from "../../src/lib/analytics";
+import { EVENTS, SLUG } from "../../src/lib/analytics-events";
 
 const choice = {
   mode: "halftone" as const,
@@ -9,7 +20,37 @@ const choice = {
   sourceName: "my-kids-birthday.jpg",
 };
 
-describe("analytics (cookieless)", () => {
+describe("Google Analytics (instrument-level-one)", () => {
+  it("sends to the BHD Labs property only on the production host, and to Labs (dev) elsewhere", () => {
+    expect(measurementIdFor("dither.beckharrisdesign.com")).toBe(GA_PRODUCTION_ID);
+    for (const host of ["localhost", "127.0.0.1", "dither-halftone-generator-abc123-katy-beckharrisdes-projects.vercel.app"]) {
+      expect(measurementIdFor(host)).toBe(GA_DEV_ID);
+    }
+  });
+
+  it("the download event carries its two choices, the slug and the traffic label", () => {
+    expect(gaDownloadEvent(choice, "visitor")).toEqual({
+      name: "png_downloaded",
+      params: { mode: "halftone", export_for: "laser", experiment_slug: "image-dithering", traffic_type: "visitor" },
+    });
+  });
+
+  it("internal and dev downloads carry debug_mode, a visitor's none", () => {
+    expect(gaDownloadEvent(choice, "internal").params.debug_mode).toBe(true);
+    expect(gaDownloadEvent(choice, "dev").params.debug_mode).toBe(true);
+    expect("debug_mode" in gaDownloadEvent(choice, "visitor").params).toBe(false);
+  });
+
+  it("sends only events from its own list, under its own slug", () => {
+    expect(SLUG).toBe("image-dithering");
+    expect(EVENTS).toContain(gaDownloadEvent(choice, "visitor").name);
+    const src = readFileSync(path.resolve(__dirname, "../../src/lib/analytics.ts"), "utf8");
+    const sent = [...src.matchAll(/name: "([a-z_]+)"/g)].map((m) => m[1]);
+    for (const name of sent) expect(EVENTS as readonly string[]).toContain(name);
+  });
+});
+
+describe("Vercel Web Analytics (until the Week 6 row, 2026-12-24)", () => {
   it("is on only on the production host", () => {
     expect(analyticsEnabledOn("dither-halftone-generator.vercel.app")).toBe(true);
     expect(analyticsEnabledOn("dither.beckharrisdesign.com")).toBe(true);
@@ -18,24 +59,23 @@ describe("analytics (cookieless)", () => {
     }
   });
 
-  // Vercel Pro records 2 properties per custom event (Web Analytics limits page, 2026-08):
-  // keep the two that answer the experiment's question: designers vs laser makers, dither vs halftone.
   it("the download event carries exactly 2 properties: exportFor and mode", () => {
     const e = downloadEvent(choice);
     expect(e.name).toBe("png_downloaded");
     expect(e.data).toEqual({ exportFor: "laser", mode: "halftone" });
   });
 
-  it("never includes the file name or the effect/material free text", () => {
-    const s = JSON.stringify([downloadEvent(choice), downloadPageview(choice)]);
-    expect(s).not.toContain("birthday");
-    expect(s).not.toContain("slate");
-    expect(s).not.toContain("Round dots");
-  });
-
-  // Hobby-plan fallback: custom events stop when the Pro trial ends; pageviews don't.
   it("the fallback is a page view of /downloaded/<exportFor>-<mode>", () => {
     expect(downloadPageview(choice)).toEqual({ route: "/downloaded/[kind]", path: "/downloaded/laser-halftone" });
     expect(downloadPageview({ ...choice, exportFor: "screen", mode: "dither" }).path).toBe("/downloaded/screen-dither");
+  });
+});
+
+describe("privacy", () => {
+  it("never sends the file name or the effect/material free text, to either tool", () => {
+    const s = JSON.stringify([downloadEvent(choice), downloadPageview(choice), gaDownloadEvent(choice, "internal")]);
+    expect(s).not.toContain("birthday");
+    expect(s).not.toContain("slate");
+    expect(s).not.toContain("Round dots");
   });
 });
