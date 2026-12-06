@@ -6,10 +6,15 @@ Code tasks are test-first: the failing test lands with the task, then the code t
 
 **traffic-classification**
 
-- [ ] 1.1 **Signing in to admin marks the browser.** Katy signs in at `/admin`. The browser keeps a year-plus cookie on `.beckharrisdesign.com`, and the admin header says this browser is marked as hers.
+- [x] 1.1 **Signing in to admin marks the browser.** Katy signs in at `/admin`. The browser keeps a year-plus cookie on `.beckharrisdesign.com`, and the admin header says this browser is marked as hers.
+  - 2026-12-05: signed in at labs.beckharrisdesign.com/admin in Katy's Chrome. The header reads "This browser is marked as yours"; `bhd_traffic=internal` on `beckharrisdesign.com`, expiring 2028-01-09.
 - [ ] 1.2 **A marked browser's visit arrives labelled and live.** Katy opens an experiment in a marked browser. Its page views and funnel events reach the production property labelled `internal`, and show in DebugView within a minute.
-- [ ] 1.3 **Seed Organizer marks Katy's own account.** Katy signs in to Seed Organizer with her account, and the rest of the visit is labelled `internal`.
-- [ ] 1.4 **Katy can walk a funnel as a stranger.** Katy opens an experiment with `?as=visitor`. That tab counts as a visitor, Ads conversion included, until it closes or she opens `?as=me`.
+  - 2026-12-05: Dropzone page view, `upload_started` and `events_extracted` reached `G-120M120GDY` labelled `internal` (`tt=internal`, `experiment_slug: landing-zone`). DebugView stayed empty: Analytics ignores `debug_mode` given to `set`. An event carrying `debug_mode` itself showed at once, with `traffic_type` and `experiment_slug` as parameters. Fix: send it with each event (PR 740). Tick after that deploys and a visit shows in DebugView.
+- [x] 1.3 **Seed Organizer marks Katy's own account.** Katy signs in to Seed Organizer with her account, and the rest of the visit is labelled `internal`.
+  - 2026-12-05: signed in to simpleseedorganizer.app as Katy. The page's `set` went from `visitor` to `internal` on sign-in, and the hits after it carry `tt=internal` and her user id.
+  - Found on the way: the same hits also go to the Labs property `G-120M120GDY`, not only Seed Organizer's `G-YL355ESTTX`. The app loads the tag by its Ads id, and that Google tag lists the Labs property as a destination. Not fixed here.
+- [x] 1.4 **Katy can walk a funnel as a stranger.** Katy opens an experiment with `?as=visitor`. That tab counts as a visitor, Ads conversion included, until it closes or she opens `?as=me`.
+  - 2026-12-05: `/pdf-to-calendar?as=visitor` set `traffic_type: visitor` with no `debug_mode`, and its upload hits carried `tt=visitor`; `?as=me` set `internal` again. A visitor waitlist join was not sent, since it would be a real Ads conversion; the send itself is unit-tested (`sendAdsConversion`).
 - [x] 1.5 **The opt-out flag is gone.** A browser that still has `analytics_optout` set is labelled like any other, and no file in the repo reads the flag.
   - 2026-12-05: with `analytics_optout=true` in localStorage, labs.beckharrisdesign.com/estate-sale-planner still sent its page view to `G-120M120GDY` labelled `visitor`. The repo check is `tests/ci/no-analytics-optout.test.ts`, green in CI.
 - [x] 1.6 **A preview deploy sends to the dev property.** A page on a Vercel preview or on localhost sends to Labs (dev), labelled `dev`, and nothing reaches production.
@@ -17,13 +22,15 @@ Code tasks are test-first: the failing test lands with the task, then the code t
 - [x] 1.7 **Production deploys send to production.** A page from the production deploy sends to the production property, at any domain that deploy serves.
   - 2026-12-05: labs.beckharrisdesign.com, etsy-listing-kit.vercel.app and experiment-hub-eight.vercel.app (the project's three production domains) all load `G-120M120GDY`, and Labs page views reached it.
 - [ ] 1.8 **Katy's test purchase is not an Ads conversion.** Katy completes an ELK checkout or joins the Dropzone waitlist in a marked browser. Analytics records it as `internal`, and Ads receives no conversion.
+  - 2026-12-05 17:49 Chicago: joined the Dropzone waitlist as `katy+qa-instrument@beckharrisdesign.com` in the marked browser. Analytics got `waitlist_join` labelled `internal`; the page sent no `conversion` event. "Landing Zone waitlist join" (7930107495) is a manual-event action, so only that send counts it. Left: check Ads on 2026-12-06 shows no conversion.
 - [ ] 1.9 **A stranger's purchase is an Ads conversion.** An unmarked visitor completes the same checkout, and Ads receives the conversion with the experiment's label.
 - [x] 1.10 **Readouts leave internal and dev out.** The instrumentation page counts visitors only, says so beside the date range, and has a switch that shows internal traffic alone.
   - 2026-12-05: the Instrumentation across experiments page reads "Counting visitors: your own marked browsers, previews and localhost are left out" under the 60-day window, and its Visitors / Internal only switch swaps every count column.
 
 **experiment-instrumentation**
 
-- [ ] 1.11 **A new route in Notion is tagged with no code.** Katy adds a `Hub route` row for `/new-thing`. Within five minutes, page views there carry `experiment_slug: new-thing`.
+- [x] 1.11 **A new route in Notion is tagged with no code.** Katy adds a `Hub route` row for `/new-thing`. Within five minutes, page views there carry `experiment_slug: new-thing`.
+  - 2026-12-05: a `Hub route` row for `/font-preview` (linked to Best Day Ever) was in the surface map within five minutes, and a fresh tab's page view there carried `experiment_slug: best-day-ever`. The row is in Notion's Trash.
 - [ ] 1.12 **Two experiments' events can be told apart.** An Analytics report filtered by `experiment_slug` shows ELK's and Dropzone's `upload_started` counts separately.
 - [x] 1.13 **Estate Sale Planner is on the list.** Page views and `esp_` events on Estate Sale Planner's route carry `experiment_slug: estate-sale-planner`.
   - 2026-12-05, first check: page views carried it, but three `esp_` hits didn't. `esp_start` fires when the app mounts, before the tag exists on a hard load, so it was dropped. `esp_capture_open` (TabBar and Capture, via `data-analytics-event`) went out through the generic click handler with no `experiment_slug`, and wasn't in `EVENTS`. PhotoGrid click-tracked `esp_frames_confirmed`, which the store also sends, so each confirm was counted twice, once with no slug.
@@ -75,7 +82,7 @@ Each step is one action. Do them in order. Steps 2.1–2.6 can happen before any
 **Classification and tag (traffic-classification)**
 
 - [x] 3.1 `lib/analytics/traffic.ts`: a pure `classifyTraffic()` that checks dev, then `?as=`, then the cookie, then falls back to visitor (D3). Also a pure `measurementIdFor(vercelEnv)` (D4). Unit tests cover every branch, including a leftover `analytics_optout` being ignored.
-- [x] 3.2 Move the `gtag('config', …)` calls from `app/layout.tsx` into `AnalyticsTracker`. Before them, run `gtag('set', { traffic_type, debug_mode })`. Choose the property with `measurementIdFor`, and load no tag when it returns nothing.
+- [x] 3.2 Move the `gtag('config', …)` calls from `app/layout.tsx` into `AnalyticsTracker`. Before them, run `gtag('set', { traffic_type, debug_mode })`. (Changed 2026-12-05, PR 740: `set` carries `traffic_type` only, and `debug_mode` goes with each event, since Analytics ignores it in `set`.) Choose the property with `measurementIdFor`, and load no tag when it returns nothing.
 - [x] 3.3 `app/api/admin/login/route.ts` sets `bhd_traffic=internal` (D1). The admin header shows "This browser is marked as yours" when the cookie is present. Route test: the cookie's attributes on a good login, and none on a bad one.
 - [x] 3.4 `sendAdsConversion(sendTo, params)` in `lib/analytics/ga.ts` sends only for `visitor` (D7). Tests: internal and dev send nothing, visitor sends once.
 - [x] 3.5 Remove `isOptedOut` and every read of `analytics_optout`, and update the Estate Sale Planner README. A test greps the repo for the flag.
@@ -119,7 +126,10 @@ Each step is one action. Do them in order. Steps 2.1–2.6 can happen before any
   3. Join the waitlist. See no new conversion in Ads the next day.
   4. Open Dropzone with `?as=visitor` and repeat. See it labelled `visitor`.
   5. Load a preview deploy. Confirm nothing arrives in the production property (it goes to Labs (dev)).
+  - 2026-12-05: steps 1, 2, 4 and 5 done (see 1.1, 1.2, 1.4, 1.6); step 2's DebugView check waits on PR 740. Step 3 waits for 2026-12-06 (see 1.8).
 - [ ] 4.2 **Notion route.** Add a `Hub route` row for an existing unmapped page, wait five minutes, load it, and see its slug in DebugView. Then delete the row.
+  - 2026-12-05: done as 1.11; the slug was read from the page's own hits, since DebugView shows nothing until PR 740 deploys. Row deleted.
 - [ ] 4.3 **Readout check.** Run the collector, then confirm the visitor-only 60-day count for one experiment matches a GA4 exploration filtered to `traffic_type = visitor` for the same dates.
+  - 2026-12-05 17:58: collector run. Every labelled count is 0 (visitor, internal and dev) for all experiments, unlabelled ones aren't: Analytics hasn't processed today's labelled hits yet. Recheck on 2026-12-06 against an exploration.
 - [x] 4.4 **Automated.** `pnpm test` passes, including the new traffic, surface, login-cookie, conversion-gate, registry and plan-refusal tests and the repo grep for `analytics_optout`.
   - 2026-12-05: CI on main at 0ab91cdd ran `pnpm test`: 261 test files passed, 1 skipped ([run](https://github.com/beckharrisdesign/experiment-hub/actions/runs/47565893598)). The `analytics_optout` grep is `tests/ci/no-analytics-optout.test.ts`.

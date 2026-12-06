@@ -7,6 +7,7 @@ import {
   flushPendingEvents,
   getAnalyticsDataFromElement,
   getHubGaMeasurementId,
+  setDebugMode,
   setSurfaceMap,
   trackEvent,
   trackPageView,
@@ -27,13 +28,29 @@ function measurementId(): string | undefined {
 }
 
 let tagStarted = false;
+let labelled: string | null = null;
+
+/**
+ * Label the tab's traffic and set DebugView to match. Run when the tag starts
+ * and again on each page view, so a `?as=` switch made by client-side
+ * navigation relabels the rest of the visit; a no-op when the class hasn't
+ * changed.
+ */
+function applyTrafficLabel() {
+  const traffic = currentTrafficType();
+  if (traffic === labelled) return;
+  labelled = traffic;
+  setDebugMode(traffic !== "visitor");
+  window.gtag!("set", { traffic_type: traffic });
+}
 
 /**
  * Label the visit, then configure. `set` runs before any `config`, so page
  * views and Analytics' automatic events (scrolls, clicks) carry the label too
- * (design D2). Internal and dev traffic also carry `debug_mode`, which puts
- * them in DebugView live: that is the connectivity check (D6). GA4 treats any
- * `debug_mode` value as on, so a visitor gets none at all.
+ * (design D2). Internal and dev traffic also send `debug_mode` with each of
+ * the hub's events, which puts them in DebugView live: that is the
+ * connectivity check (D6). Analytics ignores it given to `set`. GA4 treats any
+ * `debug_mode` value as on, so a visitor's events carry none at all.
  */
 function startTag(id: string) {
   if (tagStarted) return;
@@ -46,10 +63,8 @@ function startTag(id: string) {
       // eslint-disable-next-line prefer-rest-params
       window.dataLayer!.push(arguments);
     };
-  const traffic = currentTrafficType();
-  const label = traffic === "visitor" ? { traffic_type: traffic } : { traffic_type: traffic, debug_mode: true };
   window.gtag("js", new Date());
-  window.gtag("set", label);
+  applyTrafficLabel();
   window.gtag("config", id, { send_page_view: false });
   // Ads only hears from the production deploy; previews and localhost stay out of it.
   if (deployEnv() === "production") window.gtag("config", GOOGLE_ADS_ID);
@@ -127,6 +142,7 @@ export default function AnalyticsTracker() {
     if (!id) return;
     const query = searchParams.toString();
     const pagePath = query ? `${pathname}?${query}` : pathname;
+    applyTrafficLabel();
     loadSurfaceMap().then(() => trackPageView(pagePath));
   }, [id, pathname, searchParams]);
 

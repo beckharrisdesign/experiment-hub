@@ -119,6 +119,23 @@ export function buildPageViewPayload(pathname: string): AnalyticsEventParams {
 const MAX_PENDING_EVENTS = 50;
 let pendingEvents: Array<[string, AnalyticsEventParams]> = [];
 
+/**
+ * Whether this visit's events carry `debug_mode`, which puts them in
+ * DebugView (design D6). AnalyticsTracker turns it on for internal and dev
+ * traffic. It rides on each event because Analytics ignores `debug_mode`
+ * given to `set`: on 2026-12-05 the production hits went out without it and
+ * DebugView stayed empty, while an event carrying it showed at once.
+ */
+let debugMode = false;
+
+export function setDebugMode(on: boolean) {
+  debugMode = on;
+}
+
+function send(eventName: string, params: AnalyticsEventParams) {
+  window.gtag!("event", eventName, debugMode ? { ...params, debug_mode: true } : params);
+}
+
 export function trackEvent(
   eventName: string,
   params: AnalyticsEventParams = {},
@@ -129,7 +146,7 @@ export function trackEvent(
     return;
   }
 
-  window.gtag("event", eventName, params);
+  send(eventName, params);
 }
 
 /** Send the held events. AnalyticsTracker calls it once the tag is configured. */
@@ -137,7 +154,7 @@ export function flushPendingEvents() {
   if (typeof window === "undefined" || typeof window.gtag !== "function") return;
   const queued = pendingEvents;
   pendingEvents = [];
-  for (const [eventName, params] of queued) window.gtag("event", eventName, params);
+  for (const [eventName, params] of queued) send(eventName, params);
 }
 
 /**

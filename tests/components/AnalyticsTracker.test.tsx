@@ -62,17 +62,50 @@ describe("AnalyticsTracker", () => {
     expect(calls()[1][1]).toEqual({ traffic_type: "visitor" });
   });
 
-  it("labels a marked browser internal and turns on DebugView", async () => {
+  it("labels a marked browser internal and turns on DebugView on each event", async () => {
     document.cookie = "bhd_traffic=internal; path=/";
-    await mount("/", "production");
-    expect(calls().find((c) => c[0] === "set")?.[1]).toEqual({ traffic_type: "internal", debug_mode: true });
+    await mount("/estate-sale-planner", "production");
+    expect(calls().find((c) => c[0] === "set")?.[1]).toEqual({ traffic_type: "internal" });
+    // Analytics ignores debug_mode given to `set`, so it rides on the event.
+    await waitFor(() => expect(calls().some((c) => c[1] === "page_view")).toBe(true));
+    expect(calls().find((c) => c[1] === "page_view")![2]).toMatchObject({ debug_mode: true });
+  });
+
+  it("relabels the visit when ?as=visitor arrives by client-side navigation", async () => {
+    document.cookie = "bhd_traffic=internal; path=/";
+    vi.resetModules();
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "production");
+    nav.pathname = "/estate-sale-planner";
+    nav.search = "";
+    window.history.replaceState(null, "", "/estate-sale-planner");
+    const { default: AnalyticsTracker } = await import("@/components/AnalyticsTracker");
+    const { rerender } = render(<AnalyticsTracker />);
+    await waitFor(() => expect(calls().filter((c) => c[1] === "page_view")).toHaveLength(1));
+
+    nav.search = "as=visitor";
+    window.history.replaceState(null, "", "/estate-sale-planner?as=visitor");
+    rerender(<AnalyticsTracker />);
+    await waitFor(() => expect(calls().filter((c) => c[1] === "page_view")).toHaveLength(2));
+
+    expect(calls().filter((c) => c[0] === "set").map((c) => c[1])).toEqual([
+      { traffic_type: "internal" },
+      { traffic_type: "visitor" },
+    ]);
+    expect(calls().filter((c) => c[1] === "page_view")[1][2]).not.toHaveProperty("debug_mode");
+    nav.search = "";
+  });
+
+  it("sends a visitor's events with no debug_mode at all", async () => {
+    await mount("/estate-sale-planner", "production");
+    await waitFor(() => expect(calls().some((c) => c[1] === "page_view")).toBe(true));
+    expect(calls().find((c) => c[1] === "page_view")![2]).not.toHaveProperty("debug_mode");
   });
 
   it("sends a preview to the dev property, labelled dev, and configures no Ads account", async () => {
     await mount("/", "preview");
     const configs = calls().filter((c) => c[0] === "config").map((c) => c[1]);
     expect(configs).toEqual(["G-DEV"]);
-    expect(calls().find((c) => c[0] === "set")?.[1]).toEqual({ traffic_type: "dev", debug_mode: true });
+    expect(calls().find((c) => c[0] === "set")?.[1]).toEqual({ traffic_type: "dev" });
   });
 
   it("loads no tag off production without a dev property", async () => {
