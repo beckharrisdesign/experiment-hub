@@ -8,7 +8,12 @@
 
   function asSwitch(search) {
     var match = /[?&]as=([^&#]*)/.exec(search || "");
-    var value = match ? decodeURIComponent(match[1]) : null;
+    var value = null;
+    try {
+      value = match ? decodeURIComponent(match[1]) : null;
+    } catch (e) {
+      // A malformed escape (`?as=%`) is no choice at all, never a stopped tag.
+    }
     return value === "visitor" || value === "me" ? value : null;
   }
 

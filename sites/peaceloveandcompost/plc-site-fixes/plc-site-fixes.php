@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PLC Site Fixes
  * Description: Small fixes for Peace Love & Compost. Removes the duplicate <title> tag that WordPress core prints for block themes when Yoast SEO already prints one, picks the current month's planting guide for the homepage lead, shows the month guides' titled card images in post lists, and labels Google Analytics traffic (experiment slug, internal or visitor) and Simple Seed Organizer clicks.
- * Version: 1.3.0
+ * Version: 1.3.1
  * Author: Peace Love & Compost
  * Requires at least: 6.1
  * Requires PHP: 7.4
@@ -203,7 +203,8 @@ add_action(
 /*
  * plc_simple_seed_click: a click on any link to simpleseedorganizer.app.
  * link_area says where the link sits: the header Tools menu, the footer's
- * closing call to action, or anywhere else (gift guide, articles). Links
+ * closing call to action, or anywhere else (gift guide, articles). Only links
+ * whose host is the app (or a subdomain) count. Links
  * carry utm_campaign=header / footer, which decides first; the page's
  * header or footer is the backup.
  */
@@ -217,17 +218,26 @@ add_action(
 	var params = <?php echo wp_json_encode( $params ); ?>;
 	var eventName = <?php echo wp_json_encode( PLC_SIMPLE_SEED_EVENT ); ?>;
 	if (params.traffic_type !== 'visitor') params.debug_mode = true;
-	function linkArea(a) {
-		var campaign = '';
-		try { campaign = new URL(a.href).searchParams.get('utm_campaign') || ''; } catch (e) {}
-		if (campaign === 'header' || a.closest('header, nav')) return 'tools_menu';
-		if (campaign === 'footer' || a.closest('footer')) return 'closing_cta';
+	var APP_HOST = 'simpleseedorganizer.app';
+	function appUrl(a) {
+		var url;
+		try { url = new URL(a.href); } catch (e) { return null; }
+		var host = url.hostname;
+		return host === APP_HOST || host.slice(-APP_HOST.length - 1) === '.' + APP_HOST ? url : null;
+	}
+	function linkArea(a, url) {
+		var campaign = url.searchParams.get('utm_campaign') || '';
+		if (campaign === 'header') return 'tools_menu';
+		if (campaign === 'footer') return 'closing_cta';
+		if (a.closest('header, nav')) return 'tools_menu';
+		if (a.closest('footer')) return 'closing_cta';
 		return 'other';
 	}
 	document.addEventListener('click', function (e) {
-		var a = e.target.closest && e.target.closest('a[href*="simpleseedorganizer.app"]');
-		if (!a || !window.gtag) return;
-		var p = Object.assign({ link_area: linkArea(a), transport_type: 'beacon' }, params);
+		var a = e.target.closest && e.target.closest('a[href]');
+		var url = a && appUrl(a);
+		if (!url || !window.gtag) return;
+		var p = Object.assign({ link_area: linkArea(a, url), transport_type: 'beacon' }, params);
 		gtag('event', eventName, p);
 	});
 })();

@@ -47,6 +47,12 @@ describe("Best Day Ever traffic label", () => {
     expect(traffic.classify(true, "?as=someone", "junk")).toBe("visitor");
   });
 
+  it("treats a malformed ?as= as no choice instead of throwing", () => {
+    expect(traffic.asSwitch("?as=%")).toBeNull();
+    expect(traffic.classify(true, "?as=%", null)).toBe("visitor");
+    expect(traffic.classify(true, "?as=%E0%A4%A", "me")).toBe("internal");
+  });
+
   it("remembers ?as=me in this browser", () => {
     window.localStorage.clear();
     window.history.replaceState(null, "", "/?as=me");

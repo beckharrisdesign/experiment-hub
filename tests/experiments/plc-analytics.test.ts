@@ -28,6 +28,42 @@ describe("Peace Love & Compost event list", () => {
   });
 });
 
+describe("Peace Love & Compost click script", () => {
+  // The wp_footer script, with its two PHP echoes filled in.
+  const script = /<script>\n([\s\S]*?)<\/script>/
+    .exec(plugin.slice(plugin.indexOf("plc_simple_seed_click: a click")))![1]
+    .replace("<?php echo wp_json_encode( $params ); ?>", '{"traffic_type":"visitor"}')
+    .replace("<?php echo wp_json_encode( PLC_SIMPLE_SEED_EVENT ); ?>", '"plc_simple_seed_click"');
+  const sent: Array<Record<string, unknown>> = [];
+  window.gtag = (_cmd: unknown, _name: unknown, params: unknown) => sent.push(params as Record<string, unknown>);
+  new Function(script)();
+
+  const click = (html: string): Array<Record<string, unknown>> => {
+    document.body.innerHTML = html;
+    const a = document.querySelector("a")!;
+    a.addEventListener("click", (e) => e.preventDefault());
+    sent.length = 0;
+    a.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    return [...sent];
+  };
+
+  it("counts only links whose host is the app", () => {
+    expect(click('<a href="https://simpleseedorganizer.app/">x</a>')).toHaveLength(1);
+    expect(click('<a href="https://www.simpleseedorganizer.app/">x</a>')).toHaveLength(1);
+    expect(click('<a href="https://simpleseedorganizer.app.example.com/">x</a>')).toHaveLength(0);
+    expect(click('<a href="https://example.com/?next=simpleseedorganizer.app">x</a>')).toHaveLength(0);
+  });
+
+  it("lets utm_campaign decide before the link's surroundings", () => {
+    const footer = "https://simpleseedorganizer.app/?utm_campaign=footer";
+    expect(click(`<nav><a href="${footer}">x</a></nav>`)[0].link_area).toBe("closing_cta");
+    expect(click('<footer><a href="https://simpleseedorganizer.app/?utm_campaign=header">x</a></footer>')[0].link_area).toBe("tools_menu");
+    expect(click('<nav><a href="https://simpleseedorganizer.app/">x</a></nav>')[0].link_area).toBe("tools_menu");
+    expect(click('<footer><a href="https://simpleseedorganizer.app/">x</a></footer>')[0].link_area).toBe("closing_cta");
+    expect(click('<p><a href="https://simpleseedorganizer.app/">x</a></p>')[0].link_area).toBe("other");
+  });
+});
+
 describe("Peace Love & Compost traffic label", () => {
   it("labels through Site Kit's config, internal when signed in", () => {
     expect(plugin).toContain("'googlesitekit_gtag_opt'");
