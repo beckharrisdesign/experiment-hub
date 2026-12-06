@@ -17,7 +17,8 @@ Code tasks are test-first: the failing test lands with the task, then the code t
 - [ ] 1.6 **Katy's own visit to Best Day Ever is labelled internal.** Katy opens the waitlist page with `?as=me`, and that visit's events arrive labelled `internal`.
 - [ ] 1.7 **Katy's own Dither downloads are labelled internal.** In a browser marked by the hub's admin sign-in, Katy downloads a PNG, and `png_downloaded` arrives labelled `internal`.
 - [ ] 1.8 **Best Day Ever and Dither previews are labelled dev.** Either site on a Vercel preview or localhost sends to the Labs (dev) property, labelled `dev`, and nothing reaches production.
-- [ ] 1.9 **Katy signed in to WordPress is labelled internal on Peace Love & Compost.** Signed in to WordPress, Katy's page views and events arrive labelled `internal`. A stranger's arrive labelled `visitor`.
+- [x] 1.9 **Katy signed in to WordPress is labelled internal on Peace Love & Compost.** Signed in to WordPress, Katy's page views and events arrive labelled `internal`. A stranger's arrive labelled `visitor`.
+  - 2026-12-06: signed-in config carries `traffic_type: internal` + `debug_mode`; logged-out HTML carries `visitor`.
 
 ## 2. Katy's steps
 
@@ -60,7 +61,8 @@ Code tasks are test-first: the failing test lands with the task, then the code t
 - [ ] 4.1 Automated: the hub's `pnpm vitest run` and typecheck, Dither's `pnpm test`, and `php -l` on the plugin. CI green on the PR.
 - [ ] 4.2 Deploy Best Day Ever by hand. On production, a fresh browser's page view and form events reach `G-120M120GDY` as `visitor`. With `?as=me` they arrive as `internal`, and show in DebugView. A preview loads only `G-4P9SE74BPG` (1.6, 1.8).
 - [ ] 4.3 Deploy Dither from Katy's terminal at the merged commit. A download in a fresh browser arrives as `visitor`, and in a marked browser as `internal`. Vercel still records it (1.7, 1.8).
-- [ ] 4.4 Upload the plugin to peaceloveandcompost.com. A signed-in page view arrives `internal`, a private window's `visitor`, and a Tools-menu click sends `plc_simple_seed_click` (`link_area: tools_menu`) (1.9).
+- [x] 4.4 Upload the plugin to peaceloveandcompost.com. A signed-in page view arrives `internal`, a private window's `visitor`, and a Tools-menu click sends `plc_simple_seed_click` (`link_area: tools_menu`) (1.9).
+  - 2026-12-06: 1.3.0 saved through the Plugin File Editor (live file matched 1.2.1 first; WordPress's save check passed, so it parses). Site Kit 1.193.0 ran `googlesitekit_gtag_opt`, so the labels sit on the page view and the fallback stayed silent. DebugView (property 388472804): page_view + `plc_simple_seed_click` with `link_area` `tools_menu` and `closing_cta`, both internal.
 - [ ] 4.5 A day after the deploys, Katy runs the collector and the artifact's datasets are updated. Best Day Ever, Dither and Peace Love & Compost show level 1, Estate Sale Planner 1 or higher, and "Split by traffic: yes" for peaceloveandcompost.com (1.1–1.4).
 
 ## 5. After Dither's Week 6 row (2026-12-24)
