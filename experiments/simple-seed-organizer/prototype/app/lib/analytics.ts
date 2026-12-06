@@ -15,7 +15,10 @@
  *   - save_error/import_error → save/load/import reliability
  */
 
+import { ADS_CONVERSION_SIGN_UP, type SeedOrganizerEvent } from "./analytics-events";
 import { currentTrafficType, debugParams } from "./traffic";
+
+export { ADS_CONVERSION_SIGN_UP, AW_ID } from "./analytics-events";
 
 type GtagParams = Record<string, string | number | boolean | undefined>;
 
@@ -45,7 +48,7 @@ function getGtag(): ((...args: unknown[]) => void) | undefined {
  * events carry `debug_mode` themselves, so they reach DebugView even after a
  * sign-in relabels the tab (see `debugParams`).
  */
-export function trackEvent(name: string, params: GtagParams = {}): void {
+export function trackEvent(name: SeedOrganizerEvent, params: GtagParams = {}): void {
   const gtag = getGtag();
   if (!gtag) return;
   gtag("event", name, { ...params, ...debugParams(currentTrafficType()) });
@@ -106,11 +109,6 @@ export function trackUseFirstFilter(opts: { resultCount: number }): void {
   trackEvent("use_first_filter_used", { result_count: opts.resultCount });
 }
 
-/** Google Ads account 671-160-6591. */
-export const AW_ID = "AW-10904266222";
-/** Its sign-up conversion action. */
-export const ADS_CONVERSION_SIGN_UP = `${AW_ID}/dX8MCLuApMQcEO7Lx88o`;
-
 /**
  * The one way this app sends a Google Ads conversion. Only a visitor's goes
  * out: Ads can't un-count a conversion, so Katy's and dev ones are held back
@@ -131,7 +129,7 @@ export function trackSaveError(opts: {
   context: SeedAddMethod;
   message: string;
 }): void {
-  const name = opts.context === "manual" ? "save_error" : "import_error";
+  const name: SeedOrganizerEvent = opts.context === "manual" ? "save_error" : "import_error";
   trackEvent(name, {
     context: opts.context,
     // GA4 caps param values at 100 chars; keep messages short and PII-free.

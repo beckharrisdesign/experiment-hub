@@ -490,11 +490,23 @@ describe("Ads rows", () => {
 // --- the real code contract ----------------------------------------------------------------------
 
 describe("EXPERIMENT_CODE", () => {
-  it("reads the three experiments' own EVENTS exports", () => {
-    expect(EXPERIMENT_CODE.map((c) => c.slug)).toEqual(["etsy-listing-kit", "landing-zone", "estate-sale-planner"]);
+  it("reads the four experiments' own EVENTS exports", () => {
+    expect(EXPERIMENT_CODE.map((c) => c.slug)).toEqual([
+      "etsy-listing-kit",
+      "landing-zone",
+      "estate-sale-planner",
+      "simple-seed-organizer",
+    ]);
     expect(EXPERIMENT_CODE[0].events).toContain("purchase");
     expect(EXPERIMENT_CODE[1].events).toContain("waitlist_join");
     expect(EXPERIMENT_CODE[2].events.every((e) => e.startsWith("esp_"))).toBe(true);
+    expect(EXPERIMENT_CODE[3].events).toEqual(expect.arrayContaining(["sign_up", "seed_added"]));
+  });
+
+  it("lists only events Seed Organizer's code sends", () => {
+    // trackEvent takes only EVENTS names (a type error otherwise); this checks the other way.
+    const sends = readFileSync("experiments/simple-seed-organizer/prototype/app/lib/analytics.ts", "utf8");
+    for (const event of EXPERIMENT_CODE[3].events) expect(sends).toContain(`"${event}"`);
   });
 
   it("lists only send_to values the code really passes to sendAdsConversion", () => {
@@ -502,8 +514,10 @@ describe("EXPERIMENT_CODE", () => {
     const lz = readFileSync("lib/landing-zone/waitlist.ts", "utf8");
     expect(elk).toMatch(/sendAdsConversion\(ADS_CONVERSION_PURCHASE\b/);
     expect(elk).toMatch(/sendAdsConversion\(ADS_CONVERSION_CHECKOUT_STARTED\b/);
+    const sso = readFileSync("experiments/simple-seed-organizer/prototype/app/lib/analytics.ts", "utf8");
     expect(lz).toMatch(/sendAdsConversion\(ADS_CONVERSION_WAITLIST\b/);
-    expect(EXPERIMENT_CODE.flatMap((c) => c.gatedConversions)).toHaveLength(3);
+    expect(sso).toMatch(/sendAdsConversion\(ADS_CONVERSION_SIGN_UP\b/);
+    expect(EXPERIMENT_CODE.flatMap((c) => c.gatedConversions)).toHaveLength(4);
   });
 });
 

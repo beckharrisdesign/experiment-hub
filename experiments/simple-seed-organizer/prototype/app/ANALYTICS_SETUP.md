@@ -58,7 +58,7 @@ GA4 dashboard can answer each one directly.
 
 ### Suggested GA4 setup
 
-- Mark `sign_up` and `seed_added` as **key events** (conversions).
+- Mark `sign_up` and `seed_added` as **key events** (conversions). Done 2026-12-06 on property 383008267.
 - Build an exploration on `seed_opened` filtered to `from_search = true`, charting
   the `ms_since_search_start` distribution against the 10s target.
 - Segment `seed_added` by `method` to watch the import-vs-manual ratio over 30 days.
