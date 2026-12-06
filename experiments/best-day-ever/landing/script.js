@@ -9,9 +9,27 @@ var SUPABASE_PUBLISHABLE_KEY =
     ? window.SUPABASE_PUBLISHABLE_KEY
     : "";
 
+// Analytics (instrument-level-one D1, D3): only names from analytics-events.json.
+// The build's Google tag sets BDE_ANALYTICS; without it (a local file) nothing is sent.
+function track(name, params) {
+  if (typeof gtag === "undefined" || !window.BDE_ANALYTICS) return;
+  var a = window.BDE_ANALYTICS;
+  var p = Object.assign({}, params, { experiment_slug: a.slug, traffic_type: a.traffic });
+  if (a.traffic !== "visitor") p.debug_mode = true;
+  gtag("event", name, p);
+}
+
 document.addEventListener("DOMContentLoaded", function () {
   const form = document.getElementById("waitlist-form");
   if (!form) return;
+
+  form.addEventListener(
+    "focusin",
+    function () {
+      track("bde_waitlist_form_started", {});
+    },
+    { once: true },
+  );
 
   const formContainer = document.getElementById("form-container");
   const successContainer = document.getElementById("success-container");
@@ -74,6 +92,7 @@ document.addEventListener("DOMContentLoaded", function () {
       });
 
       if (error) {
+        track("bde_waitlist_error", { reason: "signup_failed" });
         showError(
           "I couldn't add you to the list.",
           "Check your connection and try again. If the problem continues, email us directly.",
@@ -86,17 +105,13 @@ document.addEventListener("DOMContentLoaded", function () {
       formContainer.classList.add("hidden");
       successContainer.classList.remove("hidden");
 
-      if (typeof gtag !== "undefined") {
-        gtag("event", "form_submission", {
-          event_category: "engagement",
-          event_label: "early_access_signup",
-        });
-      }
+      track("bde_waitlist_joined", {});
       if (typeof fbq !== "undefined") {
         fbq("track", "CompleteRegistration", { value: 0.25, currency: "USD" });
       }
     } catch (err) {
       console.error("Submit error:", err);
+      track("bde_waitlist_error", { reason: "exception" });
       showError(
         "I couldn't add you to the list.",
         "Check your connection and try again.",

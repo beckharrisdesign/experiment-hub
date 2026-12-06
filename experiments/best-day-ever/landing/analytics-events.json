@@ -1,0 +1,4 @@
+{
+  "slug": "best-day-ever",
+  "events": ["bde_waitlist_form_started", "bde_waitlist_joined", "bde_waitlist_error"]
+}
