@@ -4,13 +4,14 @@
  * Seed Organizer own-property rule, and the Notion/code mismatch flags
  * (task 1.15). Inline fixtures only; no network.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { EXPERIMENT_CODE } from "@/lib/instrumentation/code";
 import {
   actionRows,
   attributeEvents,
   campaignRows,
+  codeSource,
   computeLevel,
   experimentRows,
   hostKind,
@@ -508,6 +509,10 @@ describe("EXPERIMENT_CODE", () => {
     expect(events("best-day-ever").every((e) => e.startsWith("bde_waitlist_"))).toBe(true);
     expect(events("image-dithering")).toEqual(["png_downloaded"]);
     expect(events("peace-love-and-compost")).toEqual(["plc_simple_seed_click"]);
+  });
+
+  it("names a file that exists for every experiment's events", () => {
+    for (const c of EXPERIMENT_CODE) expect(existsSync(codeSource(c)), codeSource(c)).toBe(true);
   });
 
   it("lists only events Seed Organizer's code sends", () => {

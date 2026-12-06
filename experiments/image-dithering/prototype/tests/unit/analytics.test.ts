@@ -7,6 +7,7 @@ import {
   analyticsEnabledOn,
   downloadEvent,
   downloadPageview,
+  gaConfigParams,
   gaDownloadEvent,
   measurementIdFor,
 } from "../../src/lib/analytics";
@@ -33,6 +34,14 @@ describe("Google Analytics (instrument-level-one)", () => {
       name: "png_downloaded",
       params: { mode: "halftone", export_for: "laser", experiment_slug: "image-dithering", traffic_type: "visitor" },
     });
+  });
+
+  it("the tag's config carries the slug, so the page view and automatic events do too", () => {
+    // `set` only carries Google's own fields (traffic_type becomes `tt`); a custom
+    // parameter such as experiment_slug reaches the page view only through config.
+    expect(gaConfigParams("visitor")).toEqual({ experiment_slug: "image-dithering" });
+    expect(gaConfigParams("internal")).toEqual({ experiment_slug: "image-dithering", debug_mode: true });
+    expect(gaConfigParams("dev")).toEqual({ experiment_slug: "image-dithering", debug_mode: true });
   });
 
   it("internal and dev downloads carry debug_mode, a visitor's none", () => {

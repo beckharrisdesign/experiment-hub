@@ -20,6 +20,7 @@ import { LABELLED_DIMENSIONS, readProperty, UNLABELLED_DIMENSIONS } from "../../
 import {
   actionRows,
   ambiguityNote,
+  codeSource,
   attributeEvents,
   campaignRows,
   experimentRows,
@@ -162,9 +163,7 @@ async function main(): Promise<void> {
         trafficNote,
         {
           label: "Inputs",
-          value: `Notion ${Object.keys(registry.experiments).length} experiments and their Assets rows; EVENTS from ${EXPERIMENT_CODE.map(
-            (c) => `lib/${c.slug}/analytics.ts`,
-          ).join(", ")}; GA4 as in ga_hosts.json; Google Ads ${adsAccount}.`,
+          value: `Notion ${Object.keys(registry.experiments).length} experiments and their Assets rows; EVENTS from ${EXPERIMENT_CODE.map(codeSource).join(", ")}; GA4 as in ga_hosts.json; Google Ads ${adsAccount}.`,
         },
         {
           label: "Levels",
