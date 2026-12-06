@@ -89,8 +89,9 @@ Each step is one action. Do them in order. Steps 2.1–2.6 can happen before any
 - [x] 3.5 Remove `isOptedOut` and every read of `analytics_optout`, and update the Estate Sale Planner README. A test greps the repo for the flag.
 - [x] 3.6 Add `NEXT_PUBLIC_GA_DEV_MEASUREMENT_ID` (`G-4P9SE74BPG`) and `NEXT_PUBLIC_GA_PORTFOLIO_MEASUREMENT_ID` (`G-W45PM741QQ`) to `.env.example` as plaintext config, to `scripts/sync-secrets.sh`, and to the preview env block in `deploy-hub.yml`. Katy runs `./scripts/sync-secrets.sh --apply`.
   - Done differently: both are public IDs, so no secret sync. `.env.example` lists them, and the Build step in `deploy-hub.yml` sets `NEXT_PUBLIC_VERCEL_ENV` from the deploy target and `NEXT_PUBLIC_GA_DEV_MEASUREMENT_ID` for every deploy. The Portfolio ID waits for 3.7.
-- [ ] 3.7 Point the portfolio's pages at the Portfolio property once 2.5 exists, and drop its stream from Labs.
+- [x] 3.7 Point the portfolio's pages at the Portfolio property once 2.5 exists, and drop its stream from Labs.
   - 2026-12-05: Super's Google Analytics ID for beckharrisdesign.com changed from `G-HYPTGX2BV0` (the "BHD Portfolio" stream in Labs) to `G-W45PM741QQ`. The live page configures only the new ID and sent a hit. Left: delete the "BHD Portfolio" stream from Labs (Katy; a stream can't be restored).
+  - 2026-12-05 18:15 Chicago: "BHD Portfolio" (12224595714, `G-HYPTGX2BV0`) deleted from Labs on Katy's OK. Its past data stays in the property. Labs now has one stream, "BHD Labs" (`G-120M120GDY`).
 
 **Surfaces and contract (experiment-instrumentation)**
 
