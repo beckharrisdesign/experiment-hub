@@ -15,7 +15,7 @@
  *   - save_error/import_error → save/load/import reliability
  */
 
-import { ADS_CONVERSION_SIGN_UP, type SeedOrganizerEvent } from "./analytics-events";
+import { ADS_CONVERSION_SIGN_UP, SLUG, type SeedOrganizerEvent } from "./analytics-events";
 import { currentTrafficType, debugParams } from "./traffic";
 
 export { ADS_CONVERSION_SIGN_UP, AW_ID } from "./analytics-events";
@@ -44,14 +44,16 @@ function getGtag(): ((...args: unknown[]) => void) | undefined {
 }
 
 /**
- * Fire a raw GA4 event. Safe no-op when gtag is unavailable. Internal and dev
- * events carry `debug_mode` themselves, so they reach DebugView even after a
- * sign-in relabels the tab (see `debugParams`).
+ * Fire a raw GA4 event. Safe no-op when gtag is unavailable. Every event
+ * carries `experiment_slug`, which is how the hub's instrumentation collector
+ * knows the app sends from its own site. Internal and dev events carry
+ * `debug_mode` themselves, so they reach DebugView even after a sign-in
+ * relabels the tab (see `debugParams`).
  */
 export function trackEvent(name: SeedOrganizerEvent, params: GtagParams = {}): void {
   const gtag = getGtag();
   if (!gtag) return;
-  gtag("event", name, { ...params, ...debugParams(currentTrafficType()) });
+  gtag("event", name, { ...params, experiment_slug: SLUG, ...debugParams(currentTrafficType()) });
 }
 
 /** Associate subsequent events with a user, for return-session analysis. */
