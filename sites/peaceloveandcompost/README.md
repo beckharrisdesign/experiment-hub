@@ -51,6 +51,30 @@ screen width:
 A new month guide needs no change here. If a guide's URL changes, edit the
 link in the pattern and in this copy.
 
+## Header and footer menus, and the Tools section
+
+There are two navigation menus, and they must be kept in step by hand:
+
+- **Primary** (`wp_navigation` 99) is the header menu: Blog, Guides,
+  Projects, Gifts, a **Tools** submenu, and About.
+- **Footer** (`wp_navigation` 1512) is the footer's Explore column: the same
+  five links, without Tools. It exists so the Tools submenu doesn't repeat in
+  Explore next to the footer's own Tools column.
+
+A link added to one menu doesn't appear in the other. Add it to both.
+
+The Tools submenu has no URL of its own. Its one child, Simple Seed
+Organizer, links to the app with
+`utm_source=plc&utm_medium=referral&utm_campaign=header`. The footer's Tools
+column (class `plc-tools-col`) and the gift guide entry use the same tags with
+`utm_campaign=footer` and `utm_campaign=gift-guide`. An article that mentions
+the app uses its own slug as the campaign. A new tool is one more child link
+in the submenu.
+
+The dropdown and phone-overlay styles live in Additional CSS between the
+`/* Gardening Tools */` and `/* /Gardening Tools */` comments. Delete that
+block, the submenu and the footer column to roll the section back.
+
 ## Deploying a change
 
 Use **Plugins → Plugin File Editor** and pick PLC Site Fixes. WordPress checks
