@@ -23,7 +23,8 @@ Code tasks are test-first: the failing test lands with the task, then the code t
 
 - [x] 2.1 Register `experiment_slug` and `traffic_type` as event-scoped custom dimensions on property 388472804 (Peace Love & Compost), as was done on Labs.
   - Done 2026-12-06: both event-scoped, parameter names match.
-- [ ] 2.2 In Site Kit (peaceloveandcompost.com → Site Kit → Settings → Analytics), turn off "exclude logged-in users" if it's on. Note the Site Kit version for 3.10.
+- [x] 2.2 In Site Kit (peaceloveandcompost.com → Site Kit → Settings → Analytics), turn off "exclude logged-in users" if it's on. Note the Site Kit version for 3.10.
+  - Done 2026-12-06 over REST as WordPress user 1 (Site Kit's owner): `trackingDisabled` was `[loggedinUsers]`, now `[]`. A signed-in page load no longer prints the opt-out snippet. Site Kit 1.193.0.
 
 ## 3. Implementation
 
