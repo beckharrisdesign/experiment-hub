@@ -43,7 +43,7 @@ Any page load ──► AnalyticsTracker (client)
                                  : ?as=visitor / ?as=me (remembered for the tab) ? that
                                  : bhd_traffic cookie ? internal
                                  : visitor
-                    3. gtag('set', { traffic_type, debug_mode: class !== 'visitor' })
+                    3. gtag('set', { traffic_type }); debug_mode: true rides on each event when class !== 'visitor' (Analytics ignores it in `set`)
                     4. gtag('config', property) · gtag('config', AW-…)
                     5. page_view with experiment_slug from the surface map (fetched once per tab)
 

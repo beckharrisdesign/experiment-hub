@@ -71,6 +71,30 @@ describe("AnalyticsTracker", () => {
     expect(calls().find((c) => c[1] === "page_view")![2]).toMatchObject({ debug_mode: true });
   });
 
+  it("relabels the visit when ?as=visitor arrives by client-side navigation", async () => {
+    document.cookie = "bhd_traffic=internal; path=/";
+    vi.resetModules();
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "production");
+    nav.pathname = "/estate-sale-planner";
+    nav.search = "";
+    window.history.replaceState(null, "", "/estate-sale-planner");
+    const { default: AnalyticsTracker } = await import("@/components/AnalyticsTracker");
+    const { rerender } = render(<AnalyticsTracker />);
+    await waitFor(() => expect(calls().filter((c) => c[1] === "page_view")).toHaveLength(1));
+
+    nav.search = "as=visitor";
+    window.history.replaceState(null, "", "/estate-sale-planner?as=visitor");
+    rerender(<AnalyticsTracker />);
+    await waitFor(() => expect(calls().filter((c) => c[1] === "page_view")).toHaveLength(2));
+
+    expect(calls().filter((c) => c[0] === "set").map((c) => c[1])).toEqual([
+      { traffic_type: "internal" },
+      { traffic_type: "visitor" },
+    ]);
+    expect(calls().filter((c) => c[1] === "page_view")[1][2]).not.toHaveProperty("debug_mode");
+    nav.search = "";
+  });
+
   it("sends a visitor's events with no debug_mode at all", async () => {
     await mount("/estate-sale-planner", "production");
     await waitFor(() => expect(calls().some((c) => c[1] === "page_view")).toBe(true));

@@ -82,7 +82,7 @@ Each step is one action. Do them in order. Steps 2.1–2.6 can happen before any
 **Classification and tag (traffic-classification)**
 
 - [x] 3.1 `lib/analytics/traffic.ts`: a pure `classifyTraffic()` that checks dev, then `?as=`, then the cookie, then falls back to visitor (D3). Also a pure `measurementIdFor(vercelEnv)` (D4). Unit tests cover every branch, including a leftover `analytics_optout` being ignored.
-- [x] 3.2 Move the `gtag('config', …)` calls from `app/layout.tsx` into `AnalyticsTracker`. Before them, run `gtag('set', { traffic_type, debug_mode })`. Choose the property with `measurementIdFor`, and load no tag when it returns nothing.
+- [x] 3.2 Move the `gtag('config', …)` calls from `app/layout.tsx` into `AnalyticsTracker`. Before them, run `gtag('set', { traffic_type, debug_mode })`. (Changed 2026-12-05, PR 740: `set` carries `traffic_type` only, and `debug_mode` goes with each event, since Analytics ignores it in `set`.) Choose the property with `measurementIdFor`, and load no tag when it returns nothing.
 - [x] 3.3 `app/api/admin/login/route.ts` sets `bhd_traffic=internal` (D1). The admin header shows "This browser is marked as yours" when the cookie is present. Route test: the cookie's attributes on a good login, and none on a bad one.
 - [x] 3.4 `sendAdsConversion(sendTo, params)` in `lib/analytics/ga.ts` sends only for `visitor` (D7). Tests: internal and dev send nothing, visitor sends once.
 - [x] 3.5 Remove `isOptedOut` and every read of `analytics_optout`, and update the Estate Sale Planner README. A test greps the repo for the flag.

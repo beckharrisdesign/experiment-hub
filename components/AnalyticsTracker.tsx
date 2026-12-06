@@ -28,6 +28,21 @@ function measurementId(): string | undefined {
 }
 
 let tagStarted = false;
+let labelled: string | null = null;
+
+/**
+ * Label the tab's traffic and set DebugView to match. Run when the tag starts
+ * and again on each page view, so a `?as=` switch made by client-side
+ * navigation relabels the rest of the visit; a no-op when the class hasn't
+ * changed.
+ */
+function applyTrafficLabel() {
+  const traffic = currentTrafficType();
+  if (traffic === labelled) return;
+  labelled = traffic;
+  setDebugMode(traffic !== "visitor");
+  window.gtag!("set", { traffic_type: traffic });
+}
 
 /**
  * Label the visit, then configure. `set` runs before any `config`, so page
@@ -48,10 +63,8 @@ function startTag(id: string) {
       // eslint-disable-next-line prefer-rest-params
       window.dataLayer!.push(arguments);
     };
-  const traffic = currentTrafficType();
-  setDebugMode(traffic !== "visitor");
   window.gtag("js", new Date());
-  window.gtag("set", { traffic_type: traffic });
+  applyTrafficLabel();
   window.gtag("config", id, { send_page_view: false });
   // Ads only hears from the production deploy; previews and localhost stay out of it.
   if (deployEnv() === "production") window.gtag("config", GOOGLE_ADS_ID);
@@ -129,6 +142,7 @@ export default function AnalyticsTracker() {
     if (!id) return;
     const query = searchParams.toString();
     const pagePath = query ? `${pathname}?${query}` : pathname;
+    applyTrafficLabel();
     loadSurfaceMap().then(() => trackPageView(pagePath));
   }, [id, pathname, searchParams]);
 
