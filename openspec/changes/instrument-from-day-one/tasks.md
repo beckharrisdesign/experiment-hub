@@ -8,8 +8,9 @@ Code tasks are test-first: the failing test lands with the task, then the code t
 
 - [x] 1.1 **Signing in to admin marks the browser.** Katy signs in at `/admin`. The browser keeps a year-plus cookie on `.beckharrisdesign.com`, and the admin header says this browser is marked as hers.
   - 2026-12-05: signed in at labs.beckharrisdesign.com/admin in Katy's Chrome. The header reads "This browser is marked as yours"; `bhd_traffic=internal` on `beckharrisdesign.com`, expiring 2028-01-09.
-- [ ] 1.2 **A marked browser's visit arrives labelled and live.** Katy opens an experiment in a marked browser. Its page views and funnel events reach the production property labelled `internal`, and show in DebugView within a minute.
+- [x] 1.2 **A marked browser's visit arrives labelled and live.** Katy opens an experiment in a marked browser. Its page views and funnel events reach the production property labelled `internal`, and show in DebugView within a minute.
   - 2026-12-05: Dropzone page view, `upload_started` and `events_extracted` reached `G-120M120GDY` labelled `internal` (`tt=internal`, `experiment_slug: landing-zone`). DebugView stayed empty: Analytics ignores `debug_mode` given to `set`. An event carrying `debug_mode` itself showed at once, with `traffic_type` and `experiment_slug` as parameters. Fix: send it with each event (PR 740). Tick after that deploys and a visit shows in DebugView.
+  - 2026-12-05 18:10 Chicago, after PR 740 deployed (9187b8cd): a marked browser's Dropzone page view went out with `debug_mode: true` and showed in DebugView within 30 seconds.
 - [x] 1.3 **Seed Organizer marks Katy's own account.** Katy signs in to Seed Organizer with her account, and the rest of the visit is labelled `internal`.
   - 2026-12-05: signed in to simpleseedorganizer.app as Katy. The page's `set` went from `visitor` to `internal` on sign-in, and the hits after it carry `tt=internal` and her user id.
   - Found on the way: the same hits also go to the Labs property `G-120M120GDY`, not only Seed Organizer's `G-YL355ESTTX`. The app loads the tag by its Ads id, and that Google tag lists the Labs property as a destination. Not fixed here.
