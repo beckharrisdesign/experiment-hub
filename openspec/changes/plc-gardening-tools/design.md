@@ -50,7 +50,7 @@ PL&C is not a hub surface, so the proposed frames use PL&C's own theme and style
 | Libraries / version| Riverbank theme with PL&C global styles (id 52: Fraunces and Figtree, wide size 1280px) plus PL&C Additional CSS. Not MVDS: this is not a hub surface |
 | Code Connect       | N/A: WordPress blocks, no component code in this repo |
 | Breakpoints        | Rendered at 390 (phone), 1024 (L) and 1440. With "Tools" added the header stays one row from 980px up, including 1024; it wraps to two rows at 960px and below |
-| Status             | Round 10.2, awaiting Katy's approval with this design |
+| Status             | Round 10.2, approved by Katy 2026-12-06 and live; the live captures sit in the LIVE column on page 10.2 (`21:4`–`21:14`) |
 | Board (proposal round) | https://www.figma.com/board/o87CxIDy6cQ0mwl4NB3cRK. Page `02.1 Proposed — tools section` (node `3:137`), anchor section `4:94` ("Peace Love & Compost"). Follows the FigJam conventions in `rules/figma.mdc`. Breakpoints: N/A, a FigJam canvas is not a responsive screen. Code Connect: N/A, no code surface. Page `02 Proposed — parked (app to blog, superseded)` (`0:1`) keeps the first direction |
 
 ## Decisions

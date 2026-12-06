@@ -63,7 +63,7 @@ link in the pattern and in this copy.
 
 ## Header and footer menus, and the Tools section
 
-There are two navigation menus, and they must be kept in step by hand:
+There are two navigation menus:
 
 - **Primary** (`wp_navigation` 99) is the header menu: Blog, Guides,
   Projects, Gifts, a **Tools** submenu, and About.
@@ -71,7 +71,10 @@ There are two navigation menus, and they must be kept in step by hand:
   five links, without Tools. It exists so the Tools submenu doesn't repeat in
   Explore next to the footer's own Tools column.
 
-A link added to one menu doesn't appear in the other. Add it to both.
+Only the five shared links are kept in step by hand: a change to Blog,
+Guides, Projects, Gifts or About goes in both menus. Tools is header-only.
+A new tool goes in Primary's Tools submenu, never in Footer; the footer's
+Tools column is part of the Footer template part and is edited there.
 
 The Tools submenu has no URL of its own. Its one child, Simple Seed
 Organizer, links to the app with

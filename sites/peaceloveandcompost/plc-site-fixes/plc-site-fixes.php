@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PLC Site Fixes
  * Description: Small fixes for Peace Love & Compost. Removes the duplicate <title> tag that WordPress core prints for block themes when Yoast SEO already prints one, picks the current month's planting guide for the homepage lead, and shows the month guides' titled card images in post lists.
- * Version: 1.2.0
+ * Version: 1.2.1
  * Author: Peace Love & Compost
  * Requires at least: 6.1
  * Requires PHP: 7.4
@@ -95,9 +95,10 @@ add_action(
 /*
  * Card images: wherever a month guide is shown as a card (homepage lead,
  * homepage grid, category, tag and search pages), it shows a version of its
- * painted cover with "What to plant in {Month}, Central Texas" on it. The
- * guide itself keeps the plain painting as the image at the top of the post,
- * and wp-admin and the REST API always see the real featured image.
+ * painted cover with "What to plant in {Month}, Central Texas" on it. Every
+ * other caller of get_post_thumbnail_id() gets the real featured image: the
+ * guide's own page (its banner and social image), feeds, Yoast's XML
+ * sitemaps, wp-admin and the REST API.
  */
 function plc_card_image_ids() {
 	// Post ID of the month guide => attachment ID of its titled card image.
@@ -123,16 +124,20 @@ add_filter(
 		if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
 			return $thumbnail_id;
 		}
+		// Only list pages show cards. Yoast's sitemap requests can look like
+		// the home page, so they're excluded by their query var.
+		if ( is_feed() || get_query_var( 'sitemap' ) || get_query_var( 'xsl' ) ) {
+			return $thumbnail_id;
+		}
+		if ( ! ( is_home() || is_front_page() || is_archive() || is_search() ) ) {
+			return $thumbnail_id;
+		}
 		$post = get_post( $post );
 		if ( ! $post ) {
 			return $thumbnail_id;
 		}
 		$cards = plc_card_image_ids();
 		if ( empty( $cards[ $post->ID ] ) ) {
-			return $thumbnail_id;
-		}
-		// The post's own page keeps the painting without text.
-		if ( is_singular() && (int) get_queried_object_id() === (int) $post->ID ) {
 			return $thumbnail_id;
 		}
 		return wp_attachment_is_image( $cards[ $post->ID ] ) ? $cards[ $post->ID ] : $thumbnail_id;
