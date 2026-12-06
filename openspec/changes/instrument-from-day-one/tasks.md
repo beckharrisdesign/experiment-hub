@@ -22,8 +22,9 @@ Code tasks are test-first: the failing test lands with the task, then the code t
   - 2026-12-05: preview `experiment-7kmvan23h…vercel.app/experiments/landing-zone` loaded only `G-4P9SE74BPG`, set `traffic_type: dev`, and every hit went to that ID; no Ads config. Localhost follows the same `measurementIdFor()` branch (unit-tested), not loaded by hand.
 - [x] 1.7 **Production deploys send to production.** A page from the production deploy sends to the production property, at any domain that deploy serves.
   - 2026-12-05: labs.beckharrisdesign.com, etsy-listing-kit.vercel.app and experiment-hub-eight.vercel.app (the project's three production domains) all load `G-120M120GDY`, and Labs page views reached it.
-- [ ] 1.8 **Katy's test purchase is not an Ads conversion.** Katy completes an ELK checkout or joins the Dropzone waitlist in a marked browser. Analytics records it as `internal`, and Ads receives no conversion.
+- [x] 1.8 **Katy's test purchase is not an Ads conversion.** Katy completes an ELK checkout or joins the Dropzone waitlist in a marked browser. Analytics records it as `internal`, and Ads receives no conversion.
   - 2026-12-05 17:49 Chicago: joined the Dropzone waitlist as `katy+qa-instrument@beckharrisdesign.com` in the marked browser. Analytics got `waitlist_join` labelled `internal`; the page sent no `conversion` event. "Landing Zone waitlist join" (7930107495) is a manual-event action, so only that send counts it. Left: check Ads on 2026-12-06 shows no conversion.
+  - 2026-12-06 11:01 Chicago: the collector's Ads read (account 6711606591, lifetime counts, no date filter) shows "Landing Zone waitlist join" (7930107495) at 0 conversions, about 17 hours after the test join.
 - [ ] 1.9 **A stranger's purchase is an Ads conversion.** An unmarked visitor completes the same checkout, and Ads receives the conversion with the experiment's label.
 - [x] 1.10 **Readouts leave internal and dev out.** The instrumentation page counts visitors only, says so beside the date range, and has a switch that shows internal traffic alone.
   - 2026-12-05: the Instrumentation across experiments page reads "Counting visitors: your own marked browsers, previews and localhost are left out" under the 60-day window, and its Visitors / Internal only switch swaps every count column.
@@ -122,16 +123,19 @@ Each step is one action. Do them in order. Steps 2.1–2.6 can happen before any
 
 ## 4. QA
 
-- [ ] 4.1 **Manual walkthrough, production.** After the deploy, in Katy's normal browser:
+- [x] 4.1 **Manual walkthrough, production.** After the deploy, in Katy's normal browser:
   1. Sign in at `/admin` and see the header line.
   2. Open Dropzone and upload a PDF. See `upload_started` in DebugView with `traffic_type: internal` and `experiment_slug: landing-zone`.
   3. Join the waitlist. See no new conversion in Ads the next day.
   4. Open Dropzone with `?as=visitor` and repeat. See it labelled `visitor`.
   5. Load a preview deploy. Confirm nothing arrives in the production property (it goes to Labs (dev)).
   - 2026-12-05: steps 1, 2, 4 and 5 done (see 1.1, 1.2, 1.4, 1.6); step 2's DebugView check waits on PR 740. Step 3 waits for 2026-12-06 (see 1.8).
+  - 2026-12-06: step 2's DebugView check passed after PR 740 (see 1.2); step 3 passed (see 1.8).
 - [ ] 4.2 **Notion route.** Add a `Hub route` row for an existing unmapped page, wait five minutes, load it, and see its slug in DebugView. Then delete the row.
   - 2026-12-05: done as 1.11; the slug was read from the page's own hits, since DebugView shows nothing until PR 740 deploys. Row deleted.
-- [ ] 4.3 **Readout check.** Run the collector, then confirm the visitor-only 60-day count for one experiment matches a GA4 exploration filtered to `traffic_type = visitor` for the same dates.
+- [x] 4.3 **Readout check.** Run the collector, then confirm the visitor-only 60-day count for one experiment matches a GA4 exploration filtered to `traffic_type = visitor` for the same dates.
   - 2026-12-05 17:58: collector run. Every labelled count is 0 (visitor, internal and dev) for all experiments, unlabelled ones aren't: Analytics hasn't processed today's labelled hits yet. Recheck on 2026-12-06 against an exploration.
+  - 2026-12-06 11:01 Chicago: collector rerun at 1ce9daf1 (window 2026-10-08 to 2026-12-06). A GA4 free-form exploration on Labs (506820302), rows `experiment_slug`, columns `traffic_type`, Event count, Oct 8 to Dec 6, matches: Etsy Listing Kit 29 visitor (collector 29); Landing Zone 3 visitor and 8 internal (collector 3 and 8); Best Day Ever 1 internal (collector 1); property totals 81 visitor and 22 internal (the collector's Labs hosts sum to the same). Estate Sale Planner is 8 in the exploration and 9 in the collector: the collector also claims ESP events by event name, so one `esp_` hit with no slug counts there and not in a slug-filtered exploration.
+  - Same day: the BHD Labs stream page still says "No data received in past 48 hours", but the property is receiving data. Realtime showed a fresh labs.beckharrisdesign.com page view within a minute, and the collector read labelled 2026-12-05 events. The banner is wrong; nothing to fix in the tag.
 - [x] 4.4 **Automated.** `pnpm test` passes, including the new traffic, surface, login-cookie, conversion-gate, registry and plan-refusal tests and the repo grep for `analytics_optout`.
   - 2026-12-05: CI on main at 0ab91cdd ran `pnpm test`: 261 test files passed, 1 skipped ([run](https://github.com/beckharrisdesign/experiment-hub/actions/runs/47565893598)). The `analytics_optout` grep is `tests/ci/no-analytics-optout.test.ts`.
