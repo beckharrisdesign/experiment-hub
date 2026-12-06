@@ -51,7 +51,7 @@ Code tasks are test-first: the failing test lands with the task, then the code t
 **Collector and page**
 
 - [x] 3.12 `lib/instrumentation/code.ts` imports the three event files and adds three entries with `gatedConversions: []`. `tests/lib/instrumentation.test.ts` covers seven experiments.
-- [ ] 3.13 The instrumentation artifact: Dither's and Best Day Ever's cards gain Labs Analytics links (Explore filtered by their slug, Realtime). Dither's Vercel link stays until 5.1.
+- [x] 3.13 The instrumentation artifact: Dither's and Best Day Ever's cards gain Labs Analytics links (Explore filtered by their slug, Realtime). Dither's Vercel link stays until 5.1.
 
 ## 4. QA
 
