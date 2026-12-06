@@ -65,6 +65,18 @@ export function gaDownloadEvent(
   return { name: "png_downloaded", params };
 }
 
+/**
+ * The Google tag's config. `set` carries the traffic label (Google maps
+ * traffic_type to its own `tt` field) but drops a custom parameter like
+ * experiment_slug, so the slug goes here, which puts it on the page view and
+ * Analytics' automatic events.
+ */
+export function gaConfigParams(traffic: TrafficType): Record<string, string | boolean> {
+  const params: Record<string, string | boolean> = { experiment_slug: SLUG };
+  if (traffic !== "visitor") params.debug_mode = true;
+  return params;
+}
+
 type Gtag = (...args: unknown[]) => void;
 declare global {
   interface Window {
@@ -96,7 +108,7 @@ function startGoogle(): void {
     };
   window.gtag("js", new Date());
   window.gtag("set", { experiment_slug: SLUG, traffic_type: traffic });
-  window.gtag("config", id, traffic === "visitor" ? {} : { debug_mode: true });
+  window.gtag("config", id, gaConfigParams(traffic));
   const load = () => {
     const s = document.createElement("script");
     s.async = true;

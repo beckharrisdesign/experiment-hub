@@ -29,8 +29,28 @@ export const EXPERIMENT_CODE: readonly ExperimentCode[] = [
   },
   { slug: landingZone.SLUG, events: landingZone.EVENTS, gatedConversions: [ADS_CONVERSION_WAITLIST] },
   { slug: estateSalePlanner.SLUG, events: estateSalePlanner.EVENTS, gatedConversions: [] },
-  { slug: seedOrganizer.SLUG, events: seedOrganizer.EVENTS, gatedConversions: [seedOrganizer.ADS_CONVERSION_SIGN_UP] },
-  { slug: bestDayEver.slug, events: bestDayEver.events, gatedConversions: [] },
-  { slug: dither.slug, events: dither.events, gatedConversions: [] },
-  { slug: peaceLoveAndCompost.slug, events: peaceLoveAndCompost.events, gatedConversions: [] },
+  {
+    slug: seedOrganizer.SLUG,
+    events: seedOrganizer.EVENTS,
+    gatedConversions: [seedOrganizer.ADS_CONVERSION_SIGN_UP],
+    source: "experiments/simple-seed-organizer/prototype/app/lib/analytics-events.ts",
+  },
+  {
+    slug: bestDayEver.slug,
+    events: bestDayEver.events,
+    gatedConversions: [],
+    source: "experiments/best-day-ever/landing/analytics-events.json",
+  },
+  {
+    slug: dither.slug,
+    events: dither.events,
+    gatedConversions: [],
+    source: "experiments/image-dithering/prototype/src/lib/analytics-events.json",
+  },
+  {
+    slug: peaceLoveAndCompost.slug,
+    events: peaceLoveAndCompost.events,
+    gatedConversions: [],
+    source: "sites/peaceloveandcompost/plc-site-fixes/analytics-events.json",
+  },
 ];

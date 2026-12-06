@@ -86,6 +86,21 @@ describe("Best Day Ever Google tag", () => {
     expect(build.tagSnippet("preview")).toContain("bdeTraffic.current(false)");
   });
 
+  it("puts the slug on config, so the page view carries it", () => {
+    // `set` only carries Google's own fields (traffic_type becomes `tt`); a custom
+    // parameter such as experiment_slug reaches the page view only through config.
+    const inline = /<script>\n([\s\S]*?)<\/script>/.exec(build.tagSnippet("production"))![1];
+    const run = (traffic: string) => {
+      const calls: unknown[][] = [];
+      // The snippet's own gtag is swapped for a recorder; the page's traffic.js for a stub.
+      const fn = new Function("bdeTraffic", "gtag", inline.replace(/function gtag\(\) \{[^}]*\}/, ""));
+      fn({ current: () => traffic }, (...args: unknown[]) => calls.push(args));
+      return calls.find((c) => c[0] === "config")!;
+    };
+    expect(run("visitor")).toEqual(["config", build.GA_PRODUCTION_ID, { experiment_slug: "best-day-ever" }]);
+    expect(run("internal")).toEqual(["config", build.GA_PRODUCTION_ID, { experiment_slug: "best-day-ever", debug_mode: true }]);
+  });
+
   it("has a marker in index.html to replace", () => {
     const html = readFileSync(path.join(landing, "index.html"), "utf8");
     expect(html.split(build.ANALYTICS_PLACEHOLDER)).toHaveLength(2);

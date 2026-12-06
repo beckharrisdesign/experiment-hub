@@ -21,9 +21,11 @@ function measurementIdFor(vercelEnv) {
 }
 
 /**
- * The Google tag for this deploy. `set` labels the visit before `config`, so
- * the page view and Analytics' automatic events carry the slug and traffic
- * label too. Internal and dev page views also carry `debug_mode`, for DebugView.
+ * The Google tag for this deploy. `set` carries the traffic label (Google maps
+ * traffic_type to its own `tt` field). `set` drops a custom parameter like
+ * experiment_slug, so the slug goes on `config`, which puts it on the page view
+ * and Analytics' automatic events. Internal and dev page views also carry
+ * `debug_mode`, for DebugView.
  */
 function tagSnippet(vercelEnv) {
   const id = measurementIdFor(vercelEnv);
@@ -37,7 +39,9 @@ function tagSnippet(vercelEnv) {
     `  window.BDE_ANALYTICS = { slug: ${JSON.stringify(events.slug)}, traffic: bdeTraffic.current(${isProduction}) };`,
     "  gtag('js', new Date());",
     "  gtag('set', { experiment_slug: BDE_ANALYTICS.slug, traffic_type: BDE_ANALYTICS.traffic });",
-    `  gtag('config', ${JSON.stringify(id)}, BDE_ANALYTICS.traffic === 'visitor' ? {} : { debug_mode: true });`,
+    "  var config = { experiment_slug: BDE_ANALYTICS.slug };",
+    "  if (BDE_ANALYTICS.traffic !== 'visitor') config.debug_mode = true;",
+    `  gtag('config', ${JSON.stringify(id)}, config);`,
     "</script>",
   ].join("\n  ");
 }

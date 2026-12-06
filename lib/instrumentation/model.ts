@@ -94,6 +94,13 @@ export interface ExperimentCode {
   events: readonly string[];
   /** `send_to` values the experiment passes to `sendAdsConversion`. */
   gatedConversions: readonly string[];
+  /** The file the events come from, when it isn't `lib/<slug>/analytics.ts`. */
+  source?: string;
+}
+
+/** The file an experiment's events come from, for the collector's notes. */
+export function codeSource(c: ExperimentCode): string {
+  return c.source ?? `lib/${c.slug}/analytics.ts`;
 }
 
 export interface AdsAction {
