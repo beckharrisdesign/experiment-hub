@@ -22,7 +22,7 @@ const FROM = process.env.ELK_EMAIL_FROM || 'Etsy Listing Kit <onboarding@resend.
  * this the "just reply to this email" line is a dead end. Unset → no header.
  */
 const REPLY_TO = process.env.ELK_REPLY_TO;
-const SITE = (process.env.ELK_SITE_URL || 'https://etsy-listing-kit.vercel.app').replace(/\/$/, '');
+const SITE = (process.env.ELK_SITE_URL || 'https://listingkit.beckharrisdesign.com').replace(/\/$/, '');
 const SITE_LABEL = SITE.replace(/^https?:\/\//, '');
 
 // ── shared shell ─────────────────────────────────────────────────────────────

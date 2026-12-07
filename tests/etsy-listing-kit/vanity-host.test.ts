@@ -1,14 +1,13 @@
 /**
- * Tests for the etsy-listing-kit.vercel.app vanity host:
+ * Tests for the Etsy Listing Kit vanity hosts (listingkit.beckharrisdesign.com,
+ * and etsy-listing-kit.vercel.app for ads and emails already out):
  *   middleware.ts — rewrites unprefixed paths on the ELK host to
  *   /etsy-listing-kit/*, leaves labs.* hosts and prefixed paths alone.
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { NextRequest } from "next/server";
 
-const ELK_HOST = "etsy-listing-kit.vercel.app";
-
-describe("middleware ELK vanity host rewrite", () => {
+describe.each(["listingkit.beckharrisdesign.com", "etsy-listing-kit.vercel.app"])("middleware ELK vanity host rewrite on %s", (ELK_HOST) => {
   afterEach(() => {
     vi.unstubAllEnvs();
   });

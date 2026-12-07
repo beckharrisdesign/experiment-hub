@@ -23,10 +23,12 @@ import {
 } from "./lib/estate-sale-planner/device";
 import { routeStaticSite } from "./lib/static-sites";
 
-// Vanity host for the Etsy Listing Kit ad funnel — serves /etsy-listing-kit at
-// its root so ads can point at a clean URL. The labs.* paths keep working
-// unchanged (Stripe webhook + email links stay on ELK_SITE_URL).
-const ELK_HOST = "etsy-listing-kit.vercel.app";
+// Vanity hosts for the Etsy Listing Kit ad funnel — each serves /etsy-listing-kit
+// at its root so ads can point at a clean URL. listingkit.beckharrisdesign.com is
+// the address to use; etsy-listing-kit.vercel.app stays so ads and emails already
+// out keep working. The labs.* paths keep working unchanged (Stripe webhook +
+// email links stay on ELK_SITE_URL).
+const ELK_HOSTS = new Set(["listingkit.beckharrisdesign.com", "etsy-listing-kit.vercel.app"]);
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -86,7 +88,7 @@ export async function middleware(request: NextRequest) {
 
   // ── Etsy Listing Kit vanity host → rewrite to the funnel routes ────────────
   // The tracker's surface map is the hub's, wherever the page is served.
-  if (host === ELK_HOST && !pathname.startsWith("/etsy-listing-kit") && pathname !== "/api/analytics/surfaces") {
+  if (ELK_HOSTS.has(host) &&!pathname.startsWith("/etsy-listing-kit") && pathname !== "/api/analytics/surfaces") {
     const url = request.nextUrl.clone();
     url.pathname = `/etsy-listing-kit${pathname === "/" ? "" : pathname}`;
     return NextResponse.rewrite(url);
