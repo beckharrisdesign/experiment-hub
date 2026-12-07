@@ -102,7 +102,7 @@ Code tasks are test-first: the failing test goes in with the task, then the code
   Done 2026-12-07 with headless Chromium. They're in `assets/parity/`, and a pixel diff compared each pair:
   - **Best Day Ever:** before was the old project's last deploy (`best-day-ever-25ndgnuf8…`), after is production on labs. The two widths are identical to the pixel.
   - **Dither:** before was `dither.beckharrisdesign.com` on its old project, after is the local hub described under 4.1. The pages are identical except 11–18 anti-aliasing pixels on a canvas corner at 1024 (home, wood). Production after the move is checked in 4.3.
-- [ ] 4.3 **Production after 2.4.** Open Dither on its domain and a material page, download a PNG, and join the Best Day Ever waitlist. Realtime shows each in Labs and in the experiment's own property (1.4, 1.7, 1.8). Diff the sitemap, robots.txt and canonicals against copies saved before the move (1.5). Check the redirects (1.3, 1.6) and both old projects (1.11).
+- [x] 4.3 **Production after 2.4.** Open Dither on its domain and a material page, download a PNG, and join the Best Day Ever waitlist. Realtime shows each in Labs and in the experiment's own property (1.4, 1.7, 1.8). Diff the sitemap, robots.txt and canonicals against copies saved before the move (1.5). Check the redirects (1.3, 1.6) and both old projects (1.11).
   Progress 2026-12-07, after 2.4. Results:
   - **Redirects (1.3, 1.6):** each answers 308, with the query kept:
     - `labs…/best-day-ever` → `/best-day-ever/`
@@ -114,6 +114,8 @@ Code tasks are test-first: the failing test goes in with the task, then the code
   - **SEO files (1.5):** sitemap, robots.txt and the six canonicals match the copies saved before the move.
   - **Dither in production (1.4, 1.8):** home and `/wood/` load with no console or CSP errors, and a PNG downloads (`dither-floyd-steinberg-1181x886.png`). Hit capture (`?as=me`) shows page views and `png_downloaded {mode: dither, export_for: laser}` reaching Labs and Ads with `experiment_slug=image-dithering` and `tt=internal`.
   - **Gap:** nothing reaches Dither's own property, G-22QNF1JJZQ. Mirrors resolve by slug through the surface map, and Dither has no surface there: it has no `Hub route` row, and its experiment is private, so its detail page is left out too. Design line 76 dropped the `Hub route` row that the proposal's Impact lists for both sites.
+  - **Fixed** the same day with Katy's OK: Notion row `Dither · Hub route: /dither` (`/dither` only redirects to Dither's domain, so it adds no hub page). Once the map's edge cache turned over (`s-maxage=300`), a rerun showed the page views and `png_downloaded {mode, export_for}` in Labs and G-22QNF1JJZQ, each with `experiment_slug=image-dithering` and `tt=internal`.
+  - **Seen, not this change's:** every mirror property also gets a bare `page_view` per page, with no slug and no traffic label (Dither, Best Day Ever and Estate Sale Planner alike). It comes from property-per-experiment's mirror setup. The organic readout reads Labs, which doesn't get it.
   - **Best Day Ever (1.7):** the move doesn't touch it. The two production sign-ups under 4.1 stand for this check, with `bde_waitlist_joined` in Labs and G-0SD9LH6J18.
 - [ ] 4.4 **Deploy.** A small change under each site's folder merges and goes live with no other step (1.10).
 - [ ] 4.5 **Readout.** The next organic readout run writes Dither's row with counts and the source note (1.12).
