@@ -90,4 +90,36 @@ describe('POST /etsy-listing-kit/api/preview', () => {
     const res = await POST(req(pngFd()));
     expect(res.status).toBe(422);
   });
+
+  // A failed preview used to leave no server trace (burst 3, 2026-12-05).
+  describe('logs every refusal', () => {
+    it('a generator failure is an error line with the type, vibe and file, never its name', async () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      generatePack.mockRejectedValue(new Error('bad image'));
+      await POST(req(pngFd('wall-art', 'japandi')));
+      expect(error).toHaveBeenCalledWith(
+        expect.stringMatching(/^\[elk preview\] 422 .*bad image/),
+        { type: 'wall-art', vibe: 'japandi', file_type: 'image/png', file_size_mb: 0 },
+        expect.any(Error),
+      );
+      expect(JSON.stringify(error.mock.calls[0][1])).not.toContain('d.png');
+      error.mockRestore();
+    });
+
+    it('a bad request is a warning line', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      await POST(req(pngFd('wall-art')));
+      expect(warn).toHaveBeenCalledWith(expect.stringMatching(/^\[elk preview\] 400 /), { type: 'wall-art', vibe: null });
+      warn.mockRestore();
+    });
+
+    it('a good preview logs nothing', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      await POST(req(pngFd()));
+      expect(warn).not.toHaveBeenCalled();
+      expect(error).not.toHaveBeenCalled();
+      warn.mockRestore(); error.mockRestore();
+    });
+  });
 });
