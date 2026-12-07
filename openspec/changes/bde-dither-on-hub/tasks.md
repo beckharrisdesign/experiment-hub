@@ -26,11 +26,14 @@ Code tasks are test-first: the failing test goes in with the task, then the code
 
 ## 2. Katy's steps
 
-- [ ] 2.1 After 3.13 merges, OK adding Best Day Ever's `Hub route` asset (`/best-day-ever`) to BHD Labs Assets. Claude adds it only after this OK.
-- [ ] 2.2 After 2.1, run from your terminal:
+- [x] 2.1 After 3.13 merges, OK adding Best Day Ever's `Hub route` asset (`/best-day-ever`) to BHD Labs Assets. Claude adds it only after this OK.
+  Done 2026-12-07: row `Best Day Ever · Hub route: /best-day-ever`, added after `/best-day-ever/` answered 200 in production.
+- [x] 2.2 After 2.1, run from your terminal:
   `op run --env-file=.env.local -- /Users/katybharris/code/experiment-hub/node_modules/.bin/tsx scripts/instrumentation/provision-property.ts best-day-ever`
   Running it is your OK for its Notion row.
-- [ ] 2.3 After 3.14 merges, deploy Best Day Ever's old project once more, following its `DEPLOY.md`. This is the redirect, and its last hand deploy.
+  Done 2026-12-07: property 567735836 (G-0SD9LH6J18), row `Best Day Ever · GA4 mirror property`.
+- [x] 2.3 After 3.14 merges, deploy Best Day Ever's old project once more, following its `DEPLOY.md`. This is the redirect, and its last hand deploy.
+  Done 2026-12-07 (Claude, at Katy's ask): the project's Root Directory setting still named `experiments/best-day-ever/landing` and was cleared, and the deploy needed `--local-config vercel.json` or the CLI ran the hub's build. `DEPLOY.md` now says both. Every path on `best-day-ever-nine.vercel.app` answers 308 to `labs…/best-day-ever/`, query kept.
 - [ ] 2.4 After 4.1 passes, move `dither.beckharrisdesign.com` in Vercel: remove it from `dither-halftone-generator`, then add it to the hub project. Then, in BHD Labs Assets, set the `Dither · Vercel project` row's Readiness to Retired and Retired on to the old project's last day serving the site (the organic readout switches to GA4 the day after, 3.16). Tell Claude when it's done, for 4.3.
 
 ## 3. Implementation
