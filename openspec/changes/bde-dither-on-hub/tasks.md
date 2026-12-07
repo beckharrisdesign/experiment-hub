@@ -6,23 +6,23 @@ Code tasks are test-first: the failing test goes in with the task, then the code
 
 **hub-hosted-experiments**
 
-- [ ] 1.1 **Best Day Ever's waitlist opens on the hub.** A visitor opens `labs.beckharrisdesign.com/best-day-ever` and sees the waitlist page as it looks on `best-day-ever-nine.vercel.app` today.
-- [ ] 1.2 **Joining the waitlist from the hub works as before.** A visitor submits the form on the hub, sees the success message, and their sign-up is in Best Day Ever's Supabase project.
-- [ ] 1.3 **The old Best Day Ever address sends visitors to the hub.** Any path on `best-day-ever-nine.vercel.app` lands on `labs.beckharrisdesign.com/best-day-ever/` with a permanent redirect.
-- [ ] 1.4 **Dither answers at its own address from the hub.** A visitor opens `dither.beckharrisdesign.com` or a material page; the hub serves it, and it looks and works as today.
-- [ ] 1.5 **Dither's search URLs don't change.** After the move, every URL in Dither's sitemap, robots.txt and canonical links is the same as before.
-- [ ] 1.6 **The hub path sends visitors to Dither's own address.** A visitor who opens Dither under `labs.beckharrisdesign.com` lands on the same page at `dither.beckharrisdesign.com`.
-- [ ] 1.7 **A Best Day Ever waitlist join reaches Labs and its own property.** On production, `bde_waitlist_joined` shows in Labs and in Best Day Ever's property, with `experiment_slug: best-day-ever`.
-- [ ] 1.8 **A Dither download reaches Labs and Dither's property.** On production, `png_downloaded` with its `mode` and `export_for` shows in Labs and in Dither's property, with `experiment_slug: image-dithering`.
+- [x] 1.1 **Best Day Ever's waitlist opens on the hub.** A visitor opens `labs.beckharrisdesign.com/best-day-ever` and sees the waitlist page as it looks on `best-day-ever-nine.vercel.app` today.
+- [x] 1.2 **Joining the waitlist from the hub works as before.** A visitor submits the form on the hub, sees the success message, and their sign-up is in Best Day Ever's Supabase project.
+- [x] 1.3 **The old Best Day Ever address sends visitors to the hub.** Any path on `best-day-ever-nine.vercel.app` lands on `labs.beckharrisdesign.com/best-day-ever/` with a permanent redirect.
+- [x] 1.4 **Dither answers at its own address from the hub.** A visitor opens `dither.beckharrisdesign.com` or a material page; the hub serves it, and it looks and works as today.
+- [x] 1.5 **Dither's search URLs don't change.** After the move, every URL in Dither's sitemap, robots.txt and canonical links is the same as before.
+- [x] 1.6 **The hub path sends visitors to Dither's own address.** A visitor who opens Dither under `labs.beckharrisdesign.com` lands on the same page at `dither.beckharrisdesign.com`.
+- [x] 1.7 **A Best Day Ever waitlist join reaches Labs and its own property.** On production, `bde_waitlist_joined` shows in Labs and in Best Day Ever's property, with `experiment_slug: best-day-ever`.
+- [x] 1.8 **A Dither download reaches Labs and Dither's property.** On production, `png_downloaded` with its `mode` and `export_for` shows in Labs and in Dither's property, with `experiment_slug: image-dithering`.
 - [ ] 1.9 **Previews of either page send to Labs (dev) only.** On a hub preview or localhost, both pages' page views and events go to Labs (dev) and nowhere else.
 - [ ] 1.10 **A merge to main updates both pages.** A change to either site's source that merges to main is live after the hub's deploy, with no other step.
-- [ ] 1.11 **Their old Vercel projects serve no traffic.** The `best-day-ever` project only redirects, and `dither-halftone-generator` has no domain serving visitors.
+- [x] 1.11 **Their old Vercel projects serve no traffic.** The `best-day-ever` project only redirects, and `dither-halftone-generator` has no domain serving visitors.
 - [ ] 1.12 **Dither's Week 6 row still has visitor counts.** The organic readout's Dither Week 6 row has visitor counts, and says where they came from.
 
 **landing-pages**
 
 - [ ] 1.13 **Locating assets.** A maintainer edits Best Day Ever's landing in `experiments/best-day-ever/landing/`, and the hub page changes with no copy to update.
-- [ ] 1.14 **No stale copy of a moved landing.** Nothing under `public/landing/best-day-ever/` remains once the hub route serves it.
+- [x] 1.14 **No stale copy of a moved landing.** Nothing under `public/landing/best-day-ever/` remains once the hub route serves it.
 
 ## 2. Katy's steps
 
@@ -86,7 +86,7 @@ Code tasks are test-first: the failing test goes in with the task, then the code
 
 ## 4. QA
 
-- [x] 4.1 **Preview before the domain moves.** On the PR's preview: `/best-day-ever/` renders and a test sign-up succeeds; a request with `Host: dither.beckharrisdesign.com` serves Dither's pages; the browser console shows no CSP errors on either; DebugView (Labs (dev)) shows both pages' page views and events (1.1, 1.2, 1.9, 1.13).
+- [ ] 4.1 **Preview before the domain moves.** On the PR's preview: `/best-day-ever/` renders and a test sign-up succeeds; a request with `Host: dither.beckharrisdesign.com` serves Dither's pages; the browser console shows no CSP errors on either; DebugView (Labs (dev)) shows both pages' page views and events (1.1, 1.2, 1.9, 1.13).
   Progress 2026-12-07, run after #753 merged, so against production for Best Day Ever. A local hub server (`next dev`, sites from `scripts/build-sites.mjs`) stood in for Dither, reached as `dither.beckharrisdesign.com` through Chromium's `--host-resolver-rules`, so the request carried Dither's Host. Results:
   - Best Day Ever at `labs…/best-day-ever/` renders, with no console or CSP errors.
   - All six Dither pages answer 200 with `worker-src 'self'`, with no console or CSP errors.
@@ -98,6 +98,7 @@ Code tasks are test-first: the failing test goes in with the task, then the code
     - `bde_waitlist_joined` reached Labs and G-0SD9LH6J18 with `experiment_slug=best-day-ever` and `tt=internal`.
     - There were no console or CSP errors.
   - Both test rows stay in `auth.users`.
+  - **Still open:** 4.1 itself never ran as written. #753 merged before a preview check, hit capture stood in for DebugView, and every hit above went to production Labs, not Labs (dev). So 1.9 (previews send to Labs (dev) only) hasn't been seen live; only `analytics-standalone`'s host tests cover it. PR previews sit behind Vercel's deployment protection, and a request with Dither's `Host` header to a preview URL answers 421. Dither's own property, unchecked here, was checked under 4.3.
 - [x] 4.2 **Parity.** Full-page screenshots of each page at S (480px) and L (1024px), before and after, side by side on the PR (1.1, 1.4).
   Done 2026-12-07 with headless Chromium. They're in `assets/parity/`, and a pixel diff compared each pair:
   - **Best Day Ever:** before was the old project's last deploy (`best-day-ever-25ndgnuf8…`), after is production on labs. The two widths are identical to the pixel.
@@ -119,4 +120,9 @@ Code tasks are test-first: the failing test goes in with the task, then the code
   - **Best Day Ever (1.7):** the move doesn't touch it. The two production sign-ups under 4.1 stand for this check, with `bde_waitlist_joined` in Labs and G-0SD9LH6J18.
 - [ ] 4.4 **Deploy.** A small change under each site's folder merges and goes live with no other step (1.10).
 - [ ] 4.5 **Readout.** The next organic readout run writes Dither's row with counts and the source note (1.12).
-- [ ] 4.6 **Automated.** The hub's `pnpm test` passes, including the analytics, middleware, sites and organic suites. Dither's `pnpm test` passes. CI is green on the PR (1.14).
+- [x] 4.6 **Automated.** The hub's `pnpm test` passes, including the analytics, middleware, sites and organic suites. Dither's `pnpm test` passes. CI is green on the PR (1.14).
+  Done 2026-12-07 on this branch (`9633fd4b`):
+  - **Named suites:** 17 files and 187 tests, all passing. These are the 14 analytics files (including `analytics-standalone` and `best-day-ever-analytics`), `static-sites` and `static-sites-walk` (1.14's stale-files check), and `organic-readout` (41 tests). There's no `middleware.test.ts`; the files that exercise `middleware.ts` pass.
+  - **Dither:** 107 of 107 tests pass.
+  - **CI:** green on #753 (22 passed, 2 skipped) and #754 (8 passed, 2 skipped).
+  - **Full hub run:** 3375 of 3389 tests pass locally. The 14 failures aren't this change's. `KeywordTable` and `email-observability` timed out under load on the 8GB machine and pass when rerun alone. `pdf-tracing` needs `pdfjs-dist`, which the worktree doesn't have. CI's feature tests pass.
