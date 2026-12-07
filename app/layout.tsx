@@ -53,6 +53,9 @@ export const metadata: Metadata = {
     title: "BHD Labs",
     description: "Manage product experiments from idea to prototype",
   },
+  // Search Console ownership of https://labs.beckharrisdesign.com/ (URL-prefix
+  // property). Google re-checks it: removing this unverifies the property.
+  verification: { google: "Cw_AweXLDnkE0-1aCV_RhxqeItzpWdOMqlNpawtkEY8" },
 };
 
 // themeColor belongs in the viewport export, not metadata — Next ignored it here
