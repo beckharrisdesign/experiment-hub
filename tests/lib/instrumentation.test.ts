@@ -323,6 +323,17 @@ describe("mirror properties", () => {
     expect(withMirror).toEqual(attributeEvents([labs], WITH_MIRRORS, CODE));
   });
 
+  it("never treats Labs or an owned property as a mirror, even when a Notion row names it one", () => {
+    const clash = registryOf(
+      exp("kit", [{ hubUse: "GA4 mirror property", identifier: SSO_PROPERTY, text: "G-WRONGROW01" }]),
+      exp("zone", [{ hubUse: "GA4 mirror property", identifier: LABS_PROPERTY_ID, text: "G-WRONGROW02" }]),
+      exp("seeds", [{ hubUse: "GA4 property", identifier: SSO_PROPERTY }]),
+    );
+    expect(mirrorProperties(clash)).toEqual(new Map());
+    const owned = read(SSO_PROPERTY, [row("seed_added", 3, { slug: "seeds", traffic: "visitor" })]);
+    expect(attributeEvents([owned], clash, CODE).bySlug.get("seeds")!.traffic.visitor).toBe(3);
+  });
+
   it("marks a mirror's host rows with the experiment it mirrors, and no other property's", () => {
     const rows = hostRows(
       [

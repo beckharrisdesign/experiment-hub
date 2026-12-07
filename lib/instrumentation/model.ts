@@ -181,11 +181,14 @@ export function ownedProperties(registry: Registry): Map<string, string[]> {
  * levels and key-event checks stay on Labs.
  */
 export function mirrorProperties(registry: Registry): Map<string, string[]> {
+  // A mirror ID that is also Labs or an owned property is counted as that property, not
+  // skipped: dropping it would lose real events through one wrong Notion row.
+  const counted = new Set([LABS_PROPERTY_ID, LABS_DEV_PROPERTY_ID, ...[...ownedProperties(registry).values()].flat()]);
   const out = new Map<string, string[]>();
   for (const exp of Object.values(registry.experiments)) {
     const ids = live(exp, "GA4 mirror property")
       .map((a) => a.identifier)
-      .filter((id): id is string => !!id);
+      .filter((id): id is string => !!id && !counted.has(id));
     if (ids.length) out.set(exp.slug, ids);
   }
   return out;
