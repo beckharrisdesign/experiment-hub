@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
 import { middleware } from "@/middleware";
-import { sitePath } from "@/lib/static-sites";
+import { routeStaticSite, sitePath } from "@/lib/static-sites";
 import site from "@/experiments/best-day-ever/landing/site.json";
 
 const LABS = "https://labs.beckharrisdesign.com";
@@ -54,6 +54,17 @@ describe("serving the built files (3.8)", () => {
     expect(rewrite(await get(`${DITHER}/_astro/engine.worker-BijXtcpC.js`))).toBe(
       "/_sites/image-dithering/_astro/engine.worker-BijXtcpC.js",
     );
+  });
+
+  it("serves Best Day Ever at the root of its own host, with its CSP", async () => {
+    const BDE = "https://bestdayever.beckharrisdesign.com";
+    expect(rewrite(await get(`${BDE}/`))).toBe("/_sites/best-day-ever/index.html");
+    expect(rewrite(await get(`${BDE}/script.js`))).toBe("/_sites/best-day-ever/script.js");
+    expect(rewrite(await get(`${BDE}/admin`))).toBe("/_sites/best-day-ever/admin/index.html");
+    expect(csp(await get(`${BDE}/`))["connect-src"]).toContain(new URL(site.supabaseUrl).origin);
+    for (const path of ["/api/analytics/surfaces", "/_hub/tag.js"]) {
+      expect(rewrite(await get(`${BDE}${path}`)), path).toBeNull();
+    }
   });
 
   it("keeps a trailing slash on Dither's pages: its canonical URLs end in one", async () => {
@@ -142,7 +153,18 @@ describe("each site's CSP (3.10)", () => {
     const rules = await nextConfig.headers!();
     const hub = rules.find((r: { source: string }) => r.source.startsWith("/((?!pdf-metadata-viewer"))!;
     expect(hub.source).toContain("best-day-ever");
-    expect(hub.missing).toEqual([{ type: "host", value: "dither.beckharrisdesign.com" }]);
+    expect(hub.missing).toEqual([
+      { type: "host", value: "dither.beckharrisdesign.com" },
+      { type: "host", value: "bestdayever.beckharrisdesign.com" },
+    ]);
     expect(nextConfig.skipTrailingSlashRedirect).toBe(true);
+  });
+});
+
+describe("routeStaticSite with an unknown host", () => {
+  it("lets a Host named like an Object property fall through to the hub", () => {
+    for (const host of ["constructor", "toString", "__proto__"]) {
+      expect(routeStaticSite(new NextRequest(`https://${host}/`), host)).toBeNull();
+    }
   });
 });

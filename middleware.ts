@@ -184,6 +184,7 @@ export const config = {
     "/landing/best-day-ever/:path*",
     "/dither/:path*",
     { source: "/((?!_next/).*)", has: [{ type: "host", value: "dither.beckharrisdesign.com" }] },
+    { source: "/((?!_next/).*)", has: [{ type: "host", value: "bestdayever.beckharrisdesign.com" }] },
     // The planner's host redirects files with extensions too (/favicon.ico), so
     // nothing on it is served from outside /estate-sale-planner.
     { source: "/((?!_next/).*)", has: [{ type: "host", value: "estatesaleplanner.beckharrisdesign.com" }] },

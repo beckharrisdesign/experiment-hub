@@ -58,6 +58,15 @@ describe("the standalone tag", () => {
     expect(document.querySelector("script[src*='gtag/js?id=G-120M120GDY']")).not.toBeNull();
   });
 
+  it("treats Best Day Ever's own host as production", async () => {
+    await boot("https://bestdayever.beckharrisdesign.com/", "best-day-ever");
+    await vi.waitFor(() => expect(events().some((c) => c[1] === "page_view")).toBe(true));
+    const view = events().find((c) => c[1] === "page_view")!;
+    expect(sendTo(view)).toEqual(expect.arrayContaining([LABS, ADS]));
+    expect(sendTo(view)).not.toContain(DEV);
+    expect(view[2]).toMatchObject({ experiment_slug: "best-day-ever" });
+  });
+
   it("sends any other host to Labs (dev) only, labelled dev", async () => {
     await boot("https://experiment-hub-git-x.vercel.app/best-day-ever/", "best-day-ever");
     await vi.waitFor(() => expect(events().some((c) => c[1] === "page_view")).toBe(true));
