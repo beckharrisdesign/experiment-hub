@@ -50,7 +50,7 @@ SHALL send each production event to Labs and to the property of the experiment w
 #### Scenario: Moving between experiments in one tab doesn't carry a property along
 
 - **WHEN** a visitor goes from Estate Sale Planner to Etsy Listing Kit without reloading
-- **THEN** Etsy Listing Kit's page view and events reach the Etsy Listing Kit property and Labs, and nothing from that route reaches the Estate Sale Planner property
+- **THEN** Etsy Listing Kit's page view and events reach the Etsy Listing Kit property and Labs, and none of them reaches the Estate Sale Planner property
 
 #### Scenario: Best Day Ever and Dither send to both
 
