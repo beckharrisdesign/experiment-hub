@@ -12,7 +12,7 @@ Every step a visitor can *attempt* has a **start** event and a **terminal** even
 | `upload_rejected` | File failed validation | client | file_type, file_size_mb, reason, ms_since_picker | Activation (fail) | — |
 | `preview_requested` | Preview button clicked | client | file_type | Value (start) | — |
 | `preview_viewed` | 6 previews rendered | client | image_count, **duration_ms** | Value (ok) | — |
-| `preview_failed` | Preview request errored | client | reason, **status** (0 = no reply), file_type, file_size_mb, product_type, duration_ms | Value (fail) | — |
+| `preview_failed` | Preview request errored | client | reason, **status** (0 = no reply), file_type and file_size_mb of the file sent, shrunk, product_type, duration_ms | Value (fail) | — |
 | `checkout_started` | Pay button clicked | client | — | Intent (start) | — |
 | `FormSubmit` | **No longer sent since 2026-12-05.** Was: pay button clicked | client | experiment_id | Intent (start) | — |
 | `checkout_failed` | Never reached Stripe | client | reason | Intent (fail) | — |

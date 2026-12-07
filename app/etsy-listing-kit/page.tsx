@@ -124,6 +124,7 @@ export default function EtsyListingKitLanding() {
       if (productType === 'wall-art') fd.append('vibe', vibe);
       const design = await fileToSend(file);
       if (selected.current !== file) { setCheckingOut(false); return; }
+      sent = design;
       fd.append('design', design);
       // carry ad attribution through Checkout (kept for the visit, so a
       // return from a cancelled Stripe checkout is still tagged)
@@ -160,12 +161,16 @@ export default function EtsyListingKitLanding() {
     // The HTTP status of the reply; 0 when no reply came (the browser could not
     // prepare the file, or the request never got through).
     let status = 0;
+    // The file actually sent: a large one is shrunk or re-encoded first, and the
+    // event should describe what the server saw. Until then, the original.
+    let sent: File = file;
     try {
       const fd = new FormData();
       fd.append('type', type);
       if (type === 'wall-art') fd.append('vibe', style);
       const design = await fileToSend(file);
       if (selected.current !== file || run !== runId.current) { if (run === runId.current) setGenStatus(''); return; }
+      sent = design;
       fd.append('design', design);
       const res = await fetch('/etsy-listing-kit/api/preview', { method: 'POST', body: fd });
       status = res.status;
@@ -186,8 +191,9 @@ export default function EtsyListingKitLanding() {
       track('preview_failed', {
         reason: message,
         status,
-        file_type: file.type || 'unknown',
-        file_size_mb: Math.round((file.size / (1024 * 1024)) * 10) / 10,
+        file_type: sent.type || 'unknown',
+        file_size_mb: Math.round((sent.size / (1024 * 1024)) * 10) / 10,
+        shrunk: sent !== file,
         product_type: type,
         duration_ms: elapsed(previewStartedAt),
       });
