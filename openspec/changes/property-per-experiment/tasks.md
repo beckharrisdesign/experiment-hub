@@ -26,7 +26,8 @@ Code tasks are test-first: the failing test goes in with the task, then the code
 
 ## 2. Katy's steps
 
-- [ ] 2.1 OK the Notion schema change: add `GA4 mirror property` to the BHD Labs Assets **Hub use** select (design D1). Claude adds the option only after this OK.
+- [x] 2.1 OK the Notion schema change: add `GA4 mirror property` to the BHD Labs Assets **Hub use** select (design D1). Claude adds the option only after this OK.
+  - Done 2026-12-07 on Katy's OK: option added (orange, like `GA4 property`); the 12 existing options kept their IDs. No rows written.
 - [ ] 2.2 After 3.10 merges, re-run `scripts/google-readout-auth.ts` from your terminal with the wider scope. Then replace the vaulted refresh token with the new one (design D6).
 - [ ] 2.3 After the hub code is live (D7 step 1) and 2.2 is done, run `provision-property.ts` once each for:
   - `etsy-listing-kit`
