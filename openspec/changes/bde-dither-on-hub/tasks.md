@@ -103,6 +103,18 @@ Code tasks are test-first: the failing test goes in with the task, then the code
   - **Best Day Ever:** before was the old project's last deploy (`best-day-ever-25ndgnuf8…`), after is production on labs. The two widths are identical to the pixel.
   - **Dither:** before was `dither.beckharrisdesign.com` on its old project, after is the local hub described under 4.1. The pages are identical except 11–18 anti-aliasing pixels on a canvas corner at 1024 (home, wood). Production after the move is checked in 4.3.
 - [ ] 4.3 **Production after 2.4.** Open Dither on its domain and a material page, download a PNG, and join the Best Day Ever waitlist. Realtime shows each in Labs and in the experiment's own property (1.4, 1.7, 1.8). Diff the sitemap, robots.txt and canonicals against copies saved before the move (1.5). Check the redirects (1.3, 1.6) and both old projects (1.11).
+  Progress 2026-12-07, after 2.4. Results:
+  - **Redirects (1.3, 1.6):** each answers 308, with the query kept:
+    - `labs…/best-day-ever` → `/best-day-ever/`
+    - `labs…/landing/best-day-ever/index.html` → `/best-day-ever/`
+    - `labs…/dither/*` → `dither.beckharrisdesign.com/*`
+    - `best-day-ever-nine.vercel.app/*` → `labs…/best-day-ever/`
+    - `dither-halftone-generator.vercel.app/*` → `dither.beckharrisdesign.com/*`
+  - **Old projects (1.11):** each keeps only its `vercel.app` domain, and that domain only redirects.
+  - **SEO files (1.5):** sitemap, robots.txt and the six canonicals match the copies saved before the move.
+  - **Dither in production (1.4, 1.8):** home and `/wood/` load with no console or CSP errors, and a PNG downloads (`dither-floyd-steinberg-1181x886.png`). Hit capture (`?as=me`) shows page views and `png_downloaded {mode: dither, export_for: laser}` reaching Labs and Ads with `experiment_slug=image-dithering` and `tt=internal`.
+  - **Gap:** nothing reaches Dither's own property, G-22QNF1JJZQ. Mirrors resolve by slug through the surface map, and Dither has no surface there: it has no `Hub route` row, and its experiment is private, so its detail page is left out too. Design line 76 dropped the `Hub route` row that the proposal's Impact lists for both sites.
+  - **Best Day Ever (1.7):** the move doesn't touch it. The two production sign-ups under 4.1 stand for this check, with `bde_waitlist_joined` in Labs and G-0SD9LH6J18.
 - [ ] 4.4 **Deploy.** A small change under each site's folder merges and goes live with no other step (1.10).
 - [ ] 4.5 **Readout.** The next organic readout run writes Dither's row with counts and the source note (1.12).
 - [ ] 4.6 **Automated.** The hub's `pnpm test` passes, including the analytics, middleware, sites and organic suites. Dither's `pnpm test` passes. CI is green on the PR (1.14).
