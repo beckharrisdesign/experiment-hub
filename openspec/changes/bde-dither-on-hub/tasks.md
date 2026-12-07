@@ -99,6 +99,10 @@ Code tasks are test-first: the failing test goes in with the task, then the code
     - There were no console or CSP errors.
   - Both test rows stay in `auth.users`.
   - **Still open:** 4.1 itself never ran as written. #753 merged before a preview check, hit capture stood in for DebugView, and every hit above went to production Labs, not Labs (dev). So 1.9 (previews send to Labs (dev) only) hasn't been seen live; only `analytics-standalone`'s host tests cover it. PR previews sit behind Vercel's deployment protection, and a request with Dither's `Host` header to a preview URL answers 421. Dither's own property, unchecked here, was checked under 4.3.
+  - **Preview, 2026-12-07 (for 1.9):** this ran in Katy's Chrome, which is signed in to Vercel, on the preview of #754's last commit (`experiment-8yec5n69e…vercel.app`, `7fb8bfc3`).
+    - **Best Day Ever:** `/best-day-ever/?as=me` rendered. Its tag configured only Labs (dev), G-4P9SE74BPG. `page_view` and `bde_waitlist_form_started` went with `send_to: [G-4P9SE74BPG]` and `experiment_slug=best-day-ever`, and every `/collect` request had `tid=G-4P9SE74BPG` and `tt=dev`. There was no request to Labs, a mirror or Ads. As on every mirror, the dev tag also sent one bare `page_view` with no `tt` (see 4.3).
+    - **Dither:** can't be reached on a preview. The preview won't take Dither's `Host` (421), and at `/_sites/image-dithering/…` its root-relative `/_astro/` files 404, so its script, and with it the tag, never load. On a preview, Dither's 1.9 rests on the shared `/_hub/tag.js` host rule (`PRODUCTION_HOSTS` in `lib/analytics/standalone.ts`) and its tests.
+    - **Not run:** a preview sign-up, and DebugView itself; the `send_to` and `/collect` capture stood in for it.
 - [x] 4.2 **Parity.** Full-page screenshots of each page at S (480px) and L (1024px), before and after, side by side on the PR (1.1, 1.4).
   Done 2026-12-07 with headless Chromium. They're in `assets/parity/`, and a pixel diff compared each pair:
   - **Best Day Ever:** before was the old project's last deploy (`best-day-ever-25ndgnuf8…`), after is production on labs. The two widths are identical to the pixel.
