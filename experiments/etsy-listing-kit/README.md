@@ -25,7 +25,35 @@ brings at least one stranger's paid order, or at least 5 upload starts from ad c
 Otherwise that type closes again, and this README says why. Burst 3 launched 2026-12-04 after
 PR 2 shipped and runs to 2026-12-07, $10 per type: one campaign per type, plans in
 [`ads/burst3-wall-art.json`](ads/burst3-wall-art.json) and
-[`ads/burst3-embroidery.json`](ads/burst3-embroidery.json). Readout on 2026-12-08.
+[`ads/burst3-embroidery.json`](ads/burst3-embroidery.json). Readout below.
+
+### Burst 3 readout: inconclusive
+
+**Decision (Katy, 2026-12-07): inconclusive, not closed.** Neither type met the keep-or-close
+rule, but four clicks can't test it. What burst 3 measured is reach, not demand, so both types
+stay open.
+
+Read 2026-12-07 evening (Google Ads, Labs GA4 by session campaign, hub Supabase `elk_orders`).
+Both campaigns ran to 23:59 that night, so the last day is partial.
+
+| 2026-12-04 → 07 | Wall art | Embroidery |
+| --- | --- | --- |
+| Impressions | 30 | 33 |
+| Clicks (cost) | 2 ($5.40) | 2 ($5.90) |
+| `upload_started` from ad sessions | 1 | 2 |
+| `preview_viewed` | 0 (1 `preview_failed`) | 2 |
+| `checkout_started` / stranger paid orders | 0 / 0 | 0 / 0 |
+
+- **Reach was the limit.** Ad rank lost 45–90% of eligible impressions on most days, even with
+  the ceiling at $3 (the plans said $1.40), and clicks cost $2.41–$3.00. Budget never ran out:
+  $11.30 of $20 spent. Every keyword is under 300 searches a month.
+- **People who clicked tried the kit.** Three of the five visitors GA4 counted from the ads
+  (four billed clicks) started an upload. Both
+  embroidery visitors saw a preview and stayed 2–3 minutes; neither went on to checkout.
+- **One wall-art upload failed to preview.** One of the few wall-art visits hit `preview_failed`.
+- **Exact match still leaked once.** One embroidery click ($2.90) came from "embroidery template
+  maker", a design query; the others were on target ("embroidery mockup", "art on wall mockup").
+- The only order that week (wall art, 2026-12-07) is Katy's own (`traffic_type` internal).
 
 ## Closed 2026-11-12 (superseded by the reopening above)
 
