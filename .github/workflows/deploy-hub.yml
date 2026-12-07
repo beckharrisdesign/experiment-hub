@@ -4,7 +4,7 @@ name: Deploy Hub
 # (`git.deploymentEnabled: false` in each vercel.json) so behind-the-scenes
 # changes never create a deployment — even a skipped one counts toward the
 # Hobby daily deployment limit. This workflow is the only thing that deploys
-# the hub, and only when APP code actually changes: the `paths-ignore` list
+# the hub, and only when APP code actually changes: the `paths` filter
 # below skips agent-instruction / schema / docs / experiment changes.
 #
 # Deploys a preview on app-code PRs; production on app-code merges to main.
@@ -15,31 +15,43 @@ name: Deploy Hub
 #   VERCEL_PROJECT_ID  — prj_ejSeutScnvJpS2TzHBGkJAF33TBL (experiment-hub)
 # Until VERCEL_TOKEN is set, this workflow no-ops (green) instead of failing.
 
+#
+# `paths`, not `paths-ignore`, so two experiment folders can deploy the hub:
+# the hub serves Best Day Ever's waitlist and Dither from their builds
+# (bde-dither-on-hub D2). Later patterns override earlier ones, so the
+# re-included folders come after the exclusions.
+
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - 'experiments/**'
-      - 'docs/**'
-      - 'openspec/**'
-      - 'rules/**'
-      - 'skills/**'
-      - '.claude/**'
-      - '.cursor/**'
-      - '.github/**'
-      - '*.md'
+    paths:
+      - '**'
+      - '!experiments/**'
+      - '!docs/**'
+      - '!openspec/**'
+      - '!rules/**'
+      - '!skills/**'
+      - '!.claude/**'
+      - '!.cursor/**'
+      - '!.github/**'
+      - '!*.md'
+      - 'experiments/best-day-ever/landing/**'
+      - 'experiments/image-dithering/prototype/**'
   pull_request:
     branches: [main]
-    paths-ignore:
-      - 'experiments/**'
-      - 'docs/**'
-      - 'openspec/**'
-      - 'rules/**'
-      - 'skills/**'
-      - '.claude/**'
-      - '.cursor/**'
-      - '.github/**'
-      - '*.md'
+    paths:
+      - '**'
+      - '!experiments/**'
+      - '!docs/**'
+      - '!openspec/**'
+      - '!rules/**'
+      - '!skills/**'
+      - '!.claude/**'
+      - '!.cursor/**'
+      - '!.github/**'
+      - '!*.md'
+      - 'experiments/best-day-ever/landing/**'
+      - 'experiments/image-dithering/prototype/**'
   # Manual trigger — needed when only env vars changed (no code push to
   # deploy them) since Vercel git auto-deploy is off. Dispatch on main
   # deploys production.
@@ -61,9 +73,40 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The static sites the hub serves, built into public/_sites/ (design D2).
+  # Their own job because Dither needs Node 22 and its own install, while the
+  # hub builds on Node 20.
+  build-sites:
+    name: Build static sites
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || github.actor == github.repository_owner
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+          cache-dependency-path: experiments/image-dithering/prototype/pnpm-lock.yaml
+
+      - name: Build Best Day Ever and Dither
+        run: node scripts/build-sites.mjs
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sites
+          path: public/_sites/
+          if-no-files-found: error
+          retention-days: 3
+
   deploy:
     name: Deploy hub
     runs-on: ubuntu-latest
+    needs: build-sites
     # Only the repo owner's events may use the Vercel token (mirrors ci.yml's
     # live-integration gate) — PRs from other contributors get no deploy.
     if: github.event_name == 'push' || github.actor == github.repository_owner
@@ -98,6 +141,20 @@ jobs:
       - name: Install dependencies
         if: steps.guard.outputs.skip != 'true'
         run: pnpm install --frozen-lockfile
+
+      # Into public/, so `vercel build` ships them with the hub.
+      - name: Download the static sites
+        if: steps.guard.outputs.skip != 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: sites
+          path: public/_sites/
+
+      # Every built page and file must resolve through the middleware; a miss
+      # is a 404 the unit tests can't see (bde-dither-on-hub 3.13).
+      - name: Check the sites resolve through the middleware
+        if: steps.guard.outputs.skip != 'true'
+        run: pnpm exec vitest run tests/lib/static-sites-walk.test.ts tests/lib/static-sites.test.ts
 
       # Must run before `vercel build`, which traces the manifest into the
       # /changes bundle. Generation fails loudly rather than emitting a thin

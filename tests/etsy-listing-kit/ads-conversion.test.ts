@@ -158,10 +158,12 @@ describe("Google Ads tag scoping", () => {
 
   it("the root tracker configures the Ads account, once", () => {
     // Moved out of the root layout's inline script so the visit is labelled
-    // before any config call (instrument-from-day-one D2).
-    expect(read("components/AnalyticsTracker.tsx")).toContain(
-      'window.gtag("config", GOOGLE_ADS_ID)',
-    );
+    // before any config call (instrument-from-day-one D2). The start-up lives
+    // in lib/analytics/start.ts since bde-dither-on-hub (3.1), shared by the
+    // tracker and the static sites' tag.
+    expect(read("components/AnalyticsTracker.tsx")).toContain("startTag(");
+    const start = read("lib/analytics/start.ts");
+    expect(start.split('window.gtag("config", GOOGLE_ADS_ID)')).toHaveLength(2);
     expect(read("app/layout.tsx")).not.toContain("gtag('config'");
   });
 
@@ -172,6 +174,7 @@ describe("Google Ads tag scoping", () => {
   it.each([
     "app/layout.tsx",
     "components/AnalyticsTracker.tsx",
+    "lib/analytics/start.ts",
     "app/etsy-listing-kit/layout.tsx",
     "lib/analytics/ga.ts",
     "lib/etsy-listing-kit/analytics.ts",

@@ -2,7 +2,7 @@
 
 Both experiments are static sites today, each on its own Vercel project:
 
-- **Best Day Ever** is `experiments/best-day-ever/landing/`: one HTML page, `script.js` and `traffic.js`. `scripts/build.js` writes its own Google tag into the page and injects the Supabase URL and publishable key into `config.js`. It loads Tailwind and supabase-js from CDNs. It's served at `best-day-ever.vercel.app` and deployed by hand. A stale, untagged copy also sits in `public/landing/best-day-ever/`.
+- **Best Day Ever** is `experiments/best-day-ever/landing/`: one HTML page, `script.js` and `traffic.js`. `scripts/build.js` writes its own Google tag into the page and injects the Supabase URL and publishable key into `config.js`. It loads Tailwind and supabase-js from CDNs. It's served at `best-day-ever-nine.vercel.app` (the `best-day-ever` Vercel project's only domain) and deployed by hand. `best-day-ever.vercel.app`, named in earlier docs, is someone else's project; corrected here on 2026-12-07. A stale, untagged copy also sits in `public/landing/best-day-ever/`.
 - **Dither** is an Astro static build in `experiments/image-dithering/prototype/` (Node 22, its own pnpm lockfile, MVDS). Its pages are `/`, one page per material, `sitemap.xml` and `robots.txt`; a module worker runs the engine. `astro.config.mjs` already reads `SITE_URL` and `BASE_PATH`. `src/lib/analytics.ts` loads its own Google tag and Vercel Web Analytics. It's served at `dither.beckharrisdesign.com`, and `deploy-vercel.sh` deploys it from Katy's terminal.
 
 The hub is a Next.js app deployed by the `Deploy Hub` workflow: `vercel build` on the runner (Node 20), then `vercel deploy --prebuilt`. That workflow ignores pushes that only touch `experiments/**`. The hub's tag lives in `components/AnalyticsTracker.tsx` and `lib/analytics/`, and runs only on pages rendered through the root layout. `middleware.ts` already serves one site on its own host: `etsy-listing-kit.vercel.app` is rewritten to `/etsy-listing-kit`, with `/api/analytics/surfaces` let through. The hub's CSP allows no Supabase or CDN script hosts in `connect-src` or `script-src`.
@@ -28,7 +28,7 @@ The hub is a Next.js app deployed by the `Deploy Hub` workflow: `vercel build` o
 |---|---|---|
 | `labs.beckharrisdesign.com/best-day-ever/` | 404 | Best Day Ever waitlist (hub) |
 | `labs.beckharrisdesign.com/best-day-ever` | 404 | 308 to `/best-day-ever/` |
-| `best-day-ever.vercel.app/*` | Waitlist (own project) | 308 to `labs.beckharrisdesign.com/best-day-ever/` |
+| `best-day-ever-nine.vercel.app/*` | Waitlist (own project) | 308 to `labs.beckharrisdesign.com/best-day-ever/` |
 | `labs.beckharrisdesign.com/landing/best-day-ever/index.html` | Stale copy | 308 to `/best-day-ever/` |
 | `dither.beckharrisdesign.com/*` | Dither (own project) | Dither, same paths (hub) |
 | `labs.beckharrisdesign.com/dither/*` | 404 | 308 to `dither.beckharrisdesign.com/*` |
@@ -90,11 +90,11 @@ A tracker test reads the served header for each site. The hub's base CSP is unch
 
 ### D5. Best Day Ever's Supabase URL and publishable key are committed
 
-They're public by design: every visitor's browser already gets them in `config.js`, and row-level security does the protecting. Committing them to `experiments/best-day-ever/landing/site.json` means the hub build needs no new env vars, secrets or vault items, and the page works the same locally. `.env.example` notes the move, so nobody goes looking for them in Vercel.
+The project is the hub's own (`ulqdjuiffpazzixnwwso`). They're public by design: every visitor's browser already gets them in `config.js`, and row-level security does the protecting. Committing them to `experiments/best-day-ever/landing/site.json` means the hub build needs no new env vars, secrets or vault items, and the page works the same locally. `.env.example` notes the move, so nobody goes looking for them in Vercel.
 
 ### D6. Dither's Weeks 5 and 6 read from GA4, and say so
 
-Once the hub serves Dither, its Vercel project stops counting. The readout's Dither rows from cutover on read page views and sessions from GA4: the Labs property, filtered to `experiment_slug = image-dithering`. Labs has had Dither's events since instrument-level-one, so both weeks are covered. A row that spans the cutover shows Vercel counts up to it and GA4 counts after, and names the date and the switch. Weeks 1–4 aren't rewritten.
+Once the hub serves Dither, its Vercel project stops counting. The readout's Dither rows from cutover on read page views and sessions from GA4: the Labs property, filtered to `experiment_slug = image-dithering`. Labs has had Dither's events since instrument-level-one, so both weeks are covered. A row that spans the cutover shows Vercel counts up to it and GA4 counts after, and names the date and the switch. Weeks 1–4 aren't rewritten. The cutover date lives in Notion the way a moved Search Console property's does: Dither's `Vercel project` Assets row goes to Retired, with Retired on set to its last day serving the site (added in apply).
 
 *Alternative rejected:* keep Dither on its own project until 12-24. That's the "after 12-10" plan Katy declined.
 

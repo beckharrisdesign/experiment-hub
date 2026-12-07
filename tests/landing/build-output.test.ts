@@ -3,15 +3,18 @@
  * Best Day Ever landing — build output tests.
  *
  * Runs the build script directly and asserts that:
- *   1. SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY are injected into dist/config.js
- *   2. dist/config.js falls back to '' when env vars are absent
- *   3. script.js uses Supabase Auth (not a hub API fetch)
- *   4. The build fails if index.html contains a localhost: URL
+ *   1. dist/config.js carries site.json's Supabase URL and publishable key
+ *      (bde-dither-on-hub D5)
+ *   2. the page loads the hub's tag and none of its own (D3)
+ *   3. the build writes to the directory it's given (the hub's deploy, D2)
+ *   4. script.js uses Supabase Auth (not a hub API fetch)
+ *   5. The build fails if index.html contains a localhost: URL
  */
 import { describe, it, expect, afterAll } from "vitest";
 import { spawnSync } from "child_process";
 import path from "path";
 import fs from "fs";
+import os from "os";
 
 const LANDING_DIR = path.join(
   process.cwd(),
@@ -20,18 +23,10 @@ const LANDING_DIR = path.join(
 const DIST_DIR = path.join(LANDING_DIR, "dist");
 const DIST_CONFIG = path.join(DIST_DIR, "config.js");
 
-function runBuild(env: Record<string, string> = {}) {
-  return spawnSync("node", ["scripts/build.js"], {
-    cwd: LANDING_DIR,
-    env: {
-      ...process.env,
-      // Zero out Supabase vars so tests are hermetic regardless of the shell environment.
-      SUPABASE_URL: "",
-      SUPABASE_PUBLISHABLE_KEY: "",
-      ...env,
-    },
-    encoding: "utf8",
-  });
+const SITE = JSON.parse(fs.readFileSync(path.join(LANDING_DIR, "site.json"), "utf8"));
+
+function runBuild(_env: Record<string, string> = {}, args: string[] = []) {
+  return spawnSync("node", ["scripts/build.js", ...args], { cwd: LANDING_DIR, encoding: "utf8" });
 }
 
 afterAll(() => {
@@ -41,46 +36,35 @@ afterAll(() => {
 });
 
 describe("best-day-ever build output", () => {
-  describe("config.js injection", () => {
-    it("injects SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY into config.js when env vars are set", () => {
-      const result = runBuild({
-        SUPABASE_URL: "https://ulqdjuiffpazzixnwwso.supabase.co",
-        SUPABASE_PUBLISHABLE_KEY: "sb_publishable__test",
-      });
+  describe("config.js and the tag", () => {
+    it("writes site.json's Supabase URL and publishable key into config.js", () => {
+      const result = runBuild();
       expect(result.status).toBe(0);
-
       const config = fs.readFileSync(DIST_CONFIG, "utf8");
-      expect(config).toContain(
-        'window.SUPABASE_URL = "https://ulqdjuiffpazzixnwwso.supabase.co"',
-      );
-      expect(config).toContain(
-        'window.SUPABASE_PUBLISHABLE_KEY = "sb_publishable__test"',
-      );
+      expect(SITE.supabaseUrl).toBe("https://ulqdjuiffpazzixnwwso.supabase.co");
+      expect(SITE.supabasePublishableKey).toMatch(/^sb_publishable_/);
+      expect(config).toContain(`window.SUPABASE_URL = ${JSON.stringify(SITE.supabaseUrl)}`);
+      expect(config).toContain(`window.SUPABASE_PUBLISHABLE_KEY = ${JSON.stringify(SITE.supabasePublishableKey)}`);
     });
 
-    it("falls back to empty strings when env vars are not set", () => {
-      const result = runBuild({});
-      expect(result.status).toBe(0);
-
-      const config = fs.readFileSync(DIST_CONFIG, "utf8");
-      expect(config).toContain('window.SUPABASE_URL = ""');
-      expect(config).toContain('window.SUPABASE_PUBLISHABLE_KEY = ""');
+    it("puts the hub's tag in the page and no Google tag of its own", () => {
+      runBuild();
+      const html = fs.readFileSync(path.join(DIST_DIR, "index.html"), "utf8");
+      expect(html).toContain('<script src="/_hub/tag.js" data-experiment="best-day-ever"');
+      expect(html).not.toContain("googletagmanager");
+      expect(html).not.toContain("<!-- analytics -->");
+      expect(fs.existsSync(path.join(DIST_DIR, "traffic.js"))).toBe(false);
     });
 
-    it("trims whitespace from env vars", () => {
-      const result = runBuild({
-        SUPABASE_URL: "  https://ulqdjuiffpazzixnwwso.supabase.co  ",
-        SUPABASE_PUBLISHABLE_KEY: "  sb_publishable__test  ",
-      });
-      expect(result.status).toBe(0);
-
-      const config = fs.readFileSync(DIST_CONFIG, "utf8");
-      expect(config).toContain(
-        'window.SUPABASE_URL = "https://ulqdjuiffpazzixnwwso.supabase.co"',
-      );
-      expect(config).toContain(
-        'window.SUPABASE_PUBLISHABLE_KEY = "sb_publishable__test"',
-      );
+    it("builds into the directory it's given", () => {
+      const out = fs.mkdtempSync(path.join(os.tmpdir(), "bde-"));
+      try {
+        const result = runBuild({}, [out]);
+        expect(result.status).toBe(0);
+        expect(fs.readdirSync(out).sort()).toEqual(["config.js", "index.html", "script.js"]);
+      } finally {
+        fs.rmSync(out, { recursive: true, force: true });
+      }
     });
   });
 
@@ -132,5 +116,22 @@ describe("best-day-ever build output", () => {
         fs.writeFileSync(htmlPath, originalHtml, "utf8");
       }
     });
+  });
+});
+
+describe("the old Vercel project (bde-dither-on-hub 3.14)", () => {
+  const vercel = JSON.parse(fs.readFileSync(path.join(LANDING_DIR, "vercel.json"), "utf8"));
+  const pkg = JSON.parse(fs.readFileSync(path.join(LANDING_DIR, "package.json"), "utf8"));
+
+  it("sends every path to the hub's /best-day-ever/, permanently", () => {
+    expect(vercel.redirects).toEqual([
+      { source: "/(.*)", destination: "https://labs.beckharrisdesign.com/best-day-ever/", permanent: true },
+    ]);
+  });
+
+  it("builds nothing: no build command, and no build script for Vercel to find", () => {
+    expect(vercel.buildCommand).toBeUndefined();
+    expect(pkg.scripts.build).toBeUndefined();
+    expect(vercel.git.deploymentEnabled).toBe(false);
   });
 });

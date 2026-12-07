@@ -400,7 +400,7 @@ function wire() {
   $("#download").addEventListener("click", download);
 }
 
-startAnalytics(); // Google everywhere but automated browsers; Vercel on the production host only
+startAnalytics(); // the hub's tag, everywhere but automated browsers
 wire();
 updateSteps();
 setSource(loads.next(), null, 800, 600, "Sample photo");

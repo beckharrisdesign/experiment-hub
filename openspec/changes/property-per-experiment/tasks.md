@@ -37,7 +37,7 @@ Code tasks are test-first: the failing test goes in with the task, then the code
   - `image-dithering`
 
   Each run creates the property and writes its Notion row; running it is your OK for that row.
-- [ ] 2.4 After 3.7 and 3.8 merge, deploy Best Day Ever and Dither to production by hand, following each site's `DEPLOY.md`.
+- [x] 2.4 ~~After 3.7 and 3.8 merge, deploy Best Day Ever and Dither to production by hand, following each site's `DEPLOY.md`.~~ **Dropped 2026-12-07:** both sites moved onto the hub and deploy with it ([bde-dither-on-hub](../bde-dither-on-hub/)).
 
 ## 3. Implementation
 
@@ -72,8 +72,8 @@ Code tasks are test-first: the failing test goes in with the task, then the code
 
 **Off-hub sites**
 
-- [ ] 3.7 Best Day Ever's `build.js` gains `GA_MIRROR_ID` and configures it alongside `G-120M120GDY` in production builds only. Test: a production build has both IDs, and any other build has only the dev ID. Update its README's Analytics line.
-- [ ] 3.8 Dither's `src/lib/analytics.ts` gets the same treatment (`GA_MIRROR_ID`, production host only). Update `tests/unit/analytics.test.ts` and its README.
+- [x] 3.7 **Dropped 2026-12-07** ([bde-dither-on-hub](../bde-dither-on-hub/)): the hub's tag routes Best Day Ever to its mirror, so `build.js` needs no ID. ~~Best Day Ever's `build.js` gains `GA_MIRROR_ID` and configures it alongside `G-120M120GDY` in production builds only. Test: a production build has both IDs, and any other build has only the dev ID. Update its README's Analytics line.~~
+- [x] 3.8 **Dropped 2026-12-07** ([bde-dither-on-hub](../bde-dither-on-hub/)): Dither loads the hub's tag, which routes to its mirror. ~~Dither's `src/lib/analytics.ts` gets the same treatment (`GA_MIRROR_ID`, production host only). Update `tests/unit/analytics.test.ts` and its README.~~
   - 3.7 and 3.8 need the IDs from 2.3, so they land after it, in their own PR or a follow-up commit on this one.
 
 **Collector, links and auth**

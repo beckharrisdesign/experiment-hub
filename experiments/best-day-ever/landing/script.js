@@ -9,14 +9,13 @@ var SUPABASE_PUBLISHABLE_KEY =
     ? window.SUPABASE_PUBLISHABLE_KEY
     : "";
 
-// Analytics (instrument-level-one D1, D3): only names from analytics-events.json.
-// The build's Google tag sets BDE_ANALYTICS; without it (a local file) nothing is sent.
+// Analytics (instrument-level-one D1): only names from analytics-events.json.
+// The hub's tag (/_hub/tag.js, bde-dither-on-hub D3) labels, tags and routes
+// them; an event fired before it loads waits in bhdq. Opened as a local file,
+// with no tag, nothing is sent.
 function track(name, params) {
-  if (typeof gtag === "undefined" || !window.BDE_ANALYTICS) return;
-  var a = window.BDE_ANALYTICS;
-  var p = Object.assign({}, params, { experiment_slug: a.slug, traffic_type: a.traffic });
-  if (a.traffic !== "visitor") p.debug_mode = true;
-  gtag("event", name, p);
+  if (typeof window.bhdTrack === "function") return window.bhdTrack(name, params);
+  (window.bhdq = window.bhdq || []).push([name, params]);
 }
 
 document.addEventListener("DOMContentLoaded", function () {

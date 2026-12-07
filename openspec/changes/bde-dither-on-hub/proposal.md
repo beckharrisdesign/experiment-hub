@@ -33,7 +33,7 @@ Dither's address matters. It moved to `dither.beckharrisdesign.com` on 2026-12-0
 
 ## What changes
 
-- **Best Day Ever gets a hub route.** `/best-day-ever` serves the waitlist page from `experiments/best-day-ever/landing/` with the hub's tag in place of the page's own Google tag. Its `bde_waitlist_*` events go through the hub's `trackEvent`. A Notion `Hub route` asset puts it in the surface map. `best-day-ever.vercel.app` redirects there permanently. The stale copy in `public/landing/best-day-ever/` is removed.
+- **Best Day Ever gets a hub route.** `/best-day-ever` serves the waitlist page from `experiments/best-day-ever/landing/` with the hub's tag in place of the page's own Google tag. Its `bde_waitlist_*` events go through the hub's `trackEvent`. A Notion `Hub route` asset puts it in the surface map. `best-day-ever-nine.vercel.app` redirects there permanently. The stale copy in `public/landing/best-day-ever/` is removed.
 - **Dither is built and served by the hub.** The Astro build (it already takes `SITE_URL` and `BASE_PATH`) runs as part of the hub deploy and is served at `/dither`. Its events go through the hub's routing to Labs and its mirror. Its own copy of the tag, traffic labels and deploy script are retired.
 - **Dither's domain moves to the hub project.** `dither.beckharrisdesign.com` serves the same pages at the same paths, so its sitemap, canonical URLs and Search Console property don't change.
 - **Provisioning runs for Best Day Ever** once its route is live (property-per-experiment 2.3). Dither keeps the property it got on 2026-12-07.

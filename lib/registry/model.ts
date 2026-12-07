@@ -46,7 +46,7 @@ export type HubUse = (typeof HUB_USES)[number];
 const READS: Record<HubUse, readonly (keyof RegistryAsset)[]> = {
   "Search Console property": ["identifier", "retiredOn"],
   "GA4 property": ["identifier"],
-  "Vercel project": ["identifier", "url"],
+  "Vercel project": ["identifier", "url", "retiredOn"],
   "Tracked download": ["identifier"],
   "Tracked event": ["identifier"],
   "Ads conversion action": ["identifier", "text"],
@@ -208,6 +208,8 @@ function checkAsset(a: RegistryAsset): string[] {
     case "Vercel project":
       need(!!id && VERCEL_PROJECT_ID.test(id), `Resource identifier "${id ?? ""}" should be the Vercel project ID (prj_…)`);
       need(!!a.url && VERCEL_PROJECT_URL.test(a.url), `URL "${a.url ?? ""}" should be https://vercel.com/<team>/<project>`);
+      // bde-dither-on-hub D6: a site the hub took over keeps its old project's counts up to the move.
+      if (a.retired) need(!!a.retiredOn, "Readiness is Retired, so Retired on needs the project's last day serving the site");
       break;
     case "Tracked download":
       need(!!id && DOWNLOAD_PATH.test(id), `Resource identifier "${id ?? ""}" should be the download's full path, like /downloaded/screen-dither`);
@@ -446,6 +448,7 @@ function vercelSource(exp: ExperimentFacts, project: RegistryAsset): VercelSourc
   }
   const event = of(exp, "Tracked event")[0];
   if (event) source.customEvent = event.identifier!;
+  if (project.retired) source.through = project.retiredOn!.slice(0, 10);
   return source;
 }
 

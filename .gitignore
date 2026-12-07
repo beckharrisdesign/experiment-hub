@@ -155,3 +155,8 @@ data/change-history.json
 # stray .pyc staged itself the first time one was run from the repo root.
 __pycache__/
 *.pyc
+
+# Built at deploy time (bde-dither-on-hub D1, D3): the hub tag for static sites
+# and the static sites the hub serves. Their sources live elsewhere in the repo.
+/public/_hub/
+/public/_sites/

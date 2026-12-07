@@ -46,6 +46,12 @@ export interface VercelSource {
   downloads?: readonly string[];
   /** A custom event counted as a cross-check beside the download page views. */
   customEvent?: string;
+  /**
+   * The project's last day serving the site (its Assets row is Retired, with
+   * this in Retired on). From the next day the hub serves it, and its counts
+   * come from GA4 Labs by `experiment_slug` (bde-dither-on-hub D6).
+   */
+  through?: string;
 }
 
 export interface OrganicExperiment {

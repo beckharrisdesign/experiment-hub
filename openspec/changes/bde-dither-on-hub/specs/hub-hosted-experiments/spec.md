@@ -10,14 +10,14 @@ See [proposal Outcomes](../../proposal.md#outcomes). Who: Katy, and visitors to 
 
 A visitor finds the Best Day Ever waitlist on labs.beckharrisdesign.com, and it looks and works as it does today.
 
-**Fails until:** `labs.beckharrisdesign.com/best-day-ever` returns the waitlist page, and `best-day-ever.vercel.app` doesn't serve its own copy.
+**Fails until:** `labs.beckharrisdesign.com/best-day-ever` returns the waitlist page, and `best-day-ever-nine.vercel.app` doesn't serve its own copy.
 
-SHALL serve the waitlist from `experiments/best-day-ever/landing/` at `/best-day-ever`, and redirect `best-day-ever.vercel.app` there permanently.
+SHALL serve the waitlist from `experiments/best-day-ever/landing/` at `/best-day-ever`, and redirect `best-day-ever-nine.vercel.app` there permanently.
 
 #### Scenario: Best Day Ever's waitlist opens on the hub
 
 - **WHEN** a visitor opens `labs.beckharrisdesign.com/best-day-ever`
-- **THEN** they see the waitlist page as it looks on `best-day-ever.vercel.app` today
+- **THEN** they see the waitlist page as it looks on `best-day-ever-nine.vercel.app` today
 
 #### Scenario: Joining the waitlist from the hub works as before
 
@@ -26,7 +26,7 @@ SHALL serve the waitlist from `experiments/best-day-ever/landing/` at `/best-day
 
 #### Scenario: The old Best Day Ever address sends visitors to the hub
 
-- **WHEN** a visitor opens `best-day-ever.vercel.app` or any path under it
+- **WHEN** a visitor opens `best-day-ever-nine.vercel.app` or any path under it
 - **THEN** they land on `labs.beckharrisdesign.com/best-day-ever` with a permanent redirect
 
 ### Requirement: Dither is served by the hub at its own address

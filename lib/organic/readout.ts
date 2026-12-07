@@ -7,6 +7,7 @@ import { access, mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { describeSourceError } from "./errors";
 import { readGa4, type Ga4Result } from "./ga4";
+import { readHubGa4, type HubGa4Result } from "./hub-ga4";
 import { accessToken, readoutCredentials, type Fetcher } from "./google";
 import { loadRegistry, type Registry } from "../registry/load";
 import { checkpointRange, organicExperiment, type Checkpoint, type OrganicExperiment } from "./registry";
@@ -15,6 +16,7 @@ import {
   combineSearchConsole,
   dateIn,
   inspectUrls,
+  nextDay,
   propertyWindows,
   readSearchConsole,
   type IndexRow,
@@ -36,7 +38,10 @@ export interface Readout {
   search: Source<SearchConsoleResult> | null;
   index: Source<IndexRow[]> | null;
   ga4: Source<Ga4Result> | null;
+  /** Vercel's part of the range: all of it, or up to the day the hub took the site over. */
   vercel: VercelResult | null;
+  /** The part after the hub took the site over, from GA4 (bde-dither-on-hub D6); null before. */
+  hub: Source<HubGa4Result> | null;
 }
 
 export interface ReadoutDeps {
@@ -114,7 +119,27 @@ export async function buildReadout(input: ReadoutInput, deps: ReadoutDeps = {}):
         property: `GA4 property ${ga4Source.propertyId}`,
       })
     : null;
-  const vercel = exp.vercel ? await readVercel({ ...exp.vercel, from, to }, env.VERCEL_TOKEN, fetcher) : null;
+  // A site the hub took over: Vercel counts through its last day, GA4 after.
+  const through = exp.vercel?.through;
+  const vercelTo = through && through < to ? through : to;
+  const vercel =
+    exp.vercel && from <= vercelTo
+      ? await readVercel({ ...exp.vercel, from, to: vercelTo }, env.VERCEL_TOKEN, fetcher)
+      : null;
+  const hubFrom = through && to > through ? (from > through ? from : nextDay(through)) : null;
+  const source = exp.vercel;
+  const hub =
+    source && hubFrom
+      ? await attempt(
+          async () =>
+            readHubGa4(
+              { slug: input.slug, from: hubFrom, to, downloadEvent: source.customEvent, downloadKinds: source.downloads },
+              await google(),
+              fetcher,
+            ),
+          { source: "GA4", property: "GA4 property Labs" },
+        )
+      : null;
 
   return {
     slug: input.slug,
@@ -127,6 +152,7 @@ export async function buildReadout(input: ReadoutInput, deps: ReadoutDeps = {}):
     index,
     ga4,
     vercel,
+    hub,
   };
 }
 

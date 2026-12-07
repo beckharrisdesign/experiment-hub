@@ -76,7 +76,18 @@ export function classifyTraffic({ isProduction, search, cookie, sessionValue }: 
  * `development`. next.config.js inlines it from Vercel's VERCEL_ENV at build.
  */
 export function deployEnv(): string | undefined {
-  return process.env.NEXT_PUBLIC_VERCEL_ENV;
+  return deployEnvOverride ?? process.env.NEXT_PUBLIC_VERCEL_ENV;
+}
+
+/**
+ * The standalone tag on a static site can't read the build's VERCEL_ENV, so
+ * it decides from the host and sets it here (bde-dither-on-hub D3). Null
+ * restores the build's value.
+ */
+let deployEnvOverride: string | null = null;
+
+export function setDeployEnv(env: string | null) {
+  deployEnvOverride = env;
 }
 
 /**

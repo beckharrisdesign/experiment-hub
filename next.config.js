@@ -1,4 +1,5 @@
 const path = require("path");
+const { HUB_CSP, SECURITY_HEADERS, renderCsp } = require("./lib/hub-csp");
 
 // What pdf.js reads from disk at runtime to draw a page (lib/pdf-render.ts):
 // standard fonts, WebAssembly decoders (JBIG2 and JPEG 2000, common in scans)
@@ -56,6 +57,11 @@ const nextConfig = {
     ],
   },
   reactStrictMode: true,
+  // A trailing slash is meaningful on the static sites the hub serves: their
+  // canonical URLs end in one, and Best Day Ever loads script.js by a relative
+  // path. middleware.ts strips it everywhere else, as Next.js did by default
+  // (bde-dither-on-hub D1).
+  skipTrailingSlashRedirect: true,
   allowedDevOrigins: [
     '*.riker.replit.dev',
     '*.replit.dev',
@@ -145,49 +151,19 @@ const nextConfig = {
         headers: securityHeaders({ ...baseCsp, 'frame-ancestors': ["'self'"] }),
       },
 
-      // Everything else keeps the original policy. The negative lookahead stops
-      // two CSP headers landing on one response — browsers enforce the
-      // intersection of multiple policies, which would silently re-block the
-      // Picker.
+      // Everything else keeps the original policy (lib/hub-csp.js). The
+      // negative lookahead stops two CSP headers landing on one response —
+      // browsers enforce the intersection of multiple policies, which would
+      // silently re-block the Picker. The static sites the hub serves
+      // (/best-day-ever/ and the Dither host) are left out the same way:
+      // middleware.ts sends their headers, each the hub's policy plus what
+      // that site needs (bde-dither-on-hub D4).
       {
-        source: '/((?!pdf-metadata-viewer|api/pdf-documents).*)',
+        source: '/((?!pdf-metadata-viewer|api/pdf-documents|best-day-ever).*)',
+        missing: [{ type: 'host', value: 'dither.beckharrisdesign.com' }],
         headers: [
-          {
-            key: 'X-Frame-Options',
-            value: 'DENY',
-          },
-          {
-            key: 'X-Content-Type-Options',
-            value: 'nosniff',
-          },
-          {
-            key: 'Referrer-Policy',
-            value: 'strict-origin-when-cross-origin',
-          },
-          {
-            key: 'Permissions-Policy',
-            value: 'camera=(), microphone=(), geolocation=()',
-          },
-          {
-            key: 'Content-Security-Policy',
-            value: [
-              "default-src 'self'",
-              // Google Ads conversion tracking does NOT go through googletagmanager.com —
-              // gtag loads a second script from googleadservices.com, then beacons to
-              // google.com/ccm, google.com/rmkt, googleads.g.doubleclick.net (as a
-              // *script*, not just a pixel) and ad.doubleclick.net. Omitting any of
-              // these silently drops Ads conversions: the tag fires, CSP blocks the
-              // beacon, and Google Ads records nothing. Verified against live console
-              // CSP reports — do not trim this list without re-checking the console.
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.googleadservices.com https://*.doubleclick.net", // unsafe-eval required by Mermaid
-              "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-              "font-src 'self' https://fonts.gstatic.com",
-              "img-src 'self' data: blob: https://i.ebayimg.com https://www.google-analytics.com https://analytics.google.com https://www.googletagmanager.com https://www.google.com https://www.googleadservices.com https://*.doubleclick.net https://*.supabase.co https://i.etsystatic.com", // *.supabase.co: Etsy Listing Kit signed download images; i.etsystatic.com: listing-evaluation photo evidence (elk-listing-evaluation); analytics.google.com: GA4 pixel fallback
-              // analytics.google.com: GA4's current /g/collect beacon host — see baseCsp note.
-              "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://www.googletagmanager.com https://www.google.com https://www.googleadservices.com https://*.doubleclick.net",
-              "frame-ancestors 'none'",
-            ].join('; '),
-          },
+          ...SECURITY_HEADERS,
+          { key: 'Content-Security-Policy', value: renderCsp(HUB_CSP) },
         ],
       },
     ];

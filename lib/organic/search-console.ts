@@ -127,7 +127,7 @@ export async function readSearchConsole(
 }
 
 /** The day after a YYYY-MM-DD date. */
-function nextDay(day: string): string {
+export function nextDay(day: string): string {
   const d = new Date(`${day}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0, 10);
