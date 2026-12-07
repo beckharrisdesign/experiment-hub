@@ -40,10 +40,33 @@ function cell(readout: Readout, key: ColumnKey): string {
     return on === 0 ? "no" : `${on} of ${index.value.length}`;
   }
   if (key === "ga4.sessions") return ga4?.ok ? String(ga4.value.sessions) : DASH;
-  if (!vercel?.ok) return DASH;
-  if (key === "vercel.pageviews") return String(vercel.pageViews);
-  const kind = key.replace(/^vercel\.download:/, "");
-  return kind in vercel.downloads ? String(vercel.downloads[kind]) : DASH;
+
+  // Vercel's column, which GA4 carries on once the hub serves the site
+  // (bde-dither-on-hub D6). A row that spans the move adds the two and says so.
+  const kind = key === "vercel.pageviews" ? null : key.replace(/^vercel\.download:/, "");
+  const v = vercelPart(vercel, kind);
+  const h = hubPart(readout.hub, kind);
+  if (v === null || h === null) return DASH;
+  if (h === undefined) return v === undefined ? DASH : String(v);
+  if (v === undefined) return `${h} (GA4)`;
+  const hubFrom = readout.hub?.ok ? readout.hub.value.from : "";
+  return `${v + h} (Vercel ${v} through ${readout.exp.vercel?.through}, GA4 ${h} from ${hubFrom})`;
+}
+
+/** undefined: Vercel isn't part of this range. null: it is, and wasn't read. */
+function vercelPart(vercel: Readout["vercel"], kind: string | null): number | null | undefined {
+  if (!vercel) return undefined;
+  if (!vercel.ok) return null;
+  if (kind === null) return vercel.pageViews;
+  return kind in vercel.downloads ? vercel.downloads[kind] : null;
+}
+
+/** undefined: the hub didn't serve the site in this range. null: it did, and GA4 wasn't read. */
+function hubPart(hub: Readout["hub"], kind: string | null): number | null | undefined {
+  if (!hub) return undefined;
+  if (!hub.ok) return null;
+  if (kind === null) return hub.value.pageViews;
+  return hub.value.downloads ? (hub.value.downloads[kind] ?? 0) : null;
 }
 
 /** One row of the experiment's checkpoint table, in the registry's column order. */
@@ -63,7 +86,8 @@ function rowsTable(label: string, rows: SearchRow[]): string[] {
 }
 
 export function formatReadout(readout: Readout): string {
-  const { exp, search, index, ga4, vercel } = readout;
+  const { exp, search, index, ga4, vercel, hub } = readout;
+  const through = exp.vercel?.through;
   const sources = [
     exp.searchConsole
       ? `Search Console property ${exp.searchConsole.site}` +
@@ -72,7 +96,12 @@ export function formatReadout(readout: Readout): string {
           : "")
       : "no Search Console property registered",
     ...(exp.ga4 ? [`GA4 property ${exp.ga4.propertyId}`] : []),
-    ...(exp.vercel ? [`Vercel project ${exp.vercel.projectName}`] : []),
+    ...(exp.vercel && vercel
+      ? [`Vercel project ${exp.vercel.projectName}${through && hub ? ` (through ${through})` : ""}`]
+      : []),
+    ...(hub && through
+      ? [`GA4 Labs, experiment_slug = ${readout.slug}, visitors only (from the day after ${through}, when the hub took the site over)`]
+      : []),
   ];
   const out: string[] = [
     `## Organic readout: ${readout.slug}, ${readout.from} to ${readout.to}`,
@@ -141,7 +170,7 @@ export function formatReadout(readout: Readout): string {
     }
   }
 
-  if (!ga4 && !vercel) {
+  if (!ga4 && !vercel && !hub) {
     out.push("No site analytics registered for this experiment: search numbers only.", "");
   }
 
@@ -163,10 +192,12 @@ export function formatReadout(readout: Readout): string {
   }
 
   if (vercel && exp.vercel) {
+    const vercelTo = hub && through ? through : readout.to;
     out.push(`### Vercel Web Analytics`, "");
+    if (hub && through) out.push(`${readout.from} through ${through}: the hub served the site after that (see below).`, "");
     if (!vercel.ok) {
       out.push(
-        `Read from the Vercel dashboard (${vercel.reason}): ${exp.vercel.dashboard}, set to ${readout.from} through ${readout.to}, Production.`,
+        `Read from the Vercel dashboard (${vercel.reason}): ${exp.vercel.dashboard}, set to ${readout.from} through ${vercelTo}, Production.`,
         "",
       );
     } else {
@@ -186,6 +217,31 @@ export function formatReadout(readout: Readout): string {
           vercel.customEvents === null
             ? `Custom event \`${exp.vercel.customEvent}\`: couldn't be read (a cross-check only).`
             : `Custom event \`${exp.vercel.customEvent}\`: ${vercel.customEvents} (cross-check; includes any test runs).`,
+          "",
+        );
+      }
+    }
+  }
+
+  if (hub) {
+    out.push("### GA4, since the hub took the site over", "");
+    if (!hub.ok) {
+      out.push(hub.error, "");
+    } else {
+      const g = hub.value;
+      out.push(
+        `${g.from} through ${g.to}, from GA4 Labs (property ${g.propertyId}${g.timeZone ? `, dates in ${g.timeZone}` : ""}), ` +
+          `events with experiment_slug = ${g.slug} and traffic_type = visitor. The hub serves the site from ${g.from}, so Vercel stopped counting.`,
+        "",
+        `Page views: ${g.pageViews}. Sessions: ${g.sessions}.`,
+        "",
+      );
+      if (g.downloads) {
+        const kinds = Object.keys(g.downloads);
+        out.push("| Download | Count |", "| --- | --- |", ...kinds.map((k) => `| ${k} | ${g.downloads![k]} |`), "");
+      } else if (exp.vercel?.customEvent) {
+        out.push(
+          `Downloads (\`${exp.vercel.customEvent}\`): ${g.downloadTotal} in all. Labs has no export_for / mode dimensions, so they aren't split by kind.`,
           "",
         );
       }

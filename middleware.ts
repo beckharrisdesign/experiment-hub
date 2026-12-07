@@ -21,6 +21,7 @@ import {
   setDeviceCookie,
   validDeviceId,
 } from "./lib/estate-sale-planner/device";
+import { routeStaticSite } from "./lib/static-sites";
 
 // Vanity host for the Etsy Listing Kit ad funnel — serves /etsy-listing-kit at
 // its root so ads can point at a clean URL. The labs.* paths keep working
@@ -29,6 +30,21 @@ const ELK_HOST = "etsy-listing-kit.vercel.app";
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const host = request.headers.get("host") ?? request.nextUrl.host;
+
+  // ── Static sites: Best Day Ever and Dither (bde-dither-on-hub D1) ─────────
+  // First, so the Dither host never reaches a hub route, gated or not.
+  const site = routeStaticSite(request, host);
+  if (site) return site;
+
+  // ── Trailing slash → none, as Next.js did before skipTrailingSlashRedirect ─
+  // (next.config.js), which the static sites above need off.
+  // The raw URL: NextURL keeps the slash apart from its pathname.
+  const raw = new URL(request.url);
+  if (raw.pathname.length > 1 && raw.pathname.endsWith("/")) {
+    raw.pathname = raw.pathname.replace(/\/+$/, "") || "/";
+    return NextResponse.redirect(raw, 308);
+  }
 
   // ── pdf-metadata-viewer: refuse before anything else runs ─────────────────
   // The spec requires an unauthenticated request to be refused before any
@@ -69,7 +85,6 @@ export async function middleware(request: NextRequest) {
   }
 
   // ── Etsy Listing Kit vanity host → rewrite to the funnel routes ────────────
-  const host = request.headers.get("host") ?? request.nextUrl.host;
   // The tracker's surface map is the hub's, wherever the page is served.
   if (host === ELK_HOST && !pathname.startsWith("/etsy-listing-kit") && pathname !== "/api/analytics/surfaces") {
     const url = request.nextUrl.clone();
@@ -137,7 +152,15 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Wide match (minus _next internals and files with extensions) so the ELK
-  // host rewrite applies everywhere; admin/edit logic self-scopes by pathname.
-  matcher: ["/((?!_next/|.*\\..*).*)"],
+  matcher: [
+    // Wide match (minus _next internals and files with extensions) so the ELK
+    // host rewrite applies everywhere; admin/edit logic self-scopes by pathname.
+    "/((?!_next/|.*\\..*).*)",
+    // The static sites' files have extensions, so they are matched by name
+    // (lib/static-sites.ts). Literals: Next reads this config without running it.
+    "/best-day-ever/:path*",
+    "/landing/best-day-ever/:path*",
+    "/dither/:path*",
+    { source: "/((?!_next/).*)", has: [{ type: "host", value: "dither.beckharrisdesign.com" }] },
+  ],
 };

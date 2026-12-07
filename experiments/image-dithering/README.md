@@ -22,7 +22,9 @@ This is an autonomous build: see the review queue before trusting any default.
 - **Review queue:** [`docs/review-queue.md`](docs/review-queue.md)
 - **OpenSpec:** [`openspec/changes/image-dithering-build`](../../openspec/changes/image-dithering-build): proposal, design, specs (`laser-dither-engine`, `laser-dither-page`) and tasks with receipts. Archive after Katy's manual checks (tasks 4.3–4.5)
 - **Code:** [`prototype/`](prototype/), an Astro static site with one vanilla TypeScript island. It's a **standalone pnpm project with its own lockfile**, deliberately *not* a hub workspace member: Astro 7 brings Vite 8, and as a member it re-resolved the hub's own vitest onto Vite 8 and broke the hub's typecheck and deploy (PR #591, first CI run).
-- **Live:** <https://dither.beckharrisdesign.com> (custom domain since 2026-12-01; DNS at IONOS: CNAME `dither` → Vercel, plus a `_vercel` TXT verification record) · old address <https://dither-halftone-generator.vercel.app> redirects · Vercel project `dither-halftone-generator` (team katy-beckharrisdes-projects). Not Git-connected: deploy with `bash experiments/image-dithering/prototype/scripts/deploy-vercel.sh` from Katy's terminal (the token is vault-only)
+- **Live:** <https://dither.beckharrisdesign.com> (custom domain since 2026-12-01; DNS at IONOS: CNAME `dither` → Vercel, plus a `_vercel` TXT verification record) · old address <https://dither-halftone-generator.vercel.app> redirects
+- **Served by the hub** (bde-dither-on-hub, 2026-12): the domain belongs to the hub's Vercel project. Deploy Hub builds this site into `public/_sites/image-dithering/` (`scripts/build-sites.mjs`) on every push that touches `prototype/`, and `middleware.ts` serves it on its own host with its own CSP. There's no hand deploy any more; `deploy-vercel.sh` is gone. The old project `dither-halftone-generator` is kept only for its `.vercel.app` redirect (`prototype/vercel.json`)
+- **Analytics:** Google only, through the hub's tag (`/_hub/tag.js`, loaded by `src/lib/analytics.ts`). Vercel Web Analytics came out with the move; the organic readout reads Dither's page views from GA4 from the cutover on
 - **Notion row:** [Dither & Halftone Generator](https://app.notion.com/p/429b908d7b378110968ed91051fc5746) in the BHD Labs Database, private, Validating (created 2026-12-01; review queue #5)
 
 ## Run locally
@@ -111,9 +113,12 @@ which Dither reads and never writes) or opened with `?as=me`, `dev` off the prod
 otherwise `visitor`. The instrumentation collector counts it like the hub's events. Automated
 browsers (Playwright, Lighthouse) load no tag, so the privacy test still sees no requests.
 
-**Vercel Web Analytics runs alongside until 2026-12-24,** because the organic readout reads Dither's
-Week 6 row from it. After that row is pasted below, Vercel comes out (instrument-level-one task 5.1).
-Until then every download is also recorded there two ways:
+**Vercel Web Analytics came out when the hub took Dither over** (bde-dither-on-hub, 2026-12),
+earlier than the 2026-12-24 planned in instrument-level-one task 5.1. Its project stops counting on
+the day the domain moves; mark that day on the `Dither · Vercel project` Assets row (Readiness
+Retired, Retired on = the last day it served the site). The organic readout then reads Vercel up to
+that day and GA4 Labs (`experiment_slug = image-dithering`, visitors only) after it, and a row that
+spans the move says so. Until the move, every download was also recorded in Vercel two ways:
 
 1. **Custom event `png_downloaded {exportFor, mode}`** (Pro only).
 2. **Page view of `/downloaded/<exportFor>-<mode>`**, e.g. `/downloaded/laser-dither`. Total page
@@ -134,6 +139,7 @@ op run --env-file=.env.local -- pnpm tsx scripts/organic/readout.ts image-dither
 
 It reads Search Console directly. Vercel's numbers come from its API when that answers, and
 otherwise the readout prints the dashboard link and leaves those columns as "—" to fill by hand.
+Days after the move come from GA4 Labs, and the cell says which part came from where.
 It counts the `/downloaded/*` page views as they are, test runs included, so subtract known test
 runs by hand, as the Day 7 row does.
 

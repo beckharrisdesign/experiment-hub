@@ -1,0 +1,90 @@
+# Tasks — bde-dither-on-hub
+
+Code tasks are test-first: the failing test goes in with the task, then the code that makes it pass. §2 lists Katy's steps in Notion, Vercel and her terminal. Package managers follow each folder: pnpm for the hub and Dither, plain `node` for Best Day Ever's build (it has no dependencies). The rollout order is design D7.
+
+## 1. User outcomes (from spec scenarios)
+
+**hub-hosted-experiments**
+
+- [ ] 1.1 **Best Day Ever's waitlist opens on the hub.** A visitor opens `labs.beckharrisdesign.com/best-day-ever` and sees the waitlist page as it looks on `best-day-ever-nine.vercel.app` today.
+- [ ] 1.2 **Joining the waitlist from the hub works as before.** A visitor submits the form on the hub, sees the success message, and their sign-up is in Best Day Ever's Supabase project.
+- [ ] 1.3 **The old Best Day Ever address sends visitors to the hub.** Any path on `best-day-ever-nine.vercel.app` lands on `labs.beckharrisdesign.com/best-day-ever/` with a permanent redirect.
+- [ ] 1.4 **Dither answers at its own address from the hub.** A visitor opens `dither.beckharrisdesign.com` or a material page; the hub serves it, and it looks and works as today.
+- [ ] 1.5 **Dither's search URLs don't change.** After the move, every URL in Dither's sitemap, robots.txt and canonical links is the same as before.
+- [ ] 1.6 **The hub path sends visitors to Dither's own address.** A visitor who opens Dither under `labs.beckharrisdesign.com` lands on the same page at `dither.beckharrisdesign.com`.
+- [ ] 1.7 **A Best Day Ever waitlist join reaches Labs and its own property.** On production, `bde_waitlist_joined` shows in Labs and in Best Day Ever's property, with `experiment_slug: best-day-ever`.
+- [ ] 1.8 **A Dither download reaches Labs and Dither's property.** On production, `png_downloaded` with its `mode` and `export_for` shows in Labs and in Dither's property, with `experiment_slug: image-dithering`.
+- [ ] 1.9 **Previews of either page send to Labs (dev) only.** On a hub preview or localhost, both pages' page views and events go to Labs (dev) and nowhere else.
+- [ ] 1.10 **A merge to main updates both pages.** A change to either site's source that merges to main is live after the hub's deploy, with no other step.
+- [ ] 1.11 **Their old Vercel projects serve no traffic.** The `best-day-ever` project only redirects, and `dither-halftone-generator` has no domain serving visitors.
+- [ ] 1.12 **Dither's Week 6 row still has visitor counts.** The organic readout's Dither Week 6 row has visitor counts, and says where they came from.
+
+**landing-pages**
+
+- [ ] 1.13 **Locating assets.** A maintainer edits Best Day Ever's landing in `experiments/best-day-ever/landing/`, and the hub page changes with no copy to update.
+- [ ] 1.14 **No stale copy of a moved landing.** Nothing under `public/landing/best-day-ever/` remains once the hub route serves it.
+
+## 2. Katy's steps
+
+- [ ] 2.1 After 3.13 merges, OK adding Best Day Ever's `Hub route` asset (`/best-day-ever`) to BHD Labs Assets. Claude adds it only after this OK.
+- [ ] 2.2 After 2.1, run from your terminal:
+  `op run --env-file=.env.local -- /Users/katybharris/code/experiment-hub/node_modules/.bin/tsx scripts/instrumentation/provision-property.ts best-day-ever`
+  Running it is your OK for its Notion row.
+- [ ] 2.3 After 3.14 merges, deploy Best Day Ever's old project once more, following its `DEPLOY.md`. This is the redirect, and its last hand deploy.
+- [ ] 2.4 After 4.1 passes, move `dither.beckharrisdesign.com` in Vercel: remove it from `dither-halftone-generator`, then add it to the hub project. Then, in BHD Labs Assets, set the `Dither · Vercel project` row's Readiness to Retired and Retired on to the old project's last day serving the site (the organic readout switches to GA4 the day after, 3.16). Tell Claude when it's done, for 4.3.
+
+## 3. Implementation
+
+**One tag for hub pages and static sites** (`lib/analytics/`, design D3)
+
+- [x] 3.1 Extract the tag start-up from `AnalyticsTracker` into `lib/analytics/start.ts`: the traffic label, `set`, `config`, routing and the held-event queue. `AnalyticsTracker` calls it. The existing tracker and mirror suites pass unchanged.
+- [x] 3.2 `lib/analytics/standalone.ts` reads `data-experiment` and `data-surface` from its script tag, decides production by host (labs and the Dither domain), calls `start`, sends the page view with the slug and surface, and exposes `window.bhdTrack`. Tests:
+  - a production host sends to Labs, Ads and the experiment's mirror;
+  - any other host sends to Labs (dev) only;
+  - `bhdTrack` events carry the slug;
+  - an event fired before the map loads is held, then routed.
+- [x] 3.3 An esbuild step bundles it to `public/_hub/tag.js` (gitignored) before `next build`, through `vercel.json`'s `buildCommand` and `pnpm build:tag`. Test: the bundle builds and has no `process.env` left in it.
+
+**Best Day Ever** (`experiments/best-day-ever/landing/`)
+
+- [x] 3.4 `site.json` holds the Supabase URL and publishable key (design D5). `build.js` takes an output directory, writes `config.js` from `site.json`, and puts the hub's tag script in place of its own Google tag. `script.js`'s `track()` calls `bhdTrack`, and `traffic.js` goes. Tests: the built page has the hub tag line and no `googletagmanager` script, and `config.js` has both values.
+- [x] 3.5 `.env.example` notes that Best Day Ever's Supabase values live in `site.json`.
+
+**Dither** (`experiments/image-dithering/prototype/`)
+
+- [x] 3.6 `src/lib/analytics.ts` sends `png_downloaded` through `bhdTrack` and stops loading its own tag and `@vercel/analytics`. The layout includes the hub's tag script with `data-experiment="image-dithering"`. Update `tests/unit/analytics.test.ts`: a download calls `bhdTrack` with `mode` and `export_for`, and nothing else is sent.
+  - Done with one change: `startAnalytics()` appends the tag script, not the layout, so automated browsers still load nothing and Dither's privacy e2e test keeps passing.
+- [x] 3.7 Remove the `@vercel/analytics` dependency. Dither's `pnpm test` and `pnpm test:build` pass.
+
+**Serving** (`middleware.ts`, `next.config`, design D1, D4)
+
+- [x] 3.8 Middleware rewrites `/best-day-ever/*` and the Dither host onto `public/_sites/<slug>/`, mapping extensionless paths to `index.html`. It lets `/api/analytics/surfaces` and `/_hub/*` through on the Dither host. Tests:
+  - `/best-day-ever/` serves its index;
+  - the Dither host serves `/`, a material page, `sitemap.xml`, `robots.txt` and an `_astro` asset;
+  - the surfaces route still answers on the Dither host.
+- [x] 3.9 Middleware redirects (308): `/best-day-ever` to `/best-day-ever/`, `/landing/best-day-ever/*` to `/best-day-ever/`, and labs `/dither/*` to the Dither host. Tests for each.
+  - Found while building: Next.js strips a trailing slash before middleware runs, which would 308 Dither's canonical `/wood/` to `/wood` and loop `/best-day-ever/`. `next.config.js` sets `skipTrailingSlashRedirect`, and middleware strips the slash from every other path as Next did. The matcher names the sites' paths (and the Dither host) so their files with extensions reach it. Checked against `next dev`: every path in the tests answers as they say, with one CSP header each.
+- [x] 3.10 Middleware sets each site's CSP on its rewrite response (design D4). Tests: Best Day Ever's header allows its CDNs and Supabase origin, and Dither's allows `worker-src 'self'`. The hub's own pages keep their CSP.
+
+**Build and deploy** (`.github/workflows/deploy-hub.yml`, design D2)
+
+- [x] 3.11 `scripts/build-sites.mjs` (`pnpm build:sites`) builds Best Day Ever and Dither one at a time into `public/_sites/`. `public/_sites/` is gitignored.
+- [x] 3.12 Deploy Hub gains a `build-sites` job on Node 22 that uploads `public/_sites/` as an artifact. The deploy job downloads it before `vercel build`. The trigger changes to `paths` so the two sites' folders deploy the hub and the rest of `experiments/**` doesn't.
+- [x] 3.13 After a `pnpm build:sites`, a test walks `public/_sites/image-dithering/` and checks every built page and file resolves through the middleware (design risk). It runs in CI after the sites build.
+
+**Retire and record**
+
+- [x] 3.14 Best Day Ever's `vercel.json` gets a permanent redirect of every path to `labs.beckharrisdesign.com/best-day-ever/`, and its build step goes. Update `README.md` and `DEPLOY.md`.
+- [x] 3.15 Delete `public/landing/best-day-ever/` and Dither's `scripts/deploy-vercel.sh`. Update Dither's README.
+- [x] 3.16 The organic readout reads Dither's page views and sessions from GA4 (Labs, `experiment_slug = image-dithering`) from the cutover date on, and a row that spans it names the date and the switch (design D6). Tests in the organic suite: a week before cutover, a week across it, and a week after.
+  - The cutover date comes from Notion, as a moved Search Console property's does: the `Dither · Vercel project` Assets row set to Retired, with Retired on = its last day serving the site (2.4). Until then the readout reads Vercel as before. GA4 counts are visitors only (`traffic_type = visitor`). Downloads split by kind only if Labs has `export_for` and `mode` dimensions; otherwise the readout prints their total and the kind columns show "—".
+- [x] 3.17 In `property-per-experiment/tasks.md`, mark 3.7, 3.8 and 2.4 dropped, with a pointer to this change.
+
+## 4. QA
+
+- [ ] 4.1 **Preview before the domain moves.** On the PR's preview: `/best-day-ever/` renders and a test sign-up succeeds; a request with `Host: dither.beckharrisdesign.com` serves Dither's pages; the browser console shows no CSP errors on either; DebugView (Labs (dev)) shows both pages' page views and events (1.1, 1.2, 1.9, 1.13).
+- [ ] 4.2 **Parity.** Full-page screenshots of each page at S (480px) and L (1024px), before and after, side by side on the PR (1.1, 1.4).
+- [ ] 4.3 **Production after 2.4.** Open Dither on its domain and a material page, download a PNG, and join the Best Day Ever waitlist. Realtime shows each in Labs and in the experiment's own property (1.4, 1.7, 1.8). Diff the sitemap, robots.txt and canonicals against copies saved before the move (1.5). Check the redirects (1.3, 1.6) and both old projects (1.11).
+- [ ] 4.4 **Deploy.** A small change under each site's folder merges and goes live with no other step (1.10).
+- [ ] 4.5 **Readout.** The next organic readout run writes Dither's row with counts and the source note (1.12).
+- [ ] 4.6 **Automated.** The hub's `pnpm test` passes, including the analytics, middleware, sites and organic suites. Dither's `pnpm test` passes. CI is green on the PR (1.14).

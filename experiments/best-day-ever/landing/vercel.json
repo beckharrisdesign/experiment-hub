@@ -1,9 +1,14 @@
 {
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist",
   "framework": null,
-  "installCommand": "npm install",
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ../../../packages",
+  "installCommand": "",
+  "outputDirectory": ".",
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "destination": "https://labs.beckharrisdesign.com/best-day-ever/",
+      "permanent": true
+    }
+  ],
   "git": {
     "deploymentEnabled": false
   }

@@ -1,0 +1,5 @@
+{
+  "$comment": "Best Day Ever's Supabase project (the hub's own) and its publishable key. Both are public by design: every visitor's browser gets them in config.js, and row-level security does the protecting (bde-dither-on-hub D5).",
+  "supabaseUrl": "https://ulqdjuiffpazzixnwwso.supabase.co",
+  "supabasePublishableKey": "sb_publishable__d6M4nLs66oViXwY3rps8w_btKJir-U"
+}

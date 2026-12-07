@@ -593,3 +593,113 @@ describe("a site that moved Search Console properties", () => {
   });
 });
 
+// ---------------------------------------------------------------------------
+// A site the hub took over (bde-dither-on-hub 3.16, design D6)
+// ---------------------------------------------------------------------------
+
+describe("a site the hub took over from its Vercel project", () => {
+  const LAST_VERCEL_DAY = "2026-12-08";
+  const LABS = "properties/506820302:runReport";
+
+  /** Dither as Notion will hold it after the move: its Vercel project Retired, with its last day. */
+  function movedRegistry(): typeof REGISTRY {
+    const reg = structuredClone(REGISTRY);
+    const project = reg.experiments["image-dithering"].assets.find((a) => a.hubUse === "Vercel project")!;
+    project.retired = true;
+    project.retiredOn = LAST_VERCEL_DAY;
+    return reg;
+  }
+
+  const isLabs = (u: string) => u.includes(LABS);
+  const hubRoutes = (opts: { kinds?: "ok" | "missing" } = {}): Route[] => [
+    {
+      match: (u, b) => isLabs(u) && JSON.stringify(b?.metrics).includes("screenPageViews"),
+      json: { rows: [{ metricValues: [{ value: "30" }, { value: "12" }] }], metadata: { timeZone: "America/Los_Angeles" } },
+    },
+    opts.kinds === "missing"
+      ? {
+          match: (u, b) => isLabs(u) && Array.isArray(b?.dimensions),
+          status: 400,
+          json: { error: { code: 400, status: "INVALID_ARGUMENT", message: "Field customEvent:export_for is not a valid dimension." } },
+        }
+      : {
+          match: (u, b) => isLabs(u) && Array.isArray(b?.dimensions),
+          json: { rows: [{ dimensionValues: [{ value: "laser" }, { value: "dither" }], metricValues: [{ value: "2" }] }] },
+        },
+    { match: (u) => isLabs(u), json: { rows: [{ metricValues: [{ value: "5" }] }] } },
+  ];
+
+  function fetcherFor(opts: { kinds?: "ok" | "missing" } = {}) {
+    return fakeFetch([
+      tokenRoute,
+      ...searchRoutes(),
+      inspectRoute({ verdict: "PASS", coverageState: "Submitted and indexed", lastCrawlTime: "2026-11-26T05:10:00Z" }),
+      ...vercelRoutes(),
+      vercelEventsRoute,
+      ...hubRoutes(opts),
+    ]);
+  }
+
+  async function read(from: string, to: string, opts: { kinds?: "ok" | "missing" } = {}) {
+    const { fetcher, calls } = fetcherFor(opts);
+    const readout = await buildReadout(
+      { slug: "image-dithering", from, to },
+      { fetcher, env: ENV, now: new Date("2026-12-26T20:00:00Z"), registry: movedRegistry() },
+    );
+    // A checkpoint row for this range, to read its cells.
+    readout.checkpoint = { name: "Test", date: to };
+    const cells = checkpointRow(readout).replace(/^\| | \|$/g, "").split(" | ");
+    const column = (header: string) => cells[2 + readout.exp.columns!.findIndex((k) => columnHeaderOf(k) === header)];
+    return { readout, calls, column, text: formatReadout(readout) };
+  }
+  const columnHeaderOf = (k: string) => (k === "vercel.pageviews" ? "pageviews" : k.replace(/^vercel\.download:/, ""));
+
+  it("reads the Retired project's last day from Notion", () => {
+    expect(toOrganic(movedRegistry())["image-dithering"].vercel?.through).toBe(LAST_VERCEL_DAY);
+    expect(ORGANIC["image-dithering"].vercel?.through).toBeUndefined();
+  });
+
+  it("a week before the move reads Vercel alone", async () => {
+    const { readout, calls, column } = await read("2026-12-01", "2026-12-07");
+    expect(calls.some((c) => isLabs(c.url))).toBe(false);
+    expect(readout.hub).toBeNull();
+    expect(column("pageviews")).toBe("22");
+  });
+
+  it("a week across the move adds Vercel through its last day to GA4 after, and says so", async () => {
+    const { readout, calls, column, text } = await read("2026-12-05", "2026-12-11");
+    const vercelUntil = calls.filter((c) => c.url.includes("api.vercel.com")).map((c) => new URL(c.url).searchParams.get("until"));
+    expect(new Set(vercelUntil)).toEqual(new Set(["2026-12-08T23:59:59.999Z"]));
+    const labs = calls.filter((c) => isLabs(c.url));
+    expect(labs.every((c) => JSON.stringify(c.body?.dateRanges) === '[{"startDate":"2026-12-09","endDate":"2026-12-11"}]')).toBe(true);
+    expect(JSON.stringify(labs[0].body?.dimensionFilter)).toContain('"value":"image-dithering"');
+    expect(JSON.stringify(labs[0].body?.dimensionFilter)).toContain('"value":"visitor"');
+
+    expect(readout.hub?.ok).toBe(true);
+    expect(column("pageviews")).toBe("52 (Vercel 22 through 2026-12-08, GA4 30 from 2026-12-09)");
+    expect(column("laser-dither")).toBe("3 (Vercel 1 through 2026-12-08, GA4 2 from 2026-12-09)");
+    expect(column("screen-halftone")).toBe("0 (Vercel 0 through 2026-12-08, GA4 0 from 2026-12-09)");
+    expect(text).toContain("Vercel project dither-halftone-generator (through 2026-12-08)");
+    expect(text).toContain("### GA4, since the hub took the site over");
+    expect(text).toContain("Page views: 30. Sessions: 12.");
+  });
+
+  it("a week after the move reads GA4 alone, and names it", async () => {
+    const { readout, calls, column, text } = await read("2026-12-18", "2026-12-24");
+    expect(calls.some((c) => c.url.includes("api.vercel.com"))).toBe(false);
+    expect(readout.vercel).toBeNull();
+    expect(column("pageviews")).toBe("30 (GA4)");
+    expect(column("laser-dither")).toBe("2 (GA4)");
+    expect(text).not.toContain("### Vercel Web Analytics");
+    expect(text).toContain("GA4 Labs, experiment_slug = image-dithering, visitors only");
+  });
+
+  it("without export_for and mode dimensions in Labs, counts downloads in all and leaves the kinds unread", async () => {
+    const { readout, column, text } = await read("2026-12-18", "2026-12-24", { kinds: "missing" });
+    expect(readout.hub?.ok && readout.hub.value.downloadTotal).toBe(5);
+    expect(column("pageviews")).toBe("30 (GA4)");
+    expect(column("laser-dither")).toBe("—");
+    expect(text).toContain("Downloads (`png_downloaded`): 5 in all.");
+  });
+});
+
