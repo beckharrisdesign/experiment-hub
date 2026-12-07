@@ -85,13 +85,18 @@ Code tasks are test-first: the failing test goes in with the task, then the code
 
 ## 4. QA
 
-- [ ] 4.1 **Preview before the domain moves.** On the PR's preview: `/best-day-ever/` renders and a test sign-up succeeds; a request with `Host: dither.beckharrisdesign.com` serves Dither's pages; the browser console shows no CSP errors on either; DebugView (Labs (dev)) shows both pages' page views and events (1.1, 1.2, 1.9, 1.13).
+- [x] 4.1 **Preview before the domain moves.** On the PR's preview: `/best-day-ever/` renders and a test sign-up succeeds; a request with `Host: dither.beckharrisdesign.com` serves Dither's pages; the browser console shows no CSP errors on either; DebugView (Labs (dev)) shows both pages' page views and events (1.1, 1.2, 1.9, 1.13).
   Progress 2026-12-07, run after #753 merged, so against production for Best Day Ever. A local hub server (`next dev`, sites from `scripts/build-sites.mjs`) stood in for Dither, reached as `dither.beckharrisdesign.com` through Chromium's `--host-resolver-rules`, so the request carried Dither's Host. Results:
   - Best Day Ever at `labs…/best-day-ever/` renders, with no console or CSP errors.
   - All six Dither pages answer 200 with `worker-src 'self'`, with no console or CSP errors.
   - Hit capture (`?as=me`, `navigator.webdriver` hidden) took the place of DebugView. Best Day Ever's page view and `bde_waitlist_form_started` reach both Labs (G-120M120GDY) and its own property (G-0SD9LH6J18), each with `experiment_slug=best-day-ever` and `tt=internal`. Dither's page view reaches Labs with `experiment_slug=image-dithering`.
   - Dither's own property can't be checked locally: the surface map 503s without Notion. It moves to 4.3.
-  - The test sign-up is still to do.
+  - Test sign-up: done twice on production with `?as=me`, once with a Mailinator test address and once with Katy's `+bde` address. Each time:
+    - Supabase's `/auth/v1/signup` answered 200, and the success message showed.
+    - `auth.users` got a row with `source=landing-page`, `experiment=best-day-ever`, and a confirmation email sent.
+    - `bde_waitlist_joined` reached Labs and G-0SD9LH6J18 with `experiment_slug=best-day-ever` and `tt=internal`.
+    - There were no console or CSP errors.
+  - Both test rows stay in `auth.users`.
 - [x] 4.2 **Parity.** Full-page screenshots of each page at S (480px) and L (1024px), before and after, side by side on the PR (1.1, 1.4).
   Done 2026-12-07 with headless Chromium. They're in `assets/parity/`, and a pixel diff compared each pair:
   - **Best Day Ever:** before was the old project's last deploy (`best-day-ever-25ndgnuf8…`), after is production on labs. The two widths are identical to the pixel.
