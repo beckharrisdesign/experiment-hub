@@ -35,6 +35,10 @@ export const HUB_USES = [
   // experiment's slug, and the one GA4 event that counts as its conversion.
   "Hub route",
   "Success event",
+  // property-per-experiment (design D1): the experiment's own GA4 property,
+  // which gets a copy of what Labs gets. It feeds the Analytics link only;
+  // counts and levels stay on Labs, so it is not a `GA4 property` row.
+  "GA4 mirror property",
 ] as const;
 export type HubUse = (typeof HUB_USES)[number];
 
@@ -52,6 +56,7 @@ const READS: Record<HubUse, readonly (keyof RegistryAsset)[]> = {
   Repository: ["identifier"],
   "Hub route": ["identifier"],
   "Success event": ["identifier"],
+  "GA4 mirror property": ["identifier", "text"],
 };
 
 /** Hosting providers the Links card can link to. */
@@ -157,6 +162,7 @@ export class RegistryFormatError extends Error {
 const WEB_URL = /^https?:\/\/[^\s/]+(\/\S*)?$/;
 const SC_PROPERTY = /^(sc-domain:[a-z0-9.-]+\.[a-z]{2,}|https?:\/\/[^\s/]+\/(\S*\/)?)$/i;
 const DIGITS = /^\d+$/;
+const GA4_MEASUREMENT_ID = /^G-[A-Z0-9]+$/;
 const VERCEL_PROJECT_ID = /^prj_[A-Za-z0-9]+$/;
 const VERCEL_PROJECT_URL = /^https:\/\/vercel\.com\/[^/\s]+\/([^/\s]+)\/?$/;
 const DOWNLOAD_PATH = /^(\/(?:[^/\s]+\/)+)([^/\s]+)$/;
@@ -189,6 +195,10 @@ function checkAsset(a: RegistryAsset): string[] {
       break;
     case "GA4 property":
       need(!!id && DIGITS.test(id), `Resource identifier "${id ?? ""}" should be the GA4 property ID, a number`);
+      break;
+    case "GA4 mirror property":
+      need(!!id && DIGITS.test(id), `Resource identifier "${id ?? ""}" should be the GA4 property ID, a number`);
+      need(!!a.text && GA4_MEASUREMENT_ID.test(a.text), `Text "${a.text ?? ""}" should be the stream's measurement ID, like G-ABC123`);
       break;
     case "Ads conversion action":
     case "Ads campaign":
@@ -242,6 +252,7 @@ function checkExperiment(exp: ExperimentFacts): string[] {
     ["Search Console property", false, "current Search Console property"],
     ["Search Console property", true, "retired Search Console property"],
     ["GA4 property", undefined, "GA4 property"],
+    ["GA4 mirror property", false, "live GA4 mirror property"],
     ["Vercel project", undefined, "Vercel project"],
     ["Tracked event", undefined, "Tracked event"],
     ["Ads conversion action", undefined, "Ads conversion action"],
@@ -477,6 +488,8 @@ export function toLinkExtras(reg: Registry): Record<string, PropertyLinkExtras> 
       .map((a) => ({ id: a.identifier!, name: a.text! }))
       .sort((a, b) => a.name.localeCompare(b.name));
     if (campaigns.length > 0) e.campaigns = campaigns;
+    const mirror = of(exp, "GA4 mirror property").find((a) => !a.retired);
+    if (mirror) e.ga4Mirror = mirror.identifier;
     if (Object.keys(e).length > 0) out[exp.slug] = e;
   }
   return out;

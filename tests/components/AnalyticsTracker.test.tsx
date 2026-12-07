@@ -131,6 +131,27 @@ describe("AnalyticsTracker", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it("refetches a cached map older than five minutes, so a new mirror reaches open tabs", async () => {
+    const old = { at: Date.now() - 6 * 60 * 1000, surfaces: MAP.surfaces };
+    window.sessionStorage.setItem("bhd_surfaces", JSON.stringify(old));
+    await mount("/estate-sale-planner", "production");
+    await waitFor(() => expect(calls().some((c) => c[1] === "page_view")).toBe(true));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const stored = JSON.parse(window.sessionStorage.getItem("bhd_surfaces")!);
+    expect(stored.at).toBeGreaterThan(old.at);
+  });
+
+  it("uses a fresh cached map without fetching, and refetches the old bare-array format", async () => {
+    window.sessionStorage.setItem("bhd_surfaces", JSON.stringify({ at: Date.now(), surfaces: MAP.surfaces }));
+    await mount("/estate-sale-planner", "production");
+    await waitFor(() => expect(calls().some((c) => c[1] === "page_view")).toBe(true));
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    window.sessionStorage.setItem("bhd_surfaces", JSON.stringify(MAP.surfaces));
+    await mount("/estate-sale-planner", "production");
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+  });
+
   it("sends an event fired before it mounts once, after set and every config (1.13)", async () => {
     vi.resetModules();
     vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "production");
@@ -143,13 +164,53 @@ describe("AnalyticsTracker", () => {
 
     const { default: AnalyticsTracker } = await import("@/components/AnalyticsTracker");
     render(<AnalyticsTracker />);
+    // Production holds it for the map, which routes it (property-per-experiment D2).
+    await waitFor(() => expect(calls().some((c) => c[1] === "page_view")).toBe(true));
 
     const order = calls().map((c) => (c[0] === "event" ? `event ${c[1]}` : String(c[0])));
     const start = order.indexOf("event esp_start");
     expect(order.filter((n) => n === "event esp_start")).toHaveLength(1);
     expect(start).toBeGreaterThan(order.indexOf("set"));
     expect(start).toBeGreaterThan(order.lastIndexOf("config"));
-    expect(calls()[start][2]).toEqual({ experiment_slug: "estate-sale-planner" });
+    expect(calls()[start][2]).toEqual({
+      experiment_slug: "estate-sale-planner",
+      send_to: ["G-PROD", "AW-10904266222"],
+    });
+  });
+
+  it("sends a route's events to Labs, Ads and the experiment's own property (property-per-experiment 3.3)", async () => {
+    fetchMock.mockImplementation(
+      async () =>
+        new Response(
+          JSON.stringify({ success: true, surfaces: [{ ...MAP.surfaces[0], measurement_id: "G-ESPMIRROR1" }] }),
+          { status: 200 },
+        ),
+    );
+    await mount("/estate-sale-planner", "production");
+    await waitFor(() => expect(calls().some((c) => c[1] === "page_view")).toBe(true));
+    expect(calls().filter((c) => c[0] === "config").map((c) => c[1])).toEqual([
+      "G-PROD",
+      "AW-10904266222",
+      "G-ESPMIRROR1",
+    ]);
+    expect(calls().find((c) => c[1] === "page_view")![2]).toMatchObject({
+      experiment_slug: "estate-sale-planner",
+      send_to: ["G-PROD", "AW-10904266222", "G-ESPMIRROR1"],
+    });
+  });
+
+  it("sends a preview's page view to the dev property only, whatever the map says", async () => {
+    fetchMock.mockImplementation(
+      async () =>
+        new Response(
+          JSON.stringify({ success: true, surfaces: [{ ...MAP.surfaces[0], measurement_id: "G-ESPMIRROR1" }] }),
+          { status: 200 },
+        ),
+    );
+    await mount("/estate-sale-planner", "preview");
+    await waitFor(() => expect(calls().some((c) => c[1] === "page_view")).toBe(true));
+    expect(calls().filter((c) => c[0] === "config").map((c) => c[1])).toEqual(["G-DEV"]);
+    expect(calls().find((c) => c[1] === "page_view")![2]).toMatchObject({ send_to: ["G-DEV"] });
   });
 
   it("still sends the page view, untagged, when the map never comes", async () => {

@@ -272,6 +272,31 @@ describe("format checks", () => {
     expect(msg).toMatch(/number/);
   });
 
+  // property-per-experiment, task 3.1 (design D1).
+  it("reads a GA4 mirror property's ID and measurement ID", () => {
+    const raw = liveRows();
+    raw.assets.push(asset("Kit · mirror", "GA4 mirror property", KIT, { identifier: "512345678", text: "G-ABC123XYZ9" }));
+    const mirror = parseRegistry(raw).experiments["etsy-listing-kit"].assets.find((a) => a.hubUse === "GA4 mirror property");
+    expect(mirror).toMatchObject({ identifier: "512345678", text: "G-ABC123XYZ9" });
+  });
+
+  it("refuses a GA4 mirror property with a malformed ID or measurement ID", () => {
+    expect(
+      refusal(withAsset(asset("Kit · mirror typo", "GA4 mirror property", KIT, { identifier: "G-ABC123XYZ9", text: "G-ABC123XYZ9" }))),
+    ).toMatch(/"Kit · mirror typo".*number/);
+    expect(
+      refusal(withAsset(asset("Kit · mirror no G", "GA4 mirror property", KIT, { identifier: "512345678", text: "512345678" }))),
+    ).toMatch(/"Kit · mirror no G".*G-/);
+  });
+
+  it("refuses a second live GA4 mirror property for one experiment", () => {
+    const msg = refusal((raw) => {
+      raw.assets.push(asset("Kit · mirror 1", "GA4 mirror property", KIT, { identifier: "512345678", text: "G-ABC123XYZ9" }));
+      raw.assets.push(asset("Kit · mirror 2", "GA4 mirror property", KIT, { identifier: "512345679", text: "G-ABC123XYZ8" }));
+    });
+    expect(msg).toContain("2 live GA4 mirror property rows");
+  });
+
   it("refuses an Ads ID that isn't a number, and a conversion action with no name in Text", () => {
     expect(
       refusal(withAsset(asset("Kit · bad campaign", "Ads campaign", KIT, { identifier: "camp-1", text: "x" }))),

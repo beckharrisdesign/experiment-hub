@@ -7,7 +7,10 @@ import {
   flushPendingEvents,
   getAnalyticsDataFromElement,
   getHubGaMeasurementId,
+  routingFor,
   setDebugMode,
+  setMapSettled,
+  setRouting,
   setSurfaceMap,
   trackEvent,
   trackPageView,
@@ -19,6 +22,8 @@ import { currentTrafficType, deployEnv, measurementIdFor } from "@/lib/analytics
 const SURFACES_KEY = "bhd_surfaces";
 /** How long the first page view waits for the map (design D8). */
 const MAP_WAIT_MS = 1500;
+/** How long a tab trusts its cached map: the surfaces route's s-maxage. */
+const MAP_TTL_MS = 5 * 60 * 1000;
 
 function measurementId(): string | undefined {
   return measurementIdFor(deployEnv(), {
@@ -68,14 +73,27 @@ function startTag(id: string) {
   window.gtag("config", id, { send_page_view: false });
   // Ads only hears from the production deploy; previews and localhost stay out of it.
   if (deployEnv() === "production") window.gtag("config", GOOGLE_ADS_ID);
-  // Events the page sent before this ran, labelled now that `set` has.
+  // Every event names its destinations from here on (property-per-experiment D2).
+  setRouting(routingFor(deployEnv(), id));
+  // Events the page sent before this ran, labelled now that `set` has. In
+  // production they wait for the surface map, which routes them to their
+  // experiment's own property.
   flushPendingEvents();
 }
 
+/**
+ * This tab's cached map, if it is younger than the route's own cache
+ * (s-maxage=300). An older copy is refetched, so a tab picks up an experiment's
+ * new mirror property within minutes instead of never.
+ */
 function readCachedMap(): Surface[] | null {
   try {
     const raw = window.sessionStorage.getItem(SURFACES_KEY);
-    return raw ? (JSON.parse(raw) as Surface[]) : null;
+    if (!raw) return null;
+    const cached = JSON.parse(raw) as { at?: unknown; surfaces?: unknown };
+    if (typeof cached?.at !== "number" || !Array.isArray(cached.surfaces)) return null;
+    if (Date.now() - cached.at > MAP_TTL_MS) return null;
+    return cached.surfaces as Surface[];
   } catch {
     return null;
   }
@@ -98,7 +116,7 @@ function loadSurfaceMap(): Promise<void> {
       if (!Array.isArray(body?.surfaces)) return;
       setSurfaceMap(body.surfaces);
       try {
-        window.sessionStorage.setItem(SURFACES_KEY, JSON.stringify(body.surfaces));
+        window.sessionStorage.setItem(SURFACES_KEY, JSON.stringify({ at: Date.now(), surfaces: body.surfaces }));
       } catch {
         // Storage blocked: the next tab fetches again.
       }
@@ -143,7 +161,11 @@ export default function AnalyticsTracker() {
     const query = searchParams.toString();
     const pagePath = query ? `${pathname}?${query}` : pathname;
     applyTrafficLabel();
-    loadSurfaceMap().then(() => trackPageView(pagePath));
+    loadSurfaceMap().then(() => {
+      setMapSettled();
+      flushPendingEvents();
+      trackPageView(pagePath);
+    });
   }, [id, pathname, searchParams]);
 
   useEffect(() => {

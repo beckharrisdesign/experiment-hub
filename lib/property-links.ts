@@ -66,6 +66,8 @@ export interface PropertyLinkExtras {
   vercelProject?: string;
   /** Campaigns made before the Ads service wrote IDs into plan files. */
   campaigns?: readonly AdsCampaign[];
+  /** The experiment's own GA4 property, which mirrors Labs (property-per-experiment D1). */
+  ga4Mirror?: string;
 }
 
 export interface AdsCampaign {
@@ -127,6 +129,10 @@ export function resolvePropertyLinks(slug: string, options: ResolveOptions): Pro
   if (organic?.ga4) {
     const id = organic.ga4.propertyId;
     add("Analytics", { label: "Google Analytics", detail: `GA4 · ${id}`, href: ga4Url(id) });
+  }
+  if (extras.ga4Mirror) {
+    const id = extras.ga4Mirror;
+    add("Analytics", { label: "Google Analytics", detail: `GA4 · ${id} (own property)`, href: ga4Url(id) });
   }
   if (organic?.vercel) {
     add("Analytics", {

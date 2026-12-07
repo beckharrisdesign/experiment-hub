@@ -446,6 +446,44 @@ describe("experimentRows", () => {
     expect(by.zone).toMatchObject({ level: 0, level_gap: "level 1 needs one of its 2 EVENTS seen in 60 days (none seen)" });
     expect(by.empty.level_gap).toMatch(/^no route/);
   });
+
+  // property-per-experiment, task 3.9 (design D1, D5).
+  it("links each experiment's own property, while a mirror's counts and level stay on Labs", () => {
+    const MIRROR = "600000001";
+    const registry = registryOf(
+      exp("kit", [
+        { hubUse: "Hub route", identifier: "/kit" },
+        { hubUse: "Success event", identifier: "purchase" },
+        { hubUse: "GA4 mirror property", identifier: MIRROR, text: "G-KITMIRROR1" },
+      ]),
+      exp("seeds", [{ hubUse: "GA4 property", identifier: SSO_PROPERTY }]),
+      exp("zone", [
+        { hubUse: "Hub route", identifier: "/zone" },
+        { hubUse: "GA4 mirror property", identifier: "600000002", text: "G-ZONEOLD001", retired: true },
+      ]),
+    );
+    const reads = [
+      read(LABS_PROPERTY_ID, [row("purchase", 2, { slug: "kit", traffic: "visitor" })], { keyEvents: { names: ["purchase"] } }),
+      // The mirror starts empty; it must not take over kit's counts or key-event check.
+      read(MIRROR, [], { keyEvents: { names: [] } }),
+    ];
+    const rows = experimentRows({
+      registry,
+      code: CODE,
+      reads,
+      attribution: attributeEvents(reads, registry, CODE),
+      ads: { campaigns: [], actions: [] },
+    });
+    const by = Object.fromEntries(rows.map((r) => [r.slug, r]));
+
+    expect(by.kit).toMatchObject({
+      level: 2,
+      events_60d_visitor: 2,
+      analytics_url: "https://analytics.google.com/analytics/web/#/p600000001/reports/intelligenthome",
+    });
+    expect(by.seeds.analytics_url).toBe(`https://analytics.google.com/analytics/web/#/p${SSO_PROPERTY}/reports/intelligenthome`);
+    expect(by.zone.analytics_url).toBe("");
+  });
 });
 
 // --- Ads files ----------------------------------------------------------------------------------

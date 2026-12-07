@@ -4,8 +4,10 @@
  *
  *   op run --no-masking --env-file=.env.local -- pnpm tsx scripts/google-readout-auth.ts
  *
- * Same desktop client as Google Ads, its own token with two read-only scopes,
- * so re-consenting here never touches the Ads token.
+ * Same desktop client as Google Ads, its own token, so re-consenting here never
+ * touches the Ads token. Two scopes are read-only; analytics.edit lets
+ * provision-property.ts create experiments' own GA4 properties
+ * (property-per-experiment, design D6).
  *
  * --no-masking is required: without it op run replaces the client ID in the
  * printed consent URL, and the minted token, with "<concealed by 1Password>",
@@ -23,12 +25,16 @@ runLoopbackConsent({
   scopes: [
     "https://www.googleapis.com/auth/webmasters.readonly",
     "https://www.googleapis.com/auth/analytics.readonly",
+    // property-per-experiment (design D6): scripts/instrumentation/provision-property.ts
+    // creates each experiment's own property through the Admin API.
+    "https://www.googleapis.com/auth/analytics.edit",
   ],
   vaultItem: "Google Readout API",
   vaultField: "refresh token",
   envVar: "GOOGLE_READOUT_REFRESH_TOKEN",
   notes: [
     'Google will say "Google hasn\'t verified this app". That\'s expected for BHD Labs:',
-    "choose Advanced, then continue. Both permissions are read-only.\n",
+    "choose Advanced, then continue. Two permissions are read-only; the third lets",
+    "scripts/instrumentation/provision-property.ts create GA4 properties.\n",
   ],
 });

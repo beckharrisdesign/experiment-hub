@@ -129,6 +129,19 @@ describe("resolvePropertyLinks, from the saved Notion registry", () => {
     ]);
   });
 
+  it("shows an experiment's GA4 mirror property as its Analytics link (property-per-experiment 3.11)", () => {
+    const registry = registryWith("new-site", [
+      { hubUse: "Hub route", identifier: "/new-site" },
+      { hubUse: "GA4 mirror property", identifier: "512345678", text: "G-ABC123XYZ9" },
+    ]);
+    const groups = resolvePropertyLinks("new-site", linkSources(registry));
+    expect(labels(groups)).toEqual([["Analytics", ["Google Analytics"]]]);
+    expect(link(groups, "Google Analytics")).toMatchObject({
+      detail: "GA4 · 512345678 (own property)",
+      href: ga4Url("512345678"),
+    });
+  });
+
   it("1.6 falls back to the first key URL when the Notion URL is empty", () => {
     const groups = resolvePropertyLinks("mvds", { ...deps, notionUrl: "" });
     expect(link(groups, "Live site")?.href).toBe("https://mvds-roan.vercel.app/");
