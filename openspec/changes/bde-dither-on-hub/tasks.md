@@ -15,13 +15,13 @@ Code tasks are test-first: the failing test goes in with the task, then the code
 - [x] 1.7 **A Best Day Ever waitlist join reaches Labs and its own property.** On production, `bde_waitlist_joined` shows in Labs and in Best Day Ever's property, with `experiment_slug: best-day-ever`.
 - [x] 1.8 **A Dither download reaches Labs and Dither's property.** On production, `png_downloaded` with its `mode` and `export_for` shows in Labs and in Dither's property, with `experiment_slug: image-dithering`.
 - [ ] 1.9 **Previews of either page send to Labs (dev) only.** On a hub preview or localhost, both pages' page views and events go to Labs (dev) and nowhere else.
-- [ ] 1.10 **A merge to main updates both pages.** A change to either site's source that merges to main is live after the hub's deploy, with no other step.
+- [x] 1.10 **A merge to main updates both pages.** A change to either site's source that merges to main is live after the hub's deploy, with no other step.
 - [x] 1.11 **Their old Vercel projects serve no traffic.** The `best-day-ever` project only redirects, and `dither-halftone-generator` has no domain serving visitors.
 - [ ] 1.12 **Dither's Week 6 row still has visitor counts.** The organic readout's Dither Week 6 row has visitor counts, and says where they came from.
 
 **landing-pages**
 
-- [ ] 1.13 **Locating assets.** A maintainer edits Best Day Ever's landing in `experiments/best-day-ever/landing/`, and the hub page changes with no copy to update.
+- [x] 1.13 **Locating assets.** A maintainer edits Best Day Ever's landing in `experiments/best-day-ever/landing/`, and the hub page changes with no copy to update.
 - [x] 1.14 **No stale copy of a moved landing.** Nothing under `public/landing/best-day-ever/` remains once the hub route serves it.
 
 ## 2. Katy's steps
@@ -118,7 +118,11 @@ Code tasks are test-first: the failing test goes in with the task, then the code
   - **Fixed** the same day with Katy's OK: Notion row `Dither · Hub route: /dither` (`/dither` only redirects to Dither's domain, so it adds no hub page). Once the map's edge cache turned over (`s-maxage=300`), a rerun showed the page views and `png_downloaded {mode, export_for}` in Labs and G-22QNF1JJZQ, each with `experiment_slug=image-dithering` and `tt=internal`.
   - **Seen, not this change's:** every mirror property also gets a bare `page_view` per page, with no slug and no traffic label (Dither, Best Day Ever and Estate Sale Planner alike). It comes from property-per-experiment's mirror setup. The organic readout reads Labs, which doesn't get it.
   - **Best Day Ever (1.7):** the move doesn't touch it. The two production sign-ups under 4.1 stand for this check, with `bde_waitlist_joined` in Labs and G-0SD9LH6J18.
-- [ ] 4.4 **Deploy.** A small change under each site's folder merges and goes live with no other step (1.10).
+- [x] 4.4 **Deploy.** A small change under each site's folder merges and goes live with no other step (1.10).
+  Done 2026-12-07:
+  - **The change:** #755 added `<!-- hub deploy check 2026-12-07 -->` to `experiments/best-day-ever/landing/index.html` and to `experiments/image-dithering/prototype/src/components/ToolPage.astro`.
+  - **The deploy:** Katy merged it (`51b549ea`). The Deploy Hub workflow succeeded and produced production deploy `dpl_5rzwCsGb332u1EydRSrt1BVSvQzZ`.
+  - **Live:** the marker is in the served HTML at `labs…/best-day-ever/` and at `dither.beckharrisdesign.com/` and `/wood/`. Nothing was done by hand, and no copy was updated (1.13).
 - [ ] 4.5 **Readout.** The next organic readout run writes Dither's row with counts and the source note (1.12).
 - [x] 4.6 **Automated.** The hub's `pnpm test` passes, including the analytics, middleware, sites and organic suites. Dither's `pnpm test` passes. CI is green on the PR (1.14).
   Done 2026-12-07 on this branch (`9633fd4b`):
