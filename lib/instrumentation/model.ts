@@ -174,6 +174,23 @@ export function ownedProperties(registry: Registry): Map<string, string[]> {
   return out;
 }
 
+/**
+ * Each experiment's live `GA4 mirror property` IDs (property-per-experiment
+ * D1). A mirror gets a copy of what Labs gets for its experiment, so the
+ * collector reads it to show where data lands, never to count: counts,
+ * levels and key-event checks stay on Labs.
+ */
+export function mirrorProperties(registry: Registry): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const exp of Object.values(registry.experiments)) {
+    const ids = live(exp, "GA4 mirror property")
+      .map((a) => a.identifier)
+      .filter((id): id is string => !!id);
+    if (ids.length) out.set(exp.slug, ids);
+  }
+  return out;
+}
+
 export interface SlugTally {
   traffic: Record<TrafficBucket, number>;
   /** Members of the experiment's `EVENTS` seen outside dev in the window. */
@@ -228,6 +245,7 @@ export function attributeEvents(
   code: readonly ExperimentCode[],
 ): Attribution {
   const owners = ownedProperties(registry);
+  const mirrors = new Set([...mirrorProperties(registry).values()].flat());
   const bySlug = new Map<string, SlugTally>();
   const ambiguous = new Map<string, { count: number; candidates: string[] }>();
   let unattributed = 0;
@@ -238,6 +256,8 @@ export function attributeEvents(
   };
 
   for (const read of reads) {
+    // A mirror's events are a copy of Labs': counting them would count each twice.
+    if (mirrors.has(read.propertyId)) continue;
     for (const row of read.rows) {
       const bucket = read.labelled ? trafficBucket(dimensionValue(row.traffic)) : "unlabelled";
       const who = attributeRow(read.propertyId, row, owners, code);
@@ -488,6 +508,8 @@ export interface HostRow {
   host: string;
   kind: string;
   labelled: string;
+  /** The experiment whose mirror this property is, else empty. Its events are also in Labs. */
+  mirror_of: string;
   events: number;
   custom_events: number;
   key_events: number;
@@ -497,7 +519,7 @@ export interface HostRow {
   unlabelled: number;
 }
 
-export function hostRows(reads: readonly PropertyRead[]): HostRow[] {
+export function hostRows(reads: readonly PropertyRead[], mirrors: ReadonlyMap<string, string[]> = new Map()): HostRow[] {
   const out: HostRow[] = [];
   for (const read of reads) {
     const base = {
@@ -505,6 +527,7 @@ export function hostRows(reads: readonly PropertyRead[]): HostRow[] {
       property_id: read.propertyId,
       account: read.account ?? "",
       labelled: read.error ? `no: ${read.error}` : read.labelled ? "yes" : `no: ${read.fallbackReason ?? "dimensions not registered"}`,
+      mirror_of: [...mirrors].find(([, ids]) => ids.includes(read.propertyId))?.[0] ?? "",
     };
     const hosts = new Map<string, HostRow>();
     for (const row of read.rows) {

@@ -18,6 +18,7 @@ import {
   hostRows,
   LABS_DEV_PROPERTY_ID,
   LABS_PROPERTY_ID,
+  mirrorProperties,
   trafficBucket,
   windowFor,
   type AdsAction,
@@ -290,6 +291,52 @@ describe("Seed Organizer's own-property rule", () => {
     );
     expect(bySlug.has("kit")).toBe(false);
     expect(bySlug.get("seeds")!.traffic.visitor).toBe(3);
+  });
+});
+
+// --- mirror properties (property-per-experiment D1) ---------------------------------------
+
+describe("mirror properties", () => {
+  const KIT_MIRROR = "600000001";
+  const WITH_MIRRORS = registryOf(
+    exp("kit", [
+      { hubUse: "Hub route", identifier: "/kit" },
+      { hubUse: "GA4 mirror property", identifier: KIT_MIRROR, text: "G-KITMIRROR1" },
+    ]),
+    exp("zone", [
+      { hubUse: "Hub route", identifier: "/zone" },
+      { hubUse: "GA4 mirror property", identifier: "600000002", text: "G-ZONEOLD001", retired: true },
+    ]),
+    exp("seeds", [{ hubUse: "GA4 property", identifier: SSO_PROPERTY }]),
+  );
+
+  it("lists each experiment's live mirror, and skips retired ones", () => {
+    expect(mirrorProperties(WITH_MIRRORS)).toEqual(new Map([["kit", [KIT_MIRROR]]]));
+  });
+
+  it("are read for where data comes from, never counted: Labs already has the same events", () => {
+    const labs = read(LABS_PROPERTY_ID, [row("checkout_started", 5, { slug: "kit", traffic: "visitor" })]);
+    const mirror = read(KIT_MIRROR, [row("checkout_started", 5, { slug: "kit", traffic: "visitor" })]);
+    const withMirror = attributeEvents([labs, mirror], WITH_MIRRORS, CODE);
+    expect(withMirror.bySlug.get("kit")!.traffic.visitor).toBe(5);
+    expect(withMirror.unattributed).toBe(0);
+    expect(withMirror).toEqual(attributeEvents([labs], WITH_MIRRORS, CODE));
+  });
+
+  it("marks a mirror's host rows with the experiment it mirrors, and no other property's", () => {
+    const rows = hostRows(
+      [
+        read(LABS_PROPERTY_ID, [row("page_view", 4, { traffic: "visitor" })]),
+        read(KIT_MIRROR, [row("page_view", 4, { traffic: "visitor" })]),
+        read(SSO_PROPERTY, [row("page_view", 9, { host: "simpleseedorganizer.app", traffic: "visitor" })]),
+      ],
+      mirrorProperties(WITH_MIRRORS),
+    );
+    expect(rows.map((r) => [r.property_id, r.mirror_of])).toEqual([
+      [LABS_PROPERTY_ID, ""],
+      [KIT_MIRROR, "kit"],
+      [SSO_PROPERTY, ""],
+    ]);
   });
 });
 

@@ -29,6 +29,7 @@ import {
   LABS_DEV_PROPERTY_ID,
   LABS_PROPERTY_ID,
   labellingNote,
+  mirrorProperties,
   ownedProperties,
   WINDOW_DAYS,
   windowFor,
@@ -97,8 +98,14 @@ async function main(): Promise<void> {
   const registry = await loadRegistry();
   console.log(`registry: ${Object.keys(registry.experiments).length} experiments`);
 
+  const mirrors = mirrorProperties(registry);
   const propertyIds = [
-    ...new Set([LABS_PROPERTY_ID, LABS_DEV_PROPERTY_ID, ...[...ownedProperties(registry).values()].flat()]),
+    ...new Set([
+      LABS_PROPERTY_ID,
+      LABS_DEV_PROPERTY_ID,
+      ...[...ownedProperties(registry).values()].flat(),
+      ...[...mirrors.values()].flat(),
+    ]),
   ];
   const [ads, ga] = await Promise.all([readAccount(), readGa(propertyIds, window)]);
   const attribution = attributeEvents(ga.reads, registry, EXPERIMENT_CODE);
@@ -173,7 +180,7 @@ async function main(): Promise<void> {
         {
           label: "Attribution",
           value:
-            "experiment_slug when the event carried one; otherwise the one experiment whose EVENTS lists it; otherwise, on a property an experiment owns through a GA4 property row, that owner. An experiment with its own property counts only from it.",
+            "experiment_slug when the event carried one; otherwise the one experiment whose EVENTS lists it; otherwise, on a property an experiment owns through a GA4 property row, that owner. An experiment with its own property counts only from it. GA4 mirror properties are read but never counted: their events are a copy of Labs'.",
         },
         ambiguityNote(attribution),
         {
@@ -187,8 +194,20 @@ async function main(): Promise<void> {
       ],
     },
     ga_hosts: {
-      rows: hostRows(ga.reads),
-      meta: [...common, gaWindow, labellingNote(LABELLING_DEPLOYED_ON), trafficNote, gaQuery, gaFallbacks],
+      rows: hostRows(ga.reads, mirrors),
+      meta: [
+        ...common,
+        gaWindow,
+        labellingNote(LABELLING_DEPLOYED_ON),
+        trafficNote,
+        {
+          label: "Mirrors",
+          value:
+            "A row with mirror_of set is an experiment's GA4 mirror property. It gets a copy of what Labs gets for that experiment, so adding its counts to Labs' would count those events twice.",
+        },
+        gaQuery,
+        gaFallbacks,
+      ],
     },
     campaigns: {
       rows: "error" in ads ? [] : campaignRows(ads.campaigns, registry),
