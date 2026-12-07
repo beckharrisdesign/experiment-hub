@@ -10,6 +10,7 @@
  * the page can't drift from what is wired.
  */
 import { attributeCampaign } from "../google-ads/registry";
+import { ga4Url } from "../property-links";
 import type { ExperimentFacts, Registry } from "../registry/model";
 
 /** The Labs property (`G-120M120GDY`), which the hub's production deploy sends to. */
@@ -538,6 +539,12 @@ export interface ExperimentRow {
   events_seen_60d: string;
   success_event: string;
   ga_properties: string;
+  /**
+   * The experiment's own property in Analytics: its mirror, else its own
+   * `GA4 property`, else empty (property-per-experiment D5). The dashboard's
+   * Analytics link. Counts still come from `ga_properties`.
+   */
+  analytics_url: string;
   events_60d_visitor: number;
   events_60d_internal: number;
   events_60d_dev: number;
@@ -580,6 +587,7 @@ export function experimentRows(input: {
     const cs = campaigns.filter((x) => x.experiment === exp.slug);
     const enabled = actions.filter((a) => adsActionIds.includes(a.id) && titleCase(a.status) === "Enabled");
     const own = live(exp, "GA4 property").map((a) => a.identifier!);
+    const linked = live(exp, "GA4 mirror property")[0]?.identifier ?? own[0];
     const traffic = tally?.traffic ?? emptyTraffic();
     return {
       experiment: exp.name,
@@ -595,6 +603,7 @@ export function experimentRows(input: {
       events_seen_60d: c ? `${tally?.eventsSeen.size ?? 0} of ${c.events.length}` : "",
       success_event: successEvent ?? "",
       ga_properties: (own.length ? own : [LABS_PROPERTY_ID, LABS_DEV_PROPERTY_ID]).join(", "),
+      analytics_url: linked ? ga4Url(linked) : "",
       events_60d_visitor: traffic.visitor,
       events_60d_internal: traffic.internal,
       events_60d_dev: traffic.dev,

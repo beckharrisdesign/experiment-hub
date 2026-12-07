@@ -61,6 +61,8 @@ export interface Surface {
   slug: string;
   name: string;
   surface_type: AnalyticsSurfaceType;
+  /** The experiment's own GA4 property, from its `GA4 mirror property` row (property-per-experiment D2). */
+  measurement_id?: string;
 }
 
 const HUB_SURFACE: SurfaceDescriptor = {
@@ -132,8 +134,86 @@ export function setDebugMode(on: boolean) {
   debugMode = on;
 }
 
+// --- where an event goes (property-per-experiment, design D2) ----------------------
+
+/**
+ * The IDs every event goes to, and whether an experiment's mirror property is
+ * added. gtag can't unconfigure an ID, so once a tab has configured Estate
+ * Sale Planner's mirror, an event with no `send_to` would reach it from every
+ * route after. Naming the destinations on each event keeps one experiment's
+ * property free of another's page views and events.
+ */
+export interface Routing {
+  base: string[];
+  mirrors: boolean;
+}
+
+/** Production: Labs and Ads, plus mirrors. Anywhere else: the dev property only. */
+export function routingFor(vercelEnv: string | undefined, measurementId: string): Routing {
+  return vercelEnv === "production"
+    ? { base: [measurementId, GOOGLE_ADS_ID], mirrors: true }
+    : { base: [measurementId], mirrors: false };
+}
+
+/** Null until AnalyticsTracker starts the tag; events then go out with no `send_to`. */
+let routing: Routing | null = null;
+/** Whether the surface map has arrived, or the wait for it ran out. */
+let mapSettled = false;
+const configuredMirrors = new Set<string>();
+
+export function setRouting(next: Routing | null) {
+  routing = next;
+}
+
+/** AnalyticsTracker calls this once the map is in, then flushes held events. */
+export function setMapSettled(settled = true) {
+  mapSettled = settled;
+}
+
+export function resetMirrorsForTests() {
+  configuredMirrors.clear();
+}
+
+/**
+ * The mirror an event belongs to: its `experiment_slug`'s, when it has one,
+ * else the current route's. An event naming an experiment with no mirror gets
+ * none, rather than the route's.
+ */
+export function resolveMirror(
+  params: AnalyticsEventParams,
+  pathname: string,
+  surfaces: readonly Surface[] = surfaceMap,
+): string | undefined {
+  if (params.experiment_slug) {
+    return surfaces.find((s) => s.slug === params.experiment_slug && s.measurement_id)?.measurement_id;
+  }
+  const path = pathname.split(/[?#]/)[0];
+  return surfaces
+    .filter(({ prefix }) => path === prefix || path.startsWith(`${prefix}/`))
+    .sort((a, b) => b.prefix.length - a.prefix.length)[0]?.measurement_id;
+}
+
+/** The event's `send_to`, configuring its mirror the first time one is needed. */
+function destinations(params: AnalyticsEventParams): string[] | undefined {
+  if (!routing) return undefined;
+  if (!routing.mirrors) return routing.base;
+  const mirror = resolveMirror(params, window.location?.pathname ?? "/");
+  if (!mirror) return routing.base;
+  if (!configuredMirrors.has(mirror)) {
+    configuredMirrors.add(mirror);
+    window.gtag!("config", mirror, { send_page_view: false });
+  }
+  return [...routing.base, mirror];
+}
+
+/** Held until gtag exists and, where mirrors are on, until the map can route them. */
+const held = () => typeof window.gtag !== "function" || (!!routing?.mirrors && !mapSettled);
+
 function send(eventName: string, params: AnalyticsEventParams) {
-  window.gtag!("event", eventName, debugMode ? { ...params, debug_mode: true } : params);
+  const sendTo = destinations(params);
+  const sent: Record<string, unknown> = sendTo ? { ...params, send_to: sendTo } : { ...params };
+  if (debugMode) sent.debug_mode = true;
+  window.gtag!("event", eventName, sent);
 }
 
 export function trackEvent(
@@ -141,7 +221,7 @@ export function trackEvent(
   params: AnalyticsEventParams = {},
 ) {
   if (typeof window === "undefined") return;
-  if (typeof window.gtag !== "function") {
+  if (held()) {
     if (pendingEvents.length < MAX_PENDING_EVENTS) pendingEvents.push([eventName, params]);
     return;
   }
@@ -149,9 +229,9 @@ export function trackEvent(
   send(eventName, params);
 }
 
-/** Send the held events. AnalyticsTracker calls it once the tag is configured. */
+/** Send the held events. AnalyticsTracker calls it once the tag is configured and the map is in. */
 export function flushPendingEvents() {
-  if (typeof window === "undefined" || typeof window.gtag !== "function") return;
+  if (typeof window === "undefined" || held()) return;
   const queued = pendingEvents;
   pendingEvents = [];
   for (const [eventName, params] of queued) send(eventName, params);

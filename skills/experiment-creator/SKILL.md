@@ -108,6 +108,14 @@ This agent helps refine experiment ideas and creates structured experiment entri
 
 **⚠️ COMPLETION**: After creating the experiment, inform the user that the experiment is ready. **DO NOT automatically proceed** to creating a PRD or generating scores. Wait for the user to explicitly request `@market-research` (which will generate scores after market analysis) or `@prd-writer`.
 
+**When the experiment is first instrumented** (its first `Hub route` row, or its first Google tag on its own site), give it its own GA4 property. From Katy's terminal in the main checkout:
+
+```bash
+op run --env-file=.env.local -- pnpm tsx scripts/instrumentation/provision-property.ts <slug>
+```
+
+It creates the property named for the experiment, with the `experiment_slug` and `traffic_type` dimensions, and writes the `GA4 mirror property` row to BHD Labs Assets. Running it is Katy's OK for that row. Don't pick a name, filter or ID by hand. A hub experiment starts sending there within five minutes. An experiment on its own site needs the printed `GA_MIRROR_ID` line in its tag and a deploy. Its events still go to Labs as well, and the instrumentation dashboard links the new property after the next collector run (openspec change `property-per-experiment`).
+
 **Optional — BHD lifecycle track:** When the user wants the full Explore → Archive ladder, suggest:
 
 ```bash

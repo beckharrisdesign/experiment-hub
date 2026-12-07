@@ -7,7 +7,10 @@ import {
   flushPendingEvents,
   getAnalyticsDataFromElement,
   getHubGaMeasurementId,
+  routingFor,
   setDebugMode,
+  setMapSettled,
+  setRouting,
   setSurfaceMap,
   trackEvent,
   trackPageView,
@@ -68,7 +71,11 @@ function startTag(id: string) {
   window.gtag("config", id, { send_page_view: false });
   // Ads only hears from the production deploy; previews and localhost stay out of it.
   if (deployEnv() === "production") window.gtag("config", GOOGLE_ADS_ID);
-  // Events the page sent before this ran, labelled now that `set` has.
+  // Every event names its destinations from here on (property-per-experiment D2).
+  setRouting(routingFor(deployEnv(), id));
+  // Events the page sent before this ran, labelled now that `set` has. In
+  // production they wait for the surface map, which routes them to their
+  // experiment's own property.
   flushPendingEvents();
 }
 
@@ -143,7 +150,11 @@ export default function AnalyticsTracker() {
     const query = searchParams.toString();
     const pagePath = query ? `${pathname}?${query}` : pathname;
     applyTrafficLabel();
-    loadSurfaceMap().then(() => trackPageView(pagePath));
+    loadSurfaceMap().then(() => {
+      setMapSettled();
+      flushPendingEvents();
+      trackPageView(pagePath);
+    });
   }, [id, pathname, searchParams]);
 
   useEffect(() => {

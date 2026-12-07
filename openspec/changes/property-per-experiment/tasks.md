@@ -42,29 +42,32 @@ Code tasks are test-first: the failing test goes in with the task, then the code
 
 **Registry** (`lib/registry/`)
 
-- [ ] 3.1 Add `GA4 mirror property` to `HUB_USES`. It reads `identifier` (the numeric property ID) and `text` (the `G-` measurement ID). Validation refuses either if malformed, and refuses a second live mirror row for the same experiment. Tests in the registry suite.
+- [x] 3.1 Add `GA4 mirror property` to `HUB_USES`. It reads `identifier` (the numeric property ID) and `text` (the `G-` measurement ID). Validation refuses either if malformed, and refuses a second live mirror row for the same experiment. Tests in the registry suite.
 
 **Hub tag** (`lib/analytics/`, `components/AnalyticsTracker.tsx`)
 
-- [ ] 3.2 `Surface` gains `measurement_id?`, and `surfacesFrom` fills it from the experiment's mirror row. `resolveSurface` returns it. Tests: a route with a mirror, a route without one, a private experiment.
-- [ ] 3.3 `send` sets `send_to` explicitly (design D2). Every event goes to Labs (Labs (dev) outside production). In production it also goes to Ads and to the mirror of the experiment it belongs to: by `experiment_slug` first, then by path. Tracker tests:
+- [x] 3.2 `Surface` gains `measurement_id?`, and `surfacesFrom` fills it from the experiment's mirror row. `resolveSurface` returns it. Tests: a route with a mirror, a route without one, a private experiment.
+  - Built differently: `resolveSurface` is unchanged, because its result is spread into every page view and a `measurement_id` there would be sent to Analytics as a parameter. A separate `resolveMirror` (slug first, then path) does the lookup.
+- [x] 3.3 `send` sets `send_to` explicitly (design D2). Every event goes to Labs (Labs (dev) outside production). In production it also goes to Ads and to the mirror of the experiment it belongs to: by `experiment_slug` first, then by path. Tracker tests:
   - the empty map;
   - a route without a mirror;
   - a route with one;
   - a slug-tagged event fired off its own route;
   - Estate Sale Planner → Etsy Listing Kit in one tab: Etsy Listing Kit's page view and events never name Estate Sale Planner's ID;
   - a preview build: no mirror and no Ads.
-- [ ] 3.4 The tracker configures a mirror ID with `send_page_view: false` the first time an event needs it, once per tab. Test: a second event on the same route doesn't configure it again.
-- [ ] 3.5 Events held before the tag starts (`flushPendingEvents`) get the same `send_to` when they're flushed. Test: an event queued on Estate Sale Planner's route goes out to Estate Sale Planner's property and Labs.
+- [x] 3.4 The tracker configures a mirror ID with `send_page_view: false` the first time an event needs it, once per tab. Test: a second event on the same route doesn't configure it again.
+- [x] 3.5 Events held before the tag starts (`flushPendingEvents`) get the same `send_to` when they're flushed. Test: an event queued on Estate Sale Planner's route goes out to Estate Sale Planner's property and Labs.
+  - In production, events now wait for the surface map to settle (at most 1.5 s, as the page view already did), so an event fired on mount reaches its mirror instead of going out before the map arrives.
 
 **Provisioning** (`scripts/instrumentation/provision-property.ts`)
 
-- [ ] 3.6 The script follows design D3: checks first, then Admin API calls, then the Notion row, then a summary. Unit tests with a fake Admin API and a fake Notion writer cover:
+- [x] 3.6 The script follows design D3: checks first, then Admin API calls, then the Notion row, then a summary. Unit tests with a fake Admin API and a fake Notion writer cover:
   - an unknown slug is refused;
   - an existing mirror row is refused before any Google call;
   - a property already named for the experiment is refused;
   - a full run makes the calls in order: property (Labs' time zone and currency), 14-month retention, web stream with the right URL, enhanced measurement off, both dimensions, Notion row;
   - the summary prints both IDs and the off-hub tag line.
+  - The steps live in `lib/instrumentation/provision.ts`; the script wires the real Admin API (v1beta, plus v1alpha for enhanced measurement) and Notion. The stream's site is labs.beckharrisdesign.com for an experiment with a hub route, else the origin of its first Key URL.
 
 **Off-hub sites**
 
@@ -74,13 +77,13 @@ Code tasks are test-first: the failing test goes in with the task, then the code
 
 **Collector, links and auth**
 
-- [ ] 3.9 `experimentRows` gains `analytics_url`, chosen in this order: the live mirror, else the experiment's own `GA4 property`, else empty. Counts, levels and key-event checks don't change. Tests:
+- [x] 3.9 `experimentRows` gains `analytics_url`, chosen in this order: the live mirror, else the experiment's own `GA4 property`, else empty. Counts, levels and key-event checks don't change. Tests:
   - a mirror experiment still counts from Labs and keeps its level;
   - Simple Seed Organizer still gets 383008267;
   - an experiment with neither gets an empty value.
-- [ ] 3.10 `scripts/google-readout-auth.ts` asks for `analytics.edit` as well as `analytics.readonly`.
-- [ ] 3.11 `lib/property-links.ts` shows a mirror as an Analytics link on the hub's Links card. Test in the property-links suite.
-- [ ] 3.12 The experiment-creator skill gains a step: at an experiment's first instrumentation, run `provision-property.ts` (1.3).
+- [x] 3.10 `scripts/google-readout-auth.ts` asks for `analytics.edit` as well as `analytics.readonly`.
+- [x] 3.11 `lib/property-links.ts` shows a mirror as an Analytics link on the hub's Links card. Test in the property-links suite.
+- [x] 3.12 The experiment-creator skill gains a step: at an experiment's first instrumentation, run `provision-property.ts` (1.3).
 - [ ] 3.13 The instrumentation dashboard (artifact 48a57f97) builds each card's Analytics link from `analytics_url`, and its hand-written per-experiment Analytics URLs come out. The Shared card keeps its Labs link.
 
 ## 4. QA
