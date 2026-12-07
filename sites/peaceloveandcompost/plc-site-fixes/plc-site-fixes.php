@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: PLC Site Fixes
- * Description: Small fixes for Peace Love & Compost. Removes the duplicate <title> tag that WordPress core prints for block themes when Yoast SEO already prints one, picks the current month's planting guide for the homepage lead, shows the month guides' titled card images in post lists, and labels Google Analytics traffic (experiment slug, internal or visitor) and Simple Seed Organizer clicks.
- * Version: 1.3.1
+ * Description: Small fixes for Peace Love & Compost. Removes the duplicate <title> tag that WordPress core prints for block themes when Yoast SEO already prints one, picks the current month's planting guide for the homepage lead, shows the month guides' titled card images in post lists, and labels Google Analytics traffic (experiment slug, internal or visitor) and Simple Seed Organizer clicks, which also count as a Google Ads conversion for visitors.
+ * Version: 1.4.0
  * Author: Peace Love & Compost
  * Requires at least: 6.1
  * Requires PHP: 7.4
@@ -160,6 +160,13 @@ add_filter(
 const PLC_EXPERIMENT_SLUG   = 'peace-love-and-compost';
 const PLC_SIMPLE_SEED_EVENT = 'plc_simple_seed_click';
 
+// Google Ads (instrumentation level 3): the same click, counted as the
+// "Peace Love & Compost Simple Seed click" conversion (action 7934385305).
+// Sent for visitors only, so Katy's own clicks never reach Ads. The send_to
+// must match analytics-events.json's gatedConversions.
+const PLC_ADS_ID         = 'AW-10904266222';
+const PLC_ADS_CONVERSION = 'AW-10904266222/2xWxCJm5tMcdEO7Lx88o';
+
 function plc_traffic_type() {
 	return is_user_logged_in() ? 'internal' : 'visitor';
 }
@@ -207,6 +214,9 @@ add_action(
  * whose host is the app (or a subdomain) count. Links
  * carry utm_campaign=header / footer, which decides first; the page's
  * header or footer is the backup.
+ *
+ * A visitor's click also sends the Ads conversion. The page loads the Ads
+ * destination only for visitors, as the hub does with sendAdsConversion.
  */
 add_action(
 	'wp_footer',
@@ -217,7 +227,10 @@ add_action(
 (function () {
 	var params = <?php echo wp_json_encode( $params ); ?>;
 	var eventName = <?php echo wp_json_encode( PLC_SIMPLE_SEED_EVENT ); ?>;
-	if (params.traffic_type !== 'visitor') params.debug_mode = true;
+	var ads = <?php echo wp_json_encode( array( 'id' => PLC_ADS_ID, 'sendTo' => PLC_ADS_CONVERSION ) ); ?>;
+	var visitor = params.traffic_type === 'visitor';
+	if (!visitor) params.debug_mode = true;
+	if (visitor && window.gtag) gtag('config', ads.id);
 	var APP_HOST = 'simpleseedorganizer.app';
 	function appUrl(a) {
 		var url;
@@ -239,6 +252,7 @@ add_action(
 		if (!url || !window.gtag) return;
 		var p = Object.assign({ link_area: linkArea(a, url), transport_type: 'beacon' }, params);
 		gtag('event', eventName, p);
+		if (visitor) gtag('event', 'conversion', { send_to: ads.sendTo, transport_type: 'beacon' });
 	});
 })();
 </script>

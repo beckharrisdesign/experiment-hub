@@ -635,7 +635,11 @@ describe("EXPERIMENT_CODE", () => {
     const sso = readFileSync("experiments/simple-seed-organizer/prototype/app/lib/analytics.ts", "utf8");
     expect(lz).toMatch(/sendAdsConversion\(ADS_CONVERSION_WAITLIST\b/);
     expect(sso).toMatch(/sendAdsConversion\(ADS_CONVERSION_SIGN_UP\b/);
-    expect(EXPERIMENT_CODE.flatMap((c) => c.gatedConversions)).toHaveLength(4);
+    // Peace Love & Compost's WordPress plugin has its own visitor-only sender,
+    // covered in tests/experiments/plc-analytics.test.ts.
+    const plc = readFileSync("sites/peaceloveandcompost/plc-site-fixes/plc-site-fixes.php", "utf8");
+    expect(plc).toMatch(/if \(visitor\) gtag\('event', 'conversion', \{ send_to: ads\.sendTo/);
+    expect(EXPERIMENT_CODE.flatMap((c) => c.gatedConversions)).toHaveLength(5);
   });
 });
 

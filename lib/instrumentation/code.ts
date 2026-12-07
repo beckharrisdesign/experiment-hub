@@ -50,7 +50,7 @@ export const EXPERIMENT_CODE: readonly ExperimentCode[] = [
   {
     slug: peaceLoveAndCompost.slug,
     events: peaceLoveAndCompost.events,
-    gatedConversions: [],
+    gatedConversions: peaceLoveAndCompost.gatedConversions,
     source: "sites/peaceloveandcompost/plc-site-fixes/analytics-events.json",
   },
 ];
