@@ -164,5 +164,6 @@ export const config = {
     "/landing/best-day-ever/:path*",
     "/dither/:path*",
     { source: "/((?!_next/).*)", has: [{ type: "host", value: "dither.beckharrisdesign.com" }] },
+    { source: "/((?!_next/).*)", has: [{ type: "host", value: "bestdayever.beckharrisdesign.com" }] },
   ],
 };

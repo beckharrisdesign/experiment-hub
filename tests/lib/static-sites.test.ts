@@ -56,6 +56,17 @@ describe("serving the built files (3.8)", () => {
     );
   });
 
+  it("serves Best Day Ever at the root of its own host, with its CSP", async () => {
+    const BDE = "https://bestdayever.beckharrisdesign.com";
+    expect(rewrite(await get(`${BDE}/`))).toBe("/_sites/best-day-ever/index.html");
+    expect(rewrite(await get(`${BDE}/script.js`))).toBe("/_sites/best-day-ever/script.js");
+    expect(rewrite(await get(`${BDE}/admin`))).toBe("/_sites/best-day-ever/admin/index.html");
+    expect(csp(await get(`${BDE}/`))["connect-src"]).toContain(new URL(site.supabaseUrl).origin);
+    for (const path of ["/api/analytics/surfaces", "/_hub/tag.js"]) {
+      expect(rewrite(await get(`${BDE}${path}`)), path).toBeNull();
+    }
+  });
+
   it("keeps a trailing slash on Dither's pages: its canonical URLs end in one", async () => {
     const res = await get(`${DITHER}/wood/`);
     expect(res.headers.get("location")).toBeNull();

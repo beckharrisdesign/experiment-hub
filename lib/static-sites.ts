@@ -1,6 +1,6 @@
 /**
  * The static sites the hub serves (bde-dither-on-hub D1, D4): Best Day Ever's
- * waitlist at labs `/best-day-ever/`, and Dither on its own host. Their builds
+ * waitlist at labs `/best-day-ever/` and on its own host, and Dither on its own host. Their builds
  * land in `public/_sites/<slug>/` at deploy time; middleware maps addresses
  * onto those files and sends each site's headers.
  *
@@ -11,6 +11,8 @@ import hubCsp from "./hub-csp";
 import bdeSite from "../experiments/best-day-ever/landing/site.json";
 
 export const DITHER_HOST = "dither.beckharrisdesign.com";
+/** Best Day Ever's own address. labs /best-day-ever/ keeps serving it too. */
+export const BDE_HOST = "bestdayever.beckharrisdesign.com";
 export const BDE_PREFIX = "/best-day-ever";
 const SITES_ROOT = "/_sites";
 
@@ -57,6 +59,12 @@ function redirectTo(request: NextRequest, pathname: string) {
 
 const under = (pathname: string, prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
 
+/** Sites served at the root of their own host. */
+const HOSTED: Record<string, { slug: string; csp: Csp }> = {
+  [DITHER_HOST]: { slug: "image-dithering", csp: DITHER_CSP },
+  [BDE_HOST]: { slug: "best-day-ever", csp: BDE_CSP },
+};
+
 /**
  * The response for a static-site address, or null when the request is the
  * hub's own. `host` is the request's Host header.
@@ -64,13 +72,14 @@ const under = (pathname: string, prefix: string) => pathname === prefix || pathn
 export function routeStaticSite(request: NextRequest, host: string): NextResponse | null {
   const { pathname, search } = new URL(request.url);
 
-  if (host === DITHER_HOST) {
+  const own = HOSTED[host];
+  if (own) {
     // The hub's tag and its surface map, which the tag fetches from its own
     // origin; and Next's own assets, which a 404 page needs.
     if (pathname === "/api/analytics/surfaces" || pathname.startsWith("/_hub/") || pathname.startsWith("/_next/")) {
       return NextResponse.next();
     }
-    return serve(request, "image-dithering", pathname, DITHER_CSP);
+    return serve(request, own.slug, pathname, own.csp);
   }
 
   // The page loads script.js by a relative path, so it needs the slash.
