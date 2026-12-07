@@ -11,11 +11,16 @@ with the hub at `https://labs.beckharrisdesign.com/best-day-ever/`
 2026-12. Its last deploy is a redirect: `vercel.json` here sends every path to
 `https://labs.beckharrisdesign.com/best-day-ever/` (308) and builds nothing.
 
-Git deploys are off for it, so that last deploy is by hand, from this folder:
+Git deploys are off for it, so that last deploy was by hand, from this folder
+(done 2026-12-07):
 
 ```bash
-vercel deploy --prod
+vercel deploy --prod --local-config vercel.json
 ```
+
+`--local-config` matters: without it the CLI reads the repo root's
+`vercel.json` and runs the hub's build command. The project's Root Directory
+setting is empty, because the deploy uploads this folder as the project root.
 
 Check it with
 
