@@ -150,7 +150,7 @@ describe("the tag", () => {
       ["config", "AW-10904266222"],
       ["config", "G-SSO"],
     ]);
-    expect(commands().find((c) => c[1] === "G-SSO")?.[2]).toEqual({});
+    expect(commands().find((c) => c[1] === "G-SSO")?.[2]).toEqual({ experiment_slug: "simple-seed-organizer" });
   });
 
   it("puts debug_mode on the Analytics config, not on set, for an internal visit", () => {
@@ -158,14 +158,14 @@ describe("the tag", () => {
     document.cookie = "bhd_traffic=internal; Path=/";
     startTag("G-SSO");
     expect(commands()).toContainEqual(["set", { traffic_type: "internal" }]);
-    expect(commands()).toContainEqual(["config", "G-SSO", { debug_mode: true }]);
+    expect(commands()).toContainEqual(["config", "G-SSO", { experiment_slug: "simple-seed-organizer", debug_mode: true }]);
   });
 
   it("labels a preview dev and leaves Ads out", () => {
     vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "preview");
     startTag("G-SSO");
     expect(commands()).toContainEqual(["set", { traffic_type: "dev" }]);
-    expect(commands()).toContainEqual(["config", "G-SSO", { debug_mode: true }]);
+    expect(commands()).toContainEqual(["config", "G-SSO", { experiment_slug: "simple-seed-organizer", debug_mode: true }]);
     expect(commands().some((c) => c[0] === "config" && c[1] === "AW-10904266222")).toBe(false);
   });
 });
