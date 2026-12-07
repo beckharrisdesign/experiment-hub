@@ -131,6 +131,27 @@ describe("AnalyticsTracker", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it("refetches a cached map older than five minutes, so a new mirror reaches open tabs", async () => {
+    const old = { at: Date.now() - 6 * 60 * 1000, surfaces: MAP.surfaces };
+    window.sessionStorage.setItem("bhd_surfaces", JSON.stringify(old));
+    await mount("/estate-sale-planner", "production");
+    await waitFor(() => expect(calls().some((c) => c[1] === "page_view")).toBe(true));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const stored = JSON.parse(window.sessionStorage.getItem("bhd_surfaces")!);
+    expect(stored.at).toBeGreaterThan(old.at);
+  });
+
+  it("uses a fresh cached map without fetching, and refetches the old bare-array format", async () => {
+    window.sessionStorage.setItem("bhd_surfaces", JSON.stringify({ at: Date.now(), surfaces: MAP.surfaces }));
+    await mount("/estate-sale-planner", "production");
+    await waitFor(() => expect(calls().some((c) => c[1] === "page_view")).toBe(true));
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    window.sessionStorage.setItem("bhd_surfaces", JSON.stringify(MAP.surfaces));
+    await mount("/estate-sale-planner", "production");
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+  });
+
   it("sends an event fired before it mounts once, after set and every config (1.13)", async () => {
     vi.resetModules();
     vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "production");

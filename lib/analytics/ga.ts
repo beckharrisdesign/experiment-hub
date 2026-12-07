@@ -119,7 +119,8 @@ export function buildPageViewPayload(pathname: string): AnalyticsEventParams {
  * Capped, since a page with no tag never flushes.
  */
 const MAX_PENDING_EVENTS = 50;
-let pendingEvents: Array<[string, AnalyticsEventParams]> = [];
+/** Each held event keeps the path it was fired on, so it routes by that route, not the one the tab has moved to. */
+let pendingEvents: Array<[string, AnalyticsEventParams, string]> = [];
 
 /**
  * Whether this visit's events carry `debug_mode`, which puts them in
@@ -194,10 +195,10 @@ export function resolveMirror(
 }
 
 /** The event's `send_to`, configuring its mirror the first time one is needed. */
-function destinations(params: AnalyticsEventParams): string[] | undefined {
+function destinations(params: AnalyticsEventParams, pathname: string): string[] | undefined {
   if (!routing) return undefined;
   if (!routing.mirrors) return routing.base;
-  const mirror = resolveMirror(params, window.location?.pathname ?? "/");
+  const mirror = resolveMirror(params, pathname);
   if (!mirror) return routing.base;
   if (!configuredMirrors.has(mirror)) {
     configuredMirrors.add(mirror);
@@ -209,8 +210,10 @@ function destinations(params: AnalyticsEventParams): string[] | undefined {
 /** Held until gtag exists and, where mirrors are on, until the map can route them. */
 const held = () => typeof window.gtag !== "function" || (!!routing?.mirrors && !mapSettled);
 
-function send(eventName: string, params: AnalyticsEventParams) {
-  const sendTo = destinations(params);
+const currentPath = () => window.location?.pathname ?? "/";
+
+function send(eventName: string, params: AnalyticsEventParams, pathname = currentPath()) {
+  const sendTo = destinations(params, pathname);
   const sent: Record<string, unknown> = sendTo ? { ...params, send_to: sendTo } : { ...params };
   if (debugMode) sent.debug_mode = true;
   window.gtag!("event", eventName, sent);
@@ -222,7 +225,7 @@ export function trackEvent(
 ) {
   if (typeof window === "undefined") return;
   if (held()) {
-    if (pendingEvents.length < MAX_PENDING_EVENTS) pendingEvents.push([eventName, params]);
+    if (pendingEvents.length < MAX_PENDING_EVENTS) pendingEvents.push([eventName, params, currentPath()]);
     return;
   }
 
@@ -234,7 +237,7 @@ export function flushPendingEvents() {
   if (typeof window === "undefined" || held()) return;
   const queued = pendingEvents;
   pendingEvents = [];
-  for (const [eventName, params] of queued) send(eventName, params);
+  for (const [eventName, params, pathname] of queued) send(eventName, params, pathname);
 }
 
 /**

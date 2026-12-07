@@ -216,4 +216,16 @@ describe("each hub event names its destinations (3.3–3.5)", () => {
     flushPendingEvents();
     expect(events(gtag.mock.calls).map(sendTo)).toEqual([[LABS, GOOGLE_ADS_ID, ESP_MIRROR]]);
   });
+
+  it("routes a held event with no slug by the route it was fired on, after the tab moves", () => {
+    window.gtag = gtag;
+    setRouting(routingFor("production", LABS));
+    window.history.replaceState(null, "", "/estate-sale-planner");
+    trackEvent("scroll_cta_seen");
+    window.history.replaceState(null, "", "/etsy-listing-kit");
+
+    setMapSettled(true);
+    flushPendingEvents();
+    expect(events(gtag.mock.calls).map(sendTo)).toEqual([[LABS, GOOGLE_ADS_ID, ESP_MIRROR]]);
+  });
 });
