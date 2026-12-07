@@ -5,6 +5,9 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import styles from '../elk.module.css';
 import { track, trackAdsConversion } from '../../../lib/etsy-listing-kit/analytics';
+import { PRICE_CENTS } from '../../../lib/etsy-listing-kit/config';
+
+const priceLabel = `$${(PRICE_CENTS / 100).toFixed(PRICE_CENTS % 100 ? 2 : 0)}`;
 
 interface OrderImage { id: string; label: string; url: string; }
 interface KitText {
@@ -188,13 +191,13 @@ function ResultInner() {
       {ready && (
         <section className={styles.againWrap}>
           <hr className={styles.againRule} />
-          <p className={styles.againLead}>Got another listing?</p>
+          <p className={styles.againLead}>Got another design?</p>
           <p className={styles.againSub}>
-            Check it free. Same kit, same $3, about a minute.
+            Preview its six mockups free. Same {priceLabel}, about a minute.
           </p>
           <Link href="/etsy-listing-kit" className={styles.againBtn}
                 onClick={() => track('restart_clicked', { from: 'result_cta' })}>
-            Check another listing
+            Make another mockup set
           </Link>
         </section>
       )}
