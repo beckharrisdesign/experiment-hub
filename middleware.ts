@@ -41,8 +41,9 @@ export async function middleware(request: NextRequest) {
   const host = request.headers.get("host") ?? request.nextUrl.host;
 
   // ── Static sites: Best Day Ever and Dither (bde-dither-on-hub D1) ─────────
-  // First, so the Dither host never reaches a hub route, gated or not.
-  const site = routeStaticSite(request, host);
+  // First, so the Dither host never reaches a hub route, gated or not. Not on the
+  // planner's host: there /best-day-ever or /dither belong under the planner prefix.
+  const site = host === ESP_HOST ? null : routeStaticSite(request, host);
   if (site) return site;
 
   // ── Trailing slash → none, as Next.js did before skipTrailingSlashRedirect ─
@@ -183,5 +184,8 @@ export const config = {
     "/landing/best-day-ever/:path*",
     "/dither/:path*",
     { source: "/((?!_next/).*)", has: [{ type: "host", value: "dither.beckharrisdesign.com" }] },
+    // The planner's host redirects files with extensions too (/favicon.ico), so
+    // nothing on it is served from outside /estate-sale-planner.
+    { source: "/((?!_next/).*)", has: [{ type: "host", value: "estatesaleplanner.beckharrisdesign.com" }] },
   ],
 };

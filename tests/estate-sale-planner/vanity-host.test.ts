@@ -52,9 +52,43 @@ describe("middleware Estate Sale Planner host", () => {
     expect(res.headers.get("location")).toBeNull();
   });
 
+  it("prefixes the static sites' paths instead of serving them", async () => {
+    const res = await run(`https://${ESP_HOST}/dither`);
+
+    expect(res.headers.get("location")).toBe(`https://${ESP_HOST}/estate-sale-planner/dither`);
+  });
+
+  it("prefixes files with extensions too", async () => {
+    const res = await run(`https://${ESP_HOST}/favicon.ico`);
+
+    expect(res.headers.get("location")).toBe(`https://${ESP_HOST}/estate-sale-planner/favicon.ico`);
+  });
+
   it("leaves the labs address alone", async () => {
     const res = await run("https://labs.beckharrisdesign.com/estate-sale-planner");
 
     expect(res.headers.get("location")).toBeNull();
+  });
+});
+
+describe("middleware matcher on the Estate Sale Planner host", () => {
+  async function matches(url: string) {
+    const { unstable_doesMiddlewareMatch } = await import("next/experimental/testing/server");
+    const { config } = await import("@/middleware");
+    const { host } = new URL(url);
+    return unstable_doesMiddlewareMatch({ config, url, headers: { host } });
+  }
+
+  it("runs for files with extensions on the planner's host", async () => {
+    expect(await matches(`https://${ESP_HOST}/favicon.ico`)).toBe(true);
+    expect(await matches(`https://${ESP_HOST}/some-page.json`)).toBe(true);
+  });
+
+  it("skips Next's own files, so the planner's pages still load their scripts", async () => {
+    expect(await matches(`https://${ESP_HOST}/_next/static/chunks/main.js`)).toBe(false);
+  });
+
+  it("still skips files with extensions on the labs address", async () => {
+    expect(await matches("https://labs.beckharrisdesign.com/favicon.ico")).toBe(false);
   });
 });
