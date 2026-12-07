@@ -30,6 +30,12 @@ import { routeStaticSite } from "./lib/static-sites";
 // email links stay on ELK_SITE_URL).
 const ELK_HOSTS = new Set(["listingkit.beckharrisdesign.com", "etsy-listing-kit.vercel.app"]);
 
+// Estate Sale Planner's own address. Redirected to /estate-sale-planner rather than
+// rewritten like ELK: the phone's id cookie, the web manifest's scope and the app's links
+// all live under that path, and a page served at / would sit outside all three (a new id
+// on every visit, and no home-screen install).
+const ESP_HOST = "estatesaleplanner.beckharrisdesign.com";
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const host = request.headers.get("host") ?? request.nextUrl.host;
@@ -92,6 +98,19 @@ export async function middleware(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = `/etsy-listing-kit${pathname === "/" ? "" : pathname}`;
     return NextResponse.rewrite(url);
+  }
+
+  // ── Estate Sale Planner's own host → the planner ───────────────────────────
+  // 307, not 308: browsers cache a permanent redirect, and this one may change.
+  if (
+    host === ESP_HOST &&
+    pathname !== DEVICE_PATH &&
+    !pathname.startsWith(`${DEVICE_PATH}/`) &&
+    pathname !== "/api/analytics/surfaces"
+  ) {
+    const url = request.nextUrl.clone();
+    url.pathname = `${DEVICE_PATH}${pathname === "/" ? "" : pathname}`;
+    return NextResponse.redirect(url, 307);
   }
 
   // ── Estate Sale Planner: the phone's private id (esp-server-sales D1) ─────
