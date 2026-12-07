@@ -124,7 +124,6 @@ export default function EtsyListingKitLanding() {
       if (productType === 'wall-art') fd.append('vibe', vibe);
       const design = await fileToSend(file);
       if (selected.current !== file) { setCheckingOut(false); return; }
-      sent = design;
       fd.append('design', design);
       // carry ad attribution through Checkout (kept for the visit, so a
       // return from a cancelled Stripe checkout is still tagged)
