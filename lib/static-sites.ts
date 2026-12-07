@@ -59,11 +59,11 @@ function redirectTo(request: NextRequest, pathname: string) {
 
 const under = (pathname: string, prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
 
-/** Sites served at the root of their own host. */
-const HOSTED: Record<string, { slug: string; csp: Csp }> = {
-  [DITHER_HOST]: { slug: "image-dithering", csp: DITHER_CSP },
-  [BDE_HOST]: { slug: "best-day-ever", csp: BDE_CSP },
-};
+/** Sites served at the root of their own host. A Map, so a Host like `constructor` finds nothing. */
+const HOSTED = new Map<string, { slug: string; csp: Csp }>([
+  [DITHER_HOST, { slug: "image-dithering", csp: DITHER_CSP }],
+  [BDE_HOST, { slug: "best-day-ever", csp: BDE_CSP }],
+]);
 
 /**
  * The response for a static-site address, or null when the request is the
@@ -72,7 +72,7 @@ const HOSTED: Record<string, { slug: string; csp: Csp }> = {
 export function routeStaticSite(request: NextRequest, host: string): NextResponse | null {
   const { pathname, search } = new URL(request.url);
 
-  const own = HOSTED[host];
+  const own = HOSTED.get(host);
   if (own) {
     // The hub's tag and its surface map, which the tag fetches from its own
     // origin; and Next's own assets, which a 404 page needs.

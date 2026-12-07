@@ -22,7 +22,11 @@ import { loadSurfaceMap, startTag } from "./start";
 import { setDeployEnv } from "./traffic";
 
 /** Hosts whose visits are production: Labs, Ads and the experiment's own property. */
-export const PRODUCTION_HOSTS: readonly string[] = ["labs.beckharrisdesign.com", "dither.beckharrisdesign.com"];
+export const PRODUCTION_HOSTS: readonly string[] = [
+  "labs.beckharrisdesign.com",
+  "dither.beckharrisdesign.com",
+  "bestdayever.beckharrisdesign.com",
+];
 /** Labs (dev): every other host, so hub previews and localhost stay out of production. */
 export const DEV_MEASUREMENT_ID = "G-4P9SE74BPG";
 

@@ -155,12 +155,15 @@ const nextConfig = {
       // negative lookahead stops two CSP headers landing on one response —
       // browsers enforce the intersection of multiple policies, which would
       // silently re-block the Picker. The static sites the hub serves
-      // (/best-day-ever/ and the Dither host) are left out the same way:
+      // (/best-day-ever/, the Dither host and Best Day Ever's host) are left out the same way:
       // middleware.ts sends their headers, each the hub's policy plus what
       // that site needs (bde-dither-on-hub D4).
       {
         source: '/((?!pdf-metadata-viewer|api/pdf-documents|best-day-ever).*)',
-        missing: [{ type: 'host', value: 'dither.beckharrisdesign.com' }],
+        missing: [
+          { type: 'host', value: 'dither.beckharrisdesign.com' },
+          { type: 'host', value: 'bestdayever.beckharrisdesign.com' },
+        ],
         headers: [
           ...SECURITY_HEADERS,
           { key: 'Content-Security-Policy', value: renderCsp(HUB_CSP) },

@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
 import { middleware } from "@/middleware";
-import { sitePath } from "@/lib/static-sites";
+import { routeStaticSite, sitePath } from "@/lib/static-sites";
 import site from "@/experiments/best-day-ever/landing/site.json";
 
 const LABS = "https://labs.beckharrisdesign.com";
@@ -153,7 +153,18 @@ describe("each site's CSP (3.10)", () => {
     const rules = await nextConfig.headers!();
     const hub = rules.find((r: { source: string }) => r.source.startsWith("/((?!pdf-metadata-viewer"))!;
     expect(hub.source).toContain("best-day-ever");
-    expect(hub.missing).toEqual([{ type: "host", value: "dither.beckharrisdesign.com" }]);
+    expect(hub.missing).toEqual([
+      { type: "host", value: "dither.beckharrisdesign.com" },
+      { type: "host", value: "bestdayever.beckharrisdesign.com" },
+    ]);
     expect(nextConfig.skipTrailingSlashRedirect).toBe(true);
+  });
+});
+
+describe("routeStaticSite with an unknown host", () => {
+  it("lets a Host named like an Object property fall through to the hub", () => {
+    for (const host of ["constructor", "toString", "__proto__"]) {
+      expect(routeStaticSite(new NextRequest(`https://${host}/`), host)).toBeNull();
+    }
   });
 });
