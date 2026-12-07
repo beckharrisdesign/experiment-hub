@@ -58,6 +58,8 @@ describe('Result page — #361 make-another CTA', () => {
     const cta = await screen.findByRole('link', { name: /make another mockup set/i });
     expect(cta).toHaveAttribute('href', '/etsy-listing-kit');
     expect(screen.getByText(/got another design\?/i)).toBeInTheDocument();
+    // The scorecard-era copy is gone.
+    expect(screen.queryByText(/check another listing|got another listing/i)).toBeNull();
   });
 
   it('keeps the paid download as the primary action', async () => {
