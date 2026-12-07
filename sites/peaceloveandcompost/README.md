@@ -34,7 +34,11 @@ source of the active "PLC Site Fixes" plugin. It does four things:
    `googlesitekit_gtag_opt` filter, with a `gtag('set')` fallback if that
    filter never runs). A click on any simpleseedorganizer.app link sends
    `plc_simple_seed_click` with `link_area` `tools_menu`, `closing_cta` or
-   `other`. The slug and event name must match
+   `other`. For visitors only, the same click also counts as the Google Ads
+   conversion "Peace Love & Compost Simple Seed click" (action 7934385305):
+   the page loads the Ads tag `AW-10904266222` and sends the conversion to
+   `PLC_ADS_CONVERSION`. Signed-in visits never load the Ads tag, so Katy's
+   own clicks don't count. The slug, event name and conversion must match
    [`analytics-events.json`](plc-site-fixes/analytics-events.json), which the
    hub's instrumentation collector reads. Upload both files together.
 
