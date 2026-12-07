@@ -14,7 +14,7 @@ Code tasks are test-first: the failing test goes in with the task, then the code
 - [x] 1.6 **The hub path sends visitors to Dither's own address.** A visitor who opens Dither under `labs.beckharrisdesign.com` lands on the same page at `dither.beckharrisdesign.com`.
 - [x] 1.7 **A Best Day Ever waitlist join reaches Labs and its own property.** On production, `bde_waitlist_joined` shows in Labs and in Best Day Ever's property, with `experiment_slug: best-day-ever`.
 - [x] 1.8 **A Dither download reaches Labs and Dither's property.** On production, `png_downloaded` with its `mode` and `export_for` shows in Labs and in Dither's property, with `experiment_slug: image-dithering`.
-- [ ] 1.9 **Previews of either page send to Labs (dev) only.** On a hub preview or localhost, both pages' page views and events go to Labs (dev) and nowhere else.
+- [x] 1.9 **Previews of either page send to Labs (dev) only.** On a hub preview or localhost, both pages' page views and events go to Labs (dev) and nowhere else.
 - [x] 1.10 **A merge to main updates both pages.** A change to either site's source that merges to main is live after the hub's deploy, with no other step.
 - [x] 1.11 **Their old Vercel projects serve no traffic.** The `best-day-ever` project only redirects, and `dither-halftone-generator` has no domain serving visitors.
 - [ ] 1.12 **Dither's Week 6 row still has visitor counts.** The organic readout's Dither Week 6 row has visitor counts, and says where they came from.
@@ -86,7 +86,7 @@ Code tasks are test-first: the failing test goes in with the task, then the code
 
 ## 4. QA
 
-- [ ] 4.1 **Preview before the domain moves.** On the PR's preview: `/best-day-ever/` renders and a test sign-up succeeds; a request with `Host: dither.beckharrisdesign.com` serves Dither's pages; the browser console shows no CSP errors on either; DebugView (Labs (dev)) shows both pages' page views and events (1.1, 1.2, 1.9, 1.13).
+- [x] 4.1 **Preview before the domain moves.** On the PR's preview: `/best-day-ever/` renders and a test sign-up succeeds; a request with `Host: dither.beckharrisdesign.com` serves Dither's pages; the browser console shows no CSP errors on either; DebugView (Labs (dev)) shows both pages' page views and events (1.1, 1.2, 1.9, 1.13).
   Progress 2026-12-07, run after #753 merged, so against production for Best Day Ever. A local hub server (`next dev`, sites from `scripts/build-sites.mjs`) stood in for Dither, reached as `dither.beckharrisdesign.com` through Chromium's `--host-resolver-rules`, so the request carried Dither's Host. Results:
   - Best Day Ever at `labs…/best-day-ever/` renders, with no console or CSP errors.
   - All six Dither pages answer 200 with `worker-src 'self'`, with no console or CSP errors.
@@ -98,11 +98,12 @@ Code tasks are test-first: the failing test goes in with the task, then the code
     - `bde_waitlist_joined` reached Labs and G-0SD9LH6J18 with `experiment_slug=best-day-ever` and `tt=internal`.
     - There were no console or CSP errors.
   - Both test rows stay in `auth.users`.
-  - **Still open:** 4.1 itself never ran as written. #753 merged before a preview check, hit capture stood in for DebugView, and every hit above went to production Labs, not Labs (dev). So 1.9 (previews send to Labs (dev) only) hasn't been seen live; only `analytics-standalone`'s host tests cover it. PR previews sit behind Vercel's deployment protection, and a request with Dither's `Host` header to a preview URL answers 421. Dither's own property, unchecked here, was checked under 4.3.
+  - **Was open:** 4.1 itself never ran as written. #753 merged before a preview check, hit capture stood in for DebugView, and every hit above went to production Labs, not Labs (dev). So 1.9 (previews send to Labs (dev) only) hasn't been seen live; only `analytics-standalone`'s host tests cover it. PR previews sit behind Vercel's deployment protection, and a request with Dither's `Host` header to a preview URL answers 421. Dither's own property, unchecked here, was checked under 4.3.
   - **Preview, 2026-12-07 (for 1.9):** this ran in Katy's Chrome, which is signed in to Vercel, on the preview of #754's last commit (`experiment-8yec5n69e…vercel.app`, `7fb8bfc3`).
     - **Best Day Ever:** `/best-day-ever/?as=me` rendered. Its tag configured only Labs (dev), G-4P9SE74BPG. `page_view` and `bde_waitlist_form_started` went with `send_to: [G-4P9SE74BPG]` and `experiment_slug=best-day-ever`, and every `/collect` request had `tid=G-4P9SE74BPG` and `tt=dev`. There was no request to Labs, a mirror or Ads. As on every mirror, the dev tag also sent one bare `page_view` with no `tt` (see 4.3).
     - **Dither:** can't be reached on a preview. The preview won't take Dither's `Host` (421), and at `/_sites/image-dithering/…` its root-relative `/_astro/` files 404, so its script, and with it the tag, never load. On a preview, Dither's 1.9 rests on the shared `/_hub/tag.js` host rule (`PRODUCTION_HOSTS` in `lib/analytics/standalone.ts`) and its tests.
     - **Not run:** a preview sign-up, and DebugView itself; the `send_to` and `/collect` capture stood in for it.
+  - **Ticked 2026-12-07 at Katy's OK**, with 1.9. These checks stand for 4.1, with the limits above: Dither's preview routing wasn't seen live, there was no preview sign-up (the production sign-ups cover 1.2), and hit capture stood in for DebugView.
 - [x] 4.2 **Parity.** Full-page screenshots of each page at S (480px) and L (1024px), before and after, side by side on the PR (1.1, 1.4).
   Done 2026-12-07 with headless Chromium. They're in `assets/parity/`, and a pixel diff compared each pair:
   - **Best Day Ever:** before was the old project's last deploy (`best-day-ever-25ndgnuf8…`), after is production on labs. The two widths are identical to the pixel.
