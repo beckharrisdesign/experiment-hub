@@ -13,28 +13,44 @@ export const maxDuration = 60;
  * URLs. Clean (un-watermarked) images are never returned here — they
  * are gated behind payment + webhook fulfillment (later task).
  */
+/** What a failure log line says about the request: never the file's name or bytes. */
+interface Attempt { type?: string | null; vibe?: string | null; file_type?: string; file_size_mb?: number }
+
+/**
+ * Refuse the request and say so in the runtime log. A failed preview used to
+ * leave no trace on the server, so one burst-3 visitor's failure (2026-12-05)
+ * could not be explained.
+ */
+function refuse(status: number, error: string, attempt: Attempt, cause?: unknown) {
+  const line = `[elk preview] ${status} ${error}`;
+  if (status >= 422) console.error(line, attempt, cause ?? '');
+  else console.warn(line, attempt);
+  return NextResponse.json({ error }, { status });
+}
+
+const sizeMb = (bytes: number) => Math.round((bytes / (1024 * 1024)) * 10) / 10;
+
 export async function POST(request: NextRequest) {
   let form: FormData;
   try {
     form = await request.formData();
-  } catch {
-    return NextResponse.json({ error: 'Expected a file upload.' }, { status: 400 });
+  } catch (err) {
+    return refuse(400, 'Expected a file upload.', {}, err);
   }
+  const attempt: Attempt = { type: String(form.get('type') ?? '') || null, vibe: String(form.get('vibe') ?? '') || null };
   const product = requireProductType(form.get('type'));
-  if ('error' in product) return NextResponse.json({ error: product.error }, { status: 400 });
+  if ('error' in product) return refuse(400, product.error, attempt);
   const style = requireVibe(product.type, form.get('vibe'));
-  if ('error' in style) return NextResponse.json({ error: style.error }, { status: 400 });
+  if ('error' in style) return refuse(400, style.error, attempt);
   const file = form.get('design');
-  if (!(file instanceof File)) {
-    return NextResponse.json({ error: 'No design file provided.' }, { status: 400 });
-  }
+  if (!(file instanceof File)) return refuse(400, 'No design file provided.', attempt);
+  attempt.file_type = file.type || 'unknown';
+  attempt.file_size_mb = sizeMb(file.size);
   // Server-side re-validation (never trust the client).
   if (!(UPLOAD.acceptedMime as readonly string[]).includes(file.type)) {
-    return NextResponse.json({ error: 'Unsupported file type — use PNG, JPG, or SVG.' }, { status: 415 });
+    return refuse(415, 'Unsupported file type — use PNG, JPG, or SVG.', attempt);
   }
-  if (file.size > UPLOAD.maxBytes) {
-    return NextResponse.json({ error: 'File too large.' }, { status: 413 });
-  }
+  if (file.size > UPLOAD.maxBytes) return refuse(413, 'File too large.', attempt);
 
   try {
     const input = Buffer.from(await file.arrayBuffer());
@@ -47,6 +63,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ previews });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Could not process that image.';
-    return NextResponse.json({ error: `We couldn’t read that design — try a different file. (${message})` }, { status: 422 });
+    return refuse(422, `We couldn’t read that design — try a different file. (${message})`, attempt, err);
   }
 }

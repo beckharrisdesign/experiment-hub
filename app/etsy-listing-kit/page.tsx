@@ -157,6 +157,9 @@ export default function EtsyListingKitLanding() {
     // start event there is no way to measure it or see who abandons during it.
     previewStartedAt.current = performance.now();
     track('preview_requested', { file_type: file.type, product_type: type });
+    // The HTTP status of the reply; 0 when no reply came (the browser could not
+    // prepare the file, or the request never got through).
+    let status = 0;
     try {
       const fd = new FormData();
       fd.append('type', type);
@@ -165,6 +168,7 @@ export default function EtsyListingKitLanding() {
       if (selected.current !== file || run !== runId.current) { if (run === runId.current) setGenStatus(''); return; }
       fd.append('design', design);
       const res = await fetch('/etsy-listing-kit/api/preview', { method: 'POST', body: fd });
+      status = res.status;
       const json = await readReply<{ previews: Preview[] }>(res);
       if (run !== runId.current) return;
       if (selected.current !== file) { setGenStatus(''); return; }
@@ -179,7 +183,14 @@ export default function EtsyListingKitLanding() {
       if (run !== runId.current) return;
       setGenStatus('');
       const message = e instanceof Error ? e.message : 'Something went wrong generating your preview.';
-      track('preview_failed', { reason: message, duration_ms: elapsed(previewStartedAt) });
+      track('preview_failed', {
+        reason: message,
+        status,
+        file_type: file.type || 'unknown',
+        file_size_mb: Math.round((file.size / (1024 * 1024)) * 10) / 10,
+        product_type: type,
+        duration_ms: elapsed(previewStartedAt),
+      });
       setError(message);
     } finally {
       if (run === runId.current) setGenerating(false);
