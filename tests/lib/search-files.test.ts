@@ -37,14 +37,16 @@ describe("the route handlers", () => {
     expect(txt).toContain(`Sitemap: ${ELK}/sitemap.xml`);
   });
 
-  it("lists the planner's front door at its canonical address, not one phone's sales", async () => {
-    const { GET } = await import("@/app/estate-sale-planner/sitemap.xml/route");
-    expect(locs(await GET().text())).toEqual([`${ESP}/estate-sale-planner`]);
+  // The planner is not ready for search yet (tests/lib/not-ready-for-search.test.ts):
+  // these are the files it will serve once it is.
+  it("will list the planner's front door at its canonical address, not one phone's sales", async () => {
+    const { ESP_SEARCH, sitemapResponse } = await import("@/lib/search-files");
+    expect(locs(await sitemapResponse({ ...ESP_SEARCH, ready: true }).text())).toEqual([`${ESP}/estate-sale-planner`]);
   });
 
-  it("points the planner's robots.txt at its sitemap", async () => {
-    const { GET } = await import("@/app/estate-sale-planner/robots.txt/route");
-    expect(await GET().text()).toContain(`Sitemap: ${ESP}/sitemap.xml`);
+  it("will point the planner's robots.txt at its sitemap", async () => {
+    const { ESP_SEARCH, robotsResponse } = await import("@/lib/search-files");
+    expect(await robotsResponse({ ...ESP_SEARCH, ready: true }).text()).toContain(`Sitemap: ${ESP}/sitemap.xml`);
   });
 });
 
