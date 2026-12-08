@@ -23,6 +23,7 @@ import {
 } from "./lib/estate-sale-planner/device";
 import { routeStaticSite } from "./lib/static-sites";
 import { ELK_HOST, ESP_HOST, ownHostAddress } from "./lib/own-hosts";
+import { ROOT_SEARCH_FILES } from "./lib/search-files";
 
 // Vanity hosts for the Etsy Listing Kit ad funnel — each serves /etsy-listing-kit
 // at its root so ads can point at a clean URL. listingkit.beckharrisdesign.com is
@@ -103,6 +104,15 @@ export async function middleware(request: NextRequest) {
   if (ELK_HOSTS.has(host) &&!pathname.startsWith("/etsy-listing-kit") && pathname !== "/api/analytics/surfaces") {
     const url = request.nextUrl.clone();
     url.pathname = `/etsy-listing-kit${pathname === "/" ? "" : pathname}`;
+    return NextResponse.rewrite(url);
+  }
+
+  // ── Estate Sale Planner's own host: its sitemap and robots.txt ─────────────
+  // Crawlers read these at the root of the host, so they are served there
+  // rather than redirected into the planner like everything else.
+  if (host === ESP_HOST && (ROOT_SEARCH_FILES as readonly string[]).includes(pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = `${DEVICE_PATH}${pathname}`;
     return NextResponse.rewrite(url);
   }
 
@@ -192,6 +202,10 @@ export const config = {
     // like their pages do (lib/own-hosts.ts).
     "/etsy-listing-kit/:path*",
     "/estate-sale-planner/:path*",
+    // The root files search engines read (lib/search-files.ts), so the listing
+    // kit's host rewrite above serves its own. Other hosts pass them through.
+    "/sitemap.xml",
+    "/robots.txt",
     { source: "/((?!_next/).*)", has: [{ type: "host", value: "dither.beckharrisdesign.com" }] },
     { source: "/((?!_next/).*)", has: [{ type: "host", value: "bestdayever.beckharrisdesign.com" }] },
     // The planner's host redirects files with extensions too (/favicon.ico), so

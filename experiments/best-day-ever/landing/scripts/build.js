@@ -42,7 +42,8 @@ if (require.main !== module) return;
 const out = path.resolve(process.cwd(), process.argv[2] || path.join(root, "dist"));
 fs.mkdirSync(out, { recursive: true });
 
-["index.html", "script.js"].forEach((file) => {
+// sitemap.xml and robots.txt are for its own address (lib/search-files.ts).
+["index.html", "script.js", "sitemap.xml", "robots.txt"].forEach((file) => {
   fs.copyFileSync(path.join(root, file), path.join(out, file));
 });
 

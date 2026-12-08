@@ -61,7 +61,7 @@ describe("best-day-ever build output", () => {
       try {
         const result = runBuild({}, [out]);
         expect(result.status).toBe(0);
-        expect(fs.readdirSync(out).sort()).toEqual(["config.js", "index.html", "script.js"]);
+        expect(fs.readdirSync(out).sort()).toEqual(["config.js", "index.html", "robots.txt", "script.js", "sitemap.xml"]);
       } finally {
         fs.rmSync(out, { recursive: true, force: true });
       }
