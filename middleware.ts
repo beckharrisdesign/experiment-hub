@@ -22,7 +22,7 @@ import {
   validDeviceId,
 } from "./lib/estate-sale-planner/device";
 import { routeStaticSite } from "./lib/static-sites";
-import { ELK_HOST, ESP_HOST, ownHostAddress } from "./lib/own-hosts";
+import { ELK_HOST, ESP_HOST, hiddenFromSearch, ownHostAddress } from "./lib/own-hosts";
 import { ROOT_SEARCH_FILES } from "./lib/search-files";
 
 // Vanity hosts for the Etsy Listing Kit ad funnel — each serves /etsy-listing-kit
@@ -38,8 +38,18 @@ const ELK_HOSTS = new Set([ELK_HOST, "etsy-listing-kit.vercel.app"]);
 // on every visit, and no home-screen install).
 
 export async function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
   const host = request.headers.get("host") ?? request.nextUrl.host;
+  const response = await route(request, host);
+  // ── Experiments not ready for search: noindex on everything they answer ───
+  // Whatever route() decided, redirects included (lib/own-hosts.ts, searchReady).
+  if (hiddenFromSearch(request.nextUrl.pathname, host)) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+  return response;
+}
+
+async function route(request: NextRequest, host: string): Promise<NextResponse> {
+  const { pathname } = request.nextUrl;
 
   // ── Labs copies of experiments with their own address → that address ─────
   // First, so a labs page never answers at two addresses (lib/own-hosts.ts).

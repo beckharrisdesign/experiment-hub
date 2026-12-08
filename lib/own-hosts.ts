@@ -35,18 +35,44 @@ interface OwnHost {
    * full path; Best Day Ever's host serves its built files from its root.
    */
   filesKeepPrefix: boolean;
+  /**
+   * Whether it is ready to be found in search. Until it is, every response from
+   * its host and its labs path carries `X-Robots-Tag: noindex, nofollow`
+   * (middleware.ts) and it offers no sitemap (lib/search-files.ts). Its
+   * robots.txt stays open, or Google could never read the noindex.
+   *
+   * This hides it from search; it does not gate it. Anyone with the link can
+   * still use it.
+   */
+  searchReady: boolean;
 }
 
 export const OWN_HOSTS: readonly OwnHost[] = [
-  { prefix: BDE_PREFIX, host: BDE_HOST, serves: [BDE_HOST], keepPrefix: false, filesKeepPrefix: false },
+  {
+    prefix: BDE_PREFIX,
+    host: BDE_HOST,
+    serves: [BDE_HOST],
+    keepPrefix: false,
+    filesKeepPrefix: false,
+    searchReady: true,
+  },
   {
     prefix: "/etsy-listing-kit",
     host: ELK_HOST,
     serves: [ELK_HOST, "etsy-listing-kit.vercel.app"],
     keepPrefix: false,
     filesKeepPrefix: true,
+    searchReady: true,
   },
-  { prefix: "/estate-sale-planner", host: ESP_HOST, serves: [ESP_HOST], keepPrefix: true, filesKeepPrefix: true },
+  {
+    prefix: "/estate-sale-planner",
+    host: ESP_HOST,
+    serves: [ESP_HOST],
+    keepPrefix: true,
+    filesKeepPrefix: true,
+    // Not ready: open to anyone, with no sign-in (Katy, 2026-12-08).
+    searchReady: false,
+  },
 ];
 
 /** The production deploy, as Vercel tells the build. */
@@ -70,4 +96,19 @@ export function ownHostAddress(url: URL, host: string, production = isProduction
     return `https://${own.host}${path}${url.search}`;
   }
   return null;
+}
+
+/** Whether the experiment at this own host is ready to be found in search. */
+export function isSearchReady(host: string): boolean {
+  return OWN_HOSTS.find((own) => own.host === host)?.searchReady ?? true;
+}
+
+/**
+ * Whether a request belongs to an experiment that is not ready for search: on
+ * its own host, or under its labs path on any other.
+ */
+export function hiddenFromSearch(pathname: string, host: string): boolean {
+  return OWN_HOSTS.some(
+    (own) => !own.searchReady && (own.serves.includes(host) || under(pathname, own.prefix)),
+  );
 }
