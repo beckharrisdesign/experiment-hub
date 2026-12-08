@@ -31,7 +31,9 @@ const FIXTURE: Record<string, unknown> = {
   ],
   [CAMPAIGN_LIST_QUERY]: [
     { campaign: { id: 11, name: "etsy-listing-kit-test1", status: enums.CampaignStatus.PAUSED } },
-    { campaign: { id: 13, name: "landing-zone-burst1", status: enums.CampaignStatus.ENABLED, start_date_time: "2026-12-05 00:00:00" } },
+    { campaign: { id: 13, name: "landing-zone-burst1", status: enums.CampaignStatus.ENABLED, serving_status: enums.CampaignServingStatus.SERVING, start_date_time: "2026-12-05 00:00:00" } },
+    { campaign: { id: 14, name: "etsy-listing-kit-burst3-wall-art", status: enums.CampaignStatus.ENABLED, serving_status: enums.CampaignServingStatus.ENDED, start_date_time: "2026-12-04 00:00:00" } },
+    { campaign: { id: 15, name: "etsy-listing-kit-burst2", status: enums.CampaignStatus.PAUSED, serving_status: enums.CampaignServingStatus.ENDED } },
   ],
   [ACTIONS_QUERY]: [
     {
@@ -88,7 +90,15 @@ describe("readAds", () => {
       expect.objectContaining({ id: "11", status: "PAUSED", cap: 15, impressions: 972, clicks: 30, cost: 56.03 }),
       expect.objectContaining({ id: "12", impressions: 1830, clicks: 40, cost: 38.67, allConversions: 2, cap: null }),
       expect.objectContaining({ id: "13", name: "landing-zone-burst1", status: "ENABLED", impressions: 0, cost: 0 }),
+      expect.objectContaining({ id: "14", status: "ENDED" }),
+      expect.objectContaining({ id: "15", status: "PAUSED" }),
     ]);
+  });
+
+  it("reads serving_status, so an enabled campaign past its end date isn't counted as running", async () => {
+    const c = client();
+    await readAds(c);
+    for (const q of c.queries.filter((x) => /FROM campaign/.test(x))) expect(q).toMatch(/campaign\.serving_status/);
   });
 
   it("reads each action's send_to, status and lifetime count", async () => {

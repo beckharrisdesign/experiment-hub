@@ -15,11 +15,11 @@ export interface AdsQueryClient {
 }
 
 export const CAMPAIGN_METRICS_QUERY = `
-  SELECT campaign.id, campaign.name, campaign.status, campaign.start_date_time,
+  SELECT campaign.id, campaign.name, campaign.status, campaign.serving_status, campaign.start_date_time,
          campaign_budget.total_amount_micros,
          metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.all_conversions
   FROM campaign`;
-export const CAMPAIGN_LIST_QUERY = `SELECT campaign.id, campaign.name, campaign.status, campaign.start_date_time FROM campaign`;
+export const CAMPAIGN_LIST_QUERY = `SELECT campaign.id, campaign.name, campaign.status, campaign.serving_status, campaign.start_date_time FROM campaign`;
 export const ACTION_COUNTS_QUERY = `SELECT segments.conversion_action, metrics.all_conversions FROM customer`;
 export const ACTIONS_QUERY = `
   SELECT conversion_action.id, conversion_action.name, conversion_action.type, conversion_action.status,
@@ -73,11 +73,22 @@ function rowsOf(result: unknown): unknown[] {
   return result;
 }
 
+/**
+ * Ads leaves a campaign ENABLED after its end date; only serving_status says
+ * the run is over. An enabled campaign that has ended reads as ENDED, so
+ * "Enabled" downstream means it can still spend.
+ */
+function campaignStatus(c: Obj, where: string): string {
+  const status = enumName(enums.CampaignStatus, c.status, where);
+  if (status !== "ENABLED" || c.serving_status === undefined || c.serving_status === null) return status;
+  return enumName(enums.CampaignServingStatus, c.serving_status, `${where} serving`) === "ENDED" ? "ENDED" : status;
+}
+
 function emptyCampaign(c: Obj, where: string): AdsCampaign {
   return {
     id: id(c.id, where),
     name: str(c.name, `${where} name`),
-    status: enumName(enums.CampaignStatus, c.status, where),
+    status: campaignStatus(c, where),
     start: optStr(c.start_date_time),
     impressions: 0,
     clicks: 0,
