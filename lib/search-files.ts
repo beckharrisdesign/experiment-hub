@@ -1,0 +1,50 @@
+/**
+ * The files search engines read at the root of an experiment's own address:
+ * /sitemap.xml and /robots.txt. Each Search Console property is one of those
+ * addresses (lib/own-hosts.ts), so each gets its own pair.
+ *
+ * A sitemap lists only the pages meant for search, which for every experiment
+ * so far is its front door: the listing kit's per-listing checks and orders,
+ * and the planner's screens of one phone's own sales, are not.
+ *
+ * Best Day Ever is a static site, so its pair are plain files in
+ * experiments/best-day-ever/landing that its build copies.
+ */
+import { ELK_HOST, ESP_HOST } from "./own-hosts";
+
+interface SearchFiles {
+  /** Where the sitemap is served: the root of the host, which the robots.txt names. */
+  sitemap: string;
+  pages: readonly string[];
+}
+
+export const ELK_SEARCH: SearchFiles = {
+  sitemap: `https://${ELK_HOST}/sitemap.xml`,
+  pages: [`https://${ELK_HOST}/`],
+};
+
+export const ESP_SEARCH: SearchFiles = {
+  sitemap: `https://${ESP_HOST}/sitemap.xml`,
+  // The planner's canonical address (app/estate-sale-planner/layout.tsx).
+  pages: [`https://${ESP_HOST}/estate-sale-planner`],
+};
+
+/** The two files an own host serves at its root, whose own routes live under a prefix. */
+export const ROOT_SEARCH_FILES = ["/sitemap.xml", "/robots.txt"] as const;
+
+export function sitemapResponse({ pages }: SearchFiles): Response {
+  const xml = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...pages.map((page) => `  <url><loc>${page}</loc></url>`),
+    "</urlset>",
+    "",
+  ].join("\n");
+  return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8" } });
+}
+
+export function robotsResponse({ sitemap }: SearchFiles): Response {
+  return new Response(`User-agent: *\nAllow: /\n\nSitemap: ${sitemap}\n`, {
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
+  });
+}
