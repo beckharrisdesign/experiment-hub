@@ -12,6 +12,8 @@ export const metadata: Metadata = {
   title: "Your listing images · Etsy Listing Kit",
   description: "Download your six Etsy-ready listing images.",
   robots: { index: false, follow: false },
+  // Not the landing page's canonical, which the segment layout sets: this page has none.
+  alternates: { canonical: null },
 };
 
 interface EtsyListingKitResultLayoutProps {

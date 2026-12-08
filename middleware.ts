@@ -22,23 +22,28 @@ import {
   validDeviceId,
 } from "./lib/estate-sale-planner/device";
 import { routeStaticSite } from "./lib/static-sites";
+import { ELK_HOST, ESP_HOST, ownHostAddress } from "./lib/own-hosts";
 
 // Vanity hosts for the Etsy Listing Kit ad funnel — each serves /etsy-listing-kit
 // at its root so ads can point at a clean URL. listingkit.beckharrisdesign.com is
 // the address to use; etsy-listing-kit.vercel.app stays so ads and emails already
-// out keep working. The labs.* paths keep working unchanged (Stripe webhook +
-// email links stay on ELK_SITE_URL).
-const ELK_HOSTS = new Set(["listingkit.beckharrisdesign.com", "etsy-listing-kit.vercel.app"]);
+// out keep working. On production the labs.* pages redirect here (lib/own-hosts.ts);
+// its API routes stay where they are (Stripe webhook).
+const ELK_HOSTS = new Set([ELK_HOST, "etsy-listing-kit.vercel.app"]);
 
-// Estate Sale Planner's own address. Redirected to /estate-sale-planner rather than
+// Estate Sale Planner's own address (ESP_HOST). Redirected to /estate-sale-planner rather than
 // rewritten like ELK: the phone's id cookie, the web manifest's scope and the app's links
 // all live under that path, and a page served at / would sit outside all three (a new id
 // on every visit, and no home-screen install).
-const ESP_HOST = "estatesaleplanner.beckharrisdesign.com";
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const host = request.headers.get("host") ?? request.nextUrl.host;
+
+  // ── Labs copies of experiments with their own address → that address ─────
+  // First, so a labs page never answers at two addresses (lib/own-hosts.ts).
+  const official = ownHostAddress(new URL(request.url), host);
+  if (official) return NextResponse.redirect(official, 308);
 
   // ── Static sites: Best Day Ever and Dither (bde-dither-on-hub D1) ─────────
   // First, so the Dither host never reaches a hub route, gated or not. Not on the
@@ -183,6 +188,10 @@ export const config = {
     "/best-day-ever/:path*",
     "/landing/best-day-ever/:path*",
     "/dither/:path*",
+    // The listing kit's and planner's files too, so their labs copies redirect
+    // like their pages do (lib/own-hosts.ts).
+    "/etsy-listing-kit/:path*",
+    "/estate-sale-planner/:path*",
     { source: "/((?!_next/).*)", has: [{ type: "host", value: "dither.beckharrisdesign.com" }] },
     { source: "/((?!_next/).*)", has: [{ type: "host", value: "bestdayever.beckharrisdesign.com" }] },
     // The planner's host redirects files with extensions too (/favicon.ico), so

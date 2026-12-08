@@ -2,8 +2,9 @@
 
 The hub deploys this page. There's nothing to do here for a normal change:
 push, and Deploy Hub builds it into `public/_sites/best-day-ever/` and ships it
-with the hub at `https://labs.beckharrisdesign.com/best-day-ever/`
-(bde-dither-on-hub D1, D2).
+with the hub. Its address is `https://bestdayever.beckharrisdesign.com/`;
+on production, `https://labs.beckharrisdesign.com/best-day-ever/` redirects
+there (`lib/own-hosts.ts`) (bde-dither-on-hub D1, D2).
 
 ## The old Vercel project
 

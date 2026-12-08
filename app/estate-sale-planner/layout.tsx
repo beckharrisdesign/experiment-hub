@@ -12,6 +12,10 @@ import AppShell from "./AppShell";
  */
 export const metadata: Metadata = {
   title: "Estate Sale Planner: what's worth keeping",
+  // Its official address: the Search Console property's planner, where labs
+  // /estate-sale-planner redirects on production (lib/own-hosts.ts). The screens under
+  // it show one phone's own sales, so the planner's front door stands for all of them.
+  alternates: { canonical: "https://estatesaleplanner.beckharrisdesign.com/estate-sale-planner" },
   description:
     "Photograph a parent's house. A vision model flags what might be worth something, you sort sell, donate, or keep, and one tap schedules the donation pickup.",
   // Add to Home Screen opens the planner standalone — see manifest.webmanifest/route.ts.

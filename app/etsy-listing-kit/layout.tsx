@@ -14,6 +14,9 @@ import type { Metadata } from "next";
  */
 export const metadata: Metadata = {
   title: "Etsy Listing Kit: six listing photos from one design file",
+  // Its official address: the Search Console property, where labs /etsy-listing-kit
+  // redirects on production (lib/own-hosts.ts). Pages under it set their own.
+  alternates: { canonical: "https://listingkit.beckharrisdesign.com/" },
   description:
     "Upload one design file and get six styled, 2000px Etsy listing photos. See every image before you pay. $3, one time, no subscription.",
   openGraph: {
