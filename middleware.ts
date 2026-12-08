@@ -188,6 +188,10 @@ export const config = {
     "/best-day-ever/:path*",
     "/landing/best-day-ever/:path*",
     "/dither/:path*",
+    // The listing kit's and planner's files too, so their labs copies redirect
+    // like their pages do (lib/own-hosts.ts).
+    "/etsy-listing-kit/:path*",
+    "/estate-sale-planner/:path*",
     { source: "/((?!_next/).*)", has: [{ type: "host", value: "dither.beckharrisdesign.com" }] },
     { source: "/((?!_next/).*)", has: [{ type: "host", value: "bestdayever.beckharrisdesign.com" }] },
     // The planner's host redirects files with extensions too (/favicon.ico), so

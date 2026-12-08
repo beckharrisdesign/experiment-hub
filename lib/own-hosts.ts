@@ -29,12 +29,24 @@ interface OwnHost {
    * its phone cookie, manifest scope and links all live under /estate-sale-planner.
    */
   keepPrefix: boolean;
+  /**
+   * Whether a file (a path whose last segment has a dot) keeps the prefix. The
+   * listing kit's host rewrites pages but serves its files from public/ at their
+   * full path; Best Day Ever's host serves its built files from its root.
+   */
+  filesKeepPrefix: boolean;
 }
 
 export const OWN_HOSTS: readonly OwnHost[] = [
-  { prefix: BDE_PREFIX, host: BDE_HOST, serves: [BDE_HOST], keepPrefix: false },
-  { prefix: "/etsy-listing-kit", host: ELK_HOST, serves: [ELK_HOST, "etsy-listing-kit.vercel.app"], keepPrefix: false },
-  { prefix: "/estate-sale-planner", host: ESP_HOST, serves: [ESP_HOST], keepPrefix: true },
+  { prefix: BDE_PREFIX, host: BDE_HOST, serves: [BDE_HOST], keepPrefix: false, filesKeepPrefix: false },
+  {
+    prefix: "/etsy-listing-kit",
+    host: ELK_HOST,
+    serves: [ELK_HOST, "etsy-listing-kit.vercel.app"],
+    keepPrefix: false,
+    filesKeepPrefix: true,
+  },
+  { prefix: "/estate-sale-planner", host: ESP_HOST, serves: [ESP_HOST], keepPrefix: true, filesKeepPrefix: true },
 ];
 
 /** The production deploy, as Vercel tells the build. */
@@ -52,7 +64,9 @@ export function ownHostAddress(url: URL, host: string, production = isProduction
   for (const own of OWN_HOSTS) {
     if (!under(url.pathname, own.prefix)) continue;
     if (under(url.pathname, `${own.prefix}/api`)) return null;
-    const path = own.keepPrefix ? url.pathname : url.pathname.slice(own.prefix.length) || "/";
+    const file = url.pathname.slice(url.pathname.lastIndexOf("/") + 1).includes(".");
+    const keep = own.keepPrefix || (file && own.filesKeepPrefix);
+    const path = keep ? url.pathname : url.pathname.slice(own.prefix.length) || "/";
     return `https://${own.host}${path}${url.search}`;
   }
   return null;

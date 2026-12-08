@@ -32,6 +32,18 @@ describe("ownHostAddress", () => {
     );
   });
 
+  it("sends files to the same path where the own host serves them", () => {
+    expect(at(`${LABS}/etsy-listing-kit/vibes/japandi.jpg`)).toBe(
+      "https://listingkit.beckharrisdesign.com/etsy-listing-kit/vibes/japandi.jpg",
+    );
+    expect(at(`${LABS}/estate-sale-planner/manifest.webmanifest`)).toBe(
+      "https://estatesaleplanner.beckharrisdesign.com/estate-sale-planner/manifest.webmanifest",
+    );
+    expect(at(`${LABS}/estate-sale-planner/apple-touch-icon.png`)).toBe(
+      "https://estatesaleplanner.beckharrisdesign.com/estate-sale-planner/apple-touch-icon.png",
+    );
+  });
+
   it("leaves API routes where they are, so webhooks and checkout keep working", () => {
     expect(at(`${LABS}/etsy-listing-kit/api/webhook`)).toBeNull();
     expect(at(`${LABS}/etsy-listing-kit/api/checkout`)).toBeNull();
@@ -92,5 +104,32 @@ describe("middleware on the production deploy", () => {
   it("still serves the listing kit's API at the labs path", async () => {
     const res = await get(`${LABS}/etsy-listing-kit/api/webhook`);
     expect(res.headers.get("location")).toBeNull();
+  });
+});
+
+describe("middleware matcher for the labs copies", () => {
+  async function matches(url: string) {
+    const { unstable_doesMiddlewareMatch } = await import("next/experimental/testing/server");
+    const { config } = await import("@/middleware");
+    return unstable_doesMiddlewareMatch({ config, url, headers: { host: new URL(url).host } });
+  }
+
+  it("runs for the experiments' pages and files at the labs address", async () => {
+    for (const path of [
+      "/best-day-ever/",
+      "/best-day-ever/script.js",
+      "/etsy-listing-kit",
+      "/etsy-listing-kit/vibes/japandi.jpg",
+      "/estate-sale-planner/sales",
+      "/estate-sale-planner/manifest.webmanifest",
+      "/estate-sale-planner/apple-touch-icon.png",
+    ]) {
+      expect(await matches(`${LABS}${path}`), path).toBe(true);
+    }
+  });
+
+  it("still skips Next's own files and other files on the labs address", async () => {
+    expect(await matches(`${LABS}/_next/static/chunks/main.js`)).toBe(false);
+    expect(await matches(`${LABS}/favicon.ico`)).toBe(false);
   });
 });
