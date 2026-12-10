@@ -10,7 +10,7 @@
 - [x] 1.8 The sync puts the key on Vercel: `scripts/sync-secrets.sh --apply` sets `OPENROUTER_API_KEY` on the hub's project, and a second run reports it unchanged (2026-12-10, from Katy's terminal: the preview listed only this key as added, apply reported "✓ Added OPENROUTER_API_KEY", and the second preview showed "= OPENROUTER_API_KEY — unchanged")
 - [x] 1.9 The registry says where the key lives: `.env.example` has an OpenRouter section with the variable, vault path, users, rotation and where spend is read
 - [x] 1.10 The probe answers from Katy's terminal: `bash scripts/run-openrouter-probe.sh` prints the answer, model, cost and time, and never the key (2026-12-10: `mistralai/mistral-nemo` answered "probe ok" for $0.00000042 in 869 ms; a second run as `hub-probe-split` took 456 ms)
-- [ ] 1.11 Production answers too (waiting on the merge and production deploy of PR #771): `bash scripts/run-openrouter-probe.sh --prod` gets an answer through production's key, and the call is in production's ledger
+- [x] 1.11 Production answers too: `bash scripts/run-openrouter-probe.sh --prod` gets an answer through production's key, and the call is in production's ledger (2026-12-10, after PR #771 merged as `5c52a347` and Deploy Hub run 48593882911 succeeded: HTTP 200, "probe ok" from `mistralai/mistral-nemo` for $0.00000042 in 526 ms. `openrouter_spend` then showed `hub-probe` at 2 calls.)
 
 ## 2. Prototype shell
 
@@ -47,11 +47,12 @@
 
 ## 4. QA
 
-- [~] 4.1 Automated: `pnpm test`, typecheck and lint pass with `OPENROUTER_API_KEY` unset; CI green on the PR. (2026-12-10 local: the new suites `tests/lib/openrouter.test.ts` and `tests/api/openrouter-probe.test.ts` plus ESP's pass. Full run: 3478 passed, 2 failed in `tests/components/KeywordTable.test.tsx` under load, and that file passes 44/44 on its own; it is unrelated. `tsc` shows no errors in the changed files, and eslint is clean on them. CI is still to come.)
+- [x] 4.1 Automated: `pnpm test`, typecheck and lint pass with `OPENROUTER_API_KEY` unset; CI green on the PR. (2026-12-10: all 11 checks passed on PR #771, and CI passed on main at `5c52a347`. Locally the 2 `KeywordTable` tests that timed out under full-suite load pass on their own and are unrelated.)
 - [~] 4.2 Build check for 1.2: a throwaway client component importing `lib/openrouter.ts` fails `next build`. Run once locally and recorded; not committed. (2026-12-10: a full local `next build` was skipped because of the 8 GB machine's swap history. Checked the mechanism instead: under Node's default conditions `require('server-only')` throws "This module cannot be imported from a Client Component module", and under `react-server` it resolves to an empty module. Next turns the first into a build error in client bundles.)
 - [x] 4.3 Migration 039 applied to Experiment Hub 2.0 (`ulqdjuiffpazzixnwwso`). Table and view present, RLS on with 0 policies, advisors clean for them. (2026-12-10, on the change's standing OK: applied as `039_openrouter_calls`. `openrouter_calls` has RLS on and 0 policies. anon and authenticated have no select on the table or the view, and service_role can insert. The security advisor shows only the expected INFO `rls_enabled_no_policy` for the new table, the same as `esp_costs`.)
-- [ ] 4.4 Manual walkthrough, from Katy's terminal, in order:
+- [x] 4.4 Manual walkthrough, from Katy's terminal, in order (2026-12-10: all four done; receipts on 1.8, 1.10, 1.3 and 1.11):
   1. sync preview, then `--apply` (1.8)
   2. local probe as `hub-probe` and again as a second name (1.10, 1.3)
   3. after merge and production deploy, the `--prod` probe (1.11)
   4. `select * from openrouter_spend` shows the experiments separately (1.3)
+- [x] 4.5 Spending cap on the key (Katy, 2026-12-10). Checked with `GET /api/v1/key`: `limit` $10, `limit_reset` null (a lifetime cap, not monthly), $0.00000084 used. When it runs out, calls return `out-of-credit` until the limit is raised.
