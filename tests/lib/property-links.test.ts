@@ -85,7 +85,7 @@ describe("resolvePropertyLinks, from the saved Notion registry", () => {
     });
   });
 
-  it("1.2 gives Peace Love & Compost WordPress admin and IONOS, and no Ads group", () => {
+  it("1.2 gives Peace Love & Compost WordPress admin and IONOS, and Google Ads for its conversion action", () => {
     const groups = resolvePropertyLinks("peace-love-and-compost", {
       ...deps,
       notionUrl: "https://peaceloveandcompost.com",
@@ -94,7 +94,8 @@ describe("resolvePropertyLinks, from the saved Notion registry", () => {
       "Hosting & admin",
       ["WordPress admin", "IONOS"],
     ]);
-    expect(groups.map((g) => g.group)).not.toContain("Ads");
+    // Notion has PLC's "Simple Seed click" Ads conversion action since this test was written.
+    expect(labels(groups).find(([g]) => g === "Ads")).toEqual(["Ads", ["Google Ads"]]);
     expect(link(groups, "WordPress admin")?.href).toBe("https://peaceloveandcompost.com/wp-admin/");
   });
 
@@ -144,7 +145,7 @@ describe("resolvePropertyLinks, from the saved Notion registry", () => {
 
   it("1.6 falls back to the first key URL when the Notion URL is empty", () => {
     const groups = resolvePropertyLinks("mvds", { ...deps, notionUrl: "" });
-    expect(link(groups, "Live site")?.href).toBe("https://mvds-roan.vercel.app/");
+    expect(link(groups, "Live site")?.href).toBe("https://mvds.beckharrisdesign.com/");
     expect(link(groups, "GitHub")?.href).toBe(repoUrl("mvds"));
   });
 

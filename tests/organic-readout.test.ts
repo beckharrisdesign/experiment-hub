@@ -175,9 +175,9 @@ describe("registry", () => {
   });
 
   it("refuses an experiment with no source to read, naming the Assets field to fill", () => {
-    // Etsy Listing Kit has a Notion row, but only Ads rows in Assets.
-    expect(() => organicExperiment("etsy-listing-kit", REGISTRY)).toThrow(
-      /\(repo = "etsy-listing-kit"\) has no BHD Labs Assets row with Hub use = Search Console property, GA4 property or Vercel project/,
+    // Landing Zone has a Notion row, but only Ads, mirror, route and event rows in Assets.
+    expect(() => organicExperiment("landing-zone", REGISTRY)).toThrow(
+      /\(repo = "landing-zone"\) has no BHD Labs Assets row with Hub use = Search Console property, GA4 property or Vercel project/,
     );
   });
 
@@ -467,14 +467,15 @@ describe("readout", () => {
     }
   });
 
+  // Nov 12–19, not Nov 12–30: the old property's stored reading answers exactly Nov 12–30 without a call.
   it("names its sources and prints the dashboard line when Vercel doesn't answer", async () => {
     const { fetcher } = dither(404);
     const readout = await buildReadout(
-      { slug: "image-dithering", from: "2026-11-12", to: "2026-11-30" },
+      { slug: "image-dithering", from: "2026-11-12", to: "2026-11-19" },
       { fetcher, env: ENV, now: NOW, registry: REGISTRY },
     );
     const md = formatReadout(readout);
-    expect(md).toContain("## Organic readout: image-dithering, 2026-11-12 to 2026-11-30");
+    expect(md).toContain("## Organic readout: image-dithering, 2026-11-12 to 2026-11-19");
     expect(md).toContain(`Search Console property ${SITE}`);
     expect(md).toContain("Vercel project dither-halftone-generator");
     expect(md).toContain("| 4 | 1 | 25.0% | 115.3 |");
@@ -506,7 +507,7 @@ describe("readout", () => {
   it("keeps printing other sources when Google sign-in fails", async () => {
     const { fetcher } = dither(404);
     const readout = await buildReadout(
-      { slug: "image-dithering", from: "2026-11-12", to: "2026-11-30" },
+      { slug: "image-dithering", from: "2026-11-12", to: "2026-11-19" },
       { fetcher, env: { VERCEL_TOKEN: "v" }, now: NOW, registry: REGISTRY },
     );
     const md = formatReadout(readout);
@@ -586,6 +587,72 @@ describe("a site that moved Search Console properties", () => {
     expect(formatReadout(readout)).toContain(`Search Console property ${SITE} (days through 2026-11-30 from ${OLD})`);
   });
 
+  // Day 28, 2026-12-10: Google no longer let the account read the vercel.app property.
+  describe("with the old property's reading stored in Notion", () => {
+    const STORED = { from: "2026-11-12", to: "2026-11-30", impressions: 4, clicks: 1, position: 115.25, readOn: "2026-12-01" };
+    const registry = registryWith(
+      "moved",
+      [
+        { hubUse: "Search Console property", identifier: SITE },
+        {
+          hubUse: "Search Console property",
+          identifier: OLD,
+          retired: true,
+          retiredOn: "2026-11-30",
+          text: "2026-11-12 to 2026-11-30: 4 impressions, 1 click, position 115.25, read 2026-12-01",
+        },
+      ],
+      { keywordFamily: ["image dithering"], day0: "2026-11-12", checkpoints: [{ name: "Day 28", date: "2026-12-10" }] },
+    );
+    /** The old property refuses, as it did live; the new one answers like the fake's 4 / 1 / 115.25. */
+    const routes = (): Route[] => [
+      tokenRoute,
+      {
+        match: (u) => isSearch(u) && u.includes(encodeURIComponent(OLD)),
+        status: 403,
+        json: { error: { code: 403, status: "PERMISSION_DENIED", message: `User does not have sufficient permission for site '${OLD}'.` } },
+      },
+      ...searchRoutes(),
+    ];
+
+    it("uses it for exactly the old property's days, and reads only the new property", async () => {
+      const { fetcher, calls } = fakeFetch(routes());
+      const readout = await buildReadout(
+        { slug: "moved", checkpoint: "Day 28" },
+        { fetcher, env: ENV, now: new Date("2026-12-12T20:00:00Z"), registry },
+      );
+      expect(readout.exp.searchConsole?.previous?.stored).toEqual(STORED);
+      expect(calls.some((c) => c.url.includes(encodeURIComponent(OLD)))).toBe(false);
+      expect(readout.search?.ok).toBe(true);
+      const sc = readout.search?.ok ? readout.search.value : null;
+      expect(sc?.totals).toMatchObject({ impressions: 8, clicks: 2, position: 115.25 });
+      expect(sc?.family).toEqual([{ term: "image dithering", row: null }]);
+
+      const cells = checkpointRow(readout).replace(/^\| | \|$/g, "").split(" | ");
+      expect(cells.slice(0, 5)).toEqual([
+        "Day 28",
+        "2026-12-10",
+        "8 (stored 4 through 2026-11-30, live 4 after)",
+        "2 (stored 1 through 2026-11-30, live 1 after)",
+        "115.3",
+      ]);
+      const text = formatReadout(readout);
+      expect(text).toContain(`(days through 2026-11-30 from ${OLD}, as read on 2026-12-01 and stored in Notion)`);
+      expect(text).toContain(`2026-11-12 to 2026-11-30: 4 impressions and 1 click from ${OLD}, as read on 2026-12-01`);
+    });
+
+    it("reads the old property live when the range asks for other days, and names only it on failure", async () => {
+      const { fetcher, calls } = fakeFetch(routes());
+      const readout = await buildReadout(
+        { slug: "moved", from: "2026-11-12", to: "2026-11-19" },
+        { fetcher, env: ENV, now: new Date("2026-12-12T20:00:00Z"), registry },
+      );
+      expect(calls.some((c) => c.url.includes(encodeURIComponent(OLD)))).toBe(true);
+      expect(readout.search?.ok).toBe(false);
+      expect(readout.search?.ok === false && readout.search.error).toContain(`can't read ${OLD}.`);
+    });
+  });
+
   it("combines nothing when only one property is involved", () => {
     const one = { site: SITE, from: "a", to: "b", requestedTo: "b", cut: false, freshFrom: null, lastImpressionDay: null,
       totals: { impressions: 0, clicks: 0, ctr: 0, position: null }, topQueries: [], topPages: [], family: [], rareSearchesLeftOut: false };
@@ -611,7 +678,7 @@ describe("a site the hub took over from its Vercel project", () => {
   }
 
   const isLabs = (u: string) => u.includes(LABS);
-  const hubRoutes = (opts: { kinds?: "ok" | "missing" } = {}): Route[] => [
+  const hubRoutes = (opts: { kinds?: "ok" | "missing"; total?: number } = {}): Route[] => [
     {
       match: (u, b) => isLabs(u) && JSON.stringify(b?.metrics).includes("screenPageViews"),
       json: { rows: [{ metricValues: [{ value: "30" }, { value: "12" }] }], metadata: { timeZone: "America/Los_Angeles" } },
@@ -626,10 +693,10 @@ describe("a site the hub took over from its Vercel project", () => {
           match: (u, b) => isLabs(u) && Array.isArray(b?.dimensions),
           json: { rows: [{ dimensionValues: [{ value: "laser" }, { value: "dither" }], metricValues: [{ value: "2" }] }] },
         },
-    { match: (u) => isLabs(u), json: { rows: [{ metricValues: [{ value: "5" }] }] } },
+    { match: (u) => isLabs(u), json: { rows: [{ metricValues: [{ value: String(opts.total ?? 5) }] }] } },
   ];
 
-  function fetcherFor(opts: { kinds?: "ok" | "missing" } = {}) {
+  function fetcherFor(opts: { kinds?: "ok" | "missing"; total?: number } = {}) {
     return fakeFetch([
       tokenRoute,
       ...searchRoutes(),
@@ -640,7 +707,7 @@ describe("a site the hub took over from its Vercel project", () => {
     ]);
   }
 
-  async function read(from: string, to: string, opts: { kinds?: "ok" | "missing" } = {}) {
+  async function read(from: string, to: string, opts: { kinds?: "ok" | "missing"; total?: number } = {}) {
     const { fetcher, calls } = fetcherFor(opts);
     const readout = await buildReadout(
       { slug: "image-dithering", from, to },
@@ -656,7 +723,8 @@ describe("a site the hub took over from its Vercel project", () => {
 
   it("reads the Retired project's last day from Notion", () => {
     expect(toOrganic(movedRegistry())["image-dithering"].vercel?.through).toBe(LAST_VERCEL_DAY);
-    expect(ORGANIC["image-dithering"].vercel?.through).toBeUndefined();
+    // Notion itself has Dither's project Retired on 2026-12-07, the day before the hub took over.
+    expect(ORGANIC["image-dithering"].vercel?.through).toBe("2026-12-07");
   });
 
   it("a week before the move reads Vercel alone", async () => {
@@ -700,6 +768,13 @@ describe("a site the hub took over from its Vercel project", () => {
     expect(column("pageviews")).toBe("30 (GA4)");
     expect(column("laser-dither")).toBe("—");
     expect(text).toContain("Downloads (`png_downloaded`): 5 in all.");
+  });
+
+  // Day 28, 2026-12-10: no downloads after the move left every kind "—".
+  it("without the dimensions but with no downloads at all, counts each kind as 0", async () => {
+    const { column } = await read("2026-12-05", "2026-12-11", { kinds: "missing", total: 0 });
+    expect(column("laser-dither")).toBe("1 (Vercel 1 through 2026-12-08, GA4 0 from 2026-12-09)");
+    expect(column("screen-halftone")).toBe("0 (Vercel 0 through 2026-12-08, GA4 0 from 2026-12-09)");
   });
 });
 

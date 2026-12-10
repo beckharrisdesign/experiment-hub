@@ -146,8 +146,14 @@ runs by hand, as the Day 7 row does.
 | Checkpoint | Date | Impressions | Clicks | Avg position | Indexed | Page views (excl. /downloaded) | laser-dither | laser-halftone | screen-dither | screen-halftone |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Day 7 | 2026-11-19 | 3 | 1 | 147 | yes | 22 (includes launch-day testing) | 1 | 0 (3 test events subtracted) | 0 | 0 |
-| Day 28 | 2026-12-10 | — | — | — | — | — | — | — | — | — |
+| Day 28 | 2026-12-10 | 113 (stored 4 through 2026-11-30, live 109 after) | 2 (stored 1 through 2026-11-30, live 1 after) | 20.2 | yes | 63 (Vercel 61 through 2026-12-07, GA4 2 from 2026-12-08) | 4 (Vercel 4 through 2026-12-07, GA4 0 from 2026-12-08) | 1 (Vercel 1 through 2026-12-07, GA4 0 from 2026-12-08) | 3 (Vercel 3 through 2026-12-07, GA4 0 from 2026-12-08) | 0 (Vercel 0 through 2026-12-07, GA4 0 from 2026-12-08) |
 | Week 6 (decision) | 2026-12-24 | — | — | — | — | — | — | — | — | — |
+
+**Day 28, read 2026-12-10** by the organic readout, pasted as printed; the full readout is in
+[readouts/2026-11-12_2026-12-10.md](readouts/2026-11-12_2026-12-10.md). None of the 113 impressions
+are in the keyword family: the top queries are "halftone dither effect" (4, position 5) and other
+halftone/dither variants. The downloads include any test runs. Nov 12–30 is the old property's
+stored reading, since Google no longer lets the readout read it.
 
 **Day 7, read 2026-12-01** from the Vercel dashboard (Last 30 Days, Production) and Search Console:
 

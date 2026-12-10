@@ -54,6 +54,23 @@ export interface VercelSource {
   through?: string;
 }
 
+/**
+ * A retired Search Console property's numbers, kept in Notion because Google
+ * may stop letting the account read a property after the site leaves it
+ * (Dither's vercel.app property, 2026-12-10). Totals only: queries, pages and
+ * keyword-family rows weren't kept.
+ */
+export interface StoredSearchReading {
+  /** YYYY-MM-DD: the days the reading covers. */
+  from: string;
+  to: string;
+  impressions: number;
+  clicks: number;
+  position: number | null;
+  /** YYYY-MM-DD: the day it was read from Search Console. */
+  readOn: string;
+}
+
 export interface OrganicExperiment {
   /** YYYY-MM-DD, the day the experiment went live; checkpoint ranges start here. */
   day0?: string;
@@ -67,8 +84,14 @@ export interface OrganicExperiment {
    * `previous` is the property the site used before it moved: days up to and
    * including `through` are read from it, later days from `site`, and the two
    * are combined, so a range that spans the move keeps its history.
+   *
+   * `previous.stored` is that property's last reading, used in place of a live
+   * read when a range asks for exactly its days.
    */
-  searchConsole: { site: string; previous?: { site: string; through: string } } | null;
+  searchConsole: {
+    site: string;
+    previous?: { site: string; through: string; stored?: StoredSearchReading };
+  } | null;
   keyUrls?: readonly string[];
   keywordFamily?: readonly string[];
   ga4?: { propertyId: string };

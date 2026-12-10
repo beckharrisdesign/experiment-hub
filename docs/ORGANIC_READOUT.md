@@ -62,6 +62,18 @@ and its **Retired on** to the last day it served. The readout reads days through
 old property, later days from the new one, and combines a range that spans the move.
 Dither works this way: its `dither-halftone-generator.vercel.app` row is retired on 2026-11-30.
 
+Google can stop letting the account read the old property once the site has left it, as happened
+to Dither's on 2026-12-10. Keep its last reading in the retired row's **Text**, in this form:
+
+```text
+2026-11-12 to 2026-11-30: 4 impressions, 1 click, position 115.25, read 2026-12-01
+```
+
+(`position none` when there were no impressions.) A range that asks for exactly those days uses the
+reading instead of calling Google, and the cells say how much was stored. Only totals are kept, so
+the keyword family, top queries and top pages leave those days out. A range that asks for other days
+of the old property still reads it live.
+
 `peace-love-and-compost` and `mvds` aren't hub experiment directories: one is the WordPress site, the
 other the linked repo's site. Every registered site lists its sitemap's URLs as key URLs, so URL
 Inspection covers each page the site asks Google to index.
