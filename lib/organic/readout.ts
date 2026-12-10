@@ -19,6 +19,7 @@ import {
   nextDay,
   propertyWindows,
   readSearchConsole,
+  storedSearchConsole,
   type IndexRow,
   type SearchConsoleResult,
 } from "./search-console";
@@ -91,18 +92,32 @@ export async function buildReadout(input: ReadoutInput, deps: ReadoutDeps = {}):
   const sc = exp.searchConsole;
   // A site that moved has its history in a previous property: read each window, then combine.
   const windows = sc ? propertyWindows(sc, from, to) : [];
+  // A retired property's stored reading stands in for it when the window is exactly its days.
+  const stored = sc?.previous?.stored;
+  const storedFor = (w: { site: string; from: string; to: string }) =>
+    stored && w.site === sc?.previous?.site && w.from === stored.from && w.to === stored.to ? stored : null;
+  const family = exp.keywordFamily ?? [];
   const search = sc
     ? await attempt(
         async () => {
           const parts = [];
           for (const w of windows) {
+            const reading = storedFor(w);
             parts.push(
-              await readSearchConsole({ ...w, family: exp.keywordFamily ?? [] }, await google(), fetcher, now),
+              reading
+                ? storedSearchConsole(w.site, reading, family)
+                : await readSearchConsole({ ...w, family }, await google(), fetcher, now),
             );
           }
           return combineSearchConsole(parts);
         },
-        { source: "Search Console", property: windows.map((w) => w.site).join(" and ") },
+        {
+          source: "Search Console",
+          property: windows
+            .filter((w) => !storedFor(w))
+            .map((w) => w.site)
+            .join(" and "),
+        },
       )
     : null;
   const index =

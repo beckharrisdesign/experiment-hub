@@ -100,6 +100,8 @@ function liveRows(): RawRegistry {
         identifier: "https://dither-halftone-generator.vercel.app/",
         readiness: "Retired",
         retiredOn: "2026-11-30",
+        // Google dropped the account's access to this property after the move (2026-12-10).
+        text: "2026-11-12 to 2026-11-30: 4 impressions, 1 click, position 115.25, read 2026-12-01",
       }),
       asset("Dither · Vercel project", "Vercel project", DITHER, {
         identifier: "prj_zzPmzW4cVZnaGS67a4QzhQzqfOjU",
@@ -347,6 +349,26 @@ describe("format checks", () => {
     ).toMatch(/"Dither · Search Console \(vercel\.app\)".*Retired on/);
   });
 
+  it("refuses a stored reading that isn't in the stored-reading form, or on a property still in use", () => {
+    const vercelApp = (raw: RawRegistry) => raw.assets.find((a) => nameOf(a) === "Dither · Search Console (vercel.app)")!;
+    expect(
+      refusal((raw) => {
+        vercelApp(raw).properties!["Text"] = text("4 impressions, 1 click");
+      }),
+    ).toMatch(/"Dither · Search Console \(vercel\.app\)".*stored reading, like "2026-11-12 to 2026-11-30/);
+    expect(
+      refusal((raw) => {
+        vercelApp(raw).properties!["Text"] = text("2026-11-30 to 2026-11-12: 4 impressions, 1 click, position 115.25, read 2026-12-01");
+      }),
+    ).toMatch(/stored reading, like/);
+    expect(
+      refusal((raw) => {
+        const current = raw.assets.find((a) => nameOf(a) === "Dither · Search Console")!;
+        current.properties!["Text"] = text("2026-12-01 to 2026-12-10: 109 impressions, 1 click, position 16.8, read 2026-12-10");
+      }),
+    ).toMatch(/"Dither · Search Console".*only a Retired property/);
+  });
+
   it("refuses two current properties of the same kind for one experiment", () => {
     expect(
       refusal(
@@ -465,7 +487,20 @@ describe("toOrganic", () => {
   it("reads a retired Search Console row as previous, through its Retired on date", () => {
     expect(organic["image-dithering"].searchConsole).toEqual({
       site: "https://dither.beckharrisdesign.com/",
-      previous: { site: "https://dither-halftone-generator.vercel.app/", through: "2026-11-30" },
+      previous: {
+        site: "https://dither-halftone-generator.vercel.app/",
+        through: "2026-11-30",
+        stored: { from: "2026-11-12", to: "2026-11-30", impressions: 4, clicks: 1, position: 115.25, readOn: "2026-12-01" },
+      },
+    });
+  });
+
+  it("reads a stored reading with no position, and in the singular", () => {
+    const raw = liveRows();
+    const row = raw.assets.find((a) => nameOf(a) === "Dither · Search Console (vercel.app)")!;
+    row.properties!["Text"] = text("2026-11-12 to 2026-11-30: 1 impression, 0 clicks, position none, read 2026-12-01");
+    expect(toOrganic(parseRegistry(raw))["image-dithering"].searchConsole?.previous?.stored).toEqual({
+      from: "2026-11-12", to: "2026-11-30", impressions: 1, clicks: 0, position: null, readOn: "2026-12-01",
     });
   });
 

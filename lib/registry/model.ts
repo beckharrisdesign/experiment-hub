@@ -10,7 +10,7 @@
  */
 import type { AdsCampaign, PropertyLinkExtras } from "../property-links";
 import type { ExperimentAds } from "../google-ads/registry";
-import type { Checkpoint, ColumnKey, OrganicExperiment, VercelSource } from "../organic/registry";
+import type { Checkpoint, ColumnKey, OrganicExperiment, StoredSearchReading, VercelSource } from "../organic/registry";
 
 /** Facts about the one Vercel team and GitHub owner, not about experiments (design D1). */
 export const VERCEL_TEAM_ID = "team_UhPjDkhxW0b4JX399pdc4iYs";
@@ -44,7 +44,7 @@ export type HubUse = (typeof HUB_USES)[number];
 
 /** The Assets fields the hub reads for each Hub use; the rest never leave Notion. */
 const READS: Record<HubUse, readonly (keyof RegistryAsset)[]> = {
-  "Search Console property": ["identifier", "retiredOn"],
+  "Search Console property": ["identifier", "retiredOn", "text"],
   "GA4 property": ["identifier"],
   "Vercel project": ["identifier", "url", "retiredOn"],
   "Tracked download": ["identifier"],
@@ -177,6 +177,27 @@ const HUB_ROUTE = /^(\/(?!\.\.?(?:\/|$))[A-Za-z0-9._~-]+)+$/;
 const GA4_EVENT_NAME = /^[A-Za-z][A-Za-z0-9_]{0,39}$/;
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}/;
 
+const STORED_READING_EXAMPLE = "2026-11-12 to 2026-11-30: 4 impressions, 1 click, position 115.25, read 2026-12-01";
+const STORED_READING =
+  /^(\d{4}-\d{2}-\d{2}) to (\d{4}-\d{2}-\d{2}): (\d+) impressions?, (\d+) clicks?, position (\d+(?:\.\d+)?|none), read (\d{4}-\d{2}-\d{2})$/;
+
+/**
+ * A retired Search Console row's Text: the property's last reading, in the
+ * words of STORED_READING_EXAMPLE. Null when it isn't in that form.
+ */
+export function parseStoredReading(text: string): StoredSearchReading | null {
+  const m = STORED_READING.exec(text.trim());
+  if (!m || m[1] > m[2]) return null;
+  return {
+    from: m[1],
+    to: m[2],
+    impressions: Number(m[3]),
+    clicks: Number(m[4]),
+    position: m[5] === "none" ? null : Number(m[5]),
+    readOn: m[6],
+  };
+}
+
 /** The fields each Hub use needs, checked before the row is used. Returns problems. */
 function checkAsset(a: RegistryAsset): string[] {
   const row = `${ASSETS_DB} row "${a.row}"`;
@@ -192,6 +213,10 @@ function checkAsset(a: RegistryAsset): string[] {
         `Resource identifier "${id ?? ""}" isn't a Search Console property. Use sc-domain:example.com, or the site's URL ending in /`,
       );
       if (a.retired) need(!!a.retiredOn, "Readiness is Retired, so Retired on needs the property's last day in use");
+      if (a.text !== undefined) {
+        need(a.retired, "Text holds a stored reading, which only a Retired property has");
+        need(parseStoredReading(a.text) !== null, `Text "${a.text}" should be a stored reading, like "${STORED_READING_EXAMPLE}"`);
+      }
       break;
     case "GA4 property":
       need(!!id && DIGITS.test(id), `Resource identifier "${id ?? ""}" should be the GA4 property ID, a number`);
@@ -417,7 +442,15 @@ export function toOrganic(reg: Registry): Record<string, OrganicExperiment> {
       searchConsole: current
         ? {
             site: current.identifier!,
-            ...(previous ? { previous: { site: previous.identifier!, through: previous.retiredOn!.slice(0, 10) } } : {}),
+            ...(previous
+              ? {
+                  previous: {
+                    site: previous.identifier!,
+                    through: previous.retiredOn!.slice(0, 10),
+                    ...(previous.text ? { stored: parseStoredReading(previous.text)! } : {}),
+                  },
+                }
+              : {}),
           }
         : null,
     };

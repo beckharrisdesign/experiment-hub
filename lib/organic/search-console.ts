@@ -4,6 +4,7 @@
  * and URL Inspection for key URLs. Search Console counts days in Pacific Time.
  */
 import { googleJson, type Fetcher } from "./google";
+import type { StoredSearchReading } from "./registry";
 
 const BASE = "https://searchconsole.googleapis.com";
 export const SEARCH_CONSOLE_TIME_ZONE = "America/Los_Angeles";
@@ -41,6 +42,17 @@ export interface SearchConsoleResult {
   family: { term: string; row: SearchRow | null }[];
   /** True when the query rows add up to fewer impressions than the totals. */
   rareSearchesLeftOut: boolean;
+  /** Parts that came from a stored reading instead of Search Console (totals only). */
+  stored?: StoredPart[];
+}
+
+export interface StoredPart {
+  site: string;
+  from: string;
+  to: string;
+  readOn: string;
+  impressions: number;
+  clicks: number;
 }
 
 interface ApiRow {
@@ -126,6 +138,33 @@ export async function readSearchConsole(
   };
 }
 
+/**
+ * A retired property's stored reading as a result: its totals, and nothing
+ * for queries, pages or keyword-family terms, since those weren't kept.
+ */
+export function storedSearchConsole(
+  site: string,
+  reading: StoredSearchReading,
+  family: readonly string[],
+): SearchConsoleResult {
+  const { from, to, impressions, clicks, position, readOn } = reading;
+  return {
+    site,
+    from,
+    to,
+    requestedTo: to,
+    cut: false,
+    freshFrom: null,
+    lastImpressionDay: null,
+    totals: { impressions, clicks, ctr: impressions ? clicks / impressions : 0, position },
+    topQueries: [],
+    topPages: [],
+    family: family.map((term) => ({ term, row: null })),
+    rareSearchesLeftOut: false,
+    stored: [{ site, from, to, readOn, impressions, clicks }],
+  };
+}
+
 /** The day after a YYYY-MM-DD date. */
 export function nextDay(day: string): string {
   const d = new Date(`${day}T00:00:00Z`);
@@ -203,6 +242,7 @@ export function combineSearchConsole(parts: SearchConsoleResult[]): SearchConsol
       return { term, row: rows.length ? mergeRows(rows)[0] : null };
     }),
     rareSearchesLeftOut: parts.some((p) => p.rareSearchesLeftOut),
+    ...(parts.some((p) => p.stored) ? { stored: parts.flatMap((p) => p.stored ?? []) } : {}),
   };
 }
 

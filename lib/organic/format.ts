@@ -14,6 +14,7 @@ export function formatPosition(position: number | null): string {
 }
 
 const pct = (ctr: number) => `${(ctr * 100).toFixed(1)}%`;
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /** README header for a column, as it appears in the experiment's checkpoint table. */
 export function columnHeader(key: ColumnKey): string {
@@ -30,8 +31,20 @@ export function columnHeader(key: ColumnKey): string {
 
 function cell(readout: Readout, key: ColumnKey): string {
   const { search, index, ga4, vercel } = readout;
-  if (key === "sc.impressions") return search?.ok ? String(search.value.totals.impressions) : DASH;
-  if (key === "sc.clicks") return search?.ok ? String(search.value.totals.clicks) : DASH;
+  if (key === "sc.impressions" || key === "sc.clicks") {
+    if (!search?.ok) return DASH;
+    const field = key === "sc.impressions" ? "impressions" : "clicks";
+    const total = search.value.totals[field];
+    const stored = search.value.stored ?? [];
+    if (stored.length === 0) return String(total);
+    // Part of the range is a stored reading: say how much, as the Vercel/GA4 cells do.
+    const storedSum = stored.reduce((n, p) => n + p[field], 0);
+    const through = stored[stored.length - 1].to;
+    const live = total - storedSum;
+    return live === 0 && search.value.from === stored[0].from && search.value.to === through
+      ? `${total} (stored)`
+      : `${total} (stored ${storedSum} through ${through}, live ${live} after)`;
+  }
   if (key === "sc.position") return search?.ok ? formatPosition(search.value.totals.position) : DASH;
   if (key === "index.verdict") {
     if (!index?.ok || index.value.length === 0) return DASH;
@@ -66,7 +79,9 @@ function hubPart(hub: Readout["hub"], kind: string | null): number | null | unde
   if (!hub) return undefined;
   if (!hub.ok) return null;
   if (kind === null) return hub.value.pageViews;
-  return hub.value.downloads ? (hub.value.downloads[kind] ?? 0) : null;
+  if (hub.value.downloads) return hub.value.downloads[kind] ?? 0;
+  // Labs can't split downloads by kind, but none at all means none of each.
+  return hub.value.downloadTotal === 0 ? 0 : null;
 }
 
 /** One row of the experiment's checkpoint table, in the registry's column order. */
@@ -88,11 +103,15 @@ function rowsTable(label: string, rows: SearchRow[]): string[] {
 export function formatReadout(readout: Readout): string {
   const { exp, search, index, ga4, vercel, hub } = readout;
   const through = exp.vercel?.through;
+  const storedParts = search?.ok ? (search.value.stored ?? []) : [];
+  const previous = exp.searchConsole?.previous;
   const sources = [
     exp.searchConsole
       ? `Search Console property ${exp.searchConsole.site}` +
-        (exp.searchConsole.previous && readout.from <= exp.searchConsole.previous.through
-          ? ` (days through ${exp.searchConsole.previous.through} from ${exp.searchConsole.previous.site})`
+        (previous && readout.from <= previous.through
+          ? ` (days through ${previous.through} from ${previous.site}` +
+            (storedParts.length > 0 ? `, as read on ${storedParts[0].readOn} and stored in Notion` : "") +
+            ")"
           : "")
       : "no Search Console property registered",
     ...(exp.ga4 ? [`GA4 property ${exp.ga4.propertyId}`] : []),
@@ -124,6 +143,12 @@ export function formatReadout(readout: Readout): string {
         "",
         `Days are Pacific Time, as Search Console counts them. Data through ${sc.to}${sc.cut ? ` (the range asked for ${sc.requestedTo}; later days have no data yet)` : ""}.`,
       );
+      for (const part of sc.stored ?? []) {
+        out.push(
+          `${part.from} to ${part.to}: ${plural(part.impressions, "impression")} and ${plural(part.clicks, "click")} from ${part.site}, as read on ${part.readOn} and stored in Notion. ` +
+            "Only its totals were kept, so the keyword family, top queries and top pages below leave those days out.",
+        );
+      }
       if (sc.freshFrom) out.push(`Days from ${sc.freshFrom} on are still being processed and may change.`);
       out.push(
         sc.lastImpressionDay
