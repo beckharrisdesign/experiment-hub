@@ -1,5 +1,5 @@
 /**
- * The organic readout's view of an experiment (openspec/changes/organic-readout,
+ * The organic readout's view of an experiment (openspec/changes/archive/2026-12-10-organic-readout,
  * design Decision 8). The facts live in Notion since notion-only-registry: the
  * experiment's BHD Labs Database row and its Assets rows with Hub use set.
  * `organicExperiment` turns them into this shape and refuses, naming the row

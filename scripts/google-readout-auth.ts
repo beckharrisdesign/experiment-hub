@@ -1,6 +1,6 @@
 /**
  * One-time OAuth consent for the organic readout's read-only Google token
- * (openspec/changes/organic-readout, design Decisions 2–3; docs/ORGANIC_READOUT.md).
+ * (openspec/changes/archive/2026-12-10-organic-readout, design Decisions 2–3; docs/ORGANIC_READOUT.md).
  *
  *   op run --no-masking --env-file=.env.local -- pnpm tsx scripts/google-readout-auth.ts
  *
