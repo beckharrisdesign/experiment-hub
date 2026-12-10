@@ -59,6 +59,7 @@ has no master copy and will go missing the same way.
 | Vault item | You rotate at | Watch out |
 | --- | --- | --- |
 | OpenAI | [platform.openai.com/api-keys](https://platform.openai.com/api-keys) | keys live under the **project**, not "User API keys" |
+| OpenRouter — API Key — BHD Labs | [openrouter.ai/settings/keys](https://openrouter.ai/settings/keys) | no in-place rotate: create the new key, deploy it, **then** delete the old one. Shown once, at creation. Set the key's **credit limit** there too: it's the only spending cap |
 | Stripe | [live keys](https://dashboard.stripe.com/apikeys) · [test keys](https://dashboard.stripe.com/test/apikeys) | rolls with a grace period. Webhook secrets are separate, under the **endpoint** |
 | Supabase experiment-hub | [settings → API](https://supabase.com/dashboard/project/ulqdjuiffpazzixnwwso/settings/api) | confirm the project name — keys look identical across projects |
 | Supabase simple-seed-organizer | [settings → API](https://supabase.com/dashboard/project/orlpgxqbesxvlhlkbnqy/settings/api) | same warning, other direction |
@@ -111,6 +112,7 @@ Reference for Claude; the human playbook ends above this line.
 | Credential | Verified by |
 | --- | --- |
 | OpenAI | `experiments/simple-seed-organizer/prototype/app/tests/openai-connection.test.ts` |
+| OpenRouter | `bash scripts/run-openrouter-probe.sh` (local), then `--prod` after a production deploy |
 | Stripe | ELK checkout |
 | Supabase experiment-hub | prod page load |
 | Supabase simple-seed-organizer | SSO live test, local only (not synced) |

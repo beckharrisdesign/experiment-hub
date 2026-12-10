@@ -23,6 +23,8 @@ export default defineConfig({
         "packages/notion-auth/src/index.js",
       ),
       "next/link": path.resolve(__dirname, "tests/__mocks__/next/link.tsx"),
+      // `server-only` throws outside a react-server bundle; in tests it's a no-op.
+      "server-only": path.resolve(__dirname, "tests/__mocks__/server-only.ts"),
     },
   },
 });
