@@ -7,10 +7,10 @@
 - [x] 1.5 No key means not configured: with the key unset, the caller gets "not configured" and no request leaves the server
 - [x] 1.6 Out of credit is named: a spent key limit comes back as "out of credit", and the log names the experiment and model (covered by unit tests on 402 and a limit-naming 403. Live 401: a fake key came back as `bad-key`, "User not found.")
 - [x] 1.7 The test suite runs with no key: every test passes with `OPENROUTER_API_KEY` unset, and none calls OpenRouter
-- [ ] 1.8 The sync puts the key on Vercel: `scripts/sync-secrets.sh --apply` sets `OPENROUTER_API_KEY` on the hub's project, and a second run reports it unchanged
+- [x] 1.8 The sync puts the key on Vercel: `scripts/sync-secrets.sh --apply` sets `OPENROUTER_API_KEY` on the hub's project, and a second run reports it unchanged (2026-12-10, from Katy's terminal: the preview listed only this key as added, apply reported "✓ Added OPENROUTER_API_KEY", and the second preview showed "= OPENROUTER_API_KEY — unchanged")
 - [x] 1.9 The registry says where the key lives: `.env.example` has an OpenRouter section with the variable, vault path, users, rotation and where spend is read
 - [x] 1.10 The probe answers from Katy's terminal: `bash scripts/run-openrouter-probe.sh` prints the answer, model, cost and time, and never the key (2026-12-10: `mistralai/mistral-nemo` answered "probe ok" for $0.00000042 in 869 ms; a second run as `hub-probe-split` took 456 ms)
-- [ ] 1.11 Production answers too: `bash scripts/run-openrouter-probe.sh --prod` gets an answer through production's key, and the call is in production's ledger
+- [ ] 1.11 Production answers too (waiting on the merge and production deploy of PR #771): `bash scripts/run-openrouter-probe.sh --prod` gets an answer through production's key, and the call is in production's ledger
 
 ## 2. Prototype shell
 
