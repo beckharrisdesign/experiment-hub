@@ -5,7 +5,7 @@ Console, URL Inspection, GA4 and Vercel Web Analytics. It prints a row for the e
 checkpoint table. It's the organic counterpart of [ADS.md](ADS.md), and it changes nothing in any of
 those tools.
 
-Change: [`openspec/changes/organic-readout/`](../openspec/changes/organic-readout/).
+Change: [`openspec/changes/archive/2026-12-10-organic-readout/`](../openspec/changes/archive/2026-12-10-organic-readout/), archived 2026-12-10. Specs: [organic-search-readout](../openspec/specs/organic-search-readout/spec.md), [site-analytics-readout](../openspec/specs/site-analytics-readout/spec.md).
 
 ## The command
 

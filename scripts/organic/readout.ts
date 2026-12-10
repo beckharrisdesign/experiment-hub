@@ -1,6 +1,6 @@
 /**
  * An experiment's organic search and site analytics for a date range or a
- * checkpoint. Read-only (openspec/changes/organic-readout; docs/ORGANIC_READOUT.md):
+ * checkpoint. Read-only (openspec/changes/archive/2026-12-10-organic-readout; docs/ORGANIC_READOUT.md):
  *
  *   op run --env-file=.env.local -- pnpm tsx scripts/organic/readout.ts <slug> <from> <to> [--save]
  *   op run --env-file=.env.local -- pnpm tsx scripts/organic/readout.ts <slug> --checkpoint "<name>" [--save]
