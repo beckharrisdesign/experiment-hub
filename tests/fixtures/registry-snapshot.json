@@ -4,23 +4,72 @@
       "slug": "best-day-ever",
       "name": "Best Day Ever",
       "public": true,
-      "keyUrls": [],
+      "keyUrls": [
+        "https://bestdayever.beckharrisdesign.com/"
+      ],
       "keywordFamily": [],
       "checkpoints": [],
-      "assets": []
+      "assets": [
+        {
+          "row": "Best Day Ever · GA4 mirror property",
+          "hubUse": "GA4 mirror property",
+          "identifier": "567735836",
+          "text": "G-0SD9LH6J18",
+          "retired": false
+        },
+        {
+          "row": "Best Day Ever · Hub route: /best-day-ever",
+          "hubUse": "Hub route",
+          "identifier": "/best-day-ever",
+          "retired": false
+        },
+        {
+          "row": "Best Day Ever · Search Console",
+          "hubUse": "Search Console property",
+          "identifier": "https://bestdayever.beckharrisdesign.com/",
+          "retired": false
+        },
+        {
+          "row": "Best Day Ever · Success event: bde_waitlist_joined",
+          "hubUse": "Success event",
+          "identifier": "bde_waitlist_joined",
+          "retired": false
+        }
+      ]
     },
     "estate-sale-planner": {
       "slug": "estate-sale-planner",
       "name": "Estate Sale Planner",
       "public": true,
-      "keyUrls": [],
+      "keyUrls": [
+        "https://estatesaleplanner.beckharrisdesign.com/estate-sale-planner"
+      ],
       "keywordFamily": [],
       "checkpoints": [],
       "assets": [
         {
+          "row": "Estate Sale Planner · GA4 mirror property",
+          "hubUse": "GA4 mirror property",
+          "identifier": "567736997",
+          "text": "G-K2V986ZTJ1",
+          "retired": false
+        },
+        {
           "row": "Estate Sale Planner · Hub route: /estate-sale-planner",
           "hubUse": "Hub route",
           "identifier": "/estate-sale-planner",
+          "retired": false
+        },
+        {
+          "row": "Estate Sale Planner · Search Console",
+          "hubUse": "Search Console property",
+          "identifier": "https://estatesaleplanner.beckharrisdesign.com/",
+          "retired": false
+        },
+        {
+          "row": "Estate Sale Planner · Success event: esp_swipe_complete",
+          "hubUse": "Success event",
+          "identifier": "esp_swipe_complete",
           "retired": false
         }
       ]
@@ -29,7 +78,9 @@
       "slug": "etsy-listing-kit",
       "name": "Etsy Listing Kit",
       "public": true,
-      "keyUrls": [],
+      "keyUrls": [
+        "https://listingkit.beckharrisdesign.com/"
+      ],
       "keywordFamily": [],
       "checkpoints": [],
       "assets": [
@@ -48,9 +99,22 @@
           "retired": false
         },
         {
+          "row": "Etsy Listing Kit · GA4 mirror property",
+          "hubUse": "GA4 mirror property",
+          "identifier": "567746526",
+          "text": "G-5N66BQZ8HB",
+          "retired": false
+        },
+        {
           "row": "Etsy Listing Kit · Hub route: /etsy-listing-kit",
           "hubUse": "Hub route",
           "identifier": "/etsy-listing-kit",
+          "retired": false
+        },
+        {
+          "row": "Etsy Listing Kit · Search Console",
+          "hubUse": "Search Console property",
+          "identifier": "https://listingkit.beckharrisdesign.com/",
           "retired": false
         },
         {
@@ -184,6 +248,19 @@
       ],
       "assets": [
         {
+          "row": "Dither & Halftone Generator · GA4 mirror property",
+          "hubUse": "GA4 mirror property",
+          "identifier": "567737914",
+          "text": "G-22QNF1JJZQ",
+          "retired": false
+        },
+        {
+          "row": "Dither · Hub route: /dither",
+          "hubUse": "Hub route",
+          "identifier": "/dither",
+          "retired": false
+        },
+        {
           "row": "Dither · Search Console (vercel.app)",
           "hubUse": "Search Console property",
           "identifier": "https://dither-halftone-generator.vercel.app/",
@@ -195,6 +272,12 @@
           "row": "Dither · Search Console",
           "hubUse": "Search Console property",
           "identifier": "https://dither.beckharrisdesign.com/",
+          "retired": false
+        },
+        {
+          "row": "Dither · Success event: png_downloaded",
+          "hubUse": "Success event",
+          "identifier": "png_downloaded",
           "retired": false
         },
         {
@@ -232,7 +315,8 @@
           "hubUse": "Vercel project",
           "identifier": "prj_zzPmzW4cVZnaGS67a4QzhQzqfOjU",
           "url": "https://vercel.com/katy-beckharrisdes-projects/dither-halftone-generator",
-          "retired": false
+          "retired": true,
+          "retiredOn": "2026-12-07"
         }
       ]
     },
@@ -250,6 +334,13 @@
           "hubUse": "Ads conversion action",
           "identifier": "7930107495",
           "text": "Landing Zone waitlist join",
+          "retired": false
+        },
+        {
+          "row": "Landing Zone · GA4 mirror property",
+          "hubUse": "GA4 mirror property",
+          "identifier": "567766508",
+          "text": "G-RVHJCG8X8S",
           "retired": false
         },
         {
@@ -271,8 +362,8 @@
       "name": "MVDS",
       "public": true,
       "keyUrls": [
-        "https://mvds-roan.vercel.app/",
-        "https://mvds-roan.vercel.app/storybook/"
+        "https://mvds.beckharrisdesign.com/",
+        "https://mvds.beckharrisdesign.com/storybook/"
       ],
       "keywordFamily": [],
       "checkpoints": [],
@@ -284,9 +375,16 @@
           "retired": false
         },
         {
-          "row": "MVDS — Search Console",
+          "row": "MVDS · Search Console (vercel.app)",
           "hubUse": "Search Console property",
           "identifier": "https://mvds-roan.vercel.app/",
+          "retired": true,
+          "retiredOn": "2026-12-07"
+        },
+        {
+          "row": "MVDS · Search Console",
+          "hubUse": "Search Console property",
+          "identifier": "https://mvds.beckharrisdesign.com/",
           "retired": false
         },
         {
@@ -351,6 +449,13 @@
       "checkpoints": [],
       "assets": [
         {
+          "row": "Peace Love & Compost · Ads conversion: Simple Seed click",
+          "hubUse": "Ads conversion action",
+          "identifier": "7934385305",
+          "text": "Peace Love & Compost Simple Seed click",
+          "retired": false
+        },
+        {
           "row": "Peace Love & Compost · GA4 property",
           "hubUse": "GA4 property",
           "identifier": "388472804",
@@ -373,6 +478,12 @@
           "row": "Peace Love & Compost · WordPress install",
           "hubUse": "Site admin",
           "url": "https://peaceloveandcompost.com/wp-admin/",
+          "retired": false
+        },
+        {
+          "row": "Peace Love & Compost · Success event: plc_simple_seed_click",
+          "hubUse": "Success event",
+          "identifier": "plc_simple_seed_click",
           "retired": false
         }
       ]

@@ -175,9 +175,9 @@ describe("registry", () => {
   });
 
   it("refuses an experiment with no source to read, naming the Assets field to fill", () => {
-    // Etsy Listing Kit has a Notion row, but only Ads rows in Assets.
-    expect(() => organicExperiment("etsy-listing-kit", REGISTRY)).toThrow(
-      /\(repo = "etsy-listing-kit"\) has no BHD Labs Assets row with Hub use = Search Console property, GA4 property or Vercel project/,
+    // Landing Zone has a Notion row, but only Ads, mirror, route and event rows in Assets.
+    expect(() => organicExperiment("landing-zone", REGISTRY)).toThrow(
+      /\(repo = "landing-zone"\) has no BHD Labs Assets row with Hub use = Search Console property, GA4 property or Vercel project/,
     );
   });
 
@@ -723,7 +723,8 @@ describe("a site the hub took over from its Vercel project", () => {
 
   it("reads the Retired project's last day from Notion", () => {
     expect(toOrganic(movedRegistry())["image-dithering"].vercel?.through).toBe(LAST_VERCEL_DAY);
-    expect(ORGANIC["image-dithering"].vercel?.through).toBeUndefined();
+    // Notion itself has Dither's project Retired on 2026-12-07, the day before the hub took over.
+    expect(ORGANIC["image-dithering"].vercel?.through).toBe("2026-12-07");
   });
 
   it("a week before the move reads Vercel alone", async () => {
