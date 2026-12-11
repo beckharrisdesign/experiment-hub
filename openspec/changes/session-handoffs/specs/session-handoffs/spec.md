@@ -29,6 +29,11 @@ The session SHALL write `.claude/handoffs/<YYYY-MM-DD>-<topic>.md` in the main c
 - **WHEN** a session ends with everything it touched merged, ticked or answered
 - **THEN** no new note is written
 
+#### Scenario: The last message shows the note and whether it's safe to close
+
+- **WHEN** a session stops, whether or not it wrote a note
+- **THEN** its last message ends with a **Handoff note** heading, the note's path and its full text, or with "Safe to close: nothing open", or with "Not yet:" and what's left, so Katy can tell from the chat alone whether to close it
+
 ### Requirement: The next session opens with the open items listed
 
 A new session's first output lists what earlier sessions left open, so no one has to ask for a recap.
