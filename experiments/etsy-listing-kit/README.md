@@ -55,6 +55,49 @@ Both campaigns ran to 23:59 that night, so the last day is partial.
   maker", a design query; the others were on target ("embroidery mockup", "art on wall mockup").
 - The only order that week (wall art, 2026-12-07) is Katy's own (`traffic_type` internal).
 
+## Listing copilot (in build, 2026-12-11)
+
+Change [`elk-listing-copilot`](../../openspec/changes/elk-listing-copilot/proposal.md). A new page,
+`/etsy-listing-kit/copilot`, tests a different opening. Instead of a silent preview, the seller
+uploads product photos and the copilot says what it sees: one sentence, a chip per field with how
+sure it is and why, and "Is that right?". The seller confirms or fixes each field before anything
+is written. It reads any product photo, so it doesn't need a hoop or frame template.
+
+- **PR 1 (intake):** the card, its records (`elk_intakes`, `elk_intake_fields`, migration 040),
+  the throttle (5 readings per visitor per hour), a $1.00 daily model-cost cap, and photo deletion
+  after 30 days. The page is `noindex` and linked from nowhere until PR 2.
+- **PR 2 (handoff):** Looks right passes the confirmed fields to the kit's text writer.
+
+### Decision rules
+
+- **Intake, read after the honesty run:** if more than 1 in 10 high-confidence values disagree
+  with the answer key, over at least 40 such values, high confidence stops showing plain.
+  `ELK_COPILOT_CHECK_ALL=1` (a Vercel env change and a redeploy) puts "check this" on every chip
+  until a revised prompt passes on the 10 held-out photos.
+- **Strangers, read at the next ad burst:** the copilot stays open if at least 3 of the first 10
+  stranger sessions that reach the card press Looks right. Otherwise it closes, and this README
+  says why.
+
+### Honesty run
+
+Not run yet. It needs Katy's phone photos and the answer key first (tasks K.1, K.2). Then, from
+Katy's terminal:
+
+```bash
+npx tsx --conditions=react-server scripts/elk-copilot-honesty.ts init
+npx tsx --conditions=react-server scripts/elk-copilot-honesty.ts run --model openai/gpt-6-luna
+npx tsx --conditions=react-server scripts/elk-copilot-honesty.ts run --model anthropic/claude-haiku-5.5
+npx tsx --conditions=react-server scripts/elk-copilot-honesty.ts score --run experiments/etsy-listing-kit/honesty/<run>
+```
+
+Each run's readings, the review sheet and the report go in `experiments/etsy-listing-kit/honesty/`.
+Both runs, the model chosen and the rule's reading go here.
+
+- **Model until then:** `openai/gpt-6-luna`, the kit's text-writer model. `ELK_COPILOT_MODEL`
+  overrides it without a commit.
+- **Limits of the sample:** the W&H heroes are one product type, and they are mockups. The phone
+  photos are what make the run say anything about other products, and ten is a small sample.
+
 ## Closed 2026-11-12 (superseded by the reopening above)
 
 **Decision (Katy, 2026-11-12): close it out. No further ad spend.**

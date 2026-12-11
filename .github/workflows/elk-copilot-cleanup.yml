@@ -1,0 +1,48 @@
+# Listing copilot photo cleanup (openspec/changes/elk-listing-copilot, design
+# decision 9). Deletes copilot photos older than 30 days from the private
+# elk-copilot-photos bucket and empties their photo_paths. The intake and field
+# rows stay.
+#
+# SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are environment-scoped secrets, so the
+# job opts in to the production environment, as etsy-notion-sync does.
+name: elk-copilot-cleanup
+
+on:
+  schedule:
+    - cron: "30 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: elk-copilot-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    environment: "Production – experiment-hub"
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Delete photos older than 30 days
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        # lib/etsy-listing-kit/intake-store.ts imports "server-only", which
+        # resolves outside a client bundle only under the react-server condition.
+        run: pnpm exec tsx --conditions=react-server scripts/elk-copilot-cleanup.ts
