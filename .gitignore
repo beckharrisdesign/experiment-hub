@@ -160,3 +160,6 @@ __pycache__/
 # and the static sites the hub serves. Their sources live elsewhere in the repo.
 /public/_hub/
 /public/_sites/
+
+# Session handoff notes: working state on this machine, never committed (openspec change session-handoffs).
+.claude/handoffs/

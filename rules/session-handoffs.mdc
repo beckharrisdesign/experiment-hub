@@ -1,0 +1,42 @@
+---
+description: Session handoffs — write a short note when stopping with work open; read and check open notes first. Apply always — no file trigger.
+globs:
+---
+
+# Session handoffs
+
+A session's state otherwise lives only in its transcript, which is why "recap yesterday" sessions exist, and why handed-off items keep turning out already done. A handoff note fixes that by naming, for every item, where it can be checked. (OpenSpec change `session-handoffs`.)
+
+## When to write one
+
+- **Write a note** when Katy signs off ("signing off", "done for the day", "stopping here"), or when the session stops with something still open: an unmerged PR, an unticked task it worked on, an unapplied migration, or a question waiting on Katy.
+- **Write nothing** when everything the session touched is merged, ticked or answered. No note is the normal case.
+- **Same topic, same day:** if today's note for that topic exists, update it. Don't add a second.
+
+## Where
+
+`<main checkout>/.claude/handoffs/<YYYY-MM-DD>-<topic>.md`. From a worktree, the main checkout is the parent of `git rev-parse --path-format=absolute --git-common-dir`. The folder is gitignored, so never commit a note or link one from a PR.
+
+## Format
+
+10 lines or fewer. Every Done line names a commit, PR or migration. Every Open line names an OpenSpec task ID or PR, the exact next step, and who takes it. Leave a heading empty rather than padding it.
+
+```
+# <topic> — <YYYY-MM-DD>
+## Done
+- <what> — <commit / PR / migration>
+## Open
+- <task ID or PR> — <exact next step> (<who>)
+## Waiting on
+- <who or what> — since <date>
+```
+
+A note points at `tasks.md`; it doesn't restate it.
+
+## Starting a session
+
+The session-start hook prints the Open and Waiting on lines of notes from the last 14 days. A listed line is a lead, not a fact.
+
+1. Before acting on a line or reporting it, check it against its source: `git` (branch, `merge-base --is-ancestor`), GitHub (`gh pr view`), the database, or `tasks.md`.
+2. Open the first reply with what you found: still open, or settled with the commit, PR or query that shows it. Do no work on a settled line.
+3. When every line in a note is settled, move it to `.claude/handoffs/done/`, unchanged. Never delete a note.

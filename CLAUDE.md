@@ -34,6 +34,7 @@ pattern is documented at the top of `.env.example`'s vault section.
 - `rules/principles.mdc` — UX/DX balance, test-first, log capture, solo founder practices
 - `rules/github-workflow.mdc` — branching, PR process, never-merge rule
 - `rules/figma.mdc` — Figma MCP setup and project-specific design rules
+- `rules/session-handoffs.mdc` — write a short handoff note when stopping with work open; check listed notes before acting
 
 **File-triggered (auto-apply by glob pattern):**
 
