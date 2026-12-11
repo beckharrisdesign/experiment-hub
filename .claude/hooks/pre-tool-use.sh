@@ -88,8 +88,41 @@ if [ "$tool" = "Bash" ] || [ "$tool" = "Shell" ]; then
   # Block pushing to a branch whose PR is already merged (prevents orphaned commits).
   # Matches both `git push` and the RTK-rewritten `rtk git push`. Push-only to keep
   # the gh network call off the more frequent `git commit` path.
-  if echo "$command" | grep -qE 'git push( |$)'; then
-    branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")
+  #
+  # The branch is judged where the push runs, not where this hook runs: a push
+  # from a worktree (`cd <wt> && git push`, `git -C <wt> push`, or a session
+  # whose cwd is the worktree) was once blocked for the main checkout's merged
+  # branch. An explicit refspec (`git push origin <branch>`) names the branch.
+  if echo "$command" | grep -qE 'git( -C [^ ]+)? push( |$)'; then
+    push_dir=$(echo "$input" | jq -r '.cwd // ""')
+    [ -d "$push_dir" ] || push_dir=$(pwd)
+    # Last `cd <dir>` before the push, then `git -C <dir>`, each overriding.
+    pre_push=${command%%git push*}
+    pre_push=${pre_push%%git -C*}
+    cd_dir=$(echo "$pre_push" | grep -oE '(^|[;&|][[:space:]]*)cd [^;&|]+' | tail -1 \
+      | sed -E 's/^[;&|[:space:]]*cd //; s/[[:space:]]+$//' || true)
+    c_dir=$(echo "$command" | grep -oE 'git -C [^ ]+ push' | head -1 \
+      | sed -E 's/^git -C //; s/ push$//' || true)
+    for d in "$cd_dir" "$c_dir"; do
+      [ -z "$d" ] && continue
+      d=${d%\"}; d=${d#\"}; d=${d%\'}; d=${d#\'}
+      d=${d/#\~/$HOME}
+      case "$d" in /*) ;; *) d="$push_dir/$d" ;; esac
+      [ -d "$d" ] && push_dir=$d
+    done
+    branch=$(git -C "$push_dir" rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")
+    # Explicit refspec: second positional after `push`, source side of src:dst.
+    push_args=$(echo "$command" | sed -E 's/.*git( -C [^ ]+)? push//; s/[;&|].*//')
+    positional=()
+    for a in $push_args; do
+      case "$a" in -*) ;; *) positional+=("$a") ;; esac
+    done
+    if [ "${#positional[@]}" -ge 2 ]; then
+      src=${positional[1]%%:*}
+      src=${src#+}
+      src=${src#refs/heads/}
+      if [ -n "$src" ] && [ "$src" != "HEAD" ]; then branch=$src; fi
+    fi
     if [ -n "$branch" ] && [ "$branch" != "main" ] && [ "$branch" != "master" ]; then
       pr_state=$(gh pr view "$branch" --json state -q .state 2>/dev/null || echo "")
       if [ "$pr_state" = "MERGED" ]; then
