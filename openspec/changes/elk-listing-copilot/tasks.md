@@ -77,11 +77,12 @@ From `paid-asset-pack` (PR 2):
 
 Tests are written first for 3.2–3.6 and fail until the step lands.
 
-- [ ] 3.1 **Records.** Migration `040_elk_copilot_intakes.sql`: `elk_intakes` and
+- [x] 3.1 **Records.** Migration `040_elk_copilot_intakes.sql`: `elk_intakes` and
   `elk_intake_fields` as in design decision 8, RLS on, service role only. Private bucket
   `elk-copilot-photos`. Applied to the hub project (`ulqdjuiffpazzixnwwso`) only with Katy's OK.
   (1.7, 1.8)
-  - Written 2026-12-11; **not yet applied** (waiting on Katy's OK).
+  - Applied to `ulqdjuiffpazzixnwwso` 2026-12-11 with Katy's OK. Checked: both tables have RLS
+    on with no anon or authenticated access, and the bucket is private.
   - Two columns beyond decision 8. `reading` (jsonb) keeps the model's reply, so its values
     survive until Looks right and the honesty run can rule-check saved outputs. `status` gains
     `manual`, for a details-entered-by-hand row with no reading.
