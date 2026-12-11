@@ -49,6 +49,13 @@ if [ -f pnpm-lock.yaml ] && command -v pnpm >/dev/null 2>&1; then
   fi
 fi
 
+# Handoffs: list what earlier sessions left open, so a new session starts
+# where the last one stopped instead of with a "recap yesterday" session
+# (openspec change session-handoffs). Runs before the remote-only exit because
+# notes live on this machine. Prints nothing when nothing is open. Non-fatal.
+if [ -f scripts/list-handoffs.sh ]; then
+  bash scripts/list-handoffs.sh "$(pwd)" || true
+fi
 # Only run in remote Claude Code on the web environments
 if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
   echo "Session start hook complete (local)."
