@@ -71,6 +71,13 @@ export const EVENTS = [
   // elk-wall-art-pack 3.13: which type and vibe sellers pick (props.product_type, props.vibe, props.rerun)
   'product_type_chosen',
   'vibe_chosen',
+  // elk-listing-copilot (design decision 14): the intake card's funnel. Each
+  // carries props.intake_id; field_edited carries props.field, failure_shown props.code.
+  'copilot_reading_shown',
+  'copilot_fix_something',
+  'copilot_field_edited',
+  'copilot_looks_right',
+  'copilot_failure_shown',
   // Sent server-side by trackPurchaseServer after a verified payment. The
   // Notion Success event row for this experiment names it.
   'purchase',

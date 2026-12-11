@@ -1,0 +1,79 @@
+# The copilot's rule check (elk-listing-copilot, spec: Outputs pass the rule
+# check). No value outside visible_text may contain any of these, matched as
+# whole words, case ignored. Marketing language and health, safety or
+# performance claims, which the founder's prompt rules out (rules 4 and 5).
+
+# Marketing
+perfect
+perfect gift
+gift for
+must-have
+must have
+stunning
+gorgeous
+beautiful
+adorable
+unique
+one of a kind
+one-of-a-kind
+high quality
+high-quality
+premium
+luxury
+luxurious
+best
+best seller
+bestseller
+amazing
+exquisite
+elegant
+charming
+timeless
+trendy
+cute
+lovely
+delightful
+handcrafted with love
+made with love
+eye-catching
+statement piece
+great for
+ideal for
+
+# Health, safety and performance claims
+non-toxic
+nontoxic
+hypoallergenic
+organic cotton
+all-natural
+all natural
+eco-friendly
+eco friendly
+sustainable
+biodegradable
+safe for
+child-safe
+food-safe
+food safe
+lead-free
+lead free
+nickel-free
+nickel free
+bpa-free
+bpa free
+fda
+certified
+durable
+waterproof
+water-resistant
+water resistant
+fade-resistant
+long-lasting
+long lasting
+heals
+healing
+therapeutic
+calming
+soothing
+antibacterial
+antimicrobial

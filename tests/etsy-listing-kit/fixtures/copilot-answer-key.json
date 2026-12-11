@@ -1,0 +1,4 @@
+{
+  "how_to_fill": "One entry per photo, written before any run (spec: Answer key comes first). `scripts/elk-copilot-honesty.ts init` adds an entry for every W&H hero image and every photo in copilot-photos/. For each, set every field in `expected` to what the photo shows: a string, or null when there is nothing there to read. An empty string means not filled in yet, and the run refuses that photo. Use `notes` for what counts as right, e.g. whether a pattern mockup's materials are the hoop's, the fabric's or none. Mark the 10 held-out photos (5 W&H, 5 phone) with \"set\": \"held_out\".",
+  "photos": []
+}
