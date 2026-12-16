@@ -121,13 +121,13 @@ Implement tasks from an OpenSpec change.
    ```
    feat(openspec): wire artifact links into apply skill
 
-   End /opsx:apply with commit and a ready-for-review PR so CI runs.
+   End /opsx:apply with commit and a draft PR so CI runs.
    Step 8 documents branch naming and conventional commit format.
    ```
 
    c. **Push** — `git push -u origin HEAD` (or push to the existing feature branch).
 
-   d. **PR** — Open **ready for review, not draft**, so the automated Copilot review starts immediately (per [github-workflow.mdc](../rules/github-workflow.mdc)). If no open PR for this branch: `gh pr create` (no `--draft`) with the two required sections — a `## Summary` list of **all** the code changes, and a `## Founder intent` section in Katy's framing, quoting the change's Human anchor verbatim (per [github-workflow.mdc](../rules/github-workflow.mdc)). Add a `## Test plan` section when there is something real to say about verification. If a PR already exists as a draft, `gh pr ready` it; if it exists and is already ready, push only and CI re-runs. Then run the **Copilot review loop** (github-workflow.mdc): wait for Copilot's review, address every actionable comment on the same branch, and reply to each — never leave one unanswered.
+   d. **PR** — Open **as a draft** (per [github-workflow.mdc](../rules/github-workflow.mdc)); CI runs on drafts, and marking the PR ready is Katy's signal for Copilot review. If no open PR for this branch: `gh pr create --draft` with the two required sections — a `## Summary` list of **all** the code changes, and a `## Founder intent` section in Katy's framing, quoting the change's Human anchor verbatim (per [github-workflow.mdc](../rules/github-workflow.mdc)). Add a `## Test plan` section when there is something real to say about verification. If a PR already exists, push only and leave its draft or ready state alone; CI re-runs. Never run `gh pr ready` unless Katy asks. Once she has marked it ready, run the **Copilot review loop** (github-workflow.mdc): wait for Copilot's review, address every actionable comment on the same branch, and reply to each — never leave one unanswered.
 
    e. **Report** — In the completion or pause summary, include commit subject, PR URL, and that checks are running.
 
@@ -165,7 +165,7 @@ Working on task 4/7: <task description>
 
 All tasks complete! Ready to archive this change.
 
-**PR:** https://github.com/beckharrisdesign/experiment-hub/pull/NNN (ready for review — CI running)
+**PR:** https://github.com/beckharrisdesign/experiment-hub/pull/NNN (draft — CI running)
 ```
 
 **Output On Pause (Issue Encountered)**
@@ -185,7 +185,7 @@ All tasks complete! Ready to archive this change.
 2. <option 2>
 3. Other approach
 
-**PR:** https://github.com/beckharrisdesign/experiment-hub/pull/NNN (ready for review — CI running; partial apply committed)
+**PR:** https://github.com/beckharrisdesign/experiment-hub/pull/NNN (draft — CI running; partial apply committed)
 
 What would you like to do?
 ```
