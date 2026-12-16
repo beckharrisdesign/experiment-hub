@@ -1,0 +1,97 @@
+{
+  "note": "Burst 4: the Etsy photo-size page (change elk-photo-size-page, task 3.9). Drafted 2026-12-16; Katy approved running burst 4 here on 2026-12-16 ('Approve, burst 4 here'), and the elk-listing-copilot stranger read moved to burst 5. Stays a draft until Katy says to launch (task 5.1); maxCpcUsd, totalBudgetUsd, days and the description wording are design decision 5's recommended values, which she sets at launch. Keywords from Keyword Planner 2026-12-07 (US, English): etsy listing photo size 880/mo, low competition, top-of-page $0.80-2.40; etsy photo size / image size / photo dimensions 590 (close variants share one number), $0.28-2.48; etsy thumbnail size 260, $0.79-2.50; etsy listing image size 170, $0.57-2.50; best size for etsy listing photos 90, $0.84-3.02. All EXACT. Negatives are burst 3's minus 'size' (it would block every keyword here) plus banner, logo, profile and cover: banner and logo sellers aren't buying listing images. Lands on the page with no tags of its own; the service adds them. Don't raise the bid mid-burst, so the reach answer stays clean. Decision rule (proposal): reach failure = fewer than 10 clicks for $10, which closes the photo-size angle for ads and says nothing about the kit (the readout shows impression share lost to rank and to budget); close the page if the first 20 ad visitors produce no kit_cta_click; keep the page and fund a longer run if at least one stranger pays (elk_orders traffic_type = visitor with this campaign) or at least 2 GA4 upload_started in burst 4's sessions; anything between is reported and decided by hand. The readout also reports seller_type_picked by type and kit_cta_click. Headline note: the page's 57-character H1 can't fit one 30-character RSA headline, so headlines 1-3 split it and the schema has no pinning.",
+  "draft": true,
+  "landingUrl": "https://listingkit.beckharrisdesign.com/etsy-photo-size",
+  "totalBudgetUsd": 10,
+  "days": 14,
+  "maxCpcUsd": 0.8,
+  "locations": [
+    2840
+  ],
+  "languageId": 1000,
+  "keywords": [
+    {
+      "text": "etsy listing photo size",
+      "matchType": "EXACT"
+    },
+    {
+      "text": "etsy photo size",
+      "matchType": "EXACT"
+    },
+    {
+      "text": "etsy image size",
+      "matchType": "EXACT"
+    },
+    {
+      "text": "etsy photo dimensions",
+      "matchType": "EXACT"
+    },
+    {
+      "text": "etsy thumbnail size",
+      "matchType": "EXACT"
+    },
+    {
+      "text": "etsy listing image size",
+      "matchType": "EXACT"
+    },
+    {
+      "text": "best size for etsy listing photos",
+      "matchType": "EXACT"
+    }
+  ],
+  "negativeKeywords": [
+    "free",
+    "psd",
+    "photoshop",
+    "canva",
+    "tutorial",
+    "how",
+    "course",
+    "job",
+    "jobs",
+    "printful",
+    "printify",
+    "near me",
+    "logo",
+    "shirt",
+    "t shirt",
+    "hat",
+    "cap",
+    "patch",
+    "badge",
+    "hoodie",
+    "designs",
+    "pattern",
+    "patterns",
+    "movie",
+    "film",
+    "cinema",
+    "gallery wall",
+    "banner",
+    "profile",
+    "cover"
+  ],
+  "headlines": [
+    "Etsy Listing Photo Size",
+    "At Least 2000px",
+    "On the Shortest Side",
+    "Etsy Listing Photos: 2000px",
+    "Etsy Photo Size, Answered",
+    "Sizes From Etsy's Own Pages",
+    "First Photo: 635px Minimum",
+    "Etsy Thumbnail Size Explained",
+    "JPG, PNG, GIF: Under 1 MB",
+    "Etsy Photo Dimensions",
+    "Square or Landscape?",
+    "For Print & Embroidery Sellers",
+    "Listing Images From Your File",
+    "6 Listing Images for $3",
+    "Etsy Image Size, Sourced"
+  ],
+  "descriptions": [
+    "Etsy wants listing photos at least 2000px on the shortest side. Every figure, sourced.",
+    "First photo, file types, 1 MB limit and how thumbnails crop, from Etsy's own pages.",
+    "For print and embroidery sellers: six 2000px listing images from your design file, $3.",
+    "Where Etsy's own pages disagree on square crops, and how to keep your subject safe."
+  ]
+}
