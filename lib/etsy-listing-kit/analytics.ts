@@ -65,7 +65,7 @@ export const EVENTS = [
   /** Superseded by kit_cta_click (Figma 02.27 legend, E4) — kept for history. */
   'pack_offer_click',
   // First-pass instrumentation per the approved 02.27 legend (task 3.9):
-  'kit_cta_click', // E4 — props.placement: hero_skip | report_offer | kit_box
+  'kit_cta_click', // E4 — props.placement: hero_skip | report_offer | kit_box | photo_size (+ product_type)
   'generation_completed', // E7 — server-side; duration_ms, scene_count, wording_thin
   'copy_clicked', // E8 — props.block: title | tags | alt
   // elk-wall-art-pack 3.13: which type and vibe sellers pick (props.product_type, props.vibe, props.rerun)
@@ -78,6 +78,11 @@ export const EVENTS = [
   'copilot_field_edited',
   'copilot_looks_right',
   'copilot_failure_shown',
+  // elk-photo-size-page (design decision 7): the photo-size page's funnel.
+  // Both carry the visit's ad tags; seller_type_picked carries
+  // props.seller_type: prints | embroidery | photographed.
+  'photo_size_view',
+  'seller_type_picked',
   // Sent server-side by trackPurchaseServer after a verified payment. The
   // Notion Success event row for this experiment names it.
   'purchase',

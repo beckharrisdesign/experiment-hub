@@ -4,13 +4,14 @@
  * addresses (lib/own-hosts.ts), so each gets its own pair.
  *
  * A sitemap lists only the pages meant for search, which for every experiment
- * so far is its front door: the listing kit's per-listing checks and orders,
+ * so far is its front door (and the listing kit's photo-size guide): the listing kit's per-listing checks and orders,
  * and the planner's screens of one phone's own sales, are not.
  *
  * Best Day Ever is a static site, so its pair are plain files in
  * experiments/best-day-ever/landing that its build copies.
  */
 import { ELK_HOST, ESP_HOST, isSearchReady } from "./own-hosts";
+import { PHOTO_SIZE_PAGE_OPEN } from "./etsy-listing-kit/config";
 
 interface SearchFiles {
   /** Where the sitemap is served: the root of the host, which the robots.txt names. */
@@ -20,9 +21,17 @@ interface SearchFiles {
   ready: boolean;
 }
 
+/**
+ * The listing kit's pages for search: its front door, and the photo-size page
+ * while it is open (elk-photo-size-page; PHOTO_SIZE_PAGE_OPEN in its config).
+ */
+export function elkSearchPages(photoSizeOpen: boolean): string[] {
+  return [`https://${ELK_HOST}/`, ...(photoSizeOpen ? [`https://${ELK_HOST}/etsy-photo-size`] : [])];
+}
+
 export const ELK_SEARCH: SearchFiles = {
   sitemap: `https://${ELK_HOST}/sitemap.xml`,
-  pages: [`https://${ELK_HOST}/`],
+  pages: elkSearchPages(PHOTO_SIZE_PAGE_OPEN),
   ready: isSearchReady(ELK_HOST),
 };
 

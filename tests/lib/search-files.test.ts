@@ -18,14 +18,14 @@ const BDE = "https://bestdayever.beckharrisdesign.com";
 const locs = (xml: string) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 
 describe("the route handlers", () => {
-  it("lists the listing kit's front door, and nothing per listing or per order", async () => {
+  it("lists the listing kit's front door and photo-size guide, and nothing per listing or per order", async () => {
     const { GET } = await import("@/app/etsy-listing-kit/sitemap.xml/route");
     const res = GET();
     expect(res.headers.get("content-type")).toContain("application/xml");
     const xml = await res.text();
     expect(xml).toMatch(/^<\?xml version="1.0" encoding="UTF-8"\?>/);
     expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
-    expect(locs(xml)).toEqual([`${ELK}/`]);
+    expect(locs(xml)).toEqual([`${ELK}/`, `${ELK}/etsy-photo-size`]);
   });
 
   it("points the listing kit's robots.txt at its sitemap", async () => {

@@ -22,6 +22,9 @@ Every step a visitor can *attempt* has a **start** event and a **terminal** even
 | `download_clicked` | Zip or single image downloaded | client | kind, image_id | Delivery (ok) | — |
 | `payment_cancelled` | Return with `?canceled=1` | client | — | Drop-off | — |
 | `processing_failed` | Result status refunded/failed | client | status, wait_ms | Failure | on status change |
+| `photo_size_view` | Photo-size page (`/etsy-photo-size`) mounts | client | utm_*, click_id, landing_path | Awareness (guide) | per pageview |
+| `seller_type_picked` | "What are you listing?" answered on the photo-size page | client | **seller_type** (`prints` \| `embroidery` \| `photographed`), ad tags | Audience | each pick; readouts count the first per session |
+| `kit_cta_click` | Photo-size offer's button pressed (opens the kit, same tab, type preset) | client | **placement** `photo_size`, product_type (`wall-art` \| `embroidery`), ad tags | Interest | — |
 
 **Reading the funnel.** Drop-off between any start and its terminal event is abandonment *within* that step; a missing terminal event after `upload_picker_opened` means the visitor opened the file dialog and dismissed it (the browser fires no event for that, so absence is the signal). `duration_ms` / `ms_since_picker` / `wait_ms` give per-step timing without needing to difference GA4 event timestamps. Measured locally, `preview_requested → preview_viewed` runs ~6.7s — the longest in-page wait and the most likely abandonment point.
 

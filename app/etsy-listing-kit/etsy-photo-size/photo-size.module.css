@@ -1,0 +1,127 @@
+/* The Etsy photo-size page (elk-photo-size-page, Figma rounds 02/03).
+   Values come from ../elk.module.css: the .kit wrapper there sets the
+   terracotta tokens used here. One 760px column; the answer card sits above
+   the fold at 1280 × 800 and 375 × 667. */
+
+.header { padding: 16px 40px; }
+
+.column {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 32px 24px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+/* 1 · The answer */
+.answer { display: flex; flex-direction: column; gap: 12px; }
+.h1 {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(26px, 4.6vw, 40px);
+  line-height: 1.15;
+  margin: 0;
+}
+.lede { color: var(--muted); font-size: 15px; line-height: 1.45; margin: 0; }
+
+.rows {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.row { padding: 12px 16px; display: flex; flex-direction: column; gap: 2px; }
+.row + .row { border-top: 1px solid var(--border); }
+.rowTop { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.rowLabel { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.rowText { margin: 0; font-size: 16px; line-height: 1.4; }
+.source { color: var(--primary); font-size: 13px; text-decoration: none; white-space: nowrap; }
+.source:hover { text-decoration: underline; }
+.source:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 2px; }
+
+/* 2 · What are you listing? */
+.choose { display: flex; flex-direction: column; gap: 16px; }
+.h2 {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.2;
+  margin: 0;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  background: var(--bg);
+  font-size: 15px;
+  cursor: pointer;
+}
+.chip:hover { border-color: var(--primary); }
+.chipOn { border-color: var(--primary); background: var(--cream); color: var(--primary-hover); font-weight: 500; }
+.chipInput { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chip:has(.chipInput:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+.offer {
+  background: var(--cream);
+  border: 1px solid var(--primary);
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.offerEyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: var(--accent-ink); }
+.h3 {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.25;
+  margin: 0;
+}
+.offerText { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink); }
+.offerButton { display: inline-block; margin-top: 6px; text-decoration: none; }
+.notForYou { margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
+
+/* 3 · Sources */
+.sources { display: flex; flex-direction: column; gap: 16px; }
+.sourceGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.sourceCard {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sourceTitle { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.points { margin: 0; padding-left: 18px; list-style: disc; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.disagree {
+  background: var(--accent-tint);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.disagreeTitle { margin: 0 0 4px; font-size: 15px; font-weight: 600; color: var(--accent-ink); }
+.disagreeText { margin: 0; font-size: 15px; line-height: 1.5; }
+.other { margin: 0; font-size: 13px; color: var(--muted); }
+
+.footer { border-top: 1px solid var(--border); padding: 20px 24px; text-align: center; font-size: 13px; color: var(--muted); }
+
+/* S · 480px and below: one column, tighter header, sources stacked. */
+@media (max-width: 480px) {
+  .header { padding: 12px 16px; }
+  .column { padding: 20px 16px 40px; gap: 32px; }
+  .answer { gap: 8px; }
+  .lede { font-size: 14px; }
+  .row { padding: 9px 12px; }
+  .rowText { font-size: 15px; line-height: 1.35; }
+  .sourceGrid { grid-template-columns: 1fr; }
+}
