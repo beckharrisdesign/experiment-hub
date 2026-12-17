@@ -22,14 +22,14 @@
  * adds the site's own footer inside it; site.css hides Super's content once
  * ours is there. No script: Super's footer, unchanged.
  *
- * A Related projects item is one card: cover, title, themes. The title link
+ * A Related projects item is one card: cover and title. The title link
  * is the card's only link. Words typed before it in Notion ("On the theme
  * of …") are hidden (Katy, 2026-12-04); words after it stay as a
- * description. Cover and themes come from the linked page itself: its
- * "Cover Image" file and its "Themes" multi-select, every tag in Notion's
- * order, read from the page data Super ships with that page (projectFrom).
- * Nothing is stored in code; a page with no Cover Image shows no cover, a
- * page with no Themes shows no row.
+ * description. The cover comes from the linked page itself: its "Cover
+ * Image" file, read from the page data Super ships with that page
+ * (projectFrom). Nothing is stored in code; a page with no Cover Image shows
+ * no cover. The cards show no theme tags (removed 2026-12-17: up to ten
+ * per card crowded the band).
  *
  * Until 2026-12-04 the covers came from the /projects-by-company gallery.
  * Super rebuilds that page only when it is itself edited, so a changed
@@ -162,12 +162,12 @@ function jsonAt(text, i) {
 }
 
 /**
- * A project page's Cover Image and Themes, from its own HTML.
+ * A project page's Cover Image, from its own HTML.
  * Super describes the page as one block: `"propertySort"` (each property's
  * id and Notion name), then `"uri":"<path>"`, then `"propertyValues"`.
  * @param {string} html  the page's HTML
  * @param {string} path  its path, e.g. "/atlas-document-governance"
- * @returns {{ cover: string | null, themes: string[] } | null}
+ * @returns {{ cover: string | null } | null}
  */
 export function projectFrom(html, path) {
   const t = rscText(html);
@@ -186,20 +186,16 @@ export function projectFrom(html, path) {
       const v = values[id(name)];
       return Array.isArray(v) ? v : [];
     };
-    const themes = list('Themes')
-      .map((v) => v && typeof v.value === 'string' && v.value.trim())
-      .filter(Boolean);
     const file = list('Cover Image').find((f) => f && typeof f.imgSrc === 'string');
-    return { cover: file ? file.imgSrc : null, themes };
+    return { cover: file ? file.imgSrc : null };
   }
   return null;
 }
 
 /**
- * Give each item its cover (before the title, not a link) and its themes
- * (right after the title).
+ * Give each item its cover (before the title, not a link).
  * @param {Element} list  the marked Related projects list
- * @param {Record<string, { cover: string | null, themes: string[] } | null>} projects  by page path
+ * @param {Record<string, { cover: string | null } | null>} projects  by page path
  */
 export function addCards(list, projects) {
   const doc = list.ownerDocument;
@@ -224,23 +220,12 @@ export function addCards(list, projects) {
       thumb.append(img);
       li.prepend(thumb);
     }
-    if (p.themes.length && !li.querySelector('.bhd-related__themes')) {
-      const ul = doc.createElement('ul');
-      ul.className = 'bhd-related__themes';
-      ul.setAttribute('aria-label', 'Themes');
-      for (const name of p.themes) {
-        const tag = doc.createElement('li');
-        tag.textContent = name;
-        ul.append(tag);
-      }
-      link.after(ul);
-    }
   }
 }
 
-/** @type {Map<string, Promise<{ cover: string | null, themes: string[] } | null>>} */
+/** @type {Map<string, Promise<{ cover: string | null } | null>>} */
 const loads = new Map();
-const KEY = 'bhd-related:v2:';
+const KEY = 'bhd-related:v3:';
 
 /** Fetch one project page once per page load; reuse it across the session. */
 function loadProject(doc, path) {

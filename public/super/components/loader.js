@@ -77,7 +77,7 @@ import { topHeroPass, startTopHero } from './tophero.js';
 import { aboutPass } from './about.js';
 import { arcsPass } from './arcs.js';
 
-export const VERSION = '23';
+export const VERSION = '24';
 
 /** Marker name → module file in this directory. Add new components here. */
 export const REGISTRY = {
