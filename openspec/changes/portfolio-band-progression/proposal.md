@@ -122,8 +122,11 @@ layout, not hex values.
   - [`02 Proposed`](https://www.figma.com/design/fioK7S6VLTDrwrpjMHBN8z?node-id=1-2)
     (page `1:2`): low-fidelity prototype. Ramp legend `5:53`. Band stacks
     for A. top pages, B. arc page, C. case study. Open questions Q1–Q4 in the
-    pink notes on the right. **D. Variant: alternating body sections** on
-    Consulting `8:2`, with its Q5 note beside it (added 2026-12-17).
+    pink notes on the right.
+  - [`02.2 Proposed — alternating body sections`](https://www.figma.com/design/fioK7S6VLTDrwrpjMHBN8z?node-id=11-2)
+    (page `11:2`): round 2, Q5 only. Consulting with body sections
+    alternating `#143639` / `#173A3D`, full width (`8:2`), and the Q5 note
+    beside it. Numbered 02.2 at Katy's request; there is no 02.1.
 
 ## Open questions (for Katy)
 
@@ -135,7 +138,7 @@ layout, not hex values.
 - **Q4** OK to retire `#2F3636` and `#173638` outright?
 - **Q5** Alternate body sections subtly? Each H2 section takes page
   `#143639` (L* 20.4) or a neighbour `#173A3D` (L* 22.1, +1.7), in turn.
-  Figma variant D.
+  Figma page `02.2 Proposed`.
   - **Lighter neighbour only.** A darker one would land near Closing
     (`#163031`, 17.9) and blur the step down at the end of the page. Lighter
     keeps the body between Closing (18) and Hero (27.5), and the ramp
