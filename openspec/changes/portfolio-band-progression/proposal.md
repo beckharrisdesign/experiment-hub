@@ -1,3 +1,5 @@
+> **Status:** approved by Katy, 2026-12-17. Current direction: round 7.
+
 ## Human anchor
 
 > "The bars of color from header to hero to the sections below seem like they've gotten out of whack."
@@ -31,8 +33,9 @@ Brand green is `#112829`; the pale variant is `#A3DADF` (Katy, same request).
   - **One aqua: 900 `#B8E3E5`** (Q9). `#ADDFE3` and `#A3DADF` both retire
     as site colours.
 - **Not doing:**
-  - Card, chip and panel colours *inside* a band (arc cards, About panels,
-    tag pills). They follow later, or in design.md if they clash.
+  - Chip and pill colours inside a band (tag pills, status chips). Cards
+    and panels are in scope only as one rule: `#D6E6E4` at 6% over the
+    band (round 7), so they stay readable on both body steps.
   - The warm accent palette (`portfolio-warm-accents`).
   - Type, spacing, hero layout or imagery. `portfolio-header-hero` owns those.
   - Leaving Super, or moving content out of Notion.
