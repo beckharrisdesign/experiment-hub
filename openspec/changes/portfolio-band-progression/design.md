@@ -41,8 +41,8 @@ report) and `figma-use` for the Figma round.
 
 No new pages or navigation. The reading order on every page becomes:
 
-header 100 → hero 200 → body section 250 → 300 → 250 … → closing 200
-(Related + CTA) → footer 100.
+header 100 → hero 200 → body section 250 → 300 → 250 … → Related on 250
+→ CTA 200 → footer 100.
 
 A visitor going Home → arc page → case study → Consulting sees the same
 five bands in the same order. Only the number of body sections changes.
@@ -125,11 +125,15 @@ five bands in the same order. Only the number of body sections changes.
    In §5 it is the case-study hero band itself, not a card over it, so a 6%
    overlay would have made the hero the page colour.
 
-4. **Closing: Related + CTA on one 200 band (Q3); footer on 100.**
-   - In §13, `--close-band` and `--close-page` → 200, `--close-ink` → 100,
-     `--close-aqua` → 900, `--close-muted` → 800.
-   - The 72px page-colour gap between Related and the CTA goes. Only the
-     margin changes; no block moves.
+4. **Closing: the CTA alone on 200 (Q3); footer on 100.**
+   - *Changed 2026-12-17 after #782 (Katy: "change to the CTA only").* #782
+     shipped Related + CTA as one 200 band.
+   - In §13, `--close-band` (Related) → 250, the page ground;
+     `--close-page` (CTA) → 200; `--close-ink` → 100; `--close-aqua` → 900;
+     `--close-muted` → 800.
+   - The CTA's paint no longer reaches up over the gap to Related
+     (`--close-seam` removed). The gap shows the page ground, which is
+     Related's colour, so it reads as part of Related. No block moves.
    - No rule between closing and footer: the 200 → 100 step is the
      division.
 
