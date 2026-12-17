@@ -134,6 +134,9 @@ layout, not hex values.
   - [`02.4 Proposed — scale + 150 step`](https://www.figma.com/design/fioK7S6VLTDrwrpjMHBN8z?node-id=20-2)
     (page `20:2`): round 4, Katy's scale plus a 150 step (brand
     `#112829`). Same three stacks; Q6–Q7 resolved, Q8 and Q10 open.
+  - [`02.5 Proposed — footer on 150`](https://www.figma.com/design/fioK7S6VLTDrwrpjMHBN8z?node-id=21-2)
+    (page `21:2`): round 5, the current direction. Header, closing and
+    footer on 150; closing and footer split by a 300 rule. Q10 resolved.
 
 ## Open questions (for Katy)
 
@@ -222,9 +225,33 @@ again.
   (150 → 300), then only steps down (300 → 200 → 150 → 100).
 - **Contrast on 150:** accent 11.15:1, muted 8.52:1, headings 14.3:1.
 - **Trade-off:** header (150) and footer (100) no longer match (Q10).
-- **Q10** Keep the footer on 100, or put it on 150 to match the header and
+- **Q10** *(Resolved 2026-12-17: footer on 150, round 5.)* Keep the footer on 100, or put it on 150 to match the header and
   split closing from footer with a 300 rule?
 - **Q8 still open:** Q5 alternation needs a 250 (about L* 24), or drop Q5.
+
+## Round 5: footer on 150 (2026-12-17) — current direction
+
+Katy: "Footer on 150."
+
+| Role | Step | Hex | L* |
+|---|---|---|---|
+| Header | 150 | `#112829` | 14.4 |
+| Hero | 300 | `#264A4D` | 29.0 |
+| Page / body | 200 | `#1A3233` | 19.0 |
+| Closing | 150 | `#112829` | 14.4 |
+| Footer | 150 | `#112829` | 14.4 |
+| Rule, closing → footer | 300 | `#264A4D` | 29.0 |
+| Muted text · accent · headings | 800 · 900 · 1000 | `#99C9CC` · `#B8E3E5` · `#D9FDFF` | |
+
+- **Brand bookends every page.** Header and footer are both brand 150,
+  which is round 1's "Done when" with the scale behind it.
+- **Order:** 150 → 300 → 200 → 150. It rises once, then steps down. Closing
+  and footer share the last step, with a 1px 300 rule between them.
+- **Step 100 drops out** as a band colour. It stays on the scale for
+  anything darker (shadows, overlays) design.md finds a use for.
+- **Still open:** Q8 (Q5 alternation needs a 250, or drop it) and Q9
+  (accent to 900). This table supersedes the round 1 values under What
+  changes; specs will use it.
 
 ## Optional links
 
