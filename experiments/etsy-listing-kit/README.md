@@ -55,6 +55,42 @@ Both campaigns ran to 23:59 that night, so the last day is partial.
   maker", a design query; the others were on target ("embroidery mockup", "art on wall mockup").
 - The only order that week (wall art, 2026-12-07) is Katy's own (`traffic_type` internal).
 
+## Burst 4: photo-size page (built 2026-12-16, draft)
+
+Change [`elk-photo-size-page`](../../openspec/changes/elk-photo-size-page/proposal.md). Burst 3
+hit a reach ceiling, so burst 4 tests a cheaper, bigger search cluster: what size Etsy wants
+listing photos (about 1,000–2,000 US searches a month, low ad competition, top-of-page bids from
+$0.28). Katy approved running burst 4 here on 2026-12-16 ("Approve, burst 4 here"); the
+copilot's stranger read moved to burst 5.
+
+- **The page:** [`/etsy-photo-size`](https://listingkit.beckharrisdesign.com/etsy-photo-size)
+  (`app/etsy-listing-kit/etsy-photo-size/`). The answer first, each figure linked to its Etsy
+  page with the date they were read; then "What are you listing?", with the $3 kit offered only to
+  print and embroidery sellers; then both sources and where they disagree. The offer opens the kit
+  in the same tab with the type preset, and the ad's tags carry to the order.
+- **Events:** `photo_size_view`, `seller_type_picked` (`prints` | `embroidery` | `photographed`),
+  `kit_cta_click` with placement `photo_size` (`docs/ANALYTICS_PLAN.md`).
+- **The plan:** [`ads/burst4-photo-size.json`](ads/burst4-photo-size.json), a draft until Katy
+  says to launch. Seven EXACT keywords, burst 3's negatives without `size` plus banner, logo,
+  profile and cover, max CPC $0.80, $10 over 14 days. The bid isn't raised mid-burst.
+- **Crop check:** real kit scenes through Etsy's square, 4:3 and 3:4 crops kept the whole print in
+  all 108 cases (`scripts/etsy-listing-kit/photo-size-crops.mts`, crops in
+  [`photo-size/`](photo-size/)), so the offer needs no crop warning.
+
+### Decision rule
+
+- **Reach failure:** fewer than 10 clicks for $10. The photo-size angle is closed for ads; this
+  says nothing about the kit. The readout shows impression share lost to rank and to budget.
+- **Close the page:** the first 20 ad visitors produce no `kit_cta_click`. Closing sets
+  `PHOTO_SIZE_PAGE_OPEN` to false in `lib/etsy-listing-kit/config.ts`: noindex, and out of the
+  sitemap.
+- **Keep the page and fund a longer run:** at least one stranger pays (an `elk_orders` row with
+  `traffic_type = visitor` and burst 4's campaign), or at least 2 `upload_started` in burst 4's
+  sessions.
+- Anything between is reported as it is and decided by hand. The readout also reports
+  `seller_type_picked` by type and `kit_cta_click`, so a zero says whether the audience, the page
+  or the kit lost the visitor.
+
 ## Listing copilot (in build, 2026-12-11)
 
 Change [`elk-listing-copilot`](../../openspec/changes/elk-listing-copilot/proposal.md). A new page,
@@ -74,9 +110,12 @@ is written. It reads any product photo, so it doesn't need a hoop or frame templ
   with the answer key, over at least 40 such values, high confidence stops showing plain.
   `ELK_COPILOT_CHECK_ALL=1` (a Vercel env change and a redeploy) puts "check this" on every chip
   until a revised prompt passes on the 10 held-out photos.
-- **Strangers, read at the next ad burst:** the copilot stays open if at least 3 of the first 10
+- **Strangers, read at burst 5:** the copilot stays open if at least 3 of the first 10
   stranger sessions that reach the card press Looks right. Otherwise it closes, and this README
   says why.
+- **Moved to burst 5 (Katy, 2026-12-16: "Approve, burst 4 here").** Burst 4 runs on the
+  photo-size page below, which sends visitors to the kit, not the copilot, and the copilot's
+  honesty run (K.1, K.2, 3.11) isn't done, so it isn't ready for strangers yet.
 
 ### Honesty run
 

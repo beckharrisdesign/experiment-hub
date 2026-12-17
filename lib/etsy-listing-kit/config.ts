@@ -80,6 +80,14 @@ export function requireProductType(value: unknown): { type: ProductType } | { er
   return { type };
 }
 
+/**
+ * The Etsy photo-size page (change elk-photo-size-page, task 3.7). Open, it is
+ * in the kit's sitemap and indexable. Burst 4's decision rule can close it:
+ * set false, and it drops out of the sitemap and serves noindex. The page
+ * itself keeps working for anyone with the link.
+ */
+export const PHOTO_SIZE_PAGE_OPEN = true;
+
 /** Six images per type, all 2000px square (no video/hero/alt-sizes). */
 export const PACK_IMAGE_PX = 2000;
 export const PACK_ITEMS = {

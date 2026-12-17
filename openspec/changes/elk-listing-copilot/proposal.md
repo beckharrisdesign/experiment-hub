@@ -59,7 +59,8 @@
     showing plain. A switch in the card puts "check this" on every chip until a revised prompt
     passes on 10 photos it hasn't seen. The share of fields left null that the key fills is
     reported next to it.
-  - **Strangers (read at the next ad burst):** the copilot stays open if at least 3 of the
+  - **Strangers (read at burst 5; moved from "the next ad burst" on 2026-12-16, see
+    tasks 3.16):** the copilot stays open if at least 3 of the
     first 10 stranger sessions that reach the card press Looks right. Otherwise it closes and
     the README says why.
 - **Not doing:**
