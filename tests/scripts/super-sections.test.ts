@@ -52,6 +52,22 @@ describe('markSections', () => {
     expect(marked(root)).toBe('-' + '---' + 'bbbb' + '---' + '----');
   });
 
+  it('reads the band paint before marking, so its own paint never counts as another band', () => {
+    // Live bug (2026-12-17): site.css paints every [data-bhd-band="b"] block,
+    // so once the pass marked an H2's anchor, the real paintedBand() saw the
+    // anchor as banded, counted the H2 as a second section start, and every
+    // section after it flipped. Only the anchors ended up marked.
+    const root = load(
+      h2('a', 'One') + p('A') +
+        h2('b', 'Two') + p('B') +
+        h2('c', 'Three') + p('C') +
+        h2('d', 'Four') + p('D'),
+    );
+    const paintedLikeSiteCss = (el: Element) => isHero(el) || el.getAttribute('data-bhd-band') === 'b';
+    expect(markSections(root, paintedLikeSiteCss)).toBe(4);
+    expect(marked(root)).toBe('---' + 'bbb' + '---' + 'bbb');
+  });
+
   it('leaves a page with no H2 alone', () => {
     const root = load(p('Just a paragraph') + p('And another'));
     expect(() => markSections(root, isHero)).not.toThrow();

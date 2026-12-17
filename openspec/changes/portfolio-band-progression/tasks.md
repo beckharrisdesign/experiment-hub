@@ -40,6 +40,7 @@ Decision numbers are from design.md.
 - [x] 3.10 **Figma brand preset (D10).** *(Katy: add a new mode. Mode `Round 7 bands` (`137:0`) on `Portfolio — MVDS brand preset`. The `Dark` mode is untouched, so earlier rounds keep their colours. Adds `Band/100–300`, `Ink/500–1000`, `Ink/body`, `Card/overlay`; the MVDS roles alias them in the new mode.)* Update the "Portfolio — MVDS brand preset" collection in the `portfolio-header-hero` Figma file to the 3.3 values.
 - [x] 3.11 *(Done 2026-12-17 after #782 merged, on Katy's go-ahead: theme "BHD Sep 23" dark background `#143639` → `#203E40`, navbar `#0B191A` written through `update_theme_raw`. Undo: background back to `#143639`.)* **Super dashboard (D2). Needs Katy's go-ahead before running**, because it's live on save. Use the Super MCP `set_colors` to set the navbar to `#0B191A` and the page background to `#203E40`, then check the first paint has no flash.
 - [x] 3.12 **CTA-only closing (D4, Q3).** `--close-band` → 250, `--close-seam` removed, CTA band no longer reaches up to Related. `super-closing.test.ts` updated.
+- [x] 3.13 **Fix: live alternation (D5).** On the live site only the H2 anchors were marked: a mark is painted by site.css, so `paintedBand()` read the pass's own paint as another band and counted each H2 twice. `markSections` now reads every block's paint before marking. Regression test added; components VERSION 25.
 
 ## 4. QA
 

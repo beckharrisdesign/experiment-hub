@@ -91,7 +91,7 @@ describe('loader', () => {
   it('bumped VERSION in both places for the new component', () => {
     const boot = readFileSync(resolve(__dirname, '../../public/super/components.js'), 'utf8');
     expect(boot).toContain(`var VERSION = '${VERSION}';`);
-    expect(VERSION).toBe('24');
+    expect(VERSION).toBe('25');
   });
 });
 
