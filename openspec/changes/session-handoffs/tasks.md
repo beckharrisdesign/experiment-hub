@@ -12,6 +12,7 @@ Code tasks are test-first: the failing test goes in with the task, then the code
 - [ ] 1.6 **An item that was already done is reported as done.** A listed item that's already ticked, merged or applied is reported as settled, with its proof, and no work is done on it.
 - [ ] 1.7 **A fully settled note moves to done.** Once its last open line is settled, the note is in `done/`, unchanged, and no longer listed.
 - [x] 1.8 **A note is never staged.** After `git add -A`, `git status` shows no handoff file.
+- [ ] 1.9 **The last message shows the note and whether it's safe to close.** Katy can tell from the chat alone whether a session is done: it ends with the labelled handoff note, "Safe to close: nothing open", or "Not yet:" and what's left.
 
 ## 2. Prototype shell
 
@@ -46,13 +47,15 @@ N/A: no app or UI. The change is a rule, a script, a hook line and `.gitignore`.
   - checking each listed line before acting, and opening with what's still open and what's settled;
   - moving a settled note to `done/`, and never deleting one.
 - [x] 3.6 Add the rule to `CLAUDE.md`'s always-applied index, one line, linking the rule file with no content copied.
+- [x] 3.7 Add **Ending a session** to the rule: the labelled **Handoff note** in the last message, with path and full text, or "Safe to close: nothing open", or "Not yet:" and what's left. Katy, 2026-12-11, after #777 merged: "I don't know if I can close the session or not"; then: "can you put the handoff note in the session, clearly labelled handoff note? then I will see it and know I can move on". Rule text only; 1.9 is checked in the 4.1 walkthrough.
 
 ## 4. QA
 
-- [ ] 4.1 **Manual walkthrough** (1.1–1.7, Katy's machine):
+- [ ] 4.1 **Manual walkthrough** (1.1–1.7 and 1.9, Katy's machine):
   - write a real note at sign-off on one day's work;
   - start a new session the next day in the main checkout and in a worktree, and see the same listing in both;
   - check that the session's first reply sorts each line into still open or settled, with proof;
-  - settle the last line and see the note move to `done/` and drop out of the next start-up.
+  - settle the last line and see the note move to `done/` and drop out of the next start-up;
+  - at each session's end, see the labelled handoff note, or "Safe to close", in the last message.
   1.2 is seen on a day with nothing left open.
 - [ ] 4.2 **Automated.** `pnpm vitest run tests/ci/session-handoffs.test.ts tests/ci/env-read-guard.test.ts tests/ci/push-merged-guard.test.ts` passes (1.3, 1.4, 1.5, 1.8), and CI is green on the PR.

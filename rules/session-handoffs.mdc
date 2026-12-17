@@ -1,5 +1,5 @@
 ---
-description: Session handoffs — write a short note when stopping with work open; read and check open notes first. Apply always — no file trigger.
+description: Session handoffs — write a short note when stopping with work open, show it in chat with whether it's safe to close; read and check open notes first. Apply always — no file trigger.
 globs:
 ---
 
@@ -32,6 +32,14 @@ A session's state otherwise lives only in its transcript, which is why "recap ye
 ```
 
 A note points at `tasks.md`; it doesn't restate it.
+
+## Ending a session
+
+Katy can't see a note on disk, so the last message of a session that stops (sign-off, or work done) shows its state in chat:
+
+- **A note was written:** end with a heading labelled **Handoff note**, the note's path, and the full note in a code block, the same text as the file. Then one line: **Safe to close.**
+- **Nothing is open:** end with **Safe to close: nothing open.** No note, no heading.
+- **The session can't stop yet** (a run in progress, a push or PR not done): end with **Not yet:** and what's left. Don't write the note until it's true.
 
 ## Starting a session
 
