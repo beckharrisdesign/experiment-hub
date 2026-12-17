@@ -16,15 +16,20 @@ Brand green is `#112829`; the pale variant is `#A3DADF` (Katy, same request).
   page type.
 - **Done when:**
   - **Every page runs the same order:** header → hero → body → closing →
-    footer. The colour rises once (header to hero), then only steps down.
-  - **Header and footer are both brand `#112829`**, so every page is
-    bookended by the same green.
+    footer. The colour climbs from the header through the hero into the
+    body, then steps back down: 100 → 200 → 250/300 → 200 → 100 (round 7).
+  - **Header and footer share the darkest step, 100 `#0B191A`**, so every
+    page is bookended by the same green. Brand `#112829` is not a band
+    colour (Q12).
   - **Every hero uses one ground**, on Home, Consulting, About, arc pages and
     case studies alike. No hero is darker than the header.
-  - **Four band grounds and one accent** cover the site, each a named token in
+  - **Body sections alternate 250 / 300**, full width, and every text colour
+    passes WCAG AA on both, and on cards over them.
+  - **Four band grounds (100, 200, 250, 300) and one accent** cover the site, each a named token in
     `site.css` §1. The section-scoped hex sets (`--close-*`, `--rb-*`, `--th-*`,
     `--ab-*`, `--arc-*`) point at them instead of carrying their own greens.
-  - **One aqua, `#A3DADF`.** `#ADDFE3` is retired.
+  - **One aqua.** `#ADDFE3` is retired; the survivor is `#A3DADF` or 900
+    `#B8E3E5`, per Q9.
 - **Not doing:**
   - Card, chip and panel colours *inside* a band (arc cards, About panels,
     tag pills). They follow later, or in design.md if they clash.
@@ -142,7 +147,7 @@ layout, not hex values.
     as Katy edited it.
   - [`02.7 Proposed — darker body pair`](https://www.figma.com/design/fioK7S6VLTDrwrpjMHBN8z?node-id=25-2)
     (page `25:2`): round 7, the current direction. Body pair 250 / 300,
-    cards 6%. Q11 resolved, Q12 open.
+    cards 6%. Q11 and Q12 resolved.
 
 ## Open questions (for Katy)
 
@@ -290,7 +295,7 @@ from variant D (`8:2`) as she edited it in Figma.
 
 - **Q11** *(Resolved 2026-12-17: darken the body pair, round 7.)* Text on the light body: body copy moves to 1000, and muted text
   becomes 900 on 400 only? Or keep the text and darken the body pair?
-- **Q12** OK that brand `#112829` no longer shows as a band?
+- **Q12** *(Resolved 2026-12-17: drop the brand band, round 7.)* OK that brand `#112829` no longer shows as a band?
 
 Superseded by round 7 (Q11: darken the body pair).
 
@@ -320,8 +325,10 @@ Katy: "Darken body pair." (Q11 resolved.)
 - **Trade-off:** the hero (19) sits only 5 L* below the first body section
   (24). The step reads in Figma but is quiet; design.md can add a rule
   under the hero if it disappears on screen.
-- **Still open:** Q12 (brand `#112829` no longer shows as a band) and Q9
-  (accent 900).
+- **Brand band dropped (Q12).** `#112829` no longer appears as a band;
+  header and footer stay on 100. Round 1's "brand bookends" Done-when line
+  changes to "header and footer share the darkest step".
+- **Still open:** Q9 (accent 900).
 
 This table supersedes rounds 1–6; specs will use it.
 
