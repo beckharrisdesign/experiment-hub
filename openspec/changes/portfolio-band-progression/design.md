@@ -188,6 +188,8 @@ five bands in the same order. Only the number of body sections changes.
 10. **The MVDS brand preset in Figma follows.** The `portfolio-header-hero`
     file's "Portfolio — MVDS brand preset" collection takes the decision 1
     values, so Figma and CSS agree. It's a Figma write, and part of tasks.
+    *Applied:* as a new mode, `Round 7 bands`, so frames bound to `Dark`
+    in earlier rounds keep their colours (Katy, 2026-12-17).
 
 ## Risks / Trade-offs
 
