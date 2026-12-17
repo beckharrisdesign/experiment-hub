@@ -127,6 +127,10 @@ layout, not hex values.
     (page `11:2`): round 2, Q5 only. Consulting with body sections
     alternating `#143639` / `#173A3D`, full width (`8:2`), and the Q5 note
     beside it. Numbered 02.2 at Katy's request; there is no 02.1.
+  - [`02.3 Proposed — 11-step scale`](https://www.figma.com/design/fioK7S6VLTDrwrpjMHBN8z?node-id=18-2)
+    (page `18:2`): round 3, bands mapped onto Katy's 11-step scale
+    (frame `14:45`, on 02.2). Legend with L* per step, the same three band
+    stacks, and Q6–Q9 in the pink notes.
 
 ## Open questions (for Katy)
 
@@ -160,6 +164,41 @@ layout, not hex values.
   - Contrast, measured: on `#173A3D`, muted ink (aqua at 75%) is 5.53:1,
     down from 5.77. Body `#D6E6E4` is 9.54:1 and accent `#A3DADF` is
     7.99:1. All stay AA.
+
+- **Q6** Header and footer on step 100 `#0B191A` (L* 7.6, darker than
+  brand), or keep brand `#112829` as an off-scale 150?
+- **Q7** The scale has no closing step between 100 and 200. Round 3 puts
+  the closing band on 100 with the footer, split by a 300 rule. Or add a 150?
+- **Q8** Q5 alternation needs a neighbour 1–2 L* from 200. The nearest step
+  is 300, which is the hero. Alternate 200 with an off-scale 250, or drop Q5?
+- **Q9** Accent moves to 900 `#B8E3E5` (was `#A3DADF`). Measured on 200:
+  accent 9.79:1, muted text (800) 7.48:1.
+
+## Round 3: Katy's 11-step scale (2026-12-17)
+
+Katy's scale (Figma `14:45`) runs 0–1000 in steps about 10 L* apart, from
+`#000000` to `#D9FDFF`. Round 3 maps the bands onto it with no off-scale
+hex:
+
+| Role | Step | Hex | L* | Round 1 had |
+|---|---|---|---|---|
+| Header, footer | 100 | `#0B191A` | 7.6 | `#112829` · 14.4 |
+| Closing | 100 | `#0B191A` | 7.6 | `#163031` · 17.9 |
+| Page / body | 200 | `#1A3233` | 19.0 | `#143639` · 20.4 |
+| Hero | 300 | `#264A4D` | 29.0 | `#1E474B` · 27.5 |
+| Muted text | 800 | `#99C9CC` | 77.8 | aqua at 75% |
+| Accent | 900 | `#B8E3E5` | 87.4 | `#A3DADF` · 83.6 |
+| Headings | 1000 | `#D9FDFF` | 96.9 | `#A3DADF` / `#D6E6E4` |
+
+What it changes:
+
+- **The order still works.** 100 → 300 → 200 → 100 rises once, then steps
+  down. The hero sits 10 L* above the page instead of 7.
+- **Brand and pale fall between steps.** `#112829` (14.4) sits between 100
+  and 200; `#A3DADF` (83.6) between 800 and 900. Neither is on the scale.
+- **Three dark steps, four roles.** Closing has no step of its own, so it
+  joins the footer (Q7).
+- **No room for Q5.** The 10 L* spacing has no subtle body neighbour (Q8).
 
 ## Optional links
 
