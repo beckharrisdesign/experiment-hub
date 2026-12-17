@@ -46,13 +46,18 @@ export function markSections(root, isBanded = paintedBand) {
   const kids = [...root.children];
   for (const el of kids) if (el.hasAttribute(ATTR)) el.removeAttribute(ATTR);
 
+  // Read every block's band paint before marking any: a mark is itself
+  // painted (site.css), so reading as we go would count our own paint as
+  // another band and flip every section after the first mark.
+  const banded = kids.map((el) => isBanded(el));
+
   let index = -1;
   for (let i = 0; i < kids.length; i++) {
     const el = kids[i];
     if (isClosing(el)) break;
-    if (isBanded(el)) continue;
-    const startsAtAnchor = isAnchor(el) && isH2(kids[i + 1]) && !isBanded(kids[i + 1]);
-    const startsAtHeading = isH2(el) && !(i > 0 && isAnchor(kids[i - 1]) && !isBanded(kids[i - 1]));
+    if (banded[i]) continue;
+    const startsAtAnchor = isAnchor(el) && isH2(kids[i + 1]) && !banded[i + 1];
+    const startsAtHeading = isH2(el) && !(i > 0 && isAnchor(kids[i - 1]) && !banded[i - 1]);
     if (startsAtAnchor || startsAtHeading) index++;
     if (index >= 0 && index % 2 === 1) el.setAttribute(ATTR, 'b');
   }
