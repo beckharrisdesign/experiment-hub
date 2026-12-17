@@ -122,7 +122,8 @@ layout, not hex values.
   - [`02 Proposed`](https://www.figma.com/design/fioK7S6VLTDrwrpjMHBN8z?node-id=1-2)
     (page `1:2`): low-fidelity prototype. Ramp legend `5:53`. Band stacks
     for A. top pages, B. arc page, C. case study. Open questions Q1–Q4 in the
-    pink notes on the right.
+    pink notes on the right. **D. Variant: alternating body sections** on
+    Consulting `8:2`, with its Q5 note beside it (added 2026-12-17).
 
 ## Open questions (for Katy)
 
@@ -132,6 +133,30 @@ layout, not hex values.
 - **Q3** Related + CTA as one closing band, or Related on page colour and only
   the CTA banded?
 - **Q4** OK to retire `#2F3636` and `#173638` outright?
+- **Q5** Alternate body sections subtly? Each H2 section takes page
+  `#143639` (L* 20.4) or a neighbour `#173A3D` (L* 22.1, +1.7), in turn.
+  Figma variant D.
+  - **Lighter neighbour only.** A darker one would land near Closing
+    (`#163031`, 17.9) and blur the step down at the end of the page. Lighter
+    keeps the body between Closing (18) and Hero (27.5), and the ramp
+    still adds no fifth role, only a body pair.
+  - **Needs `components.js`.** Checked: Super renders each H2 and its blocks
+    as flat siblings of `.notion-root`, with no section container
+    (`closing.js` and `about.js` already find H2s that way). A small
+    component would mark each block with its section's parity
+    (e.g. `data-bhd-band="alt"`) rather than wrap them, keeping §13's rule
+    of never moving a block Super rendered.
+  - **Full width.** The tint paints with the §4 `border-image` 100vmax
+    outset already used for bands, so it spans the viewport, not just the
+    text columns. The column ratio stops mattering. (Unverified: the
+    37.5 / 62.5 split. On the Consulting capture the heading column
+    measures about 28 / 72 (text at x=140 and x=490 of a 1164px box). Either way the tint is full width.)
+  - **If yes:** Done when gains "body sections alternate between two
+    adjacent steps", and the "sections split by rules, not colour" line
+    changes. **If no:** rules stay the only divider.
+  - Contrast, measured: on `#173A3D`, muted ink (aqua at 75%) is 5.53:1,
+    down from 5.77. Body `#D6E6E4` is 9.54:1 and accent `#A3DADF` is
+    7.99:1. All stay AA.
 
 ## Optional links
 
