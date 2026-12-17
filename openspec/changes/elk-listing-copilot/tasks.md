@@ -182,6 +182,10 @@ Tests are written first for 3.2–3.6 and fail until the step lands.
 - [ ] 3.15 **Open the page.** Drop `noindex` and link the copilot from the kit's landing page.
 - [ ] 3.16 **Before strangers.** Katy raises the OpenRouter key's $10 cap. This lands before any
   ad burst points at the copilot.
+  - 2026-12-16: the stranger read moves to **burst 5**. Katy approved in chat 2026-12-16:
+    "Approve, burst 4 here" (`elk-photo-size-page` design decision 6, PR #779). Burst 4 runs on the
+    photo-size page and sends visitors to the kit, not the copilot; the honesty run (K.1, K.2,
+    3.11) isn't done, so the copilot isn't ready for strangers yet.
 
 ## 4. QA
 

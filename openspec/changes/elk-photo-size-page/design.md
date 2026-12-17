@@ -63,12 +63,12 @@ Google ad (exact match, photo-size cluster) or organic result
 | Item                | Value |
 | ------------------- | ----- |
 | Primary file URL    | [elk-photo-size-page](https://www.figma.com/design/jMFJrtdj2IEh8EA9xlirPz/elk-photo-size-page) |
-| As-is frame(s)      | **Not drawn yet.** The file has only `02 Proposed` (checked 2026-12-15). The page is new, so the as-is is where these visitors land today: the kit landing page at `/`. To add before this design is approved: page `01 Current state` with a screenshot of the live landing at 1280 and 375, as `elk-listing-copilot` did. |
-| Proposed frame(s)   | Page `02 Proposed` (round 02, rough, proposal time, 2026-12-07): `Desktop · 1280` (`2:177`), `Phone · 375` (`2:242`), `Review notes` (`2:307`). Local components `Answer row` (`2:3`) and `Choice chip` (`2:8`). Fold markers at 800 and 667. |
+| As-is frame(s)      | Page `01 Current state` (`5:42`, added 2026-12-16): `As-is · Desktop 1280 · Landing` (`5:43`, 1280 × 800) and `As-is · Phone 375 · Landing` (`5:44`, full page), notes `5:45`. The page is new, so the as-is is where these visitors land today: the kit landing page at `/`. **Not live captures:** the live host wasn't reachable from the agent session, so both are the kit landing as main's code renders it under `next dev` (main at `357c6e3`; this branch doesn't touch `app/etsy-listing-kit/page.tsx`). |
+| Proposed frame(s)   | Page `02 Proposed` (round 02, rough, proposal time, 2026-12-07): `Desktop · 1280` (`2:177`), `Phone · 375` (`2:242`), `Review notes` (`2:307`). Local components `Answer row` (`2:3`) and `Choice chip` (`2:8`). Fold markers at 800 and 667. Page `03 Proposed` (`6:2`, round 03, 2026-12-16): `Round 03 · Desktop · 1280 · prints picked` (`6:3`), `Round 03 · Phone · 375 · embroidery picked` (`6:48`), `Round 03 · Review notes` (`6:93`): the per-type offer heading (decision 3), the build's row copy and the 15 Dec reading date. No crop line: task 3.8 found none needed. |
 | Libraries / version | MVDS Button only, themed terracotta; rows and choices are local components. Values copied from `elk.module.css` (`elk-wall-art-pack` decision 1). |
 | Code Connect        | N/A. The kit's markup is local CSS modules; MVDS doesn't use Code Connect. |
 | Breakpoints         | S · 480px and below (drawn at 375): one column, choices wrap to two lines, all four answer rows above 667px. L · 1024px and up (drawn at 1280): one 760px column centred, choices on one line, answer card above 800px. |
-| Status              | Round 02 is rough. Copy issues for round 03 are under Decisions 3 and 4. |
+| Status              | Round 03 drawn 2026-12-16 and built (PR #779). The built page, not the rough frame, is the fold evidence: the fourth answer row ends at 516px of 667 on a 375 phone and 532px of 800 at 1280 (Playwright, 2026-12-16). |
 
 ## Decisions
 
@@ -89,6 +89,12 @@ Google ad (exact match, photo-size cluster) or organic result
    date is the build-day reading, and a test pins each row to its source URL so a link can't
    drift away from its figure.
 
+   **Build day (2026-12-16):** neither Etsy page could be re-read from the agent session
+   (help.etsy.com and community.etsy.com are outside its network), so the page shows the
+   2026-12-15 reading above, `SOURCES_READ_ON = '2026-12-15'`. A re-read that changes a figure
+   means an edit to `lib/etsy-listing-kit/photo-size.ts` and a new date. The Files row lists SVG
+   because this reading does; round 02's frame had left it out.
+
 3. **The kit offer names both types.** Round 02's offer heading says "from your print file" for
    both choices. Round 03 words it per choice: "from your print file" for prints, "from your
    embroidery design" for embroidery, since the button already presets the type.
@@ -97,6 +103,15 @@ Google ad (exact match, photo-size cluster) or organic result
    crops; the kit makes 2000 × 2000 squares. The offer already says "square". Task 3.8 runs one
    real kit image through Etsy's square, portrait and landscape thumbnail crops. If the
    landscape crop cuts the design, the offer adds one line saying so.
+
+   **Result (2026-12-16): no crop cuts the print, so the offer adds no line.**
+   `scripts/etsy-listing-kit/photo-size-crops.mts` placed 2:3, 3:2 and 1:1 prints in every
+   vibe's four photo scenes and centre-cropped each 2000px image to square, 4:3 landscape and 3:4
+   portrait: the whole print stayed inside all 108 crops. The tightest is a 2:3 print in the Dark
+   academia wall scene, 55px inside the landscape crop's edge; the check measures the print, so a
+   frame's moulding can come closer than that. The wall scene's three crops are in
+   `experiments/etsy-listing-kit/photo-size/`. The size guide and digital card were not checked:
+   they are drawn in code and aren't the first photo.
 
 5. **Ad settings (proposal open questions 3–5), recommended:**
    - **Description names who it's for** ("For print and embroidery sellers"). It costs some
@@ -108,18 +123,18 @@ Google ad (exact match, photo-size cluster) or organic result
 
    These are the plan's draft values. Katy sets them when she says to launch.
 
-6. **Open: burst 4 or the copilot's stranger read.** `elk-listing-copilot` (approved
+6. **Decided 2026-12-16: burst 4 runs on this page; the copilot's stranger read moves to burst
+   5.** Katy, approving the PR in chat: "Approve, burst 4 here". `elk-listing-copilot`'s proposal
+   and tasks (3.16) now say burst 5. The reasoning as proposed: `elk-listing-copilot` (approved
    2026-12-10) reads its stranger rule "at the next ad burst". This page was proposed
    2026-12-07, before that. The two can't share one $10 burst cleanly: the photo-size page
    sends visitors to the kit, not the copilot, and the copilot stays unlinked until its PR 2.
-   - **Recommended:** run burst 4 as proposed, on this page. The copilot's honesty run (tasks
+   - **Chosen (was the recommendation):** run burst 4 as proposed, on this page. The copilot's honesty run (tasks
      K.1, K.2, 3.11) isn't done, so the copilot isn't ready for strangers yet anyway; its
      stranger read moves to burst 5.
    - Later, the "Something I photograph" branch is the natural place to offer the copilot, since
      it reads any product photo. That is a follow-up after the copilot's rule is read, not part
      of this change.
-
-   Katy decides this when she approves the PR.
 
 7. **Event names follow the kit's list.** `photo_size_view`, `seller_type_picked`
    (`seller_type`: `prints` | `embroidery` | `photographed`) and `kit_cta_click` with
