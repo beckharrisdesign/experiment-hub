@@ -138,8 +138,11 @@ layout, not hex values.
     (page `21:2`): round 5. Header, closing and footer on 150; closing
     and footer split by a 300 rule. Q10 resolved.
   - [`02.6 Proposed — Katy’s variant D colours`](https://www.figma.com/design/fioK7S6VLTDrwrpjMHBN8z?node-id=24-2)
-    (page `24:2`): round 6, the current direction. Colours read from
-    variant D (`8:2`, on 02.2) as Katy edited it. Q11–Q12 in the pink notes.
+    (page `24:2`): round 6. Colours read from variant D (`8:2`, on 02.2)
+    as Katy edited it.
+  - [`02.7 Proposed — darker body pair`](https://www.figma.com/design/fioK7S6VLTDrwrpjMHBN8z?node-id=25-2)
+    (page `25:2`): round 7, the current direction. Body pair 250 / 300,
+    cards 6%. Q11 resolved, Q12 open.
 
 ## Open questions (for Katy)
 
@@ -255,7 +258,7 @@ Katy: "Footer on 150."
 - **Still open:** Q8 (Q5 alternation needs a 250, or drop it) and Q9
   (accent to 900). Superseded by round 6.
 
-## Round 6: Katy's variant D colours (2026-12-17) — current direction
+## Round 6: Katy's variant D colours (2026-12-17)
 
 Katy: "look on 02.2 again - use these as the color references." Values read
 from variant D (`8:2`) as she edited it in Figma.
@@ -285,11 +288,42 @@ from variant D (`8:2`) as she edited it in Figma.
   | Accent 900 `#B8E3E5` | 4.82 | **3.97 (large text only)** | 9.79 / 12.97 |
   | Muted 800 `#99C9CC` | **3.68 (fails)** | **3.03 (fails)** | 7.48 / 9.91 |
 
-- **Q11** Text on the light body: body copy moves to 1000, and muted text
+- **Q11** *(Resolved 2026-12-17: darken the body pair, round 7.)* Text on the light body: body copy moves to 1000, and muted text
   becomes 900 on 400 only? Or keep the text and darken the body pair?
 - **Q12** OK that brand `#112829` no longer shows as a band?
 
-This table supersedes rounds 1–5; specs will use it once Q11 is settled.
+Superseded by round 7 (Q11: darken the body pair).
+
+## Round 7: darker body pair (2026-12-17) — current direction
+
+Katy: "Darken body pair." (Q11 resolved.)
+
+| Role | Step | Hex | L* |
+|---|---|---|---|
+| Header | 100 | `#0B191A` | 7.6 |
+| Hero | 200 | `#1A3233` | 19.0 |
+| Body, sections A | 250 (new) | `#203E40` | 24.1 |
+| Body, sections B | 300 | `#264A4D` | 29.0 |
+| Cards / panels | `#D6E6E4` at 6% over the band (was 8%) | | |
+| Closing | 200 | `#1A3233` | 19.0 |
+| Footer | 100 | `#0B191A` | 7.6 |
+| Muted text · accent · headings | 800 · 900 · 1000 | `#99C9CC` · `#B8E3E5` · `#D9FDFF` | |
+
+- **Why 250 / 300.** It is the lightest pair where every text colour passes
+  AA on the band *and* on a card. The limit is muted 800 on a card in a 300
+  section: 4.63:1 at 6%. One step lighter (300 / 350) fails there (4.42 on
+  300 + 8% card, 3.70 on 350 + 8% card). 250 is the midpoint of 200 and 300.
+- **Measured minimums across both body steps, band and card:** muted 4.63,
+  accent ≥ 5.8, body `#D6E6E4` ≥ 6.2, headings ≥ 7.5.
+- **Order:** 100 → 200 → 250/300 → 200 → 100. Same shape as round 6: a dark
+  frame, a lighter body, the same 5 L* gap between the two body steps.
+- **Trade-off:** the hero (19) sits only 5 L* below the first body section
+  (24). The step reads in Figma but is quiet; design.md can add a rule
+  under the hero if it disappears on screen.
+- **Still open:** Q12 (brand `#112829` no longer shows as a band) and Q9
+  (accent 900).
+
+This table supersedes rounds 1–6; specs will use it.
 
 ## Optional links
 
