@@ -24,6 +24,7 @@ const TYPES = { '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png
 export const VIEWPORTS = {
   desktop: { width: 1440, height: 900 },
   laptop: { width: 1024, height: 768 },
+  small: { width: 480, height: 900 },   // BHD Content Types S (portfolio-band-progression)
   phone: { width: 390, height: 844 },
 };
 

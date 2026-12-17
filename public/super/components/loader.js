@@ -66,18 +66,21 @@
  * case-study hero measurements) live in ./chrome.js and run on the same
  * passes; see that file. The end of a case study (Related projects, the call
  * to action) and the site footer are ./closing.js, on the same passes too.
+ * Alternating body-section bands are ./sections.js, right after closing.js
+ * (it stops at the blocks closing.js marks).
  * Image-caption placement markers ([middle], [right]) are ./captions.js.
  * The Home All case studies filter is ./arcs.js.
  */
 
 import { chromePass, startChrome } from './chrome.js';
 import { closingPass } from './closing.js';
+import { sectionsPass } from './sections.js';
 import { captionsPass } from './captions.js';
 import { topHeroPass, startTopHero } from './tophero.js';
 import { aboutPass } from './about.js';
 import { arcsPass } from './arcs.js';
 
-export const VERSION = '23';
+export const VERSION = '24';
 
 /** Marker name → module file in this directory. Add new components here. */
 export const REGISTRY = {
@@ -411,6 +414,7 @@ export function boot() {
       enhance();
       chromePass();
       closingPass();
+      sectionsPass();
       captionsPass();
       topHeroPass();
       aboutPass();
@@ -420,6 +424,7 @@ export function boot() {
   new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
   startChrome(window);
   closingPass();
+  sectionsPass();
   captionsPass();
   startTopHero(window);
   aboutPass();

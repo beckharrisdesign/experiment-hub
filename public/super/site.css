@@ -57,13 +57,36 @@
   --content-max-width: 66ch;     /* reading width for body text & property text.
                                     66ch ≈ 66 characters a line in the element's
                                     own font; 45rem ran ~100 (review 2026-11-10). */
-  --accent-rgb: 173 223 227;     /* brand aqua, #ADDFE3 — same as navbar button bg.
+  /* BAND SCALE (portfolio-band-progression, round 7; design.md decision 1).
+     Every band, text and card colour on the site comes from here. Steps are
+     Katy's 0–1000 lightness scale (Figma portfolio-band-progression 14:45),
+     plus 250. Page order: header 100 → hero 200 → body 250 / 300 in turn →
+     closing 200 → footer 100. Contrast: scripts/super-css/contrast.mjs. */
+  --band-100: #0B191A;           /* header, footer (L* 7.6) */
+  --band-200: #1A3233;           /* every hero, the closing band (L* 19) */
+  --band-250: #203E40;           /* page ground, odd body sections (L* 24.1) */
+  --band-300: #264A4D;           /* even body sections (L* 29) */
+  --ink-500: #4D7D80;            /* decoration only: dots, markers, lines */
+  --ink-800: #99C9CC;            /* muted text; 4.63:1 on a card over 300, the floor */
+  --ink-900: #B8E3E5;            /* the one accent: links, buttons, titles */
+  --ink-1000: #D9FDFF;           /* headings */
+  --ink-body: #D6E6E4;           /* body copy */
+  --band-100-rgb: 11 25 26;
+  --band-200-rgb: 26 50 51;
+  --ink-900-rgb: 184 227 229;
+  --ink-body-rgb: 214 230 228;
+  --card-overlay: rgb(var(--ink-body-rgb) / 0.06);        /* cards and panels over a band */
+  --card-overlay-hover: rgb(var(--ink-body-rgb) / 0.1);
+  --band-gap-half: 0.75rem;      /* a 300 section's paint reaches into the gaps between its blocks */
+  --accent-rgb: var(--ink-900-rgb);  /* the accent, --ink-900.
                                     Written as bare RGB numbers so alpha can vary
                                     per use: rgb(var(--accent-rgb) / 0.5) etc.
                                     Was --accent until 2026-11: MVDS uses that name
                                     for a full colour (the brand preset below). */
   --pill-bg: rgb(var(--accent-rgb) / 0.1);      /* tag pill background */
-  --callout-bg: var(--muted);    /* callout background: the hero band colour.
+  --callout-bg: var(--card-overlay);  /* callout background: a card over the band.
+                                    Was the hero band colour (--muted) until
+                                    portfolio-band-progression.
                                     Was white at 10%, which pulled the 185° greens
                                     down to 27% saturation and read grey
                                     (portfolio-header-hero, decision 19). */
@@ -75,28 +98,28 @@
      Figma: the "Portfolio — MVDS brand preset" collection in the
      portfolio-header-hero file holds the same values. None of these names
      collide with Super's CSS (checked against the live page, 2026-11-16). */
-  --background: #143639;         /* = Super's --color-bg-default */
-  --foreground: #ADDFE3;
-  --card: #1E474B;
-  --card-foreground: #ADDFE3;
-  --popover: #1E474B;
-  --popover-foreground: #ADDFE3;
-  --muted: #1E474B;
-  --muted-foreground: rgb(173 223 227 / 0.75);  /* 5.76:1 on the page */
-  --border: rgb(173 223 227 / 0.2);
-  --input: rgb(173 223 227 / 0.2);
-  --ring: #ADDFE3;
-  --primary: #ADDFE3;
-  --primary-foreground: #143639;
-  --secondary: #102D2F;          /* the navbar */
-  --secondary-foreground: #ADDFE3;
-  --accent: #23474A;             /* MVDS: a subtle surface, not the brand aqua */
-  --accent-foreground: #ADDFE3;
-  --primary-1: #1E474B;
-  --primary-2: #24575B;
-  --primary-3: #4F7F84;
-  --primary-4: #8CC4C9;
-  --primary-5: #ADDFE3;
+  --background: var(--band-250); /* the page ground; Super's own var is set below */
+  --foreground: var(--ink-900);
+  --card: var(--band-200);
+  --card-foreground: var(--ink-900);
+  --popover: var(--band-200);
+  --popover-foreground: var(--ink-900);
+  --muted: var(--band-200);
+  --muted-foreground: var(--ink-800);
+  --border: rgb(var(--accent-rgb) / 0.2);
+  --input: rgb(var(--accent-rgb) / 0.2);
+  --ring: var(--ink-900);
+  --primary: var(--ink-900);
+  --primary-foreground: var(--band-100);
+  --secondary: var(--band-100);  /* the navbar */
+  --secondary-foreground: var(--ink-900);
+  --accent: var(--band-200);     /* MVDS: a subtle surface, not the brand aqua */
+  --accent-foreground: var(--ink-900);
+  --primary-1: var(--band-200);
+  --primary-2: var(--band-300);
+  --primary-3: var(--ink-500);
+  --primary-4: var(--ink-800);
+  --primary-5: var(--ink-900);
 
   /* MVDS scale, in px so it holds on this site's 18px root. */
   --spacing: 4px;                /* space-N = calc(var(--spacing) * N / 4) */
@@ -111,10 +134,20 @@
   /* Hero (portfolio-header-hero, decisions 7–11, 15). */
   --home-display-size: clamp(2.667rem, 1.2rem + 4.5vw, 4.889rem); /* 48px → ~86px at 1440 */
   --hero-band: var(--card);      /* subpage hero band */
-  --hero-bg: #2F3636;            /* case-study card and phone band (Katy, Figma 55:328) */
+  --hero-bg: var(--band-200);    /* case-study card and phone band: the hero step */
   --home-hero-bg: var(--primary-1);
   font-size: 18px;               /* base font size for the whole site */
   line-height: 1.6;              /* unitless so headings scale correctly */
+}
+/* Super's own grounds and its navbar button follow the band scale
+   (portfolio-band-progression, design.md decisions 1–2). html:root outranks
+   the :root Super sets them on. Super's dashboard holds the same values, so
+   the first paint before this file loads doesn't flash the old greens. */
+html:root {
+  --page-bg-color: var(--band-250);
+  --color-bg-default: var(--band-250);
+  --navbar-background-color: var(--band-100);
+  --navbar-button-background-color: var(--ink-900);
 }
 /* DISPLAY FONT: Fraunces, self-hosted next to this file.
    Fraunces is a Google Font, not a system font, so visitors only see it
@@ -1017,6 +1050,17 @@ main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__kat
   }
 }
 
+/* --- Body sections alternate 250 / 300 (portfolio-band-progression,
+   design.md decisions 5–6). The page ground is --band-250, so only the odd
+   sections need paint: components/sections.js marks each of their blocks
+   data-bhd-band="b" (it skips hero and closing blocks, which carry their
+   own band). Each block paints full width, like the hero band above, and
+   reaches --band-gap-half up and down so the gaps between a section's
+   blocks don't show the page colour through. --- */
+.notion-root > [data-bhd-band="b"] {
+  border-image: conic-gradient(var(--band-300) 0 0) fill 0 / / var(--band-gap-half) 100vmax;
+}
+
 /* ============================================================
    5. BLOCKS
    ============================================================ */
@@ -1733,7 +1777,7 @@ html.bhd-lb-open {
   z-index: 10000;            /* above Super's navbar and its stock overlay */
   display: grid;
   grid-template-rows: 1fr auto;
-  background: rgb(10 22 23 / 0.94);   /* brand green #112829, deepened */
+  background: rgb(var(--band-100-rgb) / 0.94);   /* the darkest band */
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: #fff;
@@ -1828,7 +1872,7 @@ html.bhd-lb-open {
 .bhd-lb__btn[hidden] { display: none; }
 .bhd-lb__btn:hover {
   background: rgb(var(--accent-rgb));
-  color: #112829;
+  color: var(--band-100);
 }
 .bhd-lb__btn:focus-visible {
   outline: 2px solid rgb(var(--accent-rgb));
@@ -2064,14 +2108,15 @@ main[tabindex="-1"]:focus {
    (§2), which the footer's inner box already matches (§3).
    ============================================================ */
 :root {
-  --close-band: #204243;         /* Related projects (Katy, 2026-12-04) */
-  --close-band-ink: #d6e6e4;     /* heading, titles, focus ring on the band */
-  --close-band-muted: #9fb7b5;
-  --close-ink: #112829;          /* brand green: the footer ground */
-  --close-page: #163031;         /* the CTA band */
-  --close-aqua: #A3DADF;
-  --close-aqua-hover: #c4ebee;
-  --close-muted: #9fb7b5;        /* 7.3:1 on --close-ink */
+  --close-band: var(--band-200); /* Related projects: the closing band */
+  --close-band-ink: var(--ink-body);  /* heading, titles, focus ring on the band */
+  --close-band-muted: var(--ink-800);
+  --close-ink: var(--band-100);  /* the footer ground */
+  --close-page: var(--band-200); /* the CTA: same band as Related */
+  --close-aqua: var(--ink-900);
+  --close-aqua-hover: var(--ink-1000);
+  --close-muted: var(--ink-800); /* 9.9:1 on --close-ink */
+  --close-seam: 4rem;            /* the CTA's paint reaches up over the gap to Related */
   --close-space-1: .25rem;
   --close-space-2: .5rem;
   --close-space-4: 1rem;
@@ -2111,7 +2156,7 @@ main[tabindex="-1"]:focus {
 }
 .notion-root > [data-bhd-related="anchor"] {
   display: block;
-  margin: var(--close-space-12) 0 0;   /* the dark gap above the band */
+  margin: 0;                           /* the body's last section meets the band */
 }
 .notion-root > [data-bhd-related="head"] {
   margin: 0;
@@ -2174,7 +2219,7 @@ main[tabindex="-1"]:focus {
 }
 .bhd-related__thumb::before {
   z-index: 0;
-  background: #112829;
+  background: var(--band-100);
 }
 .bhd-related__thumb img {
   position: relative;
@@ -2190,7 +2235,7 @@ main[tabindex="-1"]:focus {
 }
 .bhd-related__thumb::after {
   z-index: 2;
-  background: #A3DADF;
+  background: var(--ink-900);
   mix-blend-mode: multiply;
 }
 [data-bhd-related="list"] > li:is(:hover, :focus-within) .bhd-related__thumb::before,
@@ -2321,7 +2366,9 @@ main[tabindex="-1"]:focus {
   gap: var(--close-space-8);
   margin: 0;
   padding: var(--close-band-top) 0 var(--close-band-bottom);
-  border-image: conic-gradient(var(--close-page) 0 0) fill 0 / / 0 100vmax;
+  /* Related and the CTA are one band (design.md decision 4): the CTA's
+     paint reaches up over whatever gap Super leaves between them. */
+  border-image: conic-gradient(var(--close-page) 0 0) fill 0 / / var(--close-seam) 100vmax 0;
 }
 [data-bhd-cta] .bhd-cta__heading {
   display: block;
@@ -2411,7 +2458,7 @@ main[tabindex="-1"]:focus {
   color: var(--close-aqua);
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
-  text-decoration-color: rgb(163 218 223 / .45);
+  text-decoration-color: rgb(var(--accent-rgb) / .45);
   text-underline-offset: .25em;
   transition: text-decoration-color var(--close-ease), text-decoration-thickness var(--close-ease);
 }
@@ -2485,11 +2532,11 @@ main[tabindex="-1"]:focus {
    loses the card, and the cover stays where Super puts it.
    ============================================================ */
 main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__katy-harris):is(:has(.notion-root > .notion-page__properties-layout), .page__leadership, .page__zero-to-one, .page__complex-data, .page__craft, .page__process) {
-  --rb-ground: #112829;
-  --rb-panel: #173638;
-  --rb-ink: #e6eeed;
-  --rb-muted: #a2b8b7;           /* 7.6:1 on ground, 6.9:1 on panel */
-  --rb-title: #a3dadf;
+  --rb-ground: var(--band-200);  /* the hero step, as on every page */
+  --rb-panel: var(--card-overlay);
+  --rb-ink: var(--ink-body);
+  --rb-muted: var(--ink-800);    /* 7.5:1 on ground, 6.5:1 on panel */
+  --rb-title: var(--ink-900);
   --rb-8: 8px;
   --rb-16: 16px;
   --rb-32: 32px;
@@ -2822,12 +2869,12 @@ main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__kat
    the type and widths below still apply and §4's band stays.
    ============================================================ */
 :is(.page__index, .page__bhd-consultation, .page__bhd-labs) {
-  --th-ground: var(--home-hero-bg);      /* #1E474B, the blueprint's own ground */
-  --th-ink: #a3dadf;
-  --th-lede: #d6e6e4;
-  --th-muted: #8fb9bc;
-  --th-dot: #5f8f93;
-  --th-chip: rgb(19 42 45 / .9);
+  --th-ground: var(--home-hero-bg);      /* the hero step, --band-200 */
+  --th-ink: var(--ink-900);
+  --th-lede: var(--ink-body);
+  --th-muted: var(--ink-800);
+  --th-dot: var(--ink-500);
+  --th-chip: rgb(var(--band-100-rgb) / .9);
   --th-measure: calc((100% - 2rem) * 2 / 3 + 1rem);   /* two of three columns */
 }
 /* §4's --top-hero-min fill (chrome.js) is retired here: the 96/128 padding
@@ -2894,7 +2941,7 @@ main.page__bhd-consultation .notion-root > .notion-button:not(.notion-divider ~ 
 }
 main:is(.page__index, .page__bhd-consultation) .notion-root > .notion-button:not(.notion-divider ~ *) .notion-button__content {
   background: var(--th-ink) !important;
-  color: #112829 !important;
+  color: var(--band-100) !important;
 }
 
 /* --- One band: spacers out, §4's padding and band off --- */
@@ -2994,7 +3041,7 @@ main.page__index .notion-root > .notion-column-list:first-child > .notion-column
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to right, var(--th-ground) 0, var(--th-ground) 30%, rgb(30 71 75 / .85) 55%, rgb(30 71 75 / .25) 85%, rgb(30 71 75 / .1) 100%);
+  background: linear-gradient(to right, var(--th-ground) 0, var(--th-ground) 30%, rgb(var(--band-200-rgb) / .85) 55%, rgb(var(--band-200-rgb) / .25) 85%, rgb(var(--band-200-rgb) / .1) 100%);
 }
 
 /* --- Controls: dots and pause under the copy, arrows in the gutters,
@@ -3154,8 +3201,8 @@ main[data-bhd-top-row] .bhd-top__tag {
    1.5fr, 48px gutters); heads 12px over their items, items 16px apart with
    › markers. Notion's first column is empty: the heading sits over it. -- */
 main.page__index {
-  --ex-ink: #e6eeed;                     /* heading */
-  --ex-text: #d6e6e4;                    /* items: the hero lede's ink */
+  --ex-ink: var(--ink-1000);             /* heading */
+  --ex-text: var(--ink-body);            /* items: the hero lede's ink */
   --ex-gap: 48px;
   --ex-pad: 96px;
 }
@@ -3243,7 +3290,7 @@ main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-di
     max-width: calc(100% - var(--th-edge) - var(--top-hero-cta-x) - 2rem);
   }
   .bhd-top--rotate .bhd-top__art::after {
-    background: rgb(30 71 75 / .82);
+    background: rgb(var(--band-200-rgb) / .82);
   }
   .bhd-top__slide { transition: none; width: 100%; }
   /* Expertise: the heading takes the full width; two columns under it. */
@@ -3299,13 +3346,13 @@ main.page__index .notion-root > .notion-divider:not(.notion-divider ~ .notion-di
    them: it is an <aside> with class-only rules and explicit type and colour.
    ------------------------------------------------------------ */
 main.page__katy-harris[data-bhd-about] {
-  --ab-ink: #a3dadf;
-  --ab-body: #d6e6e4;
-  --ab-muted: #a9bfbd;
-  --ab-line: #6b8a8b;
-  --ab-rule: #2c5458;
-  --ab-panel: #1d4044;
-  --ab-panel-hover: #224a4e;
+  --ab-ink: var(--ink-900);
+  --ab-body: var(--ink-body);
+  --ab-muted: var(--ink-800);
+  --ab-line: var(--ink-500);
+  --ab-rule: rgb(var(--accent-rgb) / .2);
+  --ab-panel: var(--card-overlay);
+  --ab-panel-hover: var(--card-overlay-hover);
   --ab-marker: .75rem;
   --ab-mgap: 1rem;
   --ab-nudge: .625rem;                    /* (32px title line - marker) / 2 */
@@ -3627,7 +3674,7 @@ main.page__katy-harris[data-bhd-about] [data-bhd-lk]:has(a:focus-visible) {
   margin: -.25rem 0 0 calc(-.25rem + .5px);
   border: 2px solid var(--ab-line);
   border-radius: 50%;
-  background: var(--page-bg-color, #143639);
+  background: var(--page-bg-color, var(--band-250));
 }
 .bhd-map__dot--now {
   background: var(--ab-line);
@@ -3663,7 +3710,7 @@ main.page__katy-harris[data-bhd-about] [data-bhd-lk]:has(a:focus-visible) {
   background: var(--ab-ink);
 }
 .bhd-map .bhd-map__dot[data-on]:not(.bhd-map__dot--now) {
-  background: var(--page-bg-color, #143639);
+  background: var(--page-bg-color, var(--band-250));
 }
 
 /* --- 900px and below: one column; the map sits above the list, not sticky --- */
@@ -3709,15 +3756,15 @@ main.page__katy-harris[data-bhd-about] [data-bhd-lk]:has(a:focus-visible) {
    Figma: home-case-study-arcs, page 02.5 (Home) and 02 Proposed (arcs).
    ============================================================ */
 :root {
-  --arc-card: #1a3c3f;
-  --arc-card-hover: #1f4447;
-  --arc-cover-ground: #0f2628;
-  --arc-line: #2c5558;           /* decoration only, 1.72:1 */
-  --arc-band: #112829;
-  --arc-title: #a3dadf;          /* 7.75:1 on the card, 9.2:1 on the page */
-  --arc-ink: #e6f0f0;            /* 10.3:1 on the card */
-  --arc-muted: #a7c2c2;          /* 6.3:1 on the card, 7.5:1 on the page */
-  --arc-tint: rgb(230 240 240 / .05);
+  --arc-card: var(--card-overlay);
+  --arc-card-hover: var(--card-overlay-hover);
+  --arc-cover-ground: var(--band-100);
+  --arc-line: rgb(var(--accent-rgb) / .2);  /* decoration only */
+  --arc-band: var(--band-200);   /* the hero step */
+  --arc-title: var(--ink-900);   /* contrast: scripts/super-css/contrast.mjs */
+  --arc-ink: var(--ink-body);
+  --arc-muted: var(--ink-800);
+  --arc-tint: rgb(var(--ink-body-rgb) / .05);
   --arc-ease: .2s ease;
 }
 main.page__index .notion-root,

@@ -62,6 +62,9 @@ five bands in the same order. Only the number of body sections changes.
 
 ## Decisions
 
+> **Apply notes (2026-12-17).** Two decisions changed in the build: see the
+> *Applied:* lines under decisions 2 and 3.
+
 1. **One band scale in §1; the MVDS roles point at it.** Add `--band-100`
    `#0B191A`, `--band-200` `#1A3233`, `--band-250` `#203E40`,
    `--band-300` `#264A4D`, plus the text steps `--ink-800` `#99C9CC`,
@@ -99,6 +102,14 @@ five bands in the same order. Only the number of body sections changes.
    *Why:* the repo stays the source of truth (the check script compares it),
    and the dashboard only prevents a flash.
 
+   *Applied:* the CSS sets `--navbar-background-color`,
+   `--navbar-button-background-color`, `--page-bg-color` and
+   `--color-bg-default` on `html:root`, which outranks Super's `:root`.
+   That gives one rule for the navbar, its frosted breadcrumb and the page
+   ground, in place of a separate `.super-navbar` rule. If the preview
+   shows Super setting them lower down, add `.super-navbar { background:
+   var(--band-100) }` after all.
+
 3. **Heroes: one 200 ground, panels become cards.**
    - `--hero-band` and `--home-hero-bg` follow `--card` (200).
    - §14's `--rb-ground` → 200, and `--rb-panel` → `--card-overlay`. This
@@ -109,6 +120,10 @@ five bands in the same order. Only the number of body sections changes.
      `--card-overlay`, so the card reads over the 200 hero.
    - §16's scrim hard-codes `rgb(30 71 75 / …)` (`#1E474B`). It moves to
      `rgb(26 50 51 / …)` (200) through a `--band-200-rgb` token.
+
+   *Applied:* `--hero-bg` points at `--band-200`, not `--card-overlay`.
+   In §5 it is the case-study hero band itself, not a card over it, so a 6%
+   overlay would have made the hero the page colour.
 
 4. **Closing: Related + CTA on one 200 band (Q3); footer on 100.**
    - In §13, `--close-band` and `--close-page` → 200, `--close-ink` → 100,

@@ -39,6 +39,7 @@
  */
 
 import { readFileSync } from 'node:fs';
+import { contrastProblems } from './contrast.mjs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
@@ -326,6 +327,12 @@ async function main() {
     problems: [],
     notes: [],
   };
+
+  // 0. CONTRAST (local, no network) -------------------------------------------
+  // Every text colour on every band and card, from the repo's §1 tokens
+  // (portfolio-band-progression). A token edit that drops a pair under AA
+  // fails here before it ships.
+  report.problems.push(...contrastProblems(local));
 
   const home = await get(SITE + '/');
   if (!home.ok) {
