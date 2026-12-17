@@ -28,8 +28,8 @@ Brand green is `#112829`; the pale variant is `#A3DADF` (Katy, same request).
   - **Four band grounds (100, 200, 250, 300) and one accent** cover the site, each a named token in
     `site.css` §1. The section-scoped hex sets (`--close-*`, `--rb-*`, `--th-*`,
     `--ab-*`, `--arc-*`) point at them instead of carrying their own greens.
-  - **One aqua.** `#ADDFE3` is retired; the survivor is `#A3DADF` or 900
-    `#B8E3E5`, per Q9.
+  - **One aqua: 900 `#B8E3E5`** (Q9). `#ADDFE3` and `#A3DADF` both retire
+    as site colours.
 - **Not doing:**
   - Card, chip and panel colours *inside* a band (arc cards, About panels,
     tag pills). They follow later, or in design.md if they clash.
@@ -188,7 +188,7 @@ layout, not hex values.
   the closing band on 100 with the footer, split by a 300 rule. Or add a 150?
 - **Q8** *(Superseded 2026-12-17 by round 6: alternation is 400 / 450.)* Q5 alternation needs a neighbour 1–2 L* from 200. The nearest step
   is 300, which is the hero. Alternate 200 with an off-scale 250, or drop Q5?
-- **Q9** Accent moves to 900 `#B8E3E5` (was `#A3DADF`). Measured on 200:
+- **Q9** *(Resolved 2026-12-17: accent to 900.)* Accent moves to 900 `#B8E3E5` (was `#A3DADF`). Measured on 200:
   accent 9.79:1, muted text (800) 7.48:1.
 
 ## Round 3: Katy's 11-step scale (2026-12-17)
@@ -328,7 +328,9 @@ Katy: "Darken body pair." (Q11 resolved.)
 - **Brand band dropped (Q12).** `#112829` no longer appears as a band;
   header and footer stay on 100. Round 1's "brand bookends" Done-when line
   changes to "header and footer share the darkest step".
-- **Still open:** Q9 (accent 900).
+- **Accent is 900 `#B8E3E5` (Q9).** Lowest contrast across the body, band
+  and card: 5.8:1.
+- **Still open from round 1:** Q1–Q4.
 
 This table supersedes rounds 1–6; specs will use it.
 
