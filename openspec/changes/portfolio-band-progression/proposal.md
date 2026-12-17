@@ -131,6 +131,9 @@ layout, not hex values.
     (page `18:2`): round 3, bands mapped onto Katy's 11-step scale
     (frame `14:45`, on 02.2). Legend with L* per step, the same three band
     stacks, and Q6–Q9 in the pink notes.
+  - [`02.4 Proposed — scale + 150 step`](https://www.figma.com/design/fioK7S6VLTDrwrpjMHBN8z?node-id=20-2)
+    (page `20:2`): round 4, Katy's scale plus a 150 step (brand
+    `#112829`). Same three stacks; Q6–Q7 resolved, Q8 and Q10 open.
 
 ## Open questions (for Katy)
 
@@ -165,9 +168,9 @@ layout, not hex values.
     down from 5.77. Body `#D6E6E4` is 9.54:1 and accent `#A3DADF` is
     7.99:1. All stay AA.
 
-- **Q6** Header and footer on step 100 `#0B191A` (L* 7.6, darker than
+- **Q6** *(Resolved 2026-12-17: header on 150 = brand, round 4.)* Header and footer on step 100 `#0B191A` (L* 7.6, darker than
   brand), or keep brand `#112829` as an off-scale 150?
-- **Q7** The scale has no closing step between 100 and 200. Round 3 puts
+- **Q7** *(Resolved 2026-12-17: closing on 150, round 4.)* The scale has no closing step between 100 and 200. Round 3 puts
   the closing band on 100 with the footer, split by a 300 rule. Or add a 150?
 - **Q8** Q5 alternation needs a neighbour 1–2 L* from 200. The nearest step
   is 300, which is the hero. Alternate 200 with an off-scale 250, or drop Q5?
@@ -199,6 +202,29 @@ What it changes:
 - **Three dark steps, four roles.** Closing has no step of its own, so it
   joins the footer (Q7).
 - **No room for Q5.** The 10 L* spacing has no subtle body neighbour (Q8).
+
+## Round 4: scale + a 150 step (2026-12-17)
+
+Katy: "Add a 150 step." Round 4 uses brand `#112829` (L* 14.4) as 150,
+about halfway between 100 (7.6) and 200 (19.0), so brand is on the scale
+again.
+
+| Role | Step | Hex | L* |
+|---|---|---|---|
+| Header | 150 | `#112829` | 14.4 |
+| Hero | 300 | `#264A4D` | 29.0 |
+| Page / body | 200 | `#1A3233` | 19.0 |
+| Closing | 150 | `#112829` | 14.4 |
+| Footer | 100 | `#0B191A` | 7.6 |
+| Muted text · accent · headings | 800 · 900 · 1000 | as round 3 | |
+
+- **Every band has its own step,** and the page still rises once
+  (150 → 300), then only steps down (300 → 200 → 150 → 100).
+- **Contrast on 150:** accent 11.15:1, muted 8.52:1, headings 14.3:1.
+- **Trade-off:** header (150) and footer (100) no longer match (Q10).
+- **Q10** Keep the footer on 100, or put it on 150 to match the header and
+  split closing from footer with a 300 rule?
+- **Q8 still open:** Q5 alternation needs a 250 (about L* 24), or drop Q5.
 
 ## Optional links
 
