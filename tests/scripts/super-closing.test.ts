@@ -228,8 +228,10 @@ describe('site.css: the Related projects band', async () => {
   const { resolve } = await import('node:path');
   const css = readFileSync(resolve(__dirname, '../../public/super/site.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
-  it('is deep green, with no mint left', () => {
-    expect(css).toMatch(/--close-band:\s*#204243/);
+  it('is the closing step, --band-200, shared with the CTA, with no mint left', () => {
+    // portfolio-band-progression round 7: Related and the CTA are one band.
+    expect(css).toMatch(/--close-band:\s*var\(--band-200\)/);
+    expect(css).toMatch(/--close-page:\s*var\(--band-200\)/);
     expect(css).not.toMatch(/#dcefef|--close-mint/i);
   });
 
