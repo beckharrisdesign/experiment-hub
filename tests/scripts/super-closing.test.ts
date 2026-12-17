@@ -179,30 +179,27 @@ function projectPage(path: string, values: Record<string, unknown>) {
   );
 }
 
-describe('cover and themes from the linked page', () => {
+describe('cover from the linked page', () => {
   const full = projectPage('/a', {
     'lO;V': [{ type: 'img', fileName: 'a.png', imgSrc: 'https://assets.super.so/x/alpha.png' }],
     CRvK: [{ color: 'brown', value: 'Design' }, { color: 'pink', value: 'Enterprise' }, { color: 'default', value: 'Zero-to-one' }],
     seCz: [{ color: 'green', value: 'Carbonite' }],
   });
 
-  it('reads the Cover Image and every Theme, in Notion order', () => {
-    expect(projectFrom(full, '/a')).toEqual({
-      cover: 'https://assets.super.so/x/alpha.png',
-      themes: ['Design', 'Enterprise', 'Zero-to-one'],
-    });
+  it('reads the Cover Image and nothing else', () => {
+    expect(projectFrom(full, '/a')).toEqual({ cover: 'https://assets.super.so/x/alpha.png' });
   });
 
-  it('invents nothing when the page has neither', () => {
-    expect(projectFrom(projectPage('/b', { 'lO;V': null, CRvK: null }), '/b')).toEqual({ cover: null, themes: [] });
+  it('invents nothing when the page has no cover', () => {
+    expect(projectFrom(projectPage('/b', { 'lO;V': null, CRvK: null }), '/b')).toEqual({ cover: null });
     expect(projectFrom('<html></html>', '/b')).toBeNull();
   });
 
-  it('adds a decorative cover that is not a link, and the themes after the title', () => {
+  it('adds a decorative cover that is not a link, and no theme tags', () => {
     page(li('On the theme of x <a class="notion-link" href="https://beckharrisdesign.com/a">Alpha</a>') + li('<a class="notion-link" href="/b">Beta</a>'));
     markClosing(document);
     const list = q('[data-bhd-related="list"]')!;
-    const projects = { '/a': projectFrom(full, '/a'), '/b': { cover: null, themes: [] } };
+    const projects = { '/a': projectFrom(full, '/a'), '/b': { cover: null } };
     addCards(list, projects);
     addCards(list, projects);
     const thumbs = document.querySelectorAll('.bhd-related__thumb');
@@ -213,12 +210,9 @@ describe('cover and themes from the linked page', () => {
     expect(t.getAttribute('aria-hidden')).toBe('true');
     expect(t.querySelector('img')!.getAttribute('src')).toBe('https://assets.super.so/x/alpha.png?width=640');
     expect(t.querySelector('img')!.alt).toBe('');
-    const themes = document.querySelectorAll('.bhd-related__themes');
-    expect(themes).toHaveLength(1);
-    expect(themes[0].getAttribute('aria-label')).toBe('Themes');
-    expect([...themes[0].querySelectorAll('li')].map((e) => e.textContent)).toEqual(['Design', 'Enterprise', 'Zero-to-one']);
-    expect(themes[0].querySelector('a')).toBeNull();
-    expect(themes[0].previousElementSibling!.textContent).toBe('Alpha');
+    // The linked page has Themes; the card still shows none.
+    expect(document.querySelector('.bhd-related__themes')).toBeNull();
+    expect(list.querySelectorAll(':scope > li:first-child ul')).toHaveLength(0);
     // One link per card.
     expect(list.querySelectorAll(':scope > li:first-child a')).toHaveLength(1);
   });
@@ -246,9 +240,7 @@ describe('site.css: the Related projects band', async () => {
     expect(css).not.toMatch(/\.bhd-related__thumb[^{]*\{[^}]*(transform|[^y]scale)/);
   });
 
-  it('draws the themes as one-colour badges', () => {
-    const rule = css.match(/\.bhd-related__themes > li\s*\{([^}]*)\}/)![1];
-    expect(rule).toMatch(/background:\s*rgb\(var\(--accent-rgb\) \/ \.1\)/);
-    expect(rule).toMatch(/white-space:\s*nowrap/);
+  it('has no theme badges left', () => {
+    expect(css).not.toMatch(/bhd-related__themes/);
   });
 });

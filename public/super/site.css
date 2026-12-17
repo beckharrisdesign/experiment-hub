@@ -2099,10 +2099,10 @@ main[tabindex="-1"]:focus {
 }
 
 /* --- Related projects: the deep-green band ---------------------
-   Each item is a card: cover, title, themes (Katy's "Related projects,
-   refined" mock, 2026-12-04). closing.js adds the cover and the themes
-   from the linked page's own Notion properties. The title is the one
-   link; its ::after covers the whole card. */
+   Each item is a card: cover and title (Katy's "Related projects,
+   refined" mock, 2026-12-04; theme tags dropped 2026-12-17). closing.js
+   adds the cover from the linked page's own Cover Image. The title is the
+   one link; its ::after covers the whole card. */
 .notion-root > [data-bhd-related] {
   align-self: stretch;
   max-width: none;
@@ -2142,7 +2142,7 @@ main[tabindex="-1"]:focus {
   content: none;                       /* no bullets */
 }
 .notion-root > [data-bhd-related="list"] > li:nth-child(n + 4),
-.notion-root > [data-bhd-related="list"] > li > :is(ul, ol):not(.bhd-related__themes),
+.notion-root > [data-bhd-related="list"] > li > :is(ul, ol),
 .bhd-related__typed {
   display: none;                       /* three at most; nested notes and the
                                           typed "On the theme of" line stay out */
@@ -2236,32 +2236,6 @@ main[tabindex="-1"]:focus {
   outline-offset: .5rem;
 }
 
-/* Themes: the linked page's Notion Themes, every tag, as badges in the
-   site's pill look, one colour for all. Not links. */
-.notion-root > [data-bhd-related="list"] .bhd-related__themes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--close-space-2);
-  margin: .75rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-.bhd-related__themes > li {
-  margin: 0;
-  padding: .2rem .5rem;
-  border-radius: var(--close-space-1);
-  background: rgb(var(--accent-rgb) / .1);
-  color: rgb(var(--accent-rgb) / .85);  /* 4.8:1 on --close-band */
-  font-family: var(--secondary-font);
-  font-weight: 400;
-  font-size: .875rem;
-  line-height: 1.25rem;
-  white-space: nowrap;
-}
-.bhd-related__themes > li::before,
-.bhd-related__themes > li::marker {
-  content: none;
-}
 .bhd-related__desc {
   display: block;
   margin-top: var(--close-space-2);
@@ -2271,7 +2245,7 @@ main[tabindex="-1"]:focus {
   text-wrap: pretty;
 }
 
-/* 900px and below: rows, the cover left across the title and themes. */
+/* 900px and below: rows, the cover left across the title and description. */
 @media (max-width: 900px) {
   .notion-root > [data-bhd-related="list"] {
     grid-template-columns: minmax(0, 1fr);
@@ -2289,7 +2263,7 @@ main[tabindex="-1"]:focus {
     grid-row: 1 / -1;
     margin: 0;
   }
-  .notion-root > [data-bhd-related="list"] > li:has(> .bhd-related__thumb) :is(a, .bhd-related__themes, .bhd-related__desc) {
+  .notion-root > [data-bhd-related="list"] > li:has(> .bhd-related__thumb) :is(a, .bhd-related__desc) {
     grid-column: 2;
   }
   .notion-root > [data-bhd-related="list"] > li > a,
