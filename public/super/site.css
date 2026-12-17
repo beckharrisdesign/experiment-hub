@@ -2098,9 +2098,9 @@ main[tabindex="-1"]:focus {
    and adds .bhd-footer inside Super's footer. Without the script all of
    this is inert and the page ends as it did before.
 
-   Three bands, top to bottom: deep green (#204243), page green, footer
-   green. Each
-   band is painted by its own blocks with §4's border-image outset, so it
+   Related projects sits on the page ground (250); only the CTA is a
+   band (200, proposal Q3, Katy 2026-12-17); the footer follows on 100.
+   Each band is painted by its own blocks with §4's border-image outset, so it
    runs full width without moving a block Super rendered. Inside a band,
    spacing is padding, never margin: a margin is a gap the band can't paint.
 
@@ -2108,15 +2108,14 @@ main[tabindex="-1"]:focus {
    (§2), which the footer's inner box already matches (§3).
    ============================================================ */
 :root {
-  --close-band: var(--band-200); /* Related projects: the closing band */
-  --close-band-ink: var(--ink-body);  /* heading, titles, focus ring on the band */
+  --close-band: var(--band-250); /* Related projects: the page ground, not a band (Q3) */
+  --close-band-ink: var(--ink-body);  /* Related heading, titles, focus ring */
   --close-band-muted: var(--ink-800);
   --close-ink: var(--band-100);  /* the footer ground */
-  --close-page: var(--band-200); /* the CTA: same band as Related */
+  --close-page: var(--band-200); /* the CTA: the one closing band */
   --close-aqua: var(--ink-900);
   --close-aqua-hover: var(--ink-1000);
   --close-muted: var(--ink-800); /* 9.9:1 on --close-ink */
-  --close-seam: 4rem;            /* the CTA's paint reaches up over the gap to Related */
   --close-space-1: .25rem;
   --close-space-2: .5rem;
   --close-space-4: 1rem;
@@ -2143,7 +2142,7 @@ main[tabindex="-1"]:focus {
   text-wrap: balance;
 }
 
-/* --- Related projects: the deep-green band ---------------------
+/* --- Related projects: on the page ground ---------------------
    Each item is a card: cover and title (Katy's "Related projects,
    refined" mock, 2026-12-04; theme tags dropped 2026-12-17). closing.js
    adds the cover from the linked page's own Cover Image. The title is the
@@ -2156,7 +2155,7 @@ main[tabindex="-1"]:focus {
 }
 .notion-root > [data-bhd-related="anchor"] {
   display: block;
-  margin: 0;                           /* the body's last section meets the band */
+  margin: 0;                           /* no gap after the body's last section */
 }
 .notion-root > [data-bhd-related="head"] {
   margin: 0;
@@ -2330,7 +2329,7 @@ main[tabindex="-1"]:focus {
   }
 }
 
-/* --- Call to action: the page-green band ------------------------ */
+/* --- Call to action: the closing band (200) --------------------- */
 .notion-root > p[data-bhd-cta] {
   align-self: stretch;
   max-width: none;
@@ -2340,9 +2339,9 @@ main[tabindex="-1"]:focus {
   gap: var(--close-space-8);
   margin: 0;
   padding: var(--close-band-top) 0 var(--close-band-bottom);
-  /* Related and the CTA are one band (design.md decision 4): the CTA's
-     paint reaches up over whatever gap Super leaves between them. */
-  border-image: conic-gradient(var(--close-page) 0 0) fill 0 / / var(--close-seam) 100vmax 0;
+  /* Only the CTA is banded (design.md decision 4, Q3): Related above it
+     stays on the page ground. */
+  border-image: conic-gradient(var(--close-page) 0 0) fill 0 / / 0 100vmax;
 }
 [data-bhd-cta] .bhd-cta__heading {
   display: block;

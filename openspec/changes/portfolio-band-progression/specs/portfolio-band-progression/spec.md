@@ -19,9 +19,10 @@ Values (round 7, from proposal.md):
 | Cards and panels | `#D6E6E4` at 6% over the band | |
 | Muted text · accent · headings | 800 · 900 · 1000 | `#99C9CC` · `#B8E3E5` · `#D9FDFF` |
 
-Proposal Q2–Q4 are settled here as rounds 3–7 assumed them: one hero ground
-everywhere (Q2), Related and CTA share the closing band (Q3), `#2F3636` and
-`#173638` retire (Q4). Q1 (how the header reaches 100) is a design.md call.
+Proposal Q1–Q4 are Katy's answers (2026-12-17): one hero ground
+everywhere (Q2), the CTA alone is the closing band and Related sits on the
+page ground (Q3), `#2F3636` and `#173638` retire (Q4). Q1 (the header via a
+CSS override) is carried out in design.md.
 
 ## ADDED Requirements
 
@@ -35,7 +36,7 @@ page and a case study shows header 100, hero 200, body 250/300, closing 200,
 footer 100 on all five. Today the case-study and arc heroes are darker than
 the header.
 
-SHALL paint header and footer 100, every hero and every closing band 200.
+SHALL paint header and footer 100, and every hero and every CTA band 200. Related projects SHALL sit on the page ground.
 
 #### Scenario: Header and footer are the same darkest green on every page
 
@@ -50,7 +51,7 @@ SHALL paint header and footer 100, every hero and every closing band 200.
 #### Scenario: The closing steps back down to the hero's green
 
 - **WHEN** a visitor reaches the end of a case study
-- **THEN** Related and the CTA sit on one `#1A3233` band, with no page-colour gap between them, and the footer follows directly
+- **THEN** Related projects sits on the page ground `#203E40`, the CTA alone is a `#1A3233` band, and the footer follows it directly
 
 ### Requirement: Body sections alternate two steps, edge to edge
 

@@ -228,9 +228,10 @@ describe('site.css: the Related projects band', async () => {
   const { resolve } = await import('node:path');
   const css = readFileSync(resolve(__dirname, '../../public/super/site.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
-  it('is the closing step, --band-200, shared with the CTA, with no mint left', () => {
-    // portfolio-band-progression round 7: Related and the CTA are one band.
-    expect(css).toMatch(/--close-band:\s*var\(--band-200\)/);
+  it('sits on the page ground; only the CTA takes the closing band, with no mint left', () => {
+    // portfolio-band-progression Q3 (Katy, 2026-12-17): CTA only is banded.
+    expect(css).toMatch(/--close-band:\s*var\(--band-250\)/);
+    expect(css).not.toMatch(/--close-seam/);
     expect(css).toMatch(/--close-page:\s*var\(--band-200\)/);
     expect(css).not.toMatch(/#dcefef|--close-mint/i);
   });

@@ -20,6 +20,8 @@ Brand green is `#112829`; the pale variant is `#A3DADF` (Katy, same request).
   - **Every page runs the same order:** header → hero → body → closing →
     footer. The colour climbs from the header through the hero into the
     body, then steps back down: 100 → 200 → 250/300 → 200 → 100 (round 7).
+    The closing 200 is the CTA alone; Related projects sits on the page
+    ground (Q3).
   - **Header and footer share the darkest step, 100 `#0B191A`**, so every
     page is bookended by the same green. Brand `#112829` is not a band
     colour (Q12).
@@ -88,8 +90,9 @@ and visible on every page a prospect opens. It's the polish gap between
 3. **One hero ground everywhere.** Arc-page and case-study heroes move from
    `#112829` to the hero step. The case-study summary panel `#173638` folds
    into the hero or the page.
-4. **One closing band.** Related projects and the CTA share the closing step,
-   with the 72px page-colour gap removed. The jump up to `#204243` goes.
+4. **One closing band: the CTA.** *(Q3, Katy 2026-12-17.)* Only the CTA
+   takes the closing step. Related projects sits on the page ground. The
+   jump up to `#204243` goes.
 5. **Section variable sets alias the ramp.** `--close-*`, `--rb-*`, `--th-*`,
    `--ab-*`, `--arc-*` ground colours point at the four tokens. `--accent-rgb`
    and `--primary` move to `#A3DADF`. Unused `#2F3636` is retired.
@@ -154,12 +157,12 @@ layout, not hex values.
 
 ## Open questions (for Katy)
 
-- **Q1** Header to brand `#112829`: Super's navbar setting, or a CSS override?
-- **Q2** One light hero everywhere, or keep case studies dark and lift the
+- **Q1** *(Resolved 2026-12-17: a CSS override in `site.css`, served from labs.beckharrisdesign.com. Shipped in #782.)* Header to brand `#112829`: Super's navbar setting, or a CSS override?
+- **Q2** *(Resolved 2026-12-17: one light hero everywhere, case studies included.)* One light hero everywhere, or keep case studies dark and lift the
   header instead?
-- **Q3** Related + CTA as one closing band, or Related on page colour and only
+- **Q3** *(Resolved 2026-12-17: CTA only. Related sits on the page ground. Changed after #782, which had shipped them as one band.)* Related + CTA as one closing band, or Related on page colour and only
   the CTA banded?
-- **Q4** OK to retire `#2F3636` and `#173638` outright?
+- **Q4** *(Resolved 2026-12-17: yes, both retired.)* OK to retire `#2F3636` and `#173638` outright?
 - **Q5** Alternate body sections subtly? Each H2 section takes page
   `#143639` (L* 20.4) or a neighbour `#173A3D` (L* 22.1, +1.7), in turn.
   Figma page `02.2 Proposed`.

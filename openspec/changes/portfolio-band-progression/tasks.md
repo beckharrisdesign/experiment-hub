@@ -5,7 +5,7 @@ the live site, or in the `--local` preview of it, at the widths named.
 
 - [ ] 1.1 Header and footer are the same darkest green on every page. A visitor sees `#0B191A` top and bottom on Home, Consulting, About, an arc page and a case study, with nothing darker on the page.
 - [ ] 1.2 Every hero uses the same ground. A visitor clicking Home → arc page → case study sees one `#1A3233` hero each time, lighter than the header, including the case-study summary.
-- [ ] 1.3 The closing steps back down to the hero's green. At the end of a case study, a visitor sees Related and the CTA on one `#1A3233` band with no gap, then the footer.
+- [ ] 1.3 The closing steps back down to the hero's green. At the end of a case study, a visitor sees Related on the page ground `#203E40`, then the CTA alone on a `#1A3233` band, then the footer.
 - [ ] 1.4 Sections alternate in turn. A visitor scrolling Consulting, an arc page or a case study sees body sections go `#203E40`, `#264A4D`, `#203E40` … and stop at the closing band.
 - [ ] 1.5 The tint runs the full width at any size. At 1440, 1024, 480 and 390px, each section's colour reaches both edges of the window, with no stripes between blocks.
 - [ ] 1.6 Super's blocks stay where Super put them. Every Notion block keeps its parent and order, and a page with no H2 shows no alternation and no error.
@@ -38,7 +38,8 @@ Decision numbers are from design.md.
 - [x] 3.8 **sections.js (D5).** Write `tests/scripts/super-sections.test.ts` first, against fixture DOMs: Consulting-shaped, case-study-shaped (with the closing blocks), and a no-H2 page. Assert the odd-section marks, that it stops at the closing, and that no node is moved or wrapped. Then add `components/sections.js` exporting `sectionsPass`, and run it from `loader.js` after `closingPass`.
 - [ ] 3.9 **Paint and gaps (D5, D6).** *(Paint shipped with `--band-gap-half: 0.75rem`, the hero band's outset. The measurement and the divider decision wait on the preview: see 2.1.)* Paint `[data-bhd-band="b"]` with the §4 border-image at `--band-300`, with a vertical outset of `--band-gap-half`. Measure Super's block gap in the preview and set the value. If seams remain, use the padding fallback. Remove §4's between-section rules (D7).
 - [x] 3.10 **Figma brand preset (D10).** *(Katy: add a new mode. Mode `Round 7 bands` (`137:0`) on `Portfolio — MVDS brand preset`. The `Dark` mode is untouched, so earlier rounds keep their colours. Adds `Band/100–300`, `Ink/500–1000`, `Ink/body`, `Card/overlay`; the MVDS roles alias them in the new mode.)* Update the "Portfolio — MVDS brand preset" collection in the `portfolio-header-hero` Figma file to the 3.3 values.
-- [ ] 3.11 *(Katy, 2026-12-17: wait for merge. Run after PR #782 merges and `check.mjs` reports FRESH.)* **Super dashboard (D2). Needs Katy's go-ahead before running**, because it's live on save. Use the Super MCP `set_colors` to set the navbar to `#0B191A` and the page background to `#203E40`, then check the first paint has no flash.
+- [x] 3.11 *(Done 2026-12-17 after #782 merged, on Katy's go-ahead: theme "BHD Sep 23" dark background `#143639` → `#203E40`, navbar `#0B191A` written through `update_theme_raw`. Undo: background back to `#143639`.)* **Super dashboard (D2). Needs Katy's go-ahead before running**, because it's live on save. Use the Super MCP `set_colors` to set the navbar to `#0B191A` and the page background to `#203E40`, then check the first paint has no flash.
+- [x] 3.12 **CTA-only closing (D4, Q3).** `--close-band` → 250, `--close-seam` removed, CTA band no longer reaches up to Related. `super-closing.test.ts` updated.
 
 ## 4. QA
 
