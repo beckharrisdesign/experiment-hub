@@ -135,8 +135,11 @@ layout, not hex values.
     (page `20:2`): round 4, Katy's scale plus a 150 step (brand
     `#112829`). Same three stacks; Q6–Q7 resolved, Q8 and Q10 open.
   - [`02.5 Proposed — footer on 150`](https://www.figma.com/design/fioK7S6VLTDrwrpjMHBN8z?node-id=21-2)
-    (page `21:2`): round 5, the current direction. Header, closing and
-    footer on 150; closing and footer split by a 300 rule. Q10 resolved.
+    (page `21:2`): round 5. Header, closing and footer on 150; closing
+    and footer split by a 300 rule. Q10 resolved.
+  - [`02.6 Proposed — Katy’s variant D colours`](https://www.figma.com/design/fioK7S6VLTDrwrpjMHBN8z?node-id=24-2)
+    (page `24:2`): round 6, the current direction. Colours read from
+    variant D (`8:2`, on 02.2) as Katy edited it. Q11–Q12 in the pink notes.
 
 ## Open questions (for Katy)
 
@@ -175,7 +178,7 @@ layout, not hex values.
   brand), or keep brand `#112829` as an off-scale 150?
 - **Q7** *(Resolved 2026-12-17: closing on 150, round 4.)* The scale has no closing step between 100 and 200. Round 3 puts
   the closing band on 100 with the footer, split by a 300 rule. Or add a 150?
-- **Q8** Q5 alternation needs a neighbour 1–2 L* from 200. The nearest step
+- **Q8** *(Superseded 2026-12-17 by round 6: alternation is 400 / 450.)* Q5 alternation needs a neighbour 1–2 L* from 200. The nearest step
   is 300, which is the hero. Alternate 200 with an off-scale 250, or drop Q5?
 - **Q9** Accent moves to 900 `#B8E3E5` (was `#A3DADF`). Measured on 200:
   accent 9.79:1, muted text (800) 7.48:1.
@@ -229,7 +232,7 @@ again.
   split closing from footer with a 300 rule?
 - **Q8 still open:** Q5 alternation needs a 250 (about L* 24), or drop Q5.
 
-## Round 5: footer on 150 (2026-12-17) — current direction
+## Round 5: footer on 150 (2026-12-17)
 
 Katy: "Footer on 150."
 
@@ -250,8 +253,43 @@ Katy: "Footer on 150."
 - **Step 100 drops out** as a band colour. It stays on the scale for
   anything darker (shadows, overlays) design.md finds a use for.
 - **Still open:** Q8 (Q5 alternation needs a 250, or drop it) and Q9
-  (accent to 900). This table supersedes the round 1 values under What
-  changes; specs will use it.
+  (accent to 900). Superseded by round 6.
+
+## Round 6: Katy's variant D colours (2026-12-17) — current direction
+
+Katy: "look on 02.2 again - use these as the color references." Values read
+from variant D (`8:2`) as she edited it in Figma.
+
+| Role | Step | Hex | L* |
+|---|---|---|---|
+| Header | 100 | `#0B191A` | 7.6 |
+| Hero | 200 | `#1A3233` | 19.0 |
+| Body, sections A | 400 | `#386366` | 39.1 |
+| Body, sections B | 450 (new) | `#457073` | 44.4 |
+| Cards / panels | `#D6E6E4` at 8% over the band | | |
+| Closing | 200 | `#1A3233` | 19.0 |
+| Footer | 100 | `#0B191A` | 7.6 |
+
+- **Order:** 100 → 200 → 400/450 → 200 → 100. A dark frame around a light
+  body, so the body is now the brightest band, not the hero. Bookends are
+  symmetric, so the closing → footer rule goes.
+- **Q5 is in.** Sections alternate 400 / 450, which replaces Q8 (no 250
+  needed). It still needs the `components.js` parity marker per H2.
+- **Brand `#112829` (150) leaves the bands.** Header and footer move to 100.
+- **Contrast, measured on the light body:**
+
+  | Text | on 400 | on 450 | on 200 / 100 |
+  |---|---|---|---|
+  | Headings 1000 `#D9FDFF` | 6.18 | 5.09 | 12.56 / 16.64 |
+  | Body `#D6E6E4` | 5.18 | **4.27 (fails AA)** | 10.53 / 13.95 |
+  | Accent 900 `#B8E3E5` | 4.82 | **3.97 (large text only)** | 9.79 / 12.97 |
+  | Muted 800 `#99C9CC` | **3.68 (fails)** | **3.03 (fails)** | 7.48 / 9.91 |
+
+- **Q11** Text on the light body: body copy moves to 1000, and muted text
+  becomes 900 on 400 only? Or keep the text and darken the body pair?
+- **Q12** OK that brand `#112829` no longer shows as a band?
+
+This table supersedes rounds 1–5; specs will use it once Q11 is settled.
 
 ## Optional links
 
