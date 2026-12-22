@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { HUB_TAG_SRC, downloadEvent, hubTagScript, trackDownload } from "../../src/lib/analytics";
+import { HUB_TAG_SRC, downloadEvent, hubTagScript, trackDownload, trackDxfDownload } from "../../src/lib/analytics";
 import { EVENTS, SLUG } from "../../src/lib/analytics-events";
 
 const choice = {
@@ -46,6 +46,14 @@ describe("Google Analytics through the hub's tag (bde-dither-on-hub)", () => {
     vi.stubGlobal("window", {});
     trackDownload({ ...choice, mode: "dither", exportFor: "screen" });
     expect(window.bhdq).toEqual([["png_downloaded", { mode: "dither", export_for: "screen" }]]);
+  });
+
+  it("a DXF download sends dxf_downloaded with the unit and nothing else", () => {
+    const bhdTrack = vi.fn();
+    vi.stubGlobal("window", { bhdTrack });
+    trackDxfDownload("in");
+    expect(bhdTrack.mock.calls).toEqual([["dxf_downloaded", { unit: "in" }]]);
+    expect(EVENTS).toContain("dxf_downloaded");
   });
 
   it("sends only events from its own list, under its own slug, and loads no tag of its own", () => {

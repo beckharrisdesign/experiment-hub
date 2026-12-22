@@ -603,7 +603,7 @@ describe("EXPERIMENT_CODE", () => {
     expect(events("estate-sale-planner").every((e) => e.startsWith("esp_"))).toBe(true);
     expect(events("simple-seed-organizer")).toEqual(expect.arrayContaining(["sign_up", "seed_added"]));
     expect(events("best-day-ever").every((e) => e.startsWith("bde_waitlist_"))).toBe(true);
-    expect(events("image-dithering")).toEqual(["png_downloaded"]);
+    expect(events("image-dithering")).toEqual(["png_downloaded", "dxf_downloaded"]);
     expect(events("peace-love-and-compost")).toEqual(["plc_simple_seed_click"]);
   });
 

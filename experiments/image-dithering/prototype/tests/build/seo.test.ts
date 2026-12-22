@@ -87,7 +87,7 @@ describe("sitemap and robots (test 20)", () => {
     const xml = read("dist", "sitemap.xml");
     const slugs = presets.materials.map((m: { page: { slug: string } }) => m.page.slug);
     for (const s of slugs) expect(xml).toContain(`<loc>${SITE}/${s}/</loc>`);
-    expect(xml.match(/<loc>/g)?.length).toBe(1 + slugs.length);
+    expect(xml.match(/<loc>/g)?.length).toBe(2 + slugs.length); // the main page and /jpg-to-dxf/
   });
   it("robots.txt references the sitemap", () => {
     expect(read("dist", "robots.txt")).toMatch(new RegExp(`^Sitemap: ${SITE}/sitemap.xml$`, "m"));
@@ -108,6 +108,14 @@ describe("configurable base path", () => {
     expect(attr(s, /<link rel="canonical" href="([^"]*)"/)).toBe(`${SITE}/dither/slate/`);
     expect(read("dist-base", "sitemap.xml")).toContain(`<loc>${SITE}/dither/slate/</loc>`);
     expect(read("dist-base", "index.html")).toContain('href="/dither/slate/"');
+  });
+
+  it("the converter page, its sample and its links follow BASE_PATH (dither-expand-dxf)", () => {
+    const c = read("dist-base", "jpg-to-dxf/index.html");
+    expect(attr(c, /<link rel="canonical" href="([^"]*)"/)).toBe(`${SITE}/dither/jpg-to-dxf/`);
+    expect(c).toContain('data-sample="/dither/sample-logo.png"');
+    expect(existsSync(join(root, "dist-base", "sample-logo.png"))).toBe(true);
+    expect(read("dist-base", "index.html")).toContain('href="/dither/jpg-to-dxf/"');
   });
 });
 

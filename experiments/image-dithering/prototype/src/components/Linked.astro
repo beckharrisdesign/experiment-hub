@@ -1,0 +1,7 @@
+---
+// An answer with one phrase turned into a link, so the visible text still matches the JSON-LD.
+interface Props { text: string; link?: { text: string; path: string }; base: string }
+const { text, link, base } = Astro.props;
+const [before, after] = link ? text.split(link.text) : [text, ""];
+---
+{before}{link && <a href={base + link.path}>{link.text}</a>}{after}

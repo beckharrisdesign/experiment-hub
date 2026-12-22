@@ -1,0 +1,12 @@
+# dither-expand-dxf converter page: green run, 2026-12-22T22:33Z
+## Unit
+ Test Files  13 passed (13)
+      Tests  141 passed (141)
+## Build
+ Test Files  4 passed (4)
+      Tests  67 passed (67)
+## Browser
+  11 passed (10.7s)
+  12 passed (15.3s)
+## Lighthouse on /jpg-to-dxf/, mobile, one local run
+100 / 100 / 100 / 100, LCP 754 ms, CLS 0

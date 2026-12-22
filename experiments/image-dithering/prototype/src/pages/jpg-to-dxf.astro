@@ -1,0 +1,135 @@
+---
+// The JPG to DXF converter (dither-expand-dxf). Its own island: neither page loads the other's script.
+import Hero from "../components/Hero.astro";
+import ImagePicker from "../components/ImagePicker.astro";
+import PageHead from "../components/PageHead.astro";
+import { DXF_FAQ } from "../data/faq";
+import { fileUrl, pageUrl } from "../lib/site";
+
+const BASE = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const home = pageUrl(Astro.site, BASE);
+const canonical = fileUrl(home, "jpg-to-dxf/");
+const title = "JPG to DXF Converter — Free, Right Size, No Upload";
+const description = "Free JPG to DXF converter for laser cutting. Trace a JPG or PNG into outlines, set the width in mm or inches, and download. Nothing is uploaded.";
+const app = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "JPG to DXF Converter",
+  url: canonical,
+  description,
+  applicationCategory: "DesignApplication",
+  operatingSystem: "Any (runs in the browser)",
+  browserRequirements: "Requires JavaScript",
+  isAccessibleForFree: true,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  featureList: [
+    "Traces a JPG or PNG into closed outlines, holes included",
+    "Exact width in millimetres or inches, with the unit written into the DXF",
+    "Runs entirely in the browser; images never leave the device",
+  ],
+};
+const faqLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: DXF_FAQ.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+};
+---
+<html lang="en">
+  <head>
+    <PageHead {title} {description} {canonical} {home} jsonLd={[app, faqLd]} />
+  </head>
+  <body>
+    <main class="converter">
+      <Hero title="JPG to DXF Converter" crumb="JPG to DXF">
+        <p>Turn a JPG or PNG into a DXF that opens at the right size. Check the outlines, set the width in mm or inches, and download.</p>
+      </Hero>
+
+      <div class="steps" id="app" data-sample={`${BASE}sample-logo.png`}>
+        <ImagePicker name="Sample logo" accept="image/jpeg,image/png" prompt="Drop a JPG or PNG, paste one, or">
+          <p class="image-error" id="image-error" role="alert"></p>
+        </ImagePicker>
+
+        <section class="step" data-step="2" aria-labelledby="h-trace">
+          <div class="step-head">
+            <span class="num" aria-hidden="true">2</span>
+            <h2 id="h-trace">Trace and set the size</h2>
+          </div>
+          <div class="export">
+            <div class="preview">
+              <div class="preview-box">
+                <svg id="outlines" role="img" aria-label="Preview of the outlines" hidden><path /></svg>
+                <p class="no-shapes" id="no-shapes" hidden><strong>No shapes found</strong> Raise the darkness cut-off, or try an image with darker lines on a light background.</p>
+              </div>
+              <p class="muted small" id="outline-count" role="status">Tracing…</p>
+            </div>
+            <div class="export-settings">
+              <div class="field">
+                <div class="cutoff">
+                  <label for="cutoff">Darkness cut-off</label>
+                  <output id="cutoff-value" for="cutoff">50%</output>
+                  <input id="cutoff" type="range" min="0" max="100" step="1" value="50" aria-describedby="cutoff-hint" />
+                </div>
+                <p class="muted small" id="cutoff-hint">Higher picks up lighter parts of the image.</p>
+              </div>
+              <div class="field" role="group" aria-labelledby="lbl-size">
+                <span class="label" id="lbl-size">Size</span>
+                <div class="segmented" role="group" aria-label="Unit">
+                  <button type="button" class="seg" data-unit="mm" aria-pressed="true">Millimetres</button>
+                  <button type="button" class="seg" data-unit="in" aria-pressed="false">Inches</button>
+                </div>
+                <div class="size-row">
+                  <label class="visually-hidden" for="width">Width</label>
+                  <input class="input sm" id="width" type="number" min="0" step="any" inputmode="decimal" value="100" />
+                  <span class="muted small" aria-hidden="true">×</span>
+                  <label class="visually-hidden" for="height">Height (follows the outlines)</label>
+                  <input class="input sm" id="height" type="number" readonly tabindex="-1" />
+                  <span class="muted small" id="unit">mm</span>
+                </div>
+                <p class="small" id="finished-size" aria-live="polite"></p>
+              </div>
+              <div class="size-check" id="size-check" role="status" hidden>
+                <strong id="size-check-title"></strong>
+                <p id="size-check-body"></p>
+                <button type="button" class="btn outline sm" id="size-check-fix" hidden></button>
+              </div>
+              <div class="save">
+                <button type="button" class="btn primary lg block" id="download" disabled>Download DXF</button>
+                <p id="file-unit">This file is in millimetres. If your laser software asks, choose mm.</p>
+                <p class="trust">Nothing is uploaded. Your image stays on your device.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <article class="content">
+        <section>
+          <h2>How to convert a JPG to DXF</h2>
+          <ol>
+            <li>Add a JPG or PNG. Logos, lettering and line art trace best.</li>
+            <li>Move the darkness cut-off until the outlines look right.</li>
+            <li>Choose millimetres or inches, set the width, and download the DXF.</li>
+          </ol>
+        </section>
+        <section>
+          <h2>Why a DXF opens at the wrong size</h2>
+          <p>A DXF stores plain numbers, plus a label that says whether they’re millimetres or inches. If the label is missing or ignored, your drawing can open about 25 times too big or too small.</p>
+          <p>This converter writes the label and shows the size in both units before you download. If it still opens at the wrong size, set the DXF import units in your laser software to the unit named under the download button.</p>
+        </section>
+        <section>
+          <h2>Engraving a photo? Use dots instead</h2>
+          <p>A DXF holds outlines, which suit cutting and scoring. To engrave the shading in a photo, turn it into dots with the <a href={BASE}>Dither &amp; Halftone Generator</a>.</p>
+        </section>
+        <section>
+          <h2>Questions</h2>
+          <dl>
+            {DXF_FAQ.map(({ q, a }) => (<><dt>{q}</dt><dd>{a}</dd></>))}
+          </dl>
+        </section>
+      </article>
+    </main>
+    <script>
+      import "../island/dxf";
+    </script>
+  </body>
+</html>

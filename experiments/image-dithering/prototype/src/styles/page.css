@@ -114,11 +114,38 @@ select.input.sm { width: auto; }
 .crumbs a { color: inherit; }
 .notice { font-size: var(--text-body-size); border: 1px solid currentColor; border-radius: var(--radius); padding: 12px 16px; max-width: 46rem; }
 
+/* JPG to DXF converter (dither-expand-dxf). MVDS 0.5.0 has no warning colour in code yet, so these
+   two hold the values of MVDS Core's Color/warning and Color/warning-tint from Figma. */
+.converter { --warning: #a65700; --warning-tint: rgb(166 87 0 / 0.1); }
+.converter .step[data-step="2"] { border: 2px solid var(--primary); padding: 15px; }
+.image-error:empty { display: none; }
+.image-error { font-size: var(--text-small-size); font-weight: 500; color: var(--destructive); }
+.preview { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.preview-box { position: relative; aspect-ratio: 516 / 372; display: grid; place-items: center; border: 1px solid var(--border); border-radius: var(--radius); background: var(--background); overflow: hidden; }
+.preview-box svg { position: absolute; inset: 9.3%; width: 81.4%; height: 81.4%; overflow: visible; }
+.preview-box svg[hidden], .no-shapes[hidden], .size-check[hidden], .size-check [hidden] { display: none; }
+.preview-box path { fill: none; stroke: var(--foreground); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.no-shapes { max-width: 21rem; padding: 0 16px; text-align: center; font-size: var(--text-small-size); display: flex; flex-direction: column; gap: 8px; }
+.no-shapes strong { font-size: 1.25rem; font-weight: 600; line-height: 1.2; }
+.converter .export { grid-template-columns: minmax(0, 516fr) minmax(0, 352fr); }
+.converter .export-settings { gap: 24px; }
+.converter .field { gap: 8px; align-items: flex-start; }
+.converter .input.sm { width: 80px; }
+.cutoff { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; font-size: var(--text-small-size); }
+.cutoff label { font-weight: 500; }
+.cutoff output { color: var(--muted-foreground); }
+.cutoff input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--primary); }
+.size-check { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; border: 1px solid var(--warning); border-radius: var(--radius); background: var(--warning-tint); font-size: var(--text-small-size); }
+.size-check strong { font-size: var(--text-body-size); font-weight: 600; }
+.save { display: flex; flex-direction: column; gap: 8px; font-size: var(--text-small-size); }
+.content ol { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 16px; }
+.content p a, .content dd a { color: inherit; text-underline-offset: 3px; }
+
 @media (max-width: 640px) {
   main { padding: 16px 16px 48px; gap: 16px; }
   .hero { padding: 24px; }
   .hero h1 { font-size: 1.875rem; }
   .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .refine, .export { grid-template-columns: 1fr; }
+  .refine, .export, .converter .export { grid-template-columns: minmax(0, 1fr); }
   .nav .btn.lg { min-width: 0; flex: 1; }
 }

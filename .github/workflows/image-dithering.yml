@@ -105,8 +105,10 @@ jobs:
           npx astro preview --port 4329 --ignore-lock &
           npx --yes wait-on@8 http://localhost:4329/ --timeout 60000
           node scripts/lighthouse.mjs http://localhost:4329/
+          mv lighthouse-summary.json lighthouse-summary-home.json
+          node scripts/lighthouse.mjs http://localhost:4329/jpg-to-dxf/
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: lighthouse-summary
-          path: experiments/image-dithering/prototype/lighthouse-summary.json
+          path: experiments/image-dithering/prototype/lighthouse-summary*.json

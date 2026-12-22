@@ -9,6 +9,7 @@ import { exportSettings, materialById } from "../lib/presets";
 import { searchFor, stateFromSearch } from "../lib/url";
 import { variations } from "../lib/variations";
 import { Engine } from "./engine-client";
+import { drawThumb, pixelsOf, wirePicker } from "./picker";
 
 type Step = 1 | 2 | 3 | 4;
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
@@ -262,11 +263,7 @@ async function setSource(token: number, rgba: Uint8ClampedArray | null, w: numbe
     if (!loads.isCurrent(token)) return; // a newer image arrived while this one loaded
     state.srcW = w; state.srcH = h; state.sourceName = name;
     state.widthPx = Math.min(w, 2400);
-    tc.fillStyle = "#fff"; tc.fillRect(0, 0, thumb.width, thumb.height);
-    if (bitmap) {
-      const f = Math.min(thumb.width / w, thumb.height / h);
-      tc.drawImage(bitmap, (thumb.width - w * f) / 2, (thumb.height - h * f) / 2, w * f, h * f);
-    }
+    if (bitmap) drawThumb(bitmap);
   } else {
     // The sample: generated in the worker; only the thumbnail comes back.
     const t = await engine.loadSample(w, h, thumb.width, thumb.height);
@@ -294,11 +291,8 @@ async function loadFile(file: File) {
   const bmp = await createImageBitmap(file);
   try {
     if (!loads.isCurrent(token)) return; // a newer upload started; drop this one
-    const f = Math.min(1, MAX_SOURCE / Math.max(bmp.width, bmp.height));
-    const w = Math.round(bmp.width * f), h = Math.round(bmp.height * f);
-    const c = document.createElement("canvas"); c.width = w; c.height = h;
-    const ctx = c.getContext("2d")!; ctx.drawImage(bmp, 0, 0, w, h);
-    await setSource(token, ctx.getImageData(0, 0, w, h).data, w, h, file.name, bmp);
+    const { rgba, w, h } = pixelsOf(bmp, MAX_SOURCE);
+    await setSource(token, rgba, w, h, file.name, bmp);
   } finally {
     bmp.close(); // release the decoded bitmap now, not at the next GC (Copilot review, PR #591)
   }
@@ -374,12 +368,7 @@ function scheduleFine() {
 }
 
 function wire() {
-  $<HTMLInputElement>("#file").addEventListener("change", (e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) loadFile(f); });
-  const dz = $("#dropzone");
-  dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("dragging"); });
-  dz.addEventListener("dragleave", () => dz.classList.remove("dragging"));
-  dz.addEventListener("drop", (e) => { e.preventDefault(); dz.classList.remove("dragging"); const f = e.dataTransfer?.files?.[0]; if (f) loadFile(f); });
-  document.addEventListener("paste", (e) => { const f = [...(e.clipboardData?.files ?? [])].find((x) => x.type.startsWith("image/")); if (f) loadFile(f); });
+  wirePicker(loadFile);
 
   $$("[data-effect]").forEach((b) => b.addEventListener("click", () => {
     const next = b.dataset.effect as "dither" | "halftone";

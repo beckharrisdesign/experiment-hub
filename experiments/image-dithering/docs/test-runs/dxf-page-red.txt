@@ -1,0 +1,16 @@
+# dither-expand-dxf converter page: red run, 2026-12-22T22:30Z
+## Unit
+      Tests  2 failed | 129 passed (131)
+ FAIL  tests/unit/analytics.test.ts > Google Analytics through the hub's tag (bde-dither-on-hub) > a DXF download sends dxf_downloaded with the unit and nothing else
+ FAIL  tests/unit/dxf-size.test.ts [ tests/unit/dxf-size.test.ts ]
+ FAIL  tests/unit/engine-client.test.ts > engine client > asks the worker to trace at a cut-off and hands back its outlines
+ Test Files  3 failed | 10 passed (13)
+Error: Cannot find module '../../src/lib/dxf-size' imported from /home/user/experiment-hub/experiments/image-dithering/prototype/tests/unit/dxf-size.test.ts
+TypeError: (intermediate value).trace is not a function
+TypeError: trackDxfDownload is not a function
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+## Build
+      Tests  7 skipped (7)
+ FAIL  tests/build/jpg-to-dxf.test.ts [ tests/build/jpg-to-dxf.test.ts ]
+ Test Files  1 failed (1)
+Error: ENOENT: no such file or directory, open '/home/user/experiment-hub/experiments/image-dithering/prototype/dist/jpg-to-dxf/index.html'

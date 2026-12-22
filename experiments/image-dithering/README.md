@@ -149,6 +149,23 @@ runs by hand, as the Day 7 row does.
 | Day 28 | 2026-12-10 | 113 (stored 4 through 2026-11-30, live 109 after) | 2 (stored 1 through 2026-11-30, live 1 after) | 20.2 | yes | 63 (Vercel 61 through 2026-12-07, GA4 2 from 2026-12-08) | 4 (Vercel 4 through 2026-12-07, GA4 0 from 2026-12-08) | 1 (Vercel 1 through 2026-12-07, GA4 0 from 2026-12-08) | 3 (Vercel 3 through 2026-12-07, GA4 0 from 2026-12-08) | 0 (Vercel 0 through 2026-12-07, GA4 0 from 2026-12-08) |
 | Week 6 (decision) | 2026-12-24 | — | — | — | — | — | — | — | — | — |
 
+**Firm-up check, read 2026-12-22** (Nov 12 – Dec 22, by the organic readout, run by Katy; not a checkpoint):
+
+- **Dropped from Google.** All six pages are "Crawled - currently not indexed". On Dec 10 all six were
+  "Submitted and indexed". Last crawl: `/slate/` Dec 17, the other five Dec 1. The last day with any
+  impressions is Dec 17.
+- **Totals:** 140 impressions, 5 clicks, position 20.1. That is 27 impressions and 3 clicks more than
+  the Day 28 reading. No keyword-family term has been seen yet.
+- **Usage since the move (Dec 8–22, GA4):** 11 page views, 9 sessions, 1 download.
+- **No technical fault found.** Live, all six pages answer 200 with their own canonical and no `noindex`,
+  the sitemap lists all six, and the old labs addresses answer 308 to the right page.
+- **Cause: not known.** The pages were readable and Google chose not to keep them. Two things that might
+  matter, neither proven: the address changed on Dec 1 and the hosting on Dec 7, and the five material
+  pages share about 60% of their wording with other pages on the site (five-word phrases, counted on a
+  build from this day).
+- **Nov 12–21 alone** can't be read: Google no longer opens the old property. Its stored total for
+  Nov 12–30 is 4 impressions and 1 click.
+
 **Day 28, read 2026-12-10** by the organic readout, pasted as printed; the full readout is in
 [readouts/2026-11-12_2026-12-10.md](readouts/2026-11-12_2026-12-10.md). None of the 113 impressions
 are in the keyword family: the top queries are "halftone dither effect" (4, position 5) and other

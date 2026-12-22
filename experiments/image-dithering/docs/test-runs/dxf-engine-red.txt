@@ -1,0 +1,7 @@
+# dither-expand-dxf tracer and DXF writer: red run, 2026-12-22T18:38Z
+ FAIL  tests/unit/dxf.test.ts [ tests/unit/dxf.test.ts ]
+Error: Cannot find module '../../src/engine/dxf' imported from /home/user/experiment-hub/experiments/image-dithering/prototype/tests/unit/dxf.test.ts
+ FAIL  tests/unit/trace.test.ts [ tests/unit/trace.test.ts ]
+Error: Cannot find module '../../src/engine/trace' imported from /home/user/experiment-hub/experiments/image-dithering/prototype/tests/unit/trace.test.ts
+ Test Files  2 failed (2)
+      Tests  no tests

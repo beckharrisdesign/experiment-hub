@@ -7,7 +7,8 @@ import { SLUG, type DitherEvent } from "./analytics-events";
  * the production host, or to Labs (dev) anywhere else. Dither only names its
  * events.
  *
- * Every download sends `png_downloaded {mode, export_for}`. Never the file
+ * Every PNG download sends `png_downloaded {mode, export_for}`, and every DXF
+ * download `dxf_downloaded {unit}` (dither-expand-dxf). Never the file
  * name, image data, or free-text choices.
  */
 
@@ -56,9 +57,16 @@ export function startAnalytics(): void {
   document.head.append(hubTagScript());
 }
 
-/** Sends through the tag, or waits in `bhdq` until it loads. */
 export function trackDownload(c: DownloadChoice): void {
   const { name, params } = downloadEvent(c);
+  send(name, params);
+}
+
+/** A DXF download: its unit and nothing about the image. */
+export const trackDxfDownload = (unit: "mm" | "in"): void => send("dxf_downloaded", { unit });
+
+/** Sends through the tag, or waits in `bhdq` until it loads. */
+function send(name: DitherEvent, params: Params): void {
   if (typeof window.bhdTrack === "function") window.bhdTrack(name, params);
   else (window.bhdq = window.bhdq || []).push([name, params]);
 }

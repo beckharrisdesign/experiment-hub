@@ -6,7 +6,7 @@
  */
 import list from "./analytics-events.json";
 
-export type DitherEvent = "png_downloaded";
+export type DitherEvent = "png_downloaded" | "dxf_downloaded";
 
 export const SLUG: string = list.slug;
 
