@@ -11,9 +11,10 @@ export const FAQ: Question[] = [
   { q: "Why invert for slate, and mirror for acrylic?", a: "On slate the laser's marks come out light, so the image is inverted. Clear acrylic is engraved from the back and seen through the front, so the image is mirrored." },
 ];
 
-/** The converter's questions. Laser software isn't named until the import test passes (dither-expand-dxf 5.5, 5.11). */
+/** The converter's questions. The laser software named here passed the import test (dither-expand-dxf 5.5). */
 export const DXF_FAQ: Question[] = [
   { q: "Can I convert a PNG to DXF too?", a: "Yes. PNG to DXF works the same way. Transparent areas count as white." },
   { q: "Does this image to DXF converter work on photos?", a: "It will trace one, but only as solid black and white shapes, so most of the detail goes. Logos, lettering and line art work best." },
   { q: "Is my image uploaded anywhere?", a: "No. The tracing happens in your browser, and the image never leaves your device." },
+  { q: "Which laser software is it for?", a: "LightBurn and xTool Creative Space." },
 ];

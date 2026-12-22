@@ -49,8 +49,8 @@ describe("/jpg-to-dxf/ for search", () => {
   });
 
   // tasks.md 5.11: named only once the import test (5.5) has passed in both.
-  it("doesn't name laser software before the import test has passed", () => {
-    expect(text(html)).not.toMatch(/LightBurn|xTool/);
+  it("says which laser software it's for", () => {
+    expect(text(html)).toContain("Which laser software is it for? LightBurn and xTool Creative Space.");
   });
 
   it("is in the sitemap", () => {
