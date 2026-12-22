@@ -1,7 +1,9 @@
 /* Page styles on MVDS tokens only (tokens.css). No hard-coded colours. */
 :root { color-scheme: light; scroll-padding-top: calc(var(--chrome-top-height) + 16px); }
+/* Stands in while Inter loads: a common font scaled to Inter's width, so text wraps the same and nothing jumps when Inter arrives. */
+@font-face { font-family: "Inter Fallback"; src: local("Arial"), local("Liberation Sans"), local("Roboto"); size-adjust: 107.12%; ascent-override: 90.44%; descent-override: 22.52%; line-gap-override: 0%; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: var(--text-body-size); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--background); color: var(--foreground); font-family: "Inter Variable", "Inter Fallback", var(--font-sans); font-size: var(--text-body-size); line-height: 1.6; -webkit-font-smoothing: antialiased; }
 main { max-width: 1024px; margin: 0 auto; padding: 32px 48px 64px; display: flex; flex-direction: column; gap: 24px; }
 h1, h2, h3 { margin: 0; letter-spacing: -0.015em; line-height: 1.15; font-weight: 600; }
 p { margin: 0; }
@@ -20,6 +22,7 @@ p { margin: 0; }
 .hero { background: var(--foreground); color: var(--background); border-radius: calc(var(--radius) * 1.6); padding: 48px; display: flex; flex-direction: column; gap: 16px; }
 .hero h1 { font-size: var(--text-display-size); letter-spacing: -0.02em; line-height: 1.05; }
 .hero p { font-size: var(--text-body-lg-size); max-width: 46rem; opacity: 0.88; }
+.hero p a { color: inherit; text-decoration: underline; }
 
 /* Steps */
 .steps { display: flex; flex-direction: column; gap: 16px; }

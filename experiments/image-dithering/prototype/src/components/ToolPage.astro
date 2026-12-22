@@ -17,7 +17,7 @@ const BASE = import.meta.env.BASE_URL;
 const base = BASE.replace(/\/?$/, "/");
 
 const home = pageUrl(Astro.site, BASE);
-const title = p ? p.title : "Dither & Halftone Generator — Free, In Your Browser";
+const title = p ? p.title : "Image Dithering & Halftone Generator — Free, In Your Browser";
 const description = p
   ? p.description
   : "Free dither and halftone generator. Give any image a dither effect or halftone screen, then download it for screen, print or laser engraving at the exact size.";
@@ -59,7 +59,7 @@ const faqLd = {
         {p ? (
           <p>{p.description}</p>
         ) : (
-          <p>For designers and laser makers. Give any image a dither or halftone effect, then export it for screen, print, or the exact size your laser needs.</p>
+          <p>Free image dithering in your browser. Give a photo a dither effect, or open the <a href={`${base}?effect=halftone#step-effect`} data-open-halftone>halftone generator</a>, then export it for screen, print, or the exact size your laser needs.</p>
         )}
         {material && (
           <p class="notice">Starting point, not a tested recipe: try these settings on a scrap of {material.label.toLowerCase()} first, then adjust.</p>

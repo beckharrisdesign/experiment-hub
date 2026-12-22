@@ -23,7 +23,20 @@ describe("built page (test 19)", () => {
   it("has a <title> of at most 60 characters", () => {
     const title = attr(html, /<title>([^<]*)<\/title>/);
     expect(title).toBeTruthy();
-    expect(title!.length).toBeLessThanOrEqual(60);
+    expect(decode(title!).length).toBeLessThanOrEqual(60); // as shown: "&amp;" is one character
+  });
+
+  // dither-expand-dxf 4.1
+  it("names what people search for in its title, H1 or intro", () => {
+    const title = decode(attr(html, /<title>([^<]*)<\/title>/)!);
+    expect(title).toBe("Image Dithering & Halftone Generator — Free, In Your Browser");
+    const hero = decode(attr(html, /<header class="hero">([\s\S]*?)<\/header>/)!.replace(/<[^>]+>/g, ""));
+    for (const term of ["image dithering", "dither effect", "halftone generator"]) expect(`${title} ${hero}`.toLowerCase()).toContain(term);
+  });
+
+  it("links the intro's halftone generator to the tool with Halftone selected, under any base path", () => {
+    expect(html).toContain('<a href="/?effect=halftone#step-effect" data-open-halftone>halftone generator</a>');
+    expect(read("dist-base", "index.html")).toContain('<a href="/dither/?effect=halftone#step-effect" data-open-halftone>halftone generator</a>');
   });
 
   it("has a meta description of 120–160 characters", () => {

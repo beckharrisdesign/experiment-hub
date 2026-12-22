@@ -32,8 +32,8 @@
 
 **Being found (`laser-dither-page`)**
 
-- [ ] 1.10 The home page names what people search for: "image dithering", "dither effect" and "halftone generator" are in the title, H1 or intro, with the title within 60 characters
-- [ ] 1.11 A halftone searcher reaches halftone in one click from the intro
+- [x] 1.10 The home page names what people search for: "image dithering", "dither effect" and "halftone generator" are in the title, H1 or intro, with the title within 60 characters
+- [x] 1.11 A halftone searcher reaches halftone in one click from the intro
 - [ ] 1.12 The converter page is complete for search: its own title, description, canonical, one H1, valid structured data and sitemap entry, "png to dxf" and "image to dxf converter" in the copy, and a link from the home page
 - [ ] 1.13 Existing pages are indexed since the move: the home page and five material pages show a crawl after 2026-12-07, or the README says which doesn't and why
 - [x] 1.14 Old Dither addresses lead to the current one: `labs.beckharrisdesign.com/dither/…` answers 308 to the same page (live check, 2026-12-22)
@@ -73,10 +73,12 @@ The weekly run starts Tuesday, 2027-01-05, the day after the analytics digest en
 
 ## 4. Home page head terms
 
-- [ ] 4.1 Tests first: the three terms, title length, the halftone link (`seo.test.ts`), and `?effect=halftone` beside `?material=` (`url.test.ts`)
-- [ ] 4.2 `ToolPage.astro`: title and intro as drawn. The H1 stays
-- [ ] 4.3 `src/lib/url.ts` and the island: `?effect=halftone#step-effect` opens step 2 with Halftone selected
-- [ ] 4.4 Check by hand at 1024 and 480 that the link works by mouse and keyboard, and that material pages are unchanged
+- [x] 4.1 Tests first: the three terms, title length, the halftone link (`seo.test.ts`), and `?effect=halftone` beside `?material=` (`url.test.ts`)
+- [x] 4.2 `ToolPage.astro`: title and intro as drawn. The H1 stays
+- [x] 4.3 `src/lib/url.ts` and the island: `?effect=halftone#step-effect` opens step 2 with Halftone selected
+- [x] 4.4 Check by hand at 1024 and 480 that the link works by mouse and keyboard, and that material pages are unchanged
+  - 2026-12-22: checked with browser tests and screenshots, not by hand (`tests/e2e/halftone-link.spec.ts`). Matches the approved frames. The five material pages and the converter build to the same HTML as before
+  - The link switches the tool in place, so an image that's already been added stays. In a new tab it uses its address
 
 The two links to the converter wait for §5, so nothing points at a page that doesn't exist.
 
