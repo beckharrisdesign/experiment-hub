@@ -53,7 +53,7 @@ From the home page, "halftone generator" in the intro opens step 2 with Halftone
 | Libraries / version | **MVDS Core**, subscribed as a team library (checked with `get_libraries`, 2026-12-22). Button and Input are MVDS instances. Colours, type styles and standard spacing come from MVDS. Five site-only pieces (step number, segmented control, slider, effect tile, sample canvases) are on page `00 Components` (0:1), because MVDS Core has no match for them. |
 | Code Connect | N/A: the site is Astro and vanilla TS with no shared React components. |
 | Breakpoints | S · 480 and L · 1024 for both pages. The two extra states are drawn at 1024 only and stack like the main mobile frame. |
-| Status | Round 02 drawn 2026-12-22, waiting for Katy's approval. |
+| Status | Round 02 approved by Katy, 2026-12-22, as drawn. |
 
 **File rules for this change.** The file title is the change ID. Each round gets its own new page: `02.1 Proposed — <what changed>`, then `02.2`, and so on. A built round is never edited in place. Before a new round, re-read the latest page and carry forward anything edited by hand. All spacing is auto layout, including the space between frames.
 
