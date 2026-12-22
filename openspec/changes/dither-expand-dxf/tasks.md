@@ -90,6 +90,7 @@ The two links to the converter wait for §5, so nothing points at a page that do
   - `experiments/image-dithering/docs/dxf-import-test/`, 2026-12-22: 14 outlines in each. ezdxf reads them back as exactly 100 × 50 mm and 4 × 2 in, with no errors ([green run](../../../experiments/image-dithering/docs/test-runs/dxf-engine-green.txt), [red run](../../../experiments/image-dithering/docs/test-runs/dxf-engine-red.txt)). That isn't LightBurn or xTool; 5.5 is
 - [ ] 5.5 **Katy:** open both in LightBurn and xTool Creative Space. Record the measured width, the program version, and whether "auto-detect units" was on. **If either fails, stop:** the fallback changes the spec and needs her approval
   - Katy, 2026-12-22: "go ahead and deploy and I will test in production". So the page was built before this test, and 6.5 does the job of both. The "if either fails" rule still holds
+  - xTool, 100 mm: **passes.** Katy, 2026-12-22, from the live page: 3.937 in wide, which is 100 mm. Still to do: 4 in in xTool, both sizes in LightBurn, the versions, and the auto-detect setting
 
 **Then the page**
 
@@ -104,6 +105,13 @@ The two links to the converter wait for §5, so nothing points at a page that do
 - [x] 5.12 Home page: the line under the explainer and the new question, both linking to the converter
 - [x] 5.13 Extend the JS budget test to the new page (60 KB gzipped), and run Lighthouse on it in CI (`.github/workflows/image-dithering.yml`)
 
+## 5b. Site header (asked for by Katy, 2026-12-22)
+
+- [x] 5b.1 Figma round 02.1 on its own page, from round 02
+- [x] 5b.2 Tests first: both tools on every page and the current one marked (build); one click each way, stays in view and fits at 1024, 480 and 320, focus never hidden, axe (end-to-end)
+- [x] 5b.3 `SiteHeader.astro` on every page; the converter's breadcrumb removed
+- [ ] 5b.4 **Katy** approves the round by merging the pull request
+
 ## 6. QA and launch
 
 - [x] 6.1 Compare the built page with the Figma frames at 1024 and 480
@@ -114,7 +122,7 @@ The two links to the converter wait for §5, so nothing points at a page that do
 - [ ] 6.5 **Katy:** repeat 5.5 with a file downloaded from the live page
 - [ ] 6.6 Notion, **only with Katy's OK and after 3.2 is live:** add the page to Key URLs, the DXF terms to Keyword family, `dxf_downloaded` as a tracked event, and this phase's checkpoints
 - [ ] 6.7 **Katy:** resubmit the sitemap and request indexing for `/jpg-to-dxf/`
-- [ ] 6.8 Record day 0, the launch date, in the README, with the week-6 date (day 0 + 42 days)
+- [x] 6.8 Record day 0, the launch date, in the README, with the week-6 date (day 0 + 42 days)
 
 ## 7. Week 6 call
 

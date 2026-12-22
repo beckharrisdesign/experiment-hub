@@ -27,6 +27,11 @@ The site SHALL use each head term naturally in the home page's title, H1 or open
 - **WHEN** the site is built (with or without a base path)
 - **THEN** `/jpg-to-dxf/` has its own title, description, self-canonical, one H1, valid JSON-LD and a sitemap entry, covers "png to dxf" and "image to dxf converter" in its copy, and is linked from the home page
 
+#### Scenario: Both tools are one click away from every page
+
+- **WHEN** someone is on any page, at any scroll position, with a mouse or a keyboard
+- **THEN** a header at the top names both tools, shows which one they are in, opens the other in one click, and never covers the control that has focus
+
 #### Scenario: Existing pages are indexed since the move
 
 - **WHEN** URL Inspection runs on the home page and the five material pages

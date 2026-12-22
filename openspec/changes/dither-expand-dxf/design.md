@@ -50,10 +50,11 @@ From the home page, "halftone generator" in the intro opens step 2 with Halftone
 | Primary file URL | <https://www.figma.com/design/PFCVknUGN19X9lXDnExII1/dither-expand-dxf> |
 | As-is frame(s) | Page `01 Current state` (1:2): **As-is · Home · Desktop 1024** (3:171), **As-is · Home · Mobile 480** (3:273). Rebuilt from `ToolPage.astro` and `page.css` as editable layers and compared with the page running locally on 2026-12-22. The effect tiles are its real canvases. `/jpg-to-dxf/` has no as-is because it doesn't exist yet. |
 | Proposed frame(s) | Page `02 Proposed` (1:3). Converter: **Proposed · JPG to DXF · Desktop 1024** (4:15), **· Mobile 480** (4:107), **Proposed · Size check · Desktop 1024** (4:200), **Proposed · No shapes found · Desktop 1024** (4:251). Home: **Proposed · Home · Desktop 1024** (4:296), **· Mobile 480** (4:402). |
+| Proposed, round 02.1 | Page `02.1 Proposed — site header` (17:308): **JPG to DXF · Desktop 1024** (17:312), **· Mobile 480** (17:395), **Home · Desktop 1024** (17:477), **· Mobile 480** (17:564). Copied from round 02, with the site header added and the converter's breadcrumb removed. |
 | Libraries / version | **MVDS Core**, subscribed as a team library (checked with `get_libraries`, 2026-12-22). Button and Input are MVDS instances. Colours, type styles and standard spacing come from MVDS. Five site-only pieces (step number, segmented control, slider, effect tile, sample canvases) are on page `00 Components` (0:1), because MVDS Core has no match for them. |
 | Code Connect | N/A: the site is Astro and vanilla TS with no shared React components. |
 | Breakpoints | S · 480 and L · 1024 for both pages. The two extra states are drawn at 1024 only and stack like the main mobile frame. |
-| Status | Round 02 approved by Katy, 2026-12-22, as drawn. |
+| Status | Round 02 approved by Katy, 2026-12-22, as drawn. Round 02.1 drawn the same day at her request; she approves it by merging the header's pull request. |
 
 **File rules for this change.** The file title is the change ID. Each round gets its own new page: `02.1 Proposed — <what changed>`, then `02.2`, and so on. A built round is never edited in place. Before a new round, re-read the latest page and carry forward anything edited by hand. All spacing is auto layout, including the space between frames.
 
@@ -71,13 +72,20 @@ Exports of the proposed frames are in [`assets/`](assets/).
 6. **The converter has its own width limit: 1 to 5,000 mm.** The PNG export stops at 2,000 mm, which would quietly change 100 in (2,540 mm) before the size check could ask about it.
 7. **The file's unit is named under Download.** Laser software can ignore the label inside the file, so the person needs to know which unit to choose.
 
+### Site header (round 02.1)
+
+- **Every page gets a sticky bar with both tools in it.** Katy, 2026-12-22: "we need a mvds compliant persistent header to make it obvious that you can do either of the two conversions now." It follows MVDS Chrome (top, 64 px) and MVDS Button, as plain elements because the site has no React.
+- **The filled button is the current tool, the outlined one is the other.** Material pages count as Dither & halftone. Both are plain links, so they work without JavaScript.
+- **The converter loses its breadcrumb.** It showed the converter as a page inside the other tool. Material pages keep theirs, because they are inside it.
+- **Scrolling leaves room for the bar,** so a step or a focused control never ends up underneath it.
+
 ### Trace and file
 
 8. **Write the tracer ourselves.** Grayscale, cut-off, follow the edges (each placed between two pixels by how gray they are, so smooth curves stay smooth), then drop points that move a line by less than half a source pixel. The best-known tracer, Potrace, is GPL-licensed, and curve fitting isn't needed for this version. It runs in the existing worker.
 9. **The preview and the file use the same outline data.** What's drawn is what's written, holes included, as closed shapes.
 10. **Large images are traced at no more than 2,000 px on the long side.** Shapes smaller than 4 pixels are dropped as specks. The outline count shows what's left.
 11. **Write DXF version AC1015 (AutoCAD 2000) with closed `LWPOLYLINE`s and `$INSUNITS`** set to 4 for mm or 1 for inches. Coordinates are in the chosen unit, with Y flipped so the drawing isn't upside down. If either program rejects the file in the import test, fall back to R12 `POLYLINE`s, which carry no label. That would change the spec, so it comes back to Katy first.
-12. **Transparent pixels count as white,** and the file is named `<image name>.dxf`. The name stays on the device.
+12. **Transparent pixels count as white,** and the file is named `<image name>.dxf`, or `converted image.dxf` when the image has no name of its own, such as a pasted one (Katy, 2026-12-22). The name stays on the device.
 
 ### Search and links
 

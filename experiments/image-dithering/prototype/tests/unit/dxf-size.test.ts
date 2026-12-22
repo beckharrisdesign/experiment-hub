@@ -65,6 +65,7 @@ describe("file name", () => {
   it("is the image's name with .dxf", () => {
     expect(dxfName("my logo.final.PNG")).toBe("my logo.final.dxf");
     expect(dxfName("logo")).toBe("logo.dxf");
-    expect(dxfName(".png")).toBe("image.dxf");
+    expect(dxfName(".png")).toBe("converted image.dxf");
+    expect(dxfName("image.png")).toBe("converted image.dxf"); // what browsers call a pasted image
   });
 });

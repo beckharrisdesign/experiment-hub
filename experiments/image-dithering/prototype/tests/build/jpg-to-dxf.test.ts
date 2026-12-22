@@ -59,13 +59,31 @@ describe("/jpg-to-dxf/ for search", () => {
 });
 
 describe("links between the main page and the converter", () => {
-  it("the main page links to it from the explainer and from a question", () => {
-    expect(home.match(/href="\/jpg-to-dxf\/"/g)?.length).toBe(2);
+  it("the main page links to it from the header, the explainer and a question", () => {
+    expect(home.match(/href="\/jpg-to-dxf\/"/g)?.length).toBe(3);
     expect(text(home)).toContain("Need outlines to cut or score instead of dots to engrave? Use the JPG to DXF converter.");
     expect(text(home)).toContain("Can I get a DXF instead of a PNG?");
   });
 
-  it("the converter links back, from the breadcrumb and the copy", () => {
+  it("the converter links back, from the header and the copy", () => {
     expect(html.match(/<a href="\/"/g)?.length).toBe(2);
+  });
+});
+
+describe("site header", () => {
+  const nav = (h: string) => h.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0] ?? "";
+  const links = (h: string) => [...nav(h).matchAll(/<a href="([^"]*)"[^>]*?(?:aria-current="([^"]*)")?[^>]*>([^<]*)<\/a>/g)].map((m) => [m[1], text(m[3])]);
+  const current = (h: string) => nav(h).match(/<a href="([^"]*)"[^>]*aria-current="([^"]*)"/)?.slice(1);
+
+  it("offers both conversions on every page", () => {
+    for (const h of [home, html, page("dist", "slate/index.html")]) {
+      expect(links(h)).toEqual([["/", "Dither & halftone"], ["/jpg-to-dxf/", "JPG to DXF"]]);
+    }
+  });
+
+  it("marks the tool this page belongs to", () => {
+    expect(current(home)).toEqual(["/", "page"]);
+    expect(current(html)).toEqual(["/jpg-to-dxf/", "page"]);
+    expect(current(page("dist", "slate/index.html"))).toEqual(["/", "true"]);
   });
 });
