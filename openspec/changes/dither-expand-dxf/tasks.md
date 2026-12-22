@@ -1,5 +1,7 @@
 # Tasks: dither-expand-dxf
 
+> Approved by Katy, 2026-12-22.
+>
 > §1 boxes are claims: ticked only with a dated receipt (test file, saved run, live check).
 >
 > **Approved design:** Figma round 02, page `02 Proposed` (1:3) in
@@ -47,6 +49,7 @@
 - [ ] 2.1 **Katy** (keys resolve only in her terminal): run the readout for Nov 12–21, and for Nov 12 to today, both with `--save`. Google may refuse the old property, retired 2026-11-30. If it does, note that instead of leaving a gap
 - [ ] 2.2 From the saved readout, note each page's index state and last crawl date for the home page and `/wood/`, `/slate/`, `/acrylic/`, `/glass/`, `/leather/` (1.13)
 - [ ] 2.3 Check live: `sitemap.xml` lists all six pages, each canonical points to itself, nothing says `noindex`, and three `labs…/dither/` addresses answer 308 to the right page (1.14)
+  - Code side checked 2026-12-22, live check still to do: a fresh build lists six pages, each canonical points to itself, no `noindex`; `tests/lib/static-sites.test.ts` passes (17). The Dec 8 not-ready-for-search switch covers the Estate Sale Planner only, not Dither. This session's network can't open the live site
 - [ ] 2.4 **Katy**, only for pages with no crawl since Dec 7: resubmit the sitemap and request indexing in Search Console
 - [ ] 2.5 Write the findings in the README with dates, including the likely cause of the drop since Dec 14, or that it isn't known. Fill the Week 6 row from the readout on or after its date, 2026-12-24
 - [ ] 2.6 **Stop if the site is at fault** (blocked, wrong canonical, not indexed for a reason we can fix): fix that before starting §5. If Google just hasn't recrawled, carry on and say so
