@@ -4,6 +4,7 @@ import Hero from "./Hero.astro";
 import ImagePicker from "./ImagePicker.astro";
 import Linked from "./Linked.astro";
 import PageHead from "./PageHead.astro";
+import SiteHeader from "./SiteHeader.astro";
 import { FAQ } from "../data/faq";
 import { DITHER_EFFECTS } from "../lib/effects";
 import { MATERIALS, type Material, pageHref } from "../lib/presets";
@@ -52,6 +53,7 @@ const faqLd = {
     <PageHead {title} {description} {canonical} {home} jsonLd={[app, faqLd]} />
   </head>
   <body>
+    <SiteHeader tool="dither" exact={!material} />
     <main>
       <Hero title={p ? p.title : "Dither & Halftone Generator"} crumb={material?.label}>
         {p ? (

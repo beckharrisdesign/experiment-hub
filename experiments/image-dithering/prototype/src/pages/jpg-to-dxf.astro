@@ -3,6 +3,7 @@
 import Hero from "../components/Hero.astro";
 import ImagePicker from "../components/ImagePicker.astro";
 import PageHead from "../components/PageHead.astro";
+import SiteHeader from "../components/SiteHeader.astro";
 import { DXF_FAQ } from "../data/faq";
 import { fileUrl, pageUrl } from "../lib/site";
 
@@ -39,8 +40,9 @@ const faqLd = {
     <PageHead {title} {description} {canonical} {home} jsonLd={[app, faqLd]} />
   </head>
   <body>
+    <SiteHeader tool="dxf" />
     <main class="converter">
-      <Hero title="JPG to DXF Converter" crumb="JPG to DXF">
+      <Hero title="JPG to DXF Converter">
         <p>Turn a JPG or PNG into a DXF that opens at the right size. Check the outlines, set the width in mm or inches, and download.</p>
       </Hero>
 

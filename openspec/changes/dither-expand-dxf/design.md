@@ -50,10 +50,11 @@ From the home page, "halftone generator" in the intro opens step 2 with Halftone
 | Primary file URL | <https://www.figma.com/design/PFCVknUGN19X9lXDnExII1/dither-expand-dxf> |
 | As-is frame(s) | Page `01 Current state` (1:2): **As-is · Home · Desktop 1024** (3:171), **As-is · Home · Mobile 480** (3:273). Rebuilt from `ToolPage.astro` and `page.css` as editable layers and compared with the page running locally on 2026-12-22. The effect tiles are its real canvases. `/jpg-to-dxf/` has no as-is because it doesn't exist yet. |
 | Proposed frame(s) | Page `02 Proposed` (1:3). Converter: **Proposed · JPG to DXF · Desktop 1024** (4:15), **· Mobile 480** (4:107), **Proposed · Size check · Desktop 1024** (4:200), **Proposed · No shapes found · Desktop 1024** (4:251). Home: **Proposed · Home · Desktop 1024** (4:296), **· Mobile 480** (4:402). |
+| Proposed, round 02.1 | Page `02.1 Proposed — site header` (17:308): **JPG to DXF · Desktop 1024** (17:312), **· Mobile 480** (17:395), **Home · Desktop 1024** (17:477), **· Mobile 480** (17:564). Copied from round 02, with the site header added and the converter's breadcrumb removed. |
 | Libraries / version | **MVDS Core**, subscribed as a team library (checked with `get_libraries`, 2026-12-22). Button and Input are MVDS instances. Colours, type styles and standard spacing come from MVDS. Five site-only pieces (step number, segmented control, slider, effect tile, sample canvases) are on page `00 Components` (0:1), because MVDS Core has no match for them. |
 | Code Connect | N/A: the site is Astro and vanilla TS with no shared React components. |
 | Breakpoints | S · 480 and L · 1024 for both pages. The two extra states are drawn at 1024 only and stack like the main mobile frame. |
-| Status | Round 02 approved by Katy, 2026-12-22, as drawn. |
+| Status | Round 02 approved by Katy, 2026-12-22, as drawn. Round 02.1 drawn the same day at her request; she approves it by merging the header's pull request. |
 
 **File rules for this change.** The file title is the change ID. Each round gets its own new page: `02.1 Proposed — <what changed>`, then `02.2`, and so on. A built round is never edited in place. Before a new round, re-read the latest page and carry forward anything edited by hand. All spacing is auto layout, including the space between frames.
 
@@ -70,6 +71,13 @@ Exports of the proposed frames are in [`assets/`](assets/).
 5. **The size check asks and never blocks.** It appears when the longest side is over 610 mm (24 in) or under 10 mm. It always shows both units and asks whether the other one was meant. The one-click fix appears only when the same number in the other unit lands inside the range. Both limits are starting points, kept as constants.
 6. **The converter has its own width limit: 1 to 5,000 mm.** The PNG export stops at 2,000 mm, which would quietly change 100 in (2,540 mm) before the size check could ask about it.
 7. **The file's unit is named under Download.** Laser software can ignore the label inside the file, so the person needs to know which unit to choose.
+
+### Site header (round 02.1)
+
+- **Every page gets a sticky bar with both tools in it.** Katy, 2026-12-22: "we need a mvds compliant persistent header to make it obvious that you can do either of the two conversions now." It follows MVDS Chrome (top, 64 px) and MVDS Button, as plain elements because the site has no React.
+- **The filled button is the current tool, the outlined one is the other.** Material pages count as Dither & halftone. Both are plain links, so they work without JavaScript.
+- **The converter loses its breadcrumb.** It showed the converter as a page inside the other tool. Material pages keep theirs, because they are inside it.
+- **Scrolling leaves room for the bar,** so a step or a focused control never ends up underneath it.
 
 ### Trace and file
 

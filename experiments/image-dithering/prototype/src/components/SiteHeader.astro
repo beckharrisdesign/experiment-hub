@@ -1,0 +1,19 @@
+---
+// The sticky header on every page: MVDS Chrome (top) and Button, as plain elements. It says the
+// site does two conversions, and which one this page belongs to.
+interface Props { tool: "dither" | "dxf"; exact?: boolean }
+const { tool, exact = true } = Astro.props; // exact: false on a page inside a tool, such as a material page
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const tools = [
+  { id: "dither", label: "Dither & halftone", href: base },
+  { id: "dxf", label: "JPG to DXF", href: `${base}jpg-to-dxf/` },
+];
+---
+<header class="site-header">
+  <nav aria-label="Tools">
+    <span class="site-header-label" aria-hidden="true">Convert an image</span>
+    {tools.map((t) => (
+      <a href={t.href} class:list={["btn", t.id === tool ? "primary" : "outline"]} aria-current={t.id === tool ? (exact ? "page" : "true") : undefined}>{t.label}</a>
+    ))}
+  </nav>
+</header>

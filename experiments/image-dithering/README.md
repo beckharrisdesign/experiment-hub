@@ -149,6 +149,9 @@ runs by hand, as the Day 7 row does.
 | Day 28 | 2026-12-10 | 113 (stored 4 through 2026-11-30, live 109 after) | 2 (stored 1 through 2026-11-30, live 1 after) | 20.2 | yes | 63 (Vercel 61 through 2026-12-07, GA4 2 from 2026-12-08) | 4 (Vercel 4 through 2026-12-07, GA4 0 from 2026-12-08) | 1 (Vercel 1 through 2026-12-07, GA4 0 from 2026-12-08) | 3 (Vercel 3 through 2026-12-07, GA4 0 from 2026-12-08) | 0 (Vercel 0 through 2026-12-07, GA4 0 from 2026-12-08) |
 | Week 6 (decision) | 2026-12-24 | — | — | — | — | — | — | — | — | — |
 
+**JPG to DXF page:** live since **2026-12-22**, which is its day 0. Its week 6 decision is due
+**2027-02-02**, by the rule in the `dither-expand-dxf` proposal.
+
 **Firm-up check, read 2026-12-22** (Nov 12 – Dec 22, by the organic readout, run by Katy; not a checkpoint):
 
 - **Dropped from Google.** All six pages are "Crawled - currently not indexed". On Dec 10 all six were
@@ -209,5 +212,5 @@ Subtract them at the day-7 checkpoint.
 - Colour halftone (CMYK screens at separate angles)
 
 - One landing page per material preset, generated from `presets.json`
-- DXF / SVG export
+- SVG export
 - 1-bit PNG encoder, if the export benchmark needs it (review queue #11)
