@@ -53,12 +53,15 @@
 
 ## 3. Weekly readout, page by page
 
+The weekly run starts 2027-01-05, after the analytics digest ends, and no earlier (Katy, 2026-12-22). The
+code can be built before then. The one-off readouts in §2 aren't part of the weekly run.
+
 - [ ] 3.1 Tests first, in `tests/organic-readout.test.ts`: per-page rows that add up; 0 for an unvisited key URL; "—" with a reason when GA4 fails; two download events; today's single-event output unchanged (1.15–1.17). Save the red run
 - [ ] 3.2 `lib/registry/model.ts`: read every *Tracked event* row. Today it takes only the first
 - [ ] 3.3 `lib/organic/hub-ga4.ts`: page views and each download event by page path, on the Dither host, visitors only
 - [ ] 3.4 `lib/organic/format.ts` and `readout.ts`: print the per-page table under the totals. Checkpoint columns stay as they are
 - [ ] 3.5 Update `docs/ORGANIC_READOUT.md` with the new table and the one-command weekly run
-- [ ] 3.6 **Katy**, after merge: run it for the last seven days with `--save`, and check that the rows add up
+- [ ] 3.6 **Katy**, after merge and no earlier than 2027-01-05: first weekly run. Run it for the last seven days with `--save`, and check that the rows add up
 
 ## 4. Home page head terms
 
@@ -103,7 +106,7 @@ The two links to the converter wait for §5, so nothing points at a page that do
 
 ## 7. Week 6 call
 
-- [ ] 7.1 Weekly until then: **Katy** runs the readout with `--save`
+- [ ] 7.1 Weekly from 3.6 until the week-6 date: **Katy** runs the readout with `--save`
 - [ ] 7.2 On the week-6 date, read the DXF page's impressions and clicks, and the best position of each head term
 - [ ] 7.3 Apply the rule in [proposal.md](proposal.md) and write the result in the README, with the reason: **keep building** (100+ impressions with clicks, and a head term in the top 50), **hold** (100+ impressions but one of those missing), or **stop** (under 100)
 - [ ] 7.4 **Katy** makes the call and sets the status in Notion
