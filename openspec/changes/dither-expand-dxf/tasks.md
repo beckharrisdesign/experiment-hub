@@ -53,15 +53,15 @@
 
 ## 3. Weekly readout, page by page
 
-The weekly run starts 2027-01-05, after the analytics digest ends, and no earlier (Katy, 2026-12-22). The
-code can be built before then. The one-off readouts in §2 aren't part of the weekly run.
+The weekly run starts Tuesday, 2027-01-05, the day after the analytics digest ends, and no earlier (Katy,
+2026-12-22). The code can be built before then, and the one-off readouts in §2 can happen sooner.
 
 - [ ] 3.1 Tests first, in `tests/organic-readout.test.ts`: per-page rows that add up; 0 for an unvisited key URL; "—" with a reason when GA4 fails; two download events; today's single-event output unchanged (1.15–1.17). Save the red run
 - [ ] 3.2 `lib/registry/model.ts`: read every *Tracked event* row. Today it takes only the first
 - [ ] 3.3 `lib/organic/hub-ga4.ts`: page views and each download event by page path, on the Dither host, visitors only
 - [ ] 3.4 `lib/organic/format.ts` and `readout.ts`: print the per-page table under the totals. Checkpoint columns stay as they are
 - [ ] 3.5 Update `docs/ORGANIC_READOUT.md` with the new table and the one-command weekly run
-- [ ] 3.6 **Katy**, after merge and no earlier than 2027-01-05: first weekly run. Run it for the last seven days with `--save`, and check that the rows add up
+- [ ] 3.6 **Katy**, after merge and no earlier than Tuesday, 2027-01-05: first weekly run. Run it for the last seven days with `--save`, and check that the rows add up
 
 ## 4. Home page head terms
 
