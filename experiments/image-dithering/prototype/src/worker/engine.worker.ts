@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 import { processImage, toGray, type Settings } from "../engine/pipeline";
+import { trace } from "../engine/trace";
 import type { Gray } from "../engine/types";
 import { sampleImage } from "../lib/sample";
 
@@ -10,6 +11,7 @@ let source: Gray | null = null;
 type Msg =
   | { type: "sample"; id: number; width: number; height: number; thumbW: number; thumbH: number }
   | { type: "source"; id: number; rgba: ArrayBuffer; width: number; height: number }
+  | { type: "trace"; id: number; cutoff: number }
   | { type: "render"; id: number; settings: Settings; width: number; height: number }
   | { type: "tile"; id: number; settings: Settings; width: number; height: number; boxW: number; boxH: number };
 
@@ -41,6 +43,7 @@ function handle(m: Msg) {
     return;
   }
   if (!source) { self.postMessage({ id: m.id, error: "no source" }); return; }
+  if (m.type === "trace") { self.postMessage({ id: m.id, outlines: trace(source, m.cutoff) }); return; }
   const out = processImage(source, { ...m.settings, widthPx: m.width, heightPx: m.height });
   if (m.type === "tile") {
     // Ready-to-paint RGBA at the canvas size, letterboxed on white, so the page does no pixel work.

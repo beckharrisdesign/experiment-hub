@@ -1,4 +1,5 @@
 import type { Settings } from "../engine/pipeline";
+import type { Outline } from "../engine/trace";
 import type { Gray } from "../engine/types";
 
 /** The slice of Worker this client uses; lets tests pass a fake. */
@@ -50,6 +51,10 @@ export class Engine {
   }
   async tile(settings: Settings, width: number, height: number, boxW: number, boxH: number): Promise<Uint8ClampedArray> {
     return (await this.call({ type: "tile", settings, width, height, boxW, boxH })).rgba;
+  }
+  /** The current source's outlines at a darkness cut-off (0–100). */
+  async trace(cutoff: number): Promise<Outline[]> {
+    return (await this.call({ type: "trace", cutoff })).outlines;
   }
   async render(settings: Settings, width: number, height: number): Promise<Gray> {
     const r = await this.call({ type: "render", settings, width, height });

@@ -24,6 +24,15 @@ describe("engine client", () => {
     await expect(b).rejects.toThrow(/boom/);
   });
 
+  it("asks the worker to trace at a cut-off and hands back its outlines", async () => {
+    const w = fakeWorker();
+    const p = new Engine(w).trace(50);
+    expect(w.sent[0]).toMatchObject({ type: "trace", cutoff: 50 });
+    const outlines = [[[0, 0], [1, 0], [1, 1]]];
+    w.onmessage!({ data: { id: w.sent[0].id, outlines } } as MessageEvent);
+    await expect(p).resolves.toEqual(outlines);
+  });
+
   it("rejects a call the worker reports as failed", async () => {
     const w = fakeWorker();
     const engine = new Engine(w);

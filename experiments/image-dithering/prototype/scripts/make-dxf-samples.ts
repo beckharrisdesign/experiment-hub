@@ -1,4 +1,4 @@
-// The two files for the import test (dither-expand-dxf tasks 5.4 and 5.5): one logo with holes and
+// The converter's sample logo, public/sample-logo.png, and the two files for the import test (dither-expand-dxf tasks 5.4 and 5.5): one logo with holes and
 // blank margins, traced and written at 100 mm and at 4 in. CHROME_PATH overrides the browser.
 // Run from prototype/:
 //   ../../../node_modules/.bin/tsx scripts/make-dxf-samples.ts
@@ -25,6 +25,9 @@ const png = await page.screenshot({ path: OUT + "good-dog.png" });
 await browser.close();
 
 const outlines = trace(toGray(Uint8ClampedArray.from(PNG.sync.read(png).data), W, H), 50);
+const gray = new PNG({ width: W, height: H });
+gray.data = Buffer.from(PNG.sync.read(png).data);
+writeFileSync(new URL("../public/sample-logo.png", import.meta.url), PNG.sync.write(gray, { colorType: 0 }));
 writeFileSync(OUT + "good-dog-100mm.dxf", writeDxf(outlines, { width: 100, unit: "mm" }));
 writeFileSync(OUT + "good-dog-4in.dxf", writeDxf(outlines, { width: 4, unit: "in" }));
 console.log(outlines.length, "outlines,", outlines.reduce((n, o) => n + o.length, 0), "points", boundsOf(outlines));

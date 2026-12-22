@@ -1,8 +1,9 @@
 ---
 // The tool page, shared by the main page (no material) and each material page (image-dithering-material-pages).
-import "@fontsource-variable/inter";
-import "@beckharrisdesign/mvds/tokens.css";
-import "../styles/page.css";
+import Hero from "./Hero.astro";
+import ImagePicker from "./ImagePicker.astro";
+import Linked from "./Linked.astro";
+import PageHead from "./PageHead.astro";
 import { FAQ } from "../data/faq";
 import { DITHER_EFFECTS } from "../lib/effects";
 import { MATERIALS, type Material, pageHref } from "../lib/presets";
@@ -12,6 +13,7 @@ interface Props { material?: Material | null }
 const { material = null } = Astro.props;
 const p = material?.page ?? null;
 const BASE = import.meta.env.BASE_URL;
+const base = BASE.replace(/\/?$/, "/");
 
 const home = pageUrl(Astro.site, BASE);
 const title = p ? p.title : "Dither & Halftone Generator — Free, In Your Browser";
@@ -19,7 +21,6 @@ const description = p
   ? p.description
   : "Free dither and halftone generator. Give any image a dither effect or halftone screen, then download it for screen, print or laser engraving at the exact size.";
 const canonical = p ? fileUrl(home, `${p.slug}/`) : home;
-const ogImage = fileUrl(home, "og.png");
 const faq = p ? p.faq : FAQ;
 const others = material ? MATERIALS.filter((m) => m.id !== material.id) : [];
 const app = {
@@ -48,63 +49,25 @@ const faqLd = {
 ---
 <html lang="en" data-page-material={material?.id}>
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- hub deploy check 2026-12-07 -->
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <!-- Google Search Console ownership (URL-prefix property for the production URL). Public by design. -->
-    <meta name="google-site-verification" content="y0u7rG7N01At5V2n3n1Irv9RH1kfNjQSewYY_MtzX2Q" />
-    <!-- …and for https://dither.beckharrisdesign.com/ (the custom domain, 2026-12-01). -->
-    <meta name="google-site-verification" content="Cw_AweXLDnkE0-1aCV_RhxqeItzpWdOMqlNpawtkEY8" />
-    <link rel="icon" href={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}favicon.svg`} type="image/svg+xml" />
-    <link rel="canonical" href={canonical} />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={ogImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="A sphere shown as a dither on the left and a round-dot halftone on the right" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="sitemap" href={fileUrl(home, "sitemap.xml")} />
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(app)} />
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqLd)} />
+    <PageHead {title} {description} {canonical} {home} jsonLd={[app, faqLd]} />
   </head>
   <body>
     <main>
-      <header class="hero">
-        {material && (
-          <nav class="crumbs" aria-label="Breadcrumb"><a href={BASE}>Dither &amp; Halftone Generator</a> <span aria-hidden="true">›</span> {material.label}</nav>
-        )}
-        {material ? <h1>{p!.title}</h1> : <h1>Dither &amp; Halftone Generator</h1>}
-        {material ? (
-          <p>{p!.description}</p>
+      <Hero title={p ? p.title : "Dither & Halftone Generator"} crumb={material?.label}>
+        {p ? (
+          <p>{p.description}</p>
         ) : (
           <p>For designers and laser makers. Give any image a dither or halftone effect, then export it for screen, print, or the exact size your laser needs.</p>
         )}
         {material && (
           <p class="notice">Starting point, not a tested recipe: try these settings on a scrap of {material.label.toLowerCase()} first, then adjust.</p>
         )}
-      </header>
+      </Hero>
 
       <div class="steps" id="app">
-        <section class="step" id="step-image" data-step="1" data-state="done" aria-labelledby="h-image">
-          <div class="step-head">
-            <span class="num" aria-hidden="true">1</span>
-            <h2 id="h-image">Image</h2>
-          </div>
-          <div class="image-row">
-            <canvas class="thumb" id="source-thumb" width="128" height="96" aria-hidden="true"></canvas>
-            <p class="muted" id="source-name">Sample photo</p>
-            <label class="dropzone" id="dropzone">
-              <input id="file" type="file" accept="image/*" aria-label="Choose an image" class="visually-hidden" />
-              <span class="drop-label">Drop an image, paste one, or <u>choose a file</u></span>
-            </label>
-          </div>
+        <ImagePicker name="Sample photo" accept="image/*" prompt="Drop an image, paste one, or">
           <p class="trust">Your images never leave your device.</p>
-        </section>
+        </ImagePicker>
 
         <section class="step" id="step-effect" data-step="2" data-state="active" aria-labelledby="h-effect">
           <div class="step-head">
@@ -259,6 +222,7 @@ const faqLd = {
           <h2>Dithering and halftones, explained</h2>
           <p>Image dithering and halftoning both turn the grays in an image into a pattern of black and white. From a normal viewing distance the pattern reads as shades. The dither effect scatters dots, giving the grainy, retro look of early computer graphics and newspaper photos. A halftone lines the dots up in a regular screen of dots, lines or crosses: the look of comic books, screen prints and risograph posters.</p>
           <p>The same pattern is exactly what a laser engraver needs. A laser can only burn a spot or leave it alone, so a photo has to become dots before it can be engraved. That's why this tool exports both ways: as a PNG for screen or print, or at an exact size in millimetres with the DPI written into the file.</p>
+          <p>Need outlines to cut or score instead of dots to engrave? Use the <a href={`${base}jpg-to-dxf/`}>JPG to DXF converter</a>.</p>
         </section>
         <section>
           <h2>Terms</h2>
@@ -287,7 +251,7 @@ const faqLd = {
         <section>
           <h2>Questions</h2>
           <dl>
-            {FAQ.map(({ q, a }) => (<><dt>{q}</dt><dd>{a}</dd></>))}
+            {FAQ.map(({ q, a, link }) => (<><dt>{q}</dt><dd><Linked text={a} link={link} base={base} /></dd></>))}
           </dl>
         </section>
           </>

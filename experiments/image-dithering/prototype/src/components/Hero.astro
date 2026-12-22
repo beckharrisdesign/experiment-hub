@@ -1,0 +1,12 @@
+---
+// The header band. `crumb` names this page in a breadcrumb back to the main tool.
+interface Props { title: string; crumb?: string }
+const { title, crumb } = Astro.props;
+---
+<header class="hero">
+  {crumb && (
+    <nav class="crumbs" aria-label="Breadcrumb"><a href={import.meta.env.BASE_URL}>Dither &amp; Halftone Generator</a> <span aria-hidden="true">›</span> {crumb}</nav>
+  )}
+  <h1>{title}</h1>
+  <slot />
+</header>

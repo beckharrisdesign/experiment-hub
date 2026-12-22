@@ -89,21 +89,25 @@ The two links to the converter wait for §5, so nothing points at a page that do
 - [x] 5.4 Make two sample files from a test logo with holes: 100 mm wide and 4 in wide
   - `experiments/image-dithering/docs/dxf-import-test/`, 2026-12-22: 14 outlines in each. ezdxf reads them back as exactly 100 × 50 mm and 4 × 2 in, with no errors ([green run](../../../experiments/image-dithering/docs/test-runs/dxf-engine-green.txt), [red run](../../../experiments/image-dithering/docs/test-runs/dxf-engine-red.txt)). That isn't LightBurn or xTool; 5.5 is
 - [ ] 5.5 **Katy:** open both in LightBurn and xTool Creative Space. Record the measured width, the program version, and whether "auto-detect units" was on. **If either fails, stop:** the fallback changes the spec and needs her approval
+  - Katy, 2026-12-22: "go ahead and deploy and I will test in production". So the page was built before this test, and 6.5 does the job of both. The "if either fails" rule still holds
 
 **Then the page**
 
-- [ ] 5.6 Tests first: unit switching, both size-check limits and when the one-click fix shows (unit); page head, copy, sitemap, links (build); load to download, no shapes, wrong file type, keyboard, axe, privacy (end-to-end)
-- [ ] 5.7 Move the head, hero and image picker out of `ToolPage.astro` so both pages share them. Home and material output stays the same
-- [ ] 5.8 `src/pages/jpg-to-dxf.astro` and its island, as drawn at 1024 and 480, with a sample logo. Tracing runs in the worker
-- [ ] 5.9 The states: size check, no shapes found, tracing, not a JPG or PNG
-- [ ] 5.10 `dxf_downloaded` with the unit only: `analytics-events.json`, `analytics-events.ts`, `analytics.ts`, and the hub's instrumentation test
-- [ ] 5.11 Copy, FAQ and structured data from one source, plus the sitemap entry. Name LightBurn and xTool Creative Space only if 5.5 passed in both
-- [ ] 5.12 Home page: the line under the explainer and the new question, both linking to the converter
-- [ ] 5.13 Extend the JS budget test to the new page (60 KB gzipped), and run Lighthouse on it in CI (`.github/workflows/image-dithering.yml`)
+- [x] 5.6 Tests first: unit switching, both size-check limits and when the one-click fix shows (unit); page head, copy, sitemap, links (build); load to download, no shapes, wrong file type, keyboard, axe, privacy (end-to-end)
+  - [Red run](../../../experiments/image-dithering/docs/test-runs/dxf-page-red.txt), [green run](../../../experiments/image-dithering/docs/test-runs/dxf-page-green.txt)
+- [x] 5.7 Move the head, hero and image picker out of `ToolPage.astro` so both pages share them. Home and material output stays the same
+- [x] 5.8 `src/pages/jpg-to-dxf.astro` and its island, as drawn at 1024 and 480, with a sample logo. Tracing runs in the worker
+- [x] 5.9 The states: size check, no shapes found, tracing, not a JPG or PNG
+- [x] 5.10 `dxf_downloaded` with the unit only: `analytics-events.json`, `analytics-events.ts`, `analytics.ts`, and the hub's instrumentation test
+- [x] 5.11 Copy, FAQ and structured data from one source, plus the sitemap entry. Name LightBurn and xTool Creative Space only if 5.5 passed in both
+  - Neither program is named on the page yet, so "Which laser software is it for?" is left out. A build test holds that until 5.5 passes; then add the question to `DXF_FAQ` and drop the test
+- [x] 5.12 Home page: the line under the explainer and the new question, both linking to the converter
+- [x] 5.13 Extend the JS budget test to the new page (60 KB gzipped), and run Lighthouse on it in CI (`.github/workflows/image-dithering.yml`)
 
 ## 6. QA and launch
 
-- [ ] 6.1 Compare the built page with the Figma frames at 1024 and 480
+- [x] 6.1 Compare the built page with the Figma frames at 1024 and 480
+  - Matches at both sizes, apart from the browser's own slider and the question held back in 5.11
 - [ ] 6.2 Walk through by hand at both sizes: drop a logo → move the cut-off → switch units → trip the size check → download. Repeat with a transparent PNG and a photo
 - [ ] 6.3 CI green on each pull request. **Katy** merges; the hub deploys on merge
 - [ ] 6.4 Live check: `/jpg-to-dxf/` answers 200 with its own canonical, and one real download made with `?as=me` arrives in Labs as internal traffic
