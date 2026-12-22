@@ -1060,6 +1060,14 @@ main.parent-page__index:not(.page__bhd-consultation, .page__bhd-labs, .page__kat
 .notion-root > [data-bhd-band="b"] {
   border-image: conic-gradient(var(--band-300) 0 0) fill 0 / / var(--band-gap-half) 100vmax;
 }
+/* A marked H2 reaches up only. Super positions its headings, and a
+   positioned block paints after its plain siblings' text, so the H2's
+   downward reach covered the top of the line below it (Use the Force:
+   "Build it together", "Design for governance", 2026-12-18). The next
+   block's own upward reach still bridges the gap under the heading. */
+.notion-root > h2[data-bhd-band="b"] {
+  border-image-outset: var(--band-gap-half) 100vmax 0;
+}
 
 /* ============================================================
    5. BLOCKS

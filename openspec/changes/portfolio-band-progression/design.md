@@ -161,6 +161,11 @@ five bands in the same order. Only the number of body sections changes.
    - Fallback: zero the margins inside marked runs and move the same space
      into `padding-block`. That's still no block moved, but it's a bigger
      diff, so only if the outset leaves seams.
+   - *Applied (2026-12-22, task 3.14):* a marked H2 reaches **up only**.
+     Super positions its headings, and a positioned block paints after its
+     plain siblings' text, so the H2's downward reach drew over the first
+     line of the text block under it. The block below reaches up into the
+     gap itself, so nothing else changes.
 
 7. **No rules between body sections; the hero step stays rule-free unless
    it vanishes.** Colour now divides sections, so §4's section rules go.
