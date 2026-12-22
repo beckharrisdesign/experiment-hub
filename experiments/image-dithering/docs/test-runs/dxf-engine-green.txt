@@ -1,0 +1,7 @@
+# dither-expand-dxf tracer and DXF writer: green run, 2026-12-22T18:40Z
+ Test Files  12 passed (12)
+      Tests  129 passed (129)
+
+## Sample files read back with ezdxf 1.4.5 (audit)
+good-dog-100mm.dxf AC1015 units 4 entities 14 closed True size (100.0, 50.0, 0.0) min (0.0, 0.0, 0.0) errors 0 fixes 0 []
+good-dog-4in.dxf AC1015 units 1 entities 14 closed True size (4.0, 2.0, 0.0) min (0.0, 0.0, 0.0) errors 0 fixes 0 []

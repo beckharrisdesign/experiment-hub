@@ -55,8 +55,8 @@
   - Code side, 2026-12-22: a fresh build lists six pages, each canonical points to itself, no `noindex`; `tests/lib/static-sites.test.ts` passes (17). The Dec 8 not-ready-for-search switch covers the Estate Sale Planner only, not Dither. This session's network can't open the live site
 - [ ] 2.4 **Katy**, only for pages with no crawl since Dec 7: resubmit the sitemap and request indexing in Search Console
 - [ ] 2.5 Write the findings in the README with dates, including the likely cause of the drop since Dec 14, or that it isn't known. Fill the Week 6 row from the readout on or after its date, 2026-12-24
-- [ ] 2.6 **Stop if the site is at fault** (blocked, wrong canonical, not indexed for a reason we can fix): fix that before starting §5. If Google just hasn't recrawled, carry on and say so
-  - Neither case fits: the site has no technical fault, but Google crawled the pages and dropped them. Recommendation, waiting for Katy: hold §5 until the home page is back on Google, and go on with §3 and §4
+- [x] 2.6 **Stop if the site is at fault** (blocked, wrong canonical, not indexed for a reason we can fix): fix that before starting §5. If Google just hasn't recrawled, carry on and say so
+  - Neither case fits: the site has no technical fault, but Google crawled the pages and dropped them. Claude recommended holding §5 until the home page is back on Google; Katy, 2026-12-22: "Build converter anyway"
 
 ## 3. Weekly readout, page by page
 
@@ -83,10 +83,11 @@ The two links to the converter wait for §5, so nothing points at a page that do
 
 **Prove the file first**
 
-- [ ] 5.1 Tests first for the tracer and the DXF writer: holes kept, blank image gives no outlines, specks dropped, exact width in mm and inches, right way up, unit label 4 or 1. Save the red run
-- [ ] 5.2 `src/engine/trace.ts`: cut-off, edge following, point reduction, 2,000 px limit
-- [ ] 5.3 `src/engine/dxf.ts`: AC1015, closed `LWPOLYLINE`s, `$INSUNITS`
-- [ ] 5.4 Make two sample files from a test logo with holes: 100 mm wide and 4 in wide
+- [x] 5.1 Tests first for the tracer and the DXF writer: holes kept, blank image gives no outlines, specks dropped, exact width in mm and inches, right way up, unit label 4 or 1. Save the red run
+- [x] 5.2 `src/engine/trace.ts`: cut-off, edge following, point reduction, 2,000 px limit
+- [x] 5.3 `src/engine/dxf.ts`: AC1015, closed `LWPOLYLINE`s, `$INSUNITS`
+- [x] 5.4 Make two sample files from a test logo with holes: 100 mm wide and 4 in wide
+  - `experiments/image-dithering/docs/dxf-import-test/`, 2026-12-22: 14 outlines in each. ezdxf reads them back as exactly 100 × 50 mm and 4 × 2 in, with no errors ([green run](../../../experiments/image-dithering/docs/test-runs/dxf-engine-green.txt), [red run](../../../experiments/image-dithering/docs/test-runs/dxf-engine-red.txt)). That isn't LightBurn or xTool; 5.5 is
 - [ ] 5.5 **Katy:** open both in LightBurn and xTool Creative Space. Record the measured width, the program version, and whether "auto-detect units" was on. **If either fails, stop:** the fallback changes the spec and needs her approval
 
 **Then the page**
