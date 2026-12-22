@@ -36,7 +36,7 @@
 - [ ] 1.11 A halftone searcher reaches halftone in one click from the intro
 - [ ] 1.12 The converter page is complete for search: its own title, description, canonical, one H1, valid structured data and sitemap entry, "png to dxf" and "image to dxf converter" in the copy, and a link from the home page
 - [ ] 1.13 Existing pages are indexed since the move: the home page and five material pages show a crawl after 2026-12-07, or the README says which doesn't and why
-- [ ] 1.14 Old Dither addresses lead to the current one: `labs.beckharrisdesign.com/dither/…` answers 308 to the same page
+- [x] 1.14 Old Dither addresses lead to the current one: `labs.beckharrisdesign.com/dither/…` answers 308 to the same page (live check, 2026-12-22)
 
 **Readout (`site-analytics-readout`)**
 
@@ -46,14 +46,17 @@
 
 ## 2. Firm-up checks (no code; before the converter)
 
-- [ ] 2.1 **Katy** (keys resolve only in her terminal): run the readout for Nov 12–21, and for Nov 12 to today, both with `--save`. Google may refuse the old property, retired 2026-11-30. If it does, note that instead of leaving a gap
+- [x] 2.1 **Katy** (keys resolve only in her terminal): run the readout for Nov 12–21, and for Nov 12 to today, both with `--save`. Google may refuse the old property, retired 2026-11-30. If it does, note that instead of leaving a gap
+  - Run 2026-12-22. Google refused the old property for Nov 12–21, as expected; its stored total for Nov 12–30 is 4 impressions and 1 click. Nov 12 – Dec 22: 140 impressions, 5 clicks, position 20.1
 - [x] 2.2 From the saved readout, note each page's index state and last crawl date for the home page and `/wood/`, `/slate/`, `/acrylic/`, `/glass/`, `/leather/` (1.13)
-  - Read by Katy 2026-12-22: **none of the six pages is on Google.** All say "Crawled - currently not indexed". Last crawl: `/slate/` 2026-12-17, the other five 2026-12-01. On 2026-12-10 all six were "Submitted and indexed" (`readouts/2026-11-12_2026-12-10.md`), so Google dropped them in between. The reason isn't known yet; 2.3's live check and the longer readout are still to come
-- [ ] 2.3 Check live: `sitemap.xml` lists all six pages, each canonical points to itself, nothing says `noindex`, and three `labs…/dither/` addresses answer 308 to the right page (1.14)
-  - Code side checked 2026-12-22, live check still to do: a fresh build lists six pages, each canonical points to itself, no `noindex`; `tests/lib/static-sites.test.ts` passes (17). The Dec 8 not-ready-for-search switch covers the Estate Sale Planner only, not Dither. This session's network can't open the live site
+  - Read by Katy 2026-12-22: **none of the six pages is on Google.** All say "Crawled - currently not indexed". Last crawl: `/slate/` 2026-12-17, the other five 2026-12-01. On 2026-12-10 all six were "Submitted and indexed" (`readouts/2026-11-12_2026-12-10.md`), so Google dropped them in between. The live site has no technical fault (2.3), so the reason isn't known; see the README
+- [x] 2.3 Check live: `sitemap.xml` lists all six pages, each canonical points to itself, nothing says `noindex`, and three `labs…/dither/` addresses answer 308 to the right page (1.14)
+  - Live check run by Katy 2026-12-22: all six pages answer 200 with their own canonical and no `noindex`, the sitemap lists all six, and three labs addresses answer 308 to the right page
+  - Code side, 2026-12-22: a fresh build lists six pages, each canonical points to itself, no `noindex`; `tests/lib/static-sites.test.ts` passes (17). The Dec 8 not-ready-for-search switch covers the Estate Sale Planner only, not Dither. This session's network can't open the live site
 - [ ] 2.4 **Katy**, only for pages with no crawl since Dec 7: resubmit the sitemap and request indexing in Search Console
 - [ ] 2.5 Write the findings in the README with dates, including the likely cause of the drop since Dec 14, or that it isn't known. Fill the Week 6 row from the readout on or after its date, 2026-12-24
 - [ ] 2.6 **Stop if the site is at fault** (blocked, wrong canonical, not indexed for a reason we can fix): fix that before starting §5. If Google just hasn't recrawled, carry on and say so
+  - Neither case fits: the site has no technical fault, but Google crawled the pages and dropped them. Recommendation, waiting for Katy: hold §5 until the home page is back on Google, and go on with §3 and §4
 
 ## 3. Weekly readout, page by page
 
