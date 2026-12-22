@@ -47,7 +47,7 @@ The DXF converter is the bigger prize. Notion keyword work (Nov 11) puts "jpg to
 - **Head-term pass on the home page.** Title, H1, intro and FAQ. "Halftone generator" is nearly there in "Dither & Halftone Generator". "Image dithering" isn't in the title, H1 or intro, and "dither effect" appears only in the meta description. A halftone preset page follows only if the home page can't carry the term.
 - **DXF converter page at `/jpg-to-dxf/`**, also written for "png to dxf" and "image to dxf converter": in-browser trace, units and size check, DXF export, one new event.
 
-**Figma: deferred, needs Katy's OK.** The schema asks for a first Figma round before or alongside a UI proposal. This one goes without, because the go-ahead was for the proposal only. The `/jpg-to-dxf/` round comes next, on a new page, and stops for approval before any build. The schema also requires approved frames in `design.md` before `tasks.md` is written, so the round has to happen at the design step rather than as a task inside `tasks.md`. The home page copy change needs an as-is and proposed pair there too.
+**Figma: deferred to the design step, approved by Katy 2026-12-22.** The schema asks for a first Figma round before or alongside a UI proposal. This one goes without, because the go-ahead was for the proposal only. The `/jpg-to-dxf/` round comes next, on a new page, and stops for approval before any build. The schema also requires approved frames in `design.md` before `tasks.md` is written, so the round has to happen at the design step rather than as a task inside `tasks.md`. The home page copy change needs an as-is and proposed pair there too.
 
 ## Capabilities
 
