@@ -20,6 +20,7 @@ p { margin: 0; }
 .hero { background: var(--foreground); color: var(--background); border-radius: calc(var(--radius) * 1.6); padding: 48px; display: flex; flex-direction: column; gap: 16px; }
 .hero h1 { font-size: var(--text-display-size); letter-spacing: -0.02em; line-height: 1.05; }
 .hero p { font-size: var(--text-body-lg-size); max-width: 46rem; opacity: 0.88; }
+.hero p a { color: inherit; text-decoration: underline; }
 
 /* Steps */
 .steps { display: flex; flex-direction: column; gap: 16px; }

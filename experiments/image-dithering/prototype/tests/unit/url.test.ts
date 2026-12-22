@@ -49,6 +49,17 @@ describe("URL state", () => {
     expect(s.settings).toEqual(DEFAULT_SETTINGS);
   });
 
+  // dither-expand-dxf 4.3: the home intro's "halftone generator" link.
+  it("?effect=halftone opens on Halftone, with or without a material", () => {
+    expect(stateFromSearch("?effect=halftone").effect).toBe("halftone");
+    expect(stateFromSearch("?effect=halftone").settings).toEqual(DEFAULT_SETTINGS);
+    expect(stateFromSearch("?effect=halftone&material=slate")).toMatchObject({ effect: "halftone", material: "slate", exportFor: "laser" });
+  });
+
+  it("any other effect, or none, opens on Dither", () => {
+    for (const q of ["", "?effect=", "?effect=sepia", "?material=slate"]) expect(stateFromSearch(q).effect).toBe("dither");
+  });
+
   it("writes the material back, and drops it when there is none", () => {
     expect(searchFor({ material: "slate" })).toBe("?material=slate");
     expect(searchFor({ material: null })).toBe("");

@@ -91,7 +91,7 @@ Exports of the proposed frames are in [`assets/`](assets/).
 
 13. **Titles.** Home: "Image Dithering & Halftone Generator — Free, In Your Browser" (60 characters, the limit). Converter: "JPG to DXF Converter — Free, Right Size, No Upload" (50).
 14. **The home H1 stays "Dither & Halftone Generator".** It's the product's name, and it already contains "halftone generator". The title and intro carry the other two terms.
-15. **The halftone link is `?effect=halftone#step-effect`,** read by `stateFromSearch` in `src/lib/url.ts` beside `?material=`. The canonical has no query string, so this doesn't create a second page for Google.
+15. **The halftone link is `?effect=halftone#step-effect`,** read by `stateFromSearch` in `src/lib/url.ts` beside `?material=`. The canonical has no query string, so this doesn't create a second page for Google. An ordinary click switches the tool in place instead of reloading, so an image that's already been added isn't lost.
 16. **The converter is its own Astro page and island,** sharing the head, hero and image picker with `ToolPage.astro`. Neither page loads the other's script. Each keeps the 60 KB gzipped limit.
 17. **The sitemap, canonical, share image, FAQ and structured data work as on the material pages.** The visible FAQ and its JSON-LD come from one source.
 

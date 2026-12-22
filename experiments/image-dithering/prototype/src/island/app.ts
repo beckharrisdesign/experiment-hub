@@ -25,7 +25,7 @@ const state = {
   srcW: 800,
   srcH: 600,
   sourceName: "Sample photo",
-  effect: "dither" as "dither" | "halftone",
+  effect: fromUrl.effect,
   pick: null as number | null,
   base: fromUrl.settings as Settings, // look + laser starting point (from ?material=)
   current: fromUrl.settings as Settings,
@@ -174,6 +174,14 @@ function pickEffect(i: number) {
   $$("#effect-grid .tile").forEach((el, j) => el.setAttribute("aria-pressed", String(j === i)));
   $<HTMLButtonElement>("#step-effect [data-next]").disabled = false;
   updateSteps();
+}
+
+/** Switch between Dither and Halftone, dropping the pick. False when it's already the current one. */
+function setEffect(next: "dither" | "halftone"): boolean {
+  if (next === state.effect) return false;
+  state.effect = next; state.pick = null; state.current = state.base;
+  $<HTMLButtonElement>("#step-effect [data-next]").disabled = true;
+  return true;
 }
 
 function pickVariation(s: Settings) {
@@ -371,11 +379,14 @@ function wire() {
   wirePicker(loadFile);
 
   $$("[data-effect]").forEach((b) => b.addEventListener("click", () => {
-    const next = b.dataset.effect as "dither" | "halftone";
-    if (next === state.effect) return;
-    state.effect = next; state.pick = null; state.current = state.base;
-    $<HTMLButtonElement>("#step-effect [data-next]").disabled = true;
-    updateSteps(); renderEffects();
+    if (setEffect(b.dataset.effect as "dither" | "halftone")) { updateSteps(); renderEffects(); }
+  }));
+  // The home intro's link. Switching in place keeps an image that's already been added; a new tab uses the link's address.
+  $$<HTMLAnchorElement>("[data-open-halftone]").forEach((a) => a.addEventListener("click", (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    setEffect("halftone");
+    goTo(2);
   }));
   $$("[data-next]").forEach((b) => b.addEventListener("click", () => goTo(Number(b.dataset.next) as Step)));
   $$("[data-goto]").forEach((b) => b.addEventListener("click", () => goTo(Number(b.dataset.goto) as Step)));
