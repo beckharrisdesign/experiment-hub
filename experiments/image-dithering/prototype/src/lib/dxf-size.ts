@@ -52,5 +52,8 @@ export function sizeCheck(widthMm: number, heightMm: number, unit: Unit): SizeCh
     : { title: `Is ${width} ${unit} right?`, body: `${size} Check that you meant ${unit === "mm" ? "millimetres, not inches" : "inches, not millimetres"}.`, fix: null };
 }
 
-/** `<image name>.dxf`. The name stays on the device. */
-export const dxfName = (image: string): string => `${image.replace(/\.[^.]*$/, "") || "image"}.dxf`;
+/** `<image name>.dxf`, or "converted image.dxf" with no name of its own: browsers call a pasted image "image.png". The name stays on the device. */
+export function dxfName(image: string): string {
+  const name = image.replace(/\.[^.]*$/, "");
+  return `${name === "" || name === "image" ? "converted image" : name}.dxf`;
+}

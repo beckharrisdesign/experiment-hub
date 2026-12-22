@@ -85,7 +85,7 @@ Exports of the proposed frames are in [`assets/`](assets/).
 9. **The preview and the file use the same outline data.** What's drawn is what's written, holes included, as closed shapes.
 10. **Large images are traced at no more than 2,000 px on the long side.** Shapes smaller than 4 pixels are dropped as specks. The outline count shows what's left.
 11. **Write DXF version AC1015 (AutoCAD 2000) with closed `LWPOLYLINE`s and `$INSUNITS`** set to 4 for mm or 1 for inches. Coordinates are in the chosen unit, with Y flipped so the drawing isn't upside down. If either program rejects the file in the import test, fall back to R12 `POLYLINE`s, which carry no label. That would change the spec, so it comes back to Katy first.
-12. **Transparent pixels count as white,** and the file is named `<image name>.dxf`. The name stays on the device.
+12. **Transparent pixels count as white,** and the file is named `<image name>.dxf`, or `converted image.dxf` when the image has no name of its own, such as a pasted one (Katy, 2026-12-22). The name stays on the device.
 
 ### Search and links
 
