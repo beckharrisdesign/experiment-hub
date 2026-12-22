@@ -47,7 +47,8 @@
 ## 2. Firm-up checks (no code; before the converter)
 
 - [ ] 2.1 **Katy** (keys resolve only in her terminal): run the readout for Nov 12–21, and for Nov 12 to today, both with `--save`. Google may refuse the old property, retired 2026-11-30. If it does, note that instead of leaving a gap
-- [ ] 2.2 From the saved readout, note each page's index state and last crawl date for the home page and `/wood/`, `/slate/`, `/acrylic/`, `/glass/`, `/leather/` (1.13)
+- [x] 2.2 From the saved readout, note each page's index state and last crawl date for the home page and `/wood/`, `/slate/`, `/acrylic/`, `/glass/`, `/leather/` (1.13)
+  - Read by Katy 2026-12-22: **none of the six pages is on Google.** All say "Crawled - currently not indexed". Last crawl: `/slate/` 2026-12-17, the other five 2026-12-01. On 2026-12-10 all six were "Submitted and indexed" (`readouts/2026-11-12_2026-12-10.md`), so Google dropped them in between. The reason isn't known yet; 2.3's live check and the longer readout are still to come
 - [ ] 2.3 Check live: `sitemap.xml` lists all six pages, each canonical points to itself, nothing says `noindex`, and three `labs…/dither/` addresses answer 308 to the right page (1.14)
   - Code side checked 2026-12-22, live check still to do: a fresh build lists six pages, each canonical points to itself, no `noindex`; `tests/lib/static-sites.test.ts` passes (17). The Dec 8 not-ready-for-search switch covers the Estate Sale Planner only, not Dither. This session's network can't open the live site
 - [ ] 2.4 **Katy**, only for pages with no crawl since Dec 7: resubmit the sitemap and request indexing in Search Console
