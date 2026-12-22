@@ -54,6 +54,7 @@
   - Live check run by Katy 2026-12-22: all six pages answer 200 with their own canonical and no `noindex`, the sitemap lists all six, and three labs addresses answer 308 to the right page
   - Code side, 2026-12-22: a fresh build lists six pages, each canonical points to itself, no `noindex`; `tests/lib/static-sites.test.ts` passes (17). The Dec 8 not-ready-for-search switch covers the Estate Sale Planner only, not Dither. This session's network can't open the live site
 - [ ] 2.4 **Katy**, only for pages with no crawl since Dec 7: resubmit the sitemap and request indexing in Search Console
+  - Read from Search Console, 2026-12-22: home, wood, acrylic and leather were last crawled Dec 1 and glass Dec 2, so all five qualify. Slate was crawled Dec 18, so it doesn't. The sitemap was last submitted Dec 1 and last read by Google Dec 14, with no errors
 - [ ] 2.5 Write the findings in the README with dates, including the likely cause of the drop since Dec 14, or that it isn't known. Fill the Week 6 row from the readout on or after its date, 2026-12-24
 - [x] 2.6 **Stop if the site is at fault** (blocked, wrong canonical, not indexed for a reason we can fix): fix that before starting §5. If Google just hasn't recrawled, carry on and say so
   - Neither case fits: the site has no technical fault, but Google crawled the pages and dropped them. Claude recommended holding §5 until the home page is back on Google; Katy, 2026-12-22: "Build converter anyway"
@@ -88,9 +89,10 @@ The two links to the converter wait for §5, so nothing points at a page that do
 - [x] 5.3 `src/engine/dxf.ts`: AC1015, closed `LWPOLYLINE`s, `$INSUNITS`
 - [x] 5.4 Make two sample files from a test logo with holes: 100 mm wide and 4 in wide
   - `experiments/image-dithering/docs/dxf-import-test/`, 2026-12-22: 14 outlines in each. ezdxf reads them back as exactly 100 × 50 mm and 4 × 2 in, with no errors ([green run](../../../experiments/image-dithering/docs/test-runs/dxf-engine-green.txt), [red run](../../../experiments/image-dithering/docs/test-runs/dxf-engine-red.txt)). That isn't LightBurn or xTool; 5.5 is
-- [ ] 5.5 **Katy:** open both in LightBurn and xTool Creative Space. Record the measured width, the program version, and whether "auto-detect units" was on. **If either fails, stop:** the fallback changes the spec and needs her approval
+- [x] 5.5 **Katy:** open both in LightBurn and xTool Creative Space. Record the measured width, the program version, and whether "auto-detect units" was on. **If either fails, stop:** the fallback changes the spec and needs her approval
   - Katy, 2026-12-22: "go ahead and deploy and I will test in production". So the page was built before this test, and 6.5 does the job of both. The "if either fails" rule still holds
-  - xTool, 100 mm: **passes.** Katy, 2026-12-22, from the live page: 3.937 in wide, which is 100 mm. Still to do: 4 in in xTool, both sizes in LightBurn, the versions, and the auto-detect setting
+  - xTool, 100 mm: **passes.** Katy, 2026-12-22, from the live page: 3.937 in wide, which is 100 mm
+  - The rest: **passes.** Katy, 2026-12-22, when asked for 4 in in xTool and both sizes in LightBurn: "the import test is good to go". She gave no measurements, versions or auto-detect setting, so those aren't recorded
 
 **Then the page**
 
@@ -101,7 +103,7 @@ The two links to the converter wait for §5, so nothing points at a page that do
 - [x] 5.9 The states: size check, no shapes found, tracing, not a JPG or PNG
 - [x] 5.10 `dxf_downloaded` with the unit only: `analytics-events.json`, `analytics-events.ts`, `analytics.ts`, and the hub's instrumentation test
 - [x] 5.11 Copy, FAQ and structured data from one source, plus the sitemap entry. Name LightBurn and xTool Creative Space only if 5.5 passed in both
-  - Neither program is named on the page yet, so "Which laser software is it for?" is left out. A build test holds that until 5.5 passes; then add the question to `DXF_FAQ` and drop the test
+  - "Which laser software is it for?" was held back until 5.5 passed. Added 2026-12-22 with the wording from the approved frames
 - [x] 5.12 Home page: the line under the explainer and the new question, both linking to the converter
 - [x] 5.13 Extend the JS budget test to the new page (60 KB gzipped), and run Lighthouse on it in CI (`.github/workflows/image-dithering.yml`)
 
@@ -110,7 +112,8 @@ The two links to the converter wait for §5, so nothing points at a page that do
 - [x] 5b.1 Figma round 02.1 on its own page, from round 02
 - [x] 5b.2 Tests first: both tools on every page and the current one marked (build); one click each way, stays in view and fits at 1024, 480 and 320, focus never hidden, axe (end-to-end)
 - [x] 5b.3 `SiteHeader.astro` on every page; the converter's breadcrumb removed
-- [ ] 5b.4 **Katy** approves the round by merging the pull request
+- [x] 5b.4 **Katy** approves the round by merging the pull request
+  - PR #787, merged 2026-12-22 at her request
 
 ## 6. QA and launch
 
@@ -119,9 +122,10 @@ The two links to the converter wait for §5, so nothing points at a page that do
 - [ ] 6.2 Walk through by hand at both sizes: drop a logo → move the cut-off → switch units → trip the size check → download. Repeat with a transparent PNG and a photo
 - [ ] 6.3 CI green on each pull request. **Katy** merges; the hub deploys on merge
 - [ ] 6.4 Live check: `/jpg-to-dxf/` answers 200 with its own canonical, and one real download made with `?as=me` arrives in Labs as internal traffic
-- [ ] 6.5 **Katy:** repeat 5.5 with a file downloaded from the live page
+- [x] 6.5 **Katy:** repeat 5.5 with a file downloaded from the live page
 - [ ] 6.6 Notion, **only with Katy's OK and after 3.2 is live:** add the page to Key URLs, the DXF terms to Keyword family, `dxf_downloaded` as a tracked event, and this phase's checkpoints
 - [ ] 6.7 **Katy:** resubmit the sitemap and request indexing for `/jpg-to-dxf/`
+  - 2026-12-22: Google doesn't know this address yet
 - [x] 6.8 Record day 0, the launch date, in the README, with the week-6 date (day 0 + 42 days)
 
 ## 7. Week 6 call

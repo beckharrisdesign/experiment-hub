@@ -102,7 +102,7 @@ Exports of the proposed frames are in [`assets/`](assets/).
 
 ## Risks / Trade-offs
 
-- **The import is untested.** Nothing here has been opened in LightBurn or xTool Creative Space, and their unit behaviour comes from a help page and forum posts. Mitigation: the import test in both programs, in mm and inches, is part of done. The copy naming both programs waits for it.
+- **The import was untested when this was written.** Katy ran the import test on 2026-12-22 and it passed (tasks.md 5.5). Until then, the unit behaviour of LightBurn and xTool Creative Space came from a help page and forum posts. Mitigation: the import test in both programs, in mm and inches, is part of done. The copy naming both programs waits for it.
 - **Straight segments can look faceted at large sizes.** A small image set to a large width shows its pixels as short lines. Mitigation: the preview shows the real lines. Smooth curves are a later change if people ask.
 - **Photos trace badly.** They become blobs, and possibly thousands of outlines. Mitigation: the page says so and points to the dither tool.
 - **The size-check limits are guesses.** A real 700 mm sign gets a question it didn't need. That costs one glance, since nothing is blocked. A typing slip that lands between 10 and 610 mm isn't caught, but the size in both units is always shown.
