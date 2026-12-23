@@ -68,14 +68,33 @@ review, so "yes 1" can't drift to another job.
 
 ### How each kind of job gets made
 
-| Job            | Made with (exact skill name)                                                    | Handed over as                   | Katy checks                       | Gap                                                                 |
-| -------------- | ------------------------------------------------------------------------------- | -------------------------------- | --------------------------------- | ------------------------------------------------------------------- |
-| Template sets  | `canva:canva-bulk-create`, `canva:canva-edit-design`, `canva:canva-brand-check` | Canva template link              | Look, brand match, every size     | Each client needs its own template                                  |
-| One-page print | `canva:canva-edit-design` or `adobe-for-creativity:adobe-design-from-template`  | Print PDF                        | Trim, bleed, small text, spelling | No skill checks print readiness, and color for press isn't checked  |
-| Slide clean-up | `anthropic-skills:pptx`                                                         | The client's own PowerPoint file | Every slide opened in PowerPoint  | Skill instructions not opened yet; fonts can shift between programs |
+| Job            | Made with (exact skill name)                                                    | Handed over as                   | Katy checks                       | Gap                                                                                                        |
+| -------------- | ------------------------------------------------------------------------------- | -------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Template sets  | `canva:canva-bulk-create`, `canva:canva-edit-design`, `canva:canva-brand-check` | Canva template link              | Look, brand match, every size     | Bulk creation not tried: its skill says it needs Canva Enterprise. Pages were edited one at a time instead |
+| One-page print | `canva:canva-edit-design` or `adobe-for-creativity:adobe-design-from-template`  | Print PDF                        | Trim, bleed, small text, spelling | Claude's Canva export has no bleed, crop marks or CMYK. Katy downloads press files by hand                 |
+| Slide clean-up | `anthropic-skills:pptx`                                                         | The client's own PowerPoint file | Every slide opened in PowerPoint  | Checked in LibreOffice only; fonts can shift, so Katy opens it in PowerPoint                               |
 
-All three also get `design:design-critique` before Katy looks. None of these has been tried on a
-sample job yet, so the build includes **one practice piece per kind** before the first bid.
+All three also get `design:design-critique` before Katy looks.
+
+#### What the practice pieces showed (2026-12-23, made-up clients)
+
+All three were built and checked in about five minutes in total, side by side. That leaves out a
+real client's brief, brand files, changes and Katy's own review, so it is **not** a figure for the
+ledger. `design:design-critique` and `canva:canva-brand-check` were not run on them.
+
+- **Template set:** six matching posts, made with the Canva connector directly, not through
+  `canva:canva-edit-design`. One color change failed on text and was redone. Every page kept the
+  first page's hidden title, so page titles need setting before handover. Handing over by template
+  link was not tried.
+- **One-page print:** a US Letter flyer, also made with the Canva connector directly. Text is real
+  and fonts are embedded. The exported PDF is RGB with the trim and bleed edges in the same place,
+  so it suits an office printer, not a press. For a press, Katy extends the background past the edge
+  and downloads from Canva with "Crop marks and bleed" and CMYK on.
+- **Hidden name:** the Canva PDF carries the account owner's name as its author. Claude clears or
+  corrects that field before any file goes to a client.
+- **Slide clean-up:** three messy slides, made with `anthropic-skills:pptx`. The file check passed.
+  A table became an editable chart, and some wording was tightened. On a real job, changing a
+  client's words or swapping a table for a chart needs their yes first.
 
 ## Visual design / Figma
 

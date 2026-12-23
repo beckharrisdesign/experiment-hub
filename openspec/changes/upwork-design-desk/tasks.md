@@ -4,8 +4,8 @@ There is no app, so there is no prototype shell and no dev command. The build is
 private ledger and practice pieces. Nothing in sections 1 to 4 sends anything on Upwork or spends a
 Connect until section 5.
 
-**Written on an open pick:** the stop line and hourly value are D4 A (60 Connects or 30 days,
-whichever comes first, at $30 an hour).
+**D4 A, decided 2026-12-23:** the stop line is 60 Connects or 30 days, whichever comes first, and
+Katy's time counts at $30 an hour.
 
 ## 1. User outcomes (from spec scenarios)
 
@@ -50,7 +50,7 @@ whichever comes first, at $30 an hour).
   - Read in full on 2026-12-23, from PDFs Katy saved: Upwork's AI agents article and bots article. The Legal Center PDF lists the agreements but not their text. Still to read: API and MCP terms, User Agreement, Terms of Use, and Canva's licence.
 - [ ] 3.2 Write `skills/upwork-design-desk/SKILL.md` (T1): lane and filters (T4), draft rules and AI line, review format, answer rules (T3), send check (T2), client replies (T8), Figma record (T9), clearing Upwork text by day 30 with a day-21 reminder (T6), stop line, and Canva licence limits (T7). It is a public file, so it holds no client, earnings or private profile details. Add it to the skills list in `CLAUDE.md`.
 - [ ] 3.3 After 2.2, build the ledger with formulas for fee, Connects cost, profit and running total. Enter the proposal's worked example as made-up data.
-- [ ] 3.4 Make one practice piece per kind of job: a template set, a one-page print PDF and a slide clean-up. Record which skill made it, how long it took and what failed. Update the design's gap column with what was found.
+- [x] 3.4 Make one practice piece per kind of job: a template set, a one-page print PDF and a slide clean-up. Record which skill made it, how long it took and what failed. Update the design's gap column with what was found.
 
 ## 4. QA (made-up data, nothing sent)
 

@@ -170,15 +170,16 @@ Canva's licence terms for client templates are covered in [design.md](design.md)
 **D1 is decided: A** (Katy, 2026-12-23: "I approve the Upwork proposal with my own profile bidding
 first. Write the specs."). **D3 is decided: B**, with the specs approved (Katy, 2026-12-23: "I approve
 the upwork specs, but for both 1 and 2 in terms of project types"). **D9 is decided: A**, with
-the design approved (Katy, 2026-12-23: "yes I approve this design with d9 a"). The rest are asked **one
-at a time**. D4 is open now. ★ marks the pick Claude recommended.
+the design approved (Katy, 2026-12-23: "yes I approve this design with d9 a"). **D4 is decided: A**,
+with the tasks approved (Katy, 2026-12-23, answering a question that named D4 A: "I do approve the
+tasks."). The rest are asked **one at a time**. ★ marks the pick Claude recommended.
 
 | Code   | Question                                      | Options                                                                                                                                                                                    | Asked when              |
 | ------ | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- |
 | **D1** | Which account bids first?                     | ★ **A.** Katy's own profile, kept out of search. BHD Labs waits for a first paid job. **B.** BHD Labs agency now, $19.99 a month                                                           | Decided: A              |
 | D2     | Add this to the Notion BHD Labs Database?     | ★ **A.** Add a row as Ideation, not public, plus its experiment folder. **B.** Wait until the build is approved                                                                            | Before the build        |
 | D3     | Which jobs first?                             | ★ **A.** Fixed-price social and Canva template sets. **B.** Also one-page print and slide clean-up                                                                                         | Decided: B              |
-| D4     | When does it stop, and what is an hour worth? | ★ **A.** 60 Connects spent or 30 days, whichever is first, at $30 an hour. **B.** Katy's own numbers                                                                                       | **Now, with the tasks** |
+| D4     | When does it stop, and what is an hour worth? | ★ **A.** 60 Connects spent or 30 days, whichever is first, at $30 an hour. **B.** Katy's own numbers                                                                                       | Decided: A              |
 | D5     | What does the AI line say?                    | ★ **A.** "I use AI tools to help draft and produce work, and I review everything myself." **B.** Katy's own wording                                                                        | With the first draft    |
 | D6     | Verify ID early?                              | ★ **A.** Wait until Upwork asks, with ID and a matching payout name ready. **B.** Spend 35 Connects now                                                                                    | Before the first send   |
 | D7     | Update the profile text?                      | ★ **A.** Refresh it and mention BHD Labs; Katy sees the exact text first. **B.** Leave it                                                                                                  | Before the first send   |

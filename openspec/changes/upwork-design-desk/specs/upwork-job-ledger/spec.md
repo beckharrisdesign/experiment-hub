@@ -5,8 +5,8 @@
 See [proposal.md](../../proposal.md#outcomes). In short: Katy can see whether this makes money,
 how much of her time it takes, and when to stop.
 
-**Written on an open pick:** the stop line and hourly value are D4 A: 60 Connects or 30 days,
-whichever comes first, at $30 an hour. If Katy picks differently, only the numbers change.
+**D4 A, decided 2026-12-23:** the stop line is 60 Connects or 30 days, whichever comes first, and
+Katy's time counts at $30 an hour.
 
 ## ADDED Requirements
 
