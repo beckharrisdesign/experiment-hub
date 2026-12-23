@@ -10,6 +10,7 @@ import { FilterBar } from "@/components/FilterBar";
 import { SeedList } from "@/components/SeedList";
 import { BottomNav } from "@/components/BottomNav";
 import { LandingPage } from "@/components/LandingPage";
+import { PageSpinner } from "@/components/PageSpinner";
 import { SeedListEmptyState } from "@/components/SeedListEmptyState";
 import { PlantNowBanner } from "@/components/PlantNowBanner";
 import { SeedType } from "@/types/seed";
@@ -231,11 +232,7 @@ function HomeContent() {
   };
 
   if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#f3f4f6] flex items-center justify-center pt-[72px]">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#16a34a]" />
-      </div>
-    );
+    return <PageSpinner />;
   }
 
   if (!user) {
@@ -306,13 +303,7 @@ function HomeContent() {
 
 export default function Home() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-[#f3f4f6] flex items-center justify-center pt-[72px]">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#16a34a]" />
-        </div>
-      }
-    >
+    <Suspense fallback={<PageSpinner />}>
       <HomeContent />
     </Suspense>
   );

@@ -1,0 +1,73 @@
+/* ==========================================================================
+ * PEACE LOVE & COMPOST: an MVDS brand preset.
+ *
+ * Holds the blog's token values, read from its WordPress theme on 2026-12-23
+ * (token map: openspec/changes/seed-organizer-plc-pivot/proposal.md). This is
+ * the only file in the signed-out pages with color, font or corner values in
+ * it. Pages and components name MVDS tokens.
+ *
+ * MVDS defaults stay for anything the blog has no value for, such as the red
+ * for errors. The black header and footer are this preset's dark mode.
+ * ======================================================================== */
+
+[data-brand="plc"] {
+  --background: #ece6dc;
+  --foreground: #1f2127;
+  --card: #ffffff;
+  --card-foreground: #1f2127;
+  --popover: #ffffff;
+  --popover-foreground: #1f2127;
+  --primary: #1d1f25;
+  --primary-foreground: #ffffff;
+  --secondary: #1f2125;
+  --secondary-foreground: #ffffff;
+  --muted: rgb(245 245 242 / 0.7);
+  --muted-foreground: #1f2127;
+  --accent: rgb(245 245 242 / 0.7);
+  --accent-foreground: #1f2127;
+  --border: #1d1f25;
+  --input: #1d1f25;
+  --ring: #1d1f25;
+
+  --radius: 0rem;
+
+  --font-sans: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-heading: var(--font-sans);
+
+  --text-display-size: 4rem;
+  --text-h1-size: 4rem;
+  --text-h2-size: 2.5rem;
+  --text-h3-size: 2rem;
+  --text-h4-size: 1.75rem;
+  --text-body-lg-size: 1.25rem;
+  --text-body-size: 1.25rem;
+  --text-small-size: 1rem;
+  --text-caption-size: 1rem;
+
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+[data-brand="plc"] .dark,
+[data-brand="plc"].dark {
+  --background: #000000;
+  --foreground: #ffffff;
+  --card: #1f2125;
+  --card-foreground: #ffffff;
+  --popover: #1f2125;
+  --popover-foreground: #ffffff;
+  --primary: #ffffff;
+  --primary-foreground: #000000;
+  --secondary: #1f2125;
+  --secondary-foreground: #ffffff;
+  --muted: #1f2125;
+  --muted-foreground: #ffffff;
+  --accent: #1f2125;
+  --accent-foreground: #ffffff;
+  --border: #ffffff;
+  --input: #ffffff;
+  --ring: #ffffff;
+
+  color: var(--foreground);
+}

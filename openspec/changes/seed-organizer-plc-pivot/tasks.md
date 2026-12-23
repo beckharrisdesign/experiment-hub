@@ -27,13 +27,20 @@ A box is checked only after the outcome is confirmed on the live site, with the 
 
 The app already exists, so this section adds what the build stands on. Run it from `experiments/simple-seed-organizer/prototype/app` with `npm run dev` (port 3009). Installs run from the repo root with `pnpm install`.
 
-- [ ] 2.1 Save "before" captures of the signed-in screens at 390 and 1440px, with a test account: seed list, seed details, add, import and profile, including hover, open and error states
-- [ ] 2.2 Open the MVDS issues: one for each of the six gaps, plus one for the Figma library (→ 1.13)
-- [ ] 2.3 Draw the signed-out pricing page on a new Figma page, `02.8`: no "Current plan", both buttons "Get started", and the plan named "Stash Starter". Every other frame on 02.7 stands
-- [ ] 2.4 Get the pictures: 12 month covers, the seed life picture and the hero painting. Needs peaceloveandcompost.com allowed in the session's network, or the files from Katy
-- [ ] 2.5 Install `@beckharrisdesign/mvds` at exactly 0.7.0 in the app, and import its stylesheet in `app/globals.css`
-- [ ] 2.6 Add the hold block to `app/globals.css`, then compare signed-in screens with the 2.1 captures. Nothing may change. Stop here if anything does
-- [ ] 2.7 Add `app/plc-theme.css` with the blog's token values, and load Fraunces through `next/font`
+- [x] 2.1 Save "before" captures of the signed-in screens at 390 and 1440px, with a test account: seed list, seed details, add, import and profile, including hover, open and error states
+  - 2026-12-23, PR #790: Saved at 390 and 1440px from the untouched app, signed in against a stand-in database that holds sample seeds.
+- [x] 2.2 Open the MVDS issues: one for each of the six gaps, plus one for the Figma library (→ 1.13)
+  - 2026-12-23, PR #790: beckharrisdesign/mvds #159 to #165.
+- [x] 2.3 Draw the signed-out pricing page on a new Figma page, `02.8`: no "Current plan", both buttons "Get started", and the plan named "Stash Starter". Every other frame on 02.7 stands
+  - 2026-12-23, PR #790: Figma page `02.8`, desktop `45:15` and phone `45:76`.
+- [x] 2.4 Get the pictures: 12 month covers, the seed life picture and the hero painting. Needs peaceloveandcompost.com allowed in the session's network, or the files from Katy
+  - 2026-12-23, PR #790: 14 pictures in `public/plc/`, taken from the blog. July is the basil crop.
+- [x] 2.5 Install `@beckharrisdesign/mvds` at exactly 0.7.0 in the app, and import its stylesheet in `app/globals.css`
+  - 2026-12-23, PR #790: Pinned to 0.7.0 in `package.json`; the lockfile installs unchanged with pnpm 10.33.0.
+- [x] 2.6 Add the hold block to `app/globals.css`, then compare signed-in screens with the 2.1 captures. Nothing may change. Stop here if anything does
+  - 2026-12-23, PR #790: 1 of 3,408 measured states differed, and that same one differs between two runs of the untouched app.
+- [x] 2.7 Add `app/plc-theme.css` with the blog's token values, and load Fraunces through `next/font`
+  - 2026-12-23, PR #790: `app/plc-theme.css`; Fraunces loads in `app/layout.tsx`.
 
 ## 3. Implementation
 
@@ -41,32 +48,50 @@ For the logic in 3.1 to 3.4, write the test first and see it fail.
 
 **Blog links and month card**
 
-- [ ] 3.1 Blog link helper that adds the three tags for `landing` or `footer` (→ 1.6)
-- [ ] 3.2 `lib/plc-guides.ts` with 12 months of title, text, link, picture and alt text, and the current month in `America/Chicago`. Test all 12 months and both sides of midnight on the first (→ 1.4, 1.5)
-- [ ] 3.3 Add `blog_click` to the event list and a `trackBlogClick` helper that names the link, plus the month for a month guide. Test that one click sends one event, and that nothing breaks when analytics is missing (→ 1.7, 1.8)
-- [ ] 3.4 `AppShell` chooses the look by page: PL&C on the six signed-out addresses for everyone, and on `/` when no one is signed in. Test each address, signed in and out
+- [x] 3.1 Blog link helper that adds the three tags for `landing` or `footer` (→ 1.6)
+  - 2026-12-23, PR #790: `lib/blog-links.ts`, test written first.
+- [x] 3.2 `lib/plc-guides.ts` with 12 months of title, text, link, picture and alt text, and the current month in `America/Chicago`. Test all 12 months and both sides of midnight on the first (→ 1.4, 1.5)
+  - 2026-12-23, PR #790: `lib/plc-guides.ts`, test written first.
+- [x] 3.3 Add `blog_click` to the event list and a `trackBlogClick` helper that names the link, plus the month for a month guide. Test that one click sends one event, and that nothing breaks when analytics is missing (→ 1.7, 1.8)
+  - 2026-12-23, PR #790: `trackBlogClick` in `lib/analytics.ts`, test written first.
+- [x] 3.4 `AppShell` chooses the look by page: PL&C on the six signed-out addresses for everyone, and on `/` when no one is signed in. Test each address, signed in and out
+  - 2026-12-23, PR #790: `lib/look.ts` and `components/AppShell.tsx`, test written first.
 
 **Pages, built from MVDS to the approved frames**
 
-- [ ] 3.5 Header and footer: "by Peace Love & Compost", section links that work from every page, and the tagged blog link in the footer (→ 1.6, 1.9)
-- [ ] 3.6 Landing page: hero, features, pricing, problem and signup on the shared 12-column grid (→ 1.9, 1.10)
-- [ ] 3.7 The blog section, with Katy's copy exactly as approved (→ 1.1, 1.2, 1.3)
-- [ ] 3.8 Sign-in and both password pages, with the same steps and messages as today (→ 1.12)
-- [ ] 3.9 Pricing: the signed-out wording from 2.3. Signed-in visitors keep "Current plan" and their upgrade and downgrade buttons. The plan's stored name stays "Seed Stash Starter", because billing and limits depend on it
-- [ ] 3.10 Privacy and Terms on the shared template, with the legal text unchanged
-- [ ] 3.11 Let people pinch to zoom, and match the browser bar color to the new header (→ 1.11)
-- [ ] 3.12 Clear out old styles from the signed-out files: no typed-in colors, fonts or corners, no Inter, and no greens outside the logo. Add a test that fails if they return (→ 1.9)
+- [x] 3.5 Header and footer: "by Peace Love & Compost", section links that work from every page, and the tagged blog link in the footer (→ 1.6, 1.9)
+  - 2026-12-23, PR #790: `PlcHeader` and `LandingFooter`. Section links checked from Privacy and Sign in.
+- [x] 3.6 Landing page: hero, features, pricing, problem and signup on the shared 12-column grid (→ 1.9, 1.10)
+  - 2026-12-23, PR #790: `Landing*` components. Built page is 3,777px tall at 1440, against 3,789 in the frame.
+- [x] 3.7 The blog section, with Katy's copy exactly as approved (→ 1.1, 1.2, 1.3)
+  - 2026-12-23, PR #790: `LandingBlogSection.tsx`.
+- [x] 3.8 Sign-in and both password pages, with the same steps and messages as today (→ 1.12)
+  - 2026-12-23, PR #790: `app/login`, `app/forgot-password`, `app/reset-password`.
+- [x] 3.9 Pricing: the signed-out wording from 2.3. Signed-in visitors keep "Current plan" and their upgrade and downgrade buttons. The plan's stored name stays "Seed Stash Starter", because billing and limits depend on it
+  - 2026-12-23, PR #790: `app/pricing`, checked signed out, on the free plan and on the paid plan.
+- [x] 3.10 Privacy and Terms on the shared template, with the legal text unchanged
+  - 2026-12-23, PR #790: `LegalPage`. The words of both pages match the earlier version exactly.
+- [x] 3.11 Let people pinch to zoom, and match the browser bar color to the new header (→ 1.11)
+  - 2026-12-23, PR #790: `app/layout.tsx`.
+- [x] 3.12 Clear out old styles from the signed-out files: no typed-in colors, fonts or corners, no Inter, and no greens outside the logo. Add a test that fails if they return (→ 1.9)
+  - 2026-12-23, PR #790: `lib/plc-look.guard.test.ts`.
 
 ## 4. QA
 
 **Before the pull request is ready for review**
 
-- [ ] 4.1 Automated: app tests, lint and build, plus the hub's analytics event test
-- [ ] 4.2 Browser check of all signed-out pages at 390, 1024 and 1440px: WCAG AA contrast, full keyboard pass, and the width of every element measured, because the page hides sideways scroll (→ 1.11)
-- [ ] 4.3 Compare signed-in screens with the 2.1 captures again, including hover and open states
-- [ ] 4.4 Manual walkthrough on a test account: read the page, open each blog link, sign up, sign out, sign in, reset the password, open Pricing signed in and out
-- [ ] 4.5 Set the date to each month in turn and check the card's text, picture and link
-- [ ] 4.6 Place captures of the built pages beside the approved frames in Figma, and list any mismatch for Katy
+- [x] 4.1 Automated: app tests, lint and build, plus the hub's analytics event test
+  - 2026-12-23, PR #790: 419 app tests, 39 hub analytics tests, build passes, lint has 0 errors.
+- [x] 4.2 Browser check of all signed-out pages at 390, 1024 and 1440px: WCAG AA contrast, full keyboard pass, and the width of every element measured, because the page hides sideways scroll (→ 1.11)
+  - 2026-12-23, PR #790: 8 page states at 3 widths, all pass. Lowest text contrast 11.4:1, lowest focus outline 3.06:1, nothing wider than the screen, every link and field reachable by keyboard. Checked by script in Chromium; not tried with a screen reader.
+- [x] 4.3 Compare signed-in screens with the 2.1 captures again, including hover and open states
+  - 2026-12-23, PR #790: One deliberate difference on all 16 screens: `body` now clips sideways overflow instead of hiding it, so the new header can stay in place on scroll. Otherwise only the one state that also varies in the untouched app.
+- [~] 4.4 Manual walkthrough on a test account: read the page, open each blog link, sign up, sign out, sign in, reset the password, open Pricing signed in and out
+  - 2026-12-23, PR #790: Every step passes in a scripted browser against a stand-in database, with blog pages and billing answers faked. Remaining: the same walk on a real test account, including the emailed reset link.
+- [x] 4.5 Set the date to each month in turn and check the card's text, picture and link
+  - 2026-12-23, PR #790: All 12 months, plus both sides of midnight Central on January 1 from two other time zones.
+- [x] 4.6 Place captures of the built pages beside the approved frames in Figma, and list any mismatch for Katy
+  - 2026-12-23, PR #790: Figma page `03`, `54:5`. Mismatches: July has a photo without a painted title; "Page not found" was never drawn and keeps the old look.
 
 **Going live, only with Katy's yes**
 

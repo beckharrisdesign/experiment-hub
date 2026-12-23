@@ -3,6 +3,16 @@
 import Link from "next/link";
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import {
+  Button,
+  Callout,
+  Grid,
+  GridItem,
+  Section,
+  Stack,
+} from "@beckharrisdesign/mvds";
+import { PageSpinner } from "@/components/PageSpinner";
+import { PricingCard } from "@/components/PricingCard";
 import { useAuth } from "@/lib/auth-context";
 import { getTierIndex, normalizeTier } from "@/lib/plans";
 import toast from "react-hot-toast";
@@ -95,193 +105,140 @@ function PricingContent() {
   const isOnPaid = getTierIndex(normalizeTier(currentTier ?? "")) > 0;
   const isOnFree = !isOnPaid;
 
+  const getStarted = (
+    <Button asChild size="lg" className="w-full">
+      <Link href="/#signup">Get started</Link>
+    </Button>
+  );
+  const openPortal = (label: string) => (
+    <Button
+      variant="outline"
+      size="lg"
+      className="w-full"
+      onClick={handleOpenPortal}
+      disabled={portalLoading}
+    >
+      {portalLoading ? "Opening…" : label}
+    </Button>
+  );
+  const backToApp = (
+    <Button asChild variant="outline" size="lg" className="w-full">
+      <Link href="/">Back to app</Link>
+    </Button>
+  );
+  const currentPlan = (
+    <p className="w-full text-center text-small font-medium">Current plan</p>
+  );
+  const upgrade = HOME_GARDEN_PRICE_ID ? (
+    <Button
+      size="lg"
+      className="w-full"
+      onClick={() => handleSubscribe(HOME_GARDEN_PRICE_ID)}
+      disabled={loadingPriceId === HOME_GARDEN_PRICE_ID}
+    >
+      {loadingPriceId === HOME_GARDEN_PRICE_ID ? "Redirecting…" : "Upgrade"}
+    </Button>
+  ) : (
+    getStarted
+  );
+
+  // Visitors with no account have no plan yet, so both cards invite them in.
+  // "Seed Stash Starter" is the name billing and limits are stored under.
+  const freeCard = user
+    ? {
+        title: "Seed Stash Starter",
+        subTitle: "Free, forever",
+        isCurrent: isOnFree,
+        action:
+          isOnPaid && customerId
+            ? openPortal("Switch to Seed Stash Starter")
+            : backToApp,
+      }
+    : {
+        title: "Stash Starter",
+        subTitle: "Seed organizing + photos",
+        action: getStarted,
+      };
+  const paidAction = !user
+    ? getStarted
+    : !isOnPaid
+      ? upgrade
+      : customerId
+        ? openPortal("Manage billing")
+        : currentPlan;
+
   return (
-    <div className="min-h-screen bg-gray-50 pt-24 pb-16">
-      <div className="max-w-3xl mx-auto px-4">
-        <Link
-          href="/"
-          className="text-sm text-[#16a34a] hover:underline mb-6 inline-block"
-        >
-          ← Back to app
-        </Link>
-        {isLoadingPlans ? (
-          <div className="flex flex-col items-center justify-center py-24">
-            <div className="animate-spin rounded-full h-10 w-10 border-2 border-[#16a34a] border-t-transparent mb-4" />
-            <p className="text-sm text-gray-500">Loading your plan…</p>
-          </div>
-        ) : (
-          <>
-            {reason === "seeds" && (
-              <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-lg text-amber-800">
-                <p className="font-medium">
-                  You&apos;ve reached your seed limit.
-                </p>
-                <p className="text-sm mt-1">
-                  Upgrade to add unlimited seed packets to your collection.
-                </p>
-              </div>
-            )}
-            {reason === "ai" && (
-              <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-lg text-amber-800">
-                <p className="font-medium">
-                  You&apos;ve reached your AI extraction limit for this month.
-                </p>
-                <p className="text-sm mt-1">
-                  Upgrade for more AI-powered packet extraction.
-                </p>
-              </div>
-            )}
-            <div className="text-center mb-8">
-              <h1 className="text-3xl md:text-4xl font-bold mb-4">
-                Simple pricing
-              </h1>
-              <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                Start free. Upgrade to one simple plan when your collection
-                outgrows it.
-              </p>
-            </div>
-
-            <div className="grid sm:grid-cols-2 gap-6 lg:gap-8">
-              {/* Free tier */}
-              <div
-                className={`rounded-xl border-2 p-6 flex flex-col relative ${
-                  isOnFree
-                    ? "border-[#15803d] bg-[#dcfce7] ring-2 ring-[#16a34a] ring-offset-2 shadow-sm"
-                    : "border-gray-200 bg-white"
-                }`}
-              >
-                {isOnFree && (
-                  <span className="absolute -top-3 left-4 px-2.5 py-1 bg-[#15803d] text-white text-xs font-semibold rounded shadow-sm">
-                    Current plan
-                  </span>
-                )}
-                <h3 className="text-xl font-bold text-[#101828] mb-1">
-                  Seed Stash Starter
-                </h3>
-                <p className="text-sm text-[#16a34a] font-semibold mb-4">
-                  Free, forever
-                </p>
-                <ul className="space-y-2 text-sm text-gray-700 mb-6 flex-1">
-                  <li className="flex gap-2">
-                    <span className="text-[#16a34a] shrink-0">✓</span>
-                    50 seed packets
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="text-[#16a34a] shrink-0">✓</span>
-                    10 AI packets/month
-                  </li>
-                </ul>
-                <p className="text-lg font-bold text-[#101828]">
-                  Free, forever
-                </p>
-                {isOnPaid && customerId ? (
-                  <button
-                    type="button"
-                    onClick={handleOpenPortal}
-                    disabled={portalLoading}
-                    className="mt-4 py-3 text-center text-xs text-gray-500 hover:text-gray-700 hover:underline disabled:opacity-70"
-                  >
-                    {portalLoading
-                      ? "Opening…"
-                      : "Switch to Seed Stash Starter"}
-                  </button>
-                ) : (
-                  <Link
-                    href="/"
-                    className="mt-4 block w-full py-3 text-center bg-gray-100 text-gray-700 font-semibold rounded-lg hover:bg-gray-200 transition-colors"
-                  >
-                    Back to app
-                  </Link>
-                )}
-              </div>
-
-              {/* Paid tier */}
-              <div
-                className={`rounded-xl border-2 p-6 flex flex-col relative ${
-                  isOnPaid
-                    ? "border-[#15803d] bg-[#dcfce7] ring-2 ring-[#16a34a] ring-offset-2 shadow-sm"
-                    : "border-[#16a34a] bg-[#f0fdf4]"
-                }`}
-              >
-                {isOnPaid && (
-                  <span className="absolute -top-3 left-4 px-2.5 py-1 bg-[#15803d] text-white text-xs font-semibold rounded shadow-sm">
-                    Current plan
-                  </span>
-                )}
-                <h3 className="text-xl font-bold text-[#101828] mb-1">
-                  Home Garden
-                </h3>
-                <p className="text-sm text-gray-600 mb-4">
-                  Everything unlocked
-                </p>
-                <ul className="space-y-2 text-sm text-gray-700 mb-6 flex-1">
-                  <li className="flex gap-2">
-                    <span className="text-[#16a34a] shrink-0">✓</span>
-                    Unlimited seed packets
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="text-[#16a34a] shrink-0">✓</span>
-                    50 AI packets/month
-                  </li>
-                </ul>
-                <p className="text-lg font-bold text-[#101828] mb-4">
-                  $15
-                  <span className="text-sm font-normal text-gray-600">
-                    /year
-                  </span>
-                </p>
-                {isOnPaid ? (
-                  customerId ? (
-                    <button
-                      type="button"
-                      onClick={handleOpenPortal}
-                      disabled={portalLoading}
-                      className="mt-4 py-3 text-center text-sm font-medium text-gray-500 hover:text-gray-700 hover:underline disabled:opacity-70"
-                    >
-                      {portalLoading ? "Opening…" : "Manage billing"}
-                    </button>
-                  ) : (
-                    <p className="mt-4 py-3 text-center text-sm font-medium text-gray-500">
-                      Current plan
-                    </p>
-                  )
-                ) : HOME_GARDEN_PRICE_ID ? (
-                  <button
-                    type="button"
-                    onClick={() => handleSubscribe(HOME_GARDEN_PRICE_ID)}
-                    disabled={loadingPriceId === HOME_GARDEN_PRICE_ID}
-                    className="mt-4 w-full py-3 text-center bg-[#16a34a] text-white font-semibold rounded-lg hover:bg-[#15803d] transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
-                  >
-                    {loadingPriceId === HOME_GARDEN_PRICE_ID
-                      ? "Redirecting…"
-                      : "Upgrade"}
-                  </button>
-                ) : (
-                  <Link
-                    href="/#signup"
-                    className="mt-4 block w-full py-3 text-center bg-[#16a34a] text-white font-semibold rounded-lg hover:bg-[#15803d] transition-colors"
-                  >
-                    Get started
-                  </Link>
-                )}
-              </div>
-            </div>
-          </>
-        )}
-      </div>
-    </div>
+    <main>
+      <Section py={64}>
+        <Stack gap={24}>
+          <Button asChild variant="link" className="w-fit px-0">
+            <Link href="/">{user ? "← Back to app" : "← Back to home"}</Link>
+          </Button>
+          {isLoadingPlans ? (
+            <PageSpinner label="Loading your plan…" />
+          ) : (
+            <>
+              {reason === "seeds" && (
+                <Callout tone="warning">
+                  <p className="font-semibold">
+                    You&apos;ve reached your seed limit.
+                  </p>
+                  <p>
+                    Upgrade to add unlimited seed packets to your collection.
+                  </p>
+                </Callout>
+              )}
+              {reason === "ai" && (
+                <Callout tone="warning">
+                  <p className="font-semibold">
+                    You&apos;ve reached your AI extraction limit for this month.
+                  </p>
+                  <p>Upgrade for more AI-powered packet extraction.</p>
+                </Callout>
+              )}
+              <Grid cols={{ base: 1, md: 12 }} className="gap-6 md:gap-y-10">
+                <GridItem
+                  span={{ base: 1, md: 12 }}
+                  className="flex flex-col gap-4 md:grid md:grid-cols-2 md:items-baseline md:gap-6"
+                >
+                  <h1 className="text-h3 md:text-h2">Simple pricing</h1>
+                  <p className="text-body">
+                    Start free. Upgrade to one simple plan when your collection
+                    outgrows it.
+                  </p>
+                </GridItem>
+                <GridItem span={{ base: 1, md: 6 }}>
+                  <PricingCard
+                    {...freeCard}
+                    features={["50 seed packets", "10 AI packets/month"]}
+                    price="Free, forever"
+                    headingLevel="h2"
+                  />
+                </GridItem>
+                <GridItem span={{ base: 1, md: 6 }}>
+                  <PricingCard
+                    title="Home Garden"
+                    subTitle="Everything unlocked"
+                    isCurrent={isOnPaid}
+                    features={["Unlimited seed packets", "50 AI packets/month"]}
+                    price="$15/year"
+                    action={paidAction}
+                    headingLevel="h2"
+                  />
+                </GridItem>
+              </Grid>
+            </>
+          )}
+        </Stack>
+      </Section>
+    </main>
   );
 }
 
+/** @figma Vqr6VBy0O2D30LnymVIIC9:45:15 */
 export default function PricingPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-gray-50 pt-24 flex items-center justify-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#16a34a]" />
-        </div>
-      }
-    >
+    <Suspense fallback={<PageSpinner />}>
       <PricingContent />
     </Suspense>
   );

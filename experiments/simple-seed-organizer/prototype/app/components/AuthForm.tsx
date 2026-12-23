@@ -1,12 +1,23 @@
 "use client";
 
 import { useState } from "react";
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Field,
+  Input,
+  Stack,
+} from "@beckharrisdesign/mvds";
 import { trackSignUp, trackAdsSignUp } from "@/lib/analytics";
 
 interface AuthFormProps {
   onSuccess: () => void;
-  /** When true, renders without the full-screen wrapper (for embedding in landing) */
-  embedded?: boolean;
+  /** `h3` under a section heading, `h2` right under the page title. */
+  headingLevel?: "h2" | "h3";
 }
 
 /**
@@ -14,11 +25,12 @@ interface AuthFormProps {
  * Enter email + password → we try sign in first, then sign up if new.
  * No magic links (avoids email cap). No sign up vs sign in choice.
  *
- * Embedded card context on marketing landing: Figma signup form container `7:202`.
- *
- * @figma S8YJQugvMmn5jaRqwFM5XO:7:202
+ * @figma Vqr6VBy0O2D30LnymVIIC9:28:381
  */
-export function AuthForm({ onSuccess, embedded }: AuthFormProps) {
+export function AuthForm({
+  onSuccess,
+  headingLevel: Heading = "h2",
+}: AuthFormProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -85,77 +97,61 @@ export function AuthForm({ onSuccess, embedded }: AuthFormProps) {
     }
   };
 
-  const formContent = (
-    <>
-      <h1 className="text-xl font-semibold text-[#101828] mb-1">
-        Continue with email
-      </h1>
-      <p className="text-sm text-[#6a7282] mb-6">
-        Enter your email and password. New users are added automatically.
-      </p>
-
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label className="block text-sm font-medium text-[#4a5565] mb-1">
-            Email
-          </label>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            autoComplete="email"
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#16a34a] focus:border-transparent"
-            placeholder="you@example.com"
-          />
-        </div>
-        <div>
-          <div className="flex justify-between items-baseline mb-1">
-            <label className="block text-sm font-medium text-[#4a5565]">
-              Password
-            </label>
-            <a
-              href="/forgot-password"
-              className="text-xs text-[#16a34a] hover:underline"
-            >
-              Forgot password?
-            </a>
-          </div>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            minLength={6}
-            autoComplete="current-password"
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#16a34a] focus:border-transparent"
-            placeholder="e.g. 8+ characters, mix of letters and numbers"
-          />
-        </div>
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        {message && <p className="text-sm text-[#16a34a]">{message}</p>}
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full py-3 bg-[#16a34a] text-white font-semibold rounded-lg hover:bg-[#15803d] disabled:opacity-50 transition-colors"
-        >
-          {loading ? "Continuing..." : "Continue"}
-        </button>
-      </form>
-    </>
-  );
-
-  if (embedded) {
-    return <div className="w-full">{formContent}</div>;
-  }
-
   return (
-    <div className="min-h-screen bg-[#f9fafb] flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-sm">
-        <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-200">
-          {formContent}
-        </div>
-      </div>
-    </div>
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <Heading>Continue with email</Heading>
+        </CardTitle>
+        <CardDescription>
+          Enter your email and password. New users are added automatically.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSubmit}>
+          <Stack gap={16}>
+            <Field label="Email">
+              <Input
+                type="email"
+                size="lg"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                autoComplete="email"
+                placeholder="you@example.com"
+              />
+            </Field>
+            <Field label="Password">
+              <Input
+                type="password"
+                size="lg"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={6}
+                autoComplete="current-password"
+                placeholder="e.g. 8+ characters"
+              />
+            </Field>
+            <Button asChild variant="link" className="w-fit px-0">
+              <a href="/forgot-password">Forgot password?</a>
+            </Button>
+            {error && (
+              <p role="alert" className="text-small text-destructive">
+                {error}
+              </p>
+            )}
+            {message && (
+              <p role="status" className="text-small">
+                {message}
+              </p>
+            )}
+            <Button type="submit" size="lg" disabled={loading}>
+              {loading ? "Continuing..." : "Continue"}
+            </Button>
+          </Stack>
+        </form>
+      </CardContent>
+    </Card>
   );
 }

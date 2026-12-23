@@ -13,6 +13,7 @@
  *   - seed_opened            → time-to-find (search → open a known packet)
  *   - use_first_filter_used  → Use First filter adoption
  *   - save_error/import_error → save/load/import reliability
+ *   - blog_click             → visits sent to Peace Love & Compost
  */
 
 import { ADS_CONVERSION_SIGN_UP, SLUG, type SeedOrganizerEvent } from "./analytics-events";
@@ -124,6 +125,15 @@ export function sendAdsConversion(sendTo: string, params: GtagParams = {}): void
 /** New account sign-up, for Google Ads. Safe no-op when gtag is absent. */
 export function trackAdsSignUp(): void {
   sendAdsConversion(ADS_CONVERSION_SIGN_UP);
+}
+
+export type BlogClick =
+  | { link: "blog_home" | "seed_chart" | "footer" }
+  | { link: "month_guide"; month: string };
+
+/** A link to Peace Love & Compost was followed. */
+export function trackBlogClick(click: BlogClick): void {
+  trackEvent("blog_click", { ...click });
 }
 
 /** A save/import failed (PRD: reliability — error rate low enough to trust). */

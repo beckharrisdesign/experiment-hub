@@ -34,3 +34,13 @@ describe("LandingFooter", () => {
     expect(render()).not.toContain('href="#"');
   });
 });
+
+describe("LandingFooter blog link", () => {
+  it("links to Peace Love & Compost, tagged as the footer", () => {
+    const html = render();
+    expect(html).toContain(
+      "https://peaceloveandcompost.com/?utm_source=simple-seed",
+    );
+    expect(html).toContain("utm_campaign=footer");
+  });
+});

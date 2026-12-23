@@ -1,30 +1,7 @@
 "use client";
 
 import Link from "next/link";
-
-/** Inline marks so the header never depends on expiring external asset URLs. */
-function LogoMark({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden
-    >
-      <path
-        d="M12 3c-1.2 2.2-3.5 3.8-3.5 6.8 0 1.9 1.1 3.5 2.6 4.4-.9.4-1.6 1.1-2 2-.4-.9-1.1-1.6-2-2 1.5-.9 2.6-2.5 2.6-4.4C9.7 6.8 7.4 5.2 6.2 3c2.1.6 3.8 2.1 4.6 4.1.9-2 2.5-3.5 4.6-4.1z"
-        fill="currentColor"
-        className="text-[#15803d]"
-      />
-      <path
-        d="M12 14.5c2.2 0 4 1.8 4 4v2.5H8V18.5c0-2.2 1.8-4 4-4z"
-        fill="currentColor"
-        className="text-[#166534]"
-      />
-    </svg>
-  );
-}
+import { LogoMark } from "./LogoMark";
 
 function ProfileMark({ className }: { className?: string }) {
   return (
@@ -79,18 +56,18 @@ export function Header({ showProfileLink }: HeaderProps) {
           {!showProfileLink && (
             <>
               <nav className="hidden items-center gap-4 sm:flex md:gap-6">
-                <a
-                  href="#features"
+                <Link
+                  href="/#features"
                   className="text-sm font-medium text-white/90 transition-colors hover:text-white"
                 >
                   Features
-                </a>
-                <a
-                  href="#pricing"
+                </Link>
+                <Link
+                  href="/#pricing"
                   className="text-sm font-medium text-white/90 transition-colors hover:text-white"
                 >
                   Pricing
-                </a>
+                </Link>
               </nav>
               <Link
                 href="/login"
@@ -98,12 +75,12 @@ export function Header({ showProfileLink }: HeaderProps) {
               >
                 Login
               </Link>
-              <a
-                href="#signup"
+              <Link
+                href="/#signup"
                 className="hidden sm:inline-block rounded-lg bg-white px-4 py-2 text-sm font-semibold text-[#166534] transition-colors hover:bg-gray-100"
               >
                 Get started
-              </a>
+              </Link>
             </>
           )}
           {showProfileLink && (

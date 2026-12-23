@@ -9,6 +9,7 @@ import {
   trackSeedOpened,
   trackUseFirstFilter,
   trackSaveError,
+  trackBlogClick,
 } from "./analytics";
 
 // ---------------------------------------------------------------------------
@@ -30,6 +31,10 @@ describe("analytics — no gtag", () => {
 
   it("trackAdsSignUp does not throw when gtag is missing", () => {
     expect(() => trackAdsSignUp()).not.toThrow();
+  });
+
+  it("trackBlogClick does not throw when analytics is blocked", () => {
+    expect(() => trackBlogClick({ link: "blog_home" })).not.toThrow();
   });
 });
 
@@ -61,6 +66,17 @@ describe("analytics — with gtag", () => {
     vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "preview");
     trackEvent("seed_opened", { a: 1 });
     expect(gtag).toHaveBeenCalledWith("event", "seed_opened", { experiment_slug: "simple-seed-organizer", a: 1, debug_mode: true });
+  });
+
+  it("trackBlogClick sends one event naming the link", () => {
+    trackBlogClick({ link: "seed_chart" });
+    expect(gtag).toHaveBeenCalledTimes(1);
+    expect(gtag).toHaveBeenCalledWith("event", "blog_click", { experiment_slug: "simple-seed-organizer", link: "seed_chart" });
+  });
+
+  it("trackBlogClick names the month for a month guide", () => {
+    trackBlogClick({ link: "month_guide", month: "December" });
+    expect(gtag).toHaveBeenCalledWith("event", "blog_click", { experiment_slug: "simple-seed-organizer", link: "month_guide", month: "December" });
   });
 
   it("setAnalyticsUser sets user_id", () => {

@@ -119,7 +119,7 @@ Katy approved the design on 2026-12-23 ("approve the design") without choosing b
 - **The look changes at sign-in** until round two ships. Katy chose this order (decision 2 in the proposal).
 - **The hold block could miss a state** that the test didn't cover → compare signed-in screens before and after, then delete the block in round two.
 - **Card text can drift from the blog.** If a guide changes, its card text here doesn't → texts name only the crops and dates least likely to move.
-- **The blog's files aren't reachable from the cloud session.** Only the December, seed life and hero pictures are already in Figma → the other covers need the session's network opened to peaceloveandcompost.com, or the files added by hand, before the build finishes.
+- **The blog's files were not reachable from the cloud session at first.** Resolved 2026-12-23: the network was opened to peaceloveandcompost.com and the titled covers were copied into the app.
 - **A link out may cost signups.** The section sits before the form → accepted. Signups are no longer the goal.
 - **Search engines may miss the blog links**, because the page draws in the browser → unchanged by this work, and noted in the proposal.
 - **Rollback:** redeploy the previous version. Nothing here touches the database.

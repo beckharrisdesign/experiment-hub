@@ -1,4 +1,74 @@
-@import "tailwindcss";
+@import "@beckharrisdesign/mvds/styles.css";
+@import "./plc-theme.css";
+
+@source "../node_modules/@beckharrisdesign/mvds/dist-lib/**/*.js";
+@source "../**/*.{ts,tsx}";
+
+/* ==========================================================================
+ * HOLD: keeps the signed-in app looking as it did before MVDS.
+ *
+ * MVDS's stylesheet resets corners, shadows, grays and borders for the whole
+ * app. The signed-in screens move to MVDS in round two of
+ * openspec/changes/seed-organizer-plc-pivot, so until then this puts back the
+ * Tailwind values they were built on. Delete this whole block in round two.
+ * ======================================================================== */
+@theme inline {
+  --radius-sm: var(--hold-radius-sm);
+  --radius-md: var(--hold-radius-md);
+  --radius-lg: var(--hold-radius-lg);
+  --radius-xl: var(--hold-radius-xl);
+  --radius-2xl: 1rem;
+  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-xl:
+    0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+}
+
+:root {
+  --hold-radius-sm: 0.25rem;
+  --hold-radius-md: 0.375rem;
+  --hold-radius-lg: 0.5rem;
+  --hold-radius-xl: 0.75rem;
+  --border: currentColor;
+  --elevation-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --elevation-md:
+    0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --elevation-lg:
+    0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --gray-50: oklch(98.5% 0.002 247.839);
+  --gray-100: oklch(96.7% 0.003 264.542);
+  --gray-200: oklch(92.8% 0.006 264.531);
+  --gray-300: oklch(87.2% 0.01 258.338);
+  --gray-400: oklch(70.7% 0.022 261.325);
+  --gray-500: oklch(55.1% 0.027 264.364);
+  --gray-600: oklch(44.6% 0.03 256.802);
+  --gray-700: oklch(37.3% 0.034 259.733);
+  --gray-800: oklch(27.8% 0.033 256.848);
+  --gray-900: oklch(21% 0.034 264.665);
+  --gray-950: oklch(13% 0.028 261.692);
+}
+
+/* Inside the blog's look, corners follow the MVDS radius token again. */
+[data-brand="plc"] {
+  --hold-radius-sm: calc(var(--radius) * 0.6);
+  --hold-radius-md: calc(var(--radius) * 0.8);
+  --hold-radius-lg: var(--radius);
+  --hold-radius-xl: calc(var(--radius) * 1.4);
+}
+
+@layer base {
+  * {
+    outline-color: revert;
+  }
+
+  /* MVDS's own outline color, so focus shows on the black header and footer. */
+  [data-brand="plc"],
+  [data-brand="plc"] * {
+    outline-color: var(--ring);
+  }
+}
+/* ================================ end HOLD ================================ */
 
 :root {
   --green-primary: #16a34a;
@@ -36,6 +106,17 @@ body {
   overflow-x: hidden;
 }
 
+/* `hidden` would make body its own scroll area, which stops the header on the
+   Peace Love & Compost pages from sticking to the top of the window. */
+body {
+  overflow-x: clip;
+}
+
+/* Keeps section links and keyboard focus clear of that header. */
+html:has([data-slot="chrome"][data-brand="plc"]) {
+  scroll-padding-top: var(--chrome-top-height);
+}
+
 body {
   background: var(--bg-light);
   color: var(--text-heading);
@@ -59,4 +140,10 @@ body.full-width #app-container {
   max-width: none !important;
   width: 100% !important;
   box-shadow: none !important;
+}
+
+/* The Peace Love & Compost pages end where their content does, so the footer
+   follows it instead of starting a screen down. */
+[data-brand="plc"] #app-container {
+  min-height: 0;
 }

@@ -1,6 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import {
+  Button,
+  Card,
+  CardContent,
+  Field,
+  Input,
+  Stack,
+} from "@beckharrisdesign/mvds";
+import { NarrowPage } from "@/components/NarrowPage";
 import { requestPasswordReset } from "@/lib/auth-actions";
 
 export default function ForgotPasswordPage() {
@@ -35,52 +44,46 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center pt-[72px] px-4 py-8 bg-[#f9fafb]">
-      <div className="w-full max-w-sm">
-        <div className="text-center mb-6">
-          <h1 className="text-2xl font-bold mb-2">Reset your password</h1>
-          <p className="text-gray-600">
-            {submitted
-              ? "Check your email for a reset link."
-              : "Enter your email and we'll send you a link."}
-          </p>
-        </div>
-
-        {!submitted && (
-          <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-200">
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-[#4a5565] mb-1">
-                  Email
-                </label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  autoComplete="email"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#16a34a] focus:border-transparent"
-                  placeholder="you@example.com"
-                />
-              </div>
-              {error && <p className="text-sm text-red-600">{error}</p>}
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-3 bg-[#16a34a] text-white font-semibold rounded-lg hover:bg-[#15803d] disabled:opacity-50 transition-colors"
-              >
-                {loading ? "Sending..." : "Send reset link"}
-              </button>
+    <NarrowPage
+      title="Reset your password"
+      intro={
+        submitted
+          ? "Check your email for a reset link."
+          : "Enter your email and we'll send you a link."
+      }
+    >
+      {!submitted && (
+        <Card>
+          <CardContent>
+            <form onSubmit={handleSubmit}>
+              <Stack gap={16}>
+                <Field label="Email">
+                  <Input
+                    type="email"
+                    size="lg"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    autoComplete="email"
+                    placeholder="you@example.com"
+                  />
+                </Field>
+                {error && (
+                  <p role="alert" className="text-small text-destructive">
+                    {error}
+                  </p>
+                )}
+                <Button type="submit" size="lg" disabled={loading}>
+                  {loading ? "Sending..." : "Send reset link"}
+                </Button>
+              </Stack>
             </form>
-          </div>
-        )}
-
-        <p className="mt-4 text-center text-sm text-gray-500">
-          <a href="/login" className="text-[#16a34a] hover:underline">
-            Back to sign in
-          </a>
-        </p>
-      </div>
-    </div>
+          </CardContent>
+        </Card>
+      )}
+      <Button asChild variant="link" className="w-fit px-0">
+        <a href="/login">Back to sign in</a>
+      </Button>
+    </NarrowPage>
   );
 }

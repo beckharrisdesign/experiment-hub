@@ -9,7 +9,7 @@ export function AppToaster() {
       toastOptions={{
         duration: 4000,
         style: {
-          borderRadius: '12px',
+          borderRadius: 'var(--hold-radius-xl)',
           fontSize: '14px',
         },
         error: {
