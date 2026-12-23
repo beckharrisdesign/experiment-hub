@@ -148,22 +148,37 @@ On 2026-12-05 Katy ruled out turning logged seeds into blog pages: "I don't want
 
 ## Figma round
 
-**Drawn 2026-12-23, waiting for Katy's approval.** Katy approved this proposal first, following the Notion decision of 2026-12-23: proposal, then Figma, with a stop after each.
+**Redrawn on MVDS 2026-12-23, waiting for Katy's approval.** Katy: "yes we should be using MVDS for all experiment work or blog work." The first drawing used a local kit; it stays in the file for comparison, and round 02.2 replaces it.
 
-|              |                                                                                                                                          |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| File         | [`seed-organizer-plc-pivot`](https://www.figma.com/design/Vqr6VBy0O2D30LnymVIIC9)                                                        |
-| Page         | `02 Proposed` (`3:4`), high fidelity prototype, auto layout                                                                              |
-| Frames       | `Proposed · Desktop 1440` (`3:5`), `Proposed · Phone 390` (`3:148`)                                                                      |
-| Sign-in page | Page `02.1 Proposed — sign-in page` (`5:151`): `Proposed · Sign in · Desktop 1440` (`5:152`), `Proposed · Sign in · Phone 390` (`5:183`) |
-| Blog section | Between "Stop struggling" and signup: `3:95` desktop, `3:234` phone                                                                      |
-| Local kit    | Page `00 Components` (`0:1`): colors, type styles and components. Not MVDS, because the target look is the blog's                        |
+|                    |                                                                                                                                                |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| File               | [`seed-organizer-plc-pivot`](https://www.figma.com/design/Vqr6VBy0O2D30LnymVIIC9)                                                              |
+| Current round      | Page [`02.2 Proposed — built on MVDS`](https://www.figma.com/design/Vqr6VBy0O2D30LnymVIIC9?node-id=11-317) (`11:317`), high fidelity prototype |
+| Landing and signup | `Proposed · Landing · Desktop 1440` (`11:318`), `Proposed · Landing · Phone 390` (`11:625`)                                                    |
+| Sign-in            | `Proposed · Sign in · Desktop 1440` (`11:925`), `Proposed · Sign in · Phone 390` (`11:1035`)                                                   |
+| Library            | MVDS Core, checked against `@beckharrisdesign/mvds` 0.7.0                                                                                      |
+| Brand preset       | Local collection `PL&C — MVDS brand preset`: MVDS token names, light and dark modes                                                            |
+| Superseded         | `02 Proposed` (`3:4`), `02.1 Proposed — sign-in page` (`5:151`), and the local kit on `00 Components` (`0:1`)                                  |
 
-- **Look:** black header and footer, cream `#EDE6DC`, near-black ink, forest green signup band, square corners, Fraunces and Figtree. Colors and type come from the blog's live captures of 2026-12-06 in the PL&C design file.
-- **Tie to the blog:** "by Peace Love & Compost" under the organizer's name in the header and footer, plus a blog link in the footer.
+- **Look:** cream `#EDE6DC`, near-black ink, forest green signup band, square corners, Fraunces headings, Figtree text. The black header and footer are the preset's dark mode. Values come from the blog's live captures of 2026-12-06.
+- **Tie to the blog:** the blog section above signup, "by Peace Love & Compost" in the header and footer, and a blog link in the footer.
 - **Added beyond the section:** a hero painting, reused from the blog's seed organizer article.
-- **Unchanged:** the live page's section order and wording.
+- **Unchanged:** the live page's section order and wording, except a shorter password hint on phone.
 - **Not drawn yet:** the as-is frames, the remaining signed-out pages (pricing, password reset, legal) and the signed-in app. The as-is pair belongs to `design.md`.
+
+### MVDS gaps
+
+What the package can't express yet. The round shows what MVDS does today instead of working around it.
+
+1. **Body text in Fraunces.** There is one font token for headings and one for everything else, so body text is in Figtree.
+2. **A highlighted card.** The Home Garden plan loses its dark outline.
+3. **A dark outline button.** Its border shares the pale divider color.
+4. **A 3:2 photo frame.** The hero painting is cropped to 16:9.
+5. **A 48px text field.** The largest is 40px.
+
+Where the Figma library trails the package: no 48px button, card and photo corners not tied to the radius token, no room for content inside Section, Chrome and Card (those are detached in the round), and an older Field.
+
+The organizer already runs React 19 and Tailwind 4, which MVDS needs. It doesn't have MVDS installed.
 
 Later rounds each get a new page and carry forward any edits Katy makes by hand.
 
@@ -174,4 +189,4 @@ Later rounds each get a new page and carry forward any edits Katy makes by hand.
 - Notion: [Simple Seed Organizer](https://app.notion.com/p/399b908d7b378066856ee828e8301f9f) (status and pivot decision) and [Keyword strategy](https://app.notion.com/p/415b908d7b37815ba674e30754d186b5)
 - Blog → organizer work: `openspec/changes/archive/2026-12-06-plc-gardening-tools/`
 - PL&C design file: [Figma](https://www.figma.com/design/m62hKkECghZbu0RQtQ9VmD)
-- Current landing design: [Simple Seed Organizer Figma file](https://www.figma.com/design/S8YJQugvMmn5jaRqwFM5XO/Simple-Seed-Organizer?node-id=18-2709), node `18:2709`
+- Current landing design: the live code in `experiments/simple-seed-organizer/prototype/app/components/`. The [Simple Seed Organizer Figma file](https://www.figma.com/design/S8YJQugvMmn5jaRqwFM5XO/Simple-Seed-Organizer) holds an older landing that doesn't match the live site.
