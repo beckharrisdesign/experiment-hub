@@ -15,7 +15,7 @@
 - **Who:** Home gardeners who land on simpleseedorganizer.app and care about their seeds, whether or not they want another app.
 - **Job:** Get something useful from Katy's gardening writing, even if they never sign up.
 - **Done when:**
-  - A signed-out visitor to the organizer's home page sees a section that introduces Peace Love & Compost, says Katy writes it, and links to it.
+  - A signed-out visitor to the organizer's home page sees a section that introduces Peace Love & Compost in Katy's own copy and links to it.
   - The section works on phone and desktop, and the signup form still works as it does today.
   - The organizer looks like a sibling of the blog: a reader who crosses over can tell the same person made both.
   - The organizer opens at the address Katy picks (decision 1), and old simpleseedorganizer.app links still reach the right page.
@@ -58,9 +58,9 @@ The pivot has three parts. This change builds the second, and brings the organiz
 **1. The landing page section**
 
 - One new section on the signed-out home page. Suggested place: between "Stop struggling with your seed collection" and the signup form. The section before it ends on "Don't know which are still viable", which leads straight into the blog's seed-life article. The Figma round settles the position.
-- It says in plain words that Katy built the organizer and writes the blog.
+- It uses Katy's own copy, edited in Figma on 2026-12-23: "I write about gardening, too." The full copy is in the `seed-organizer-blog-referral` spec.
 - Suggested links: [How long do seeds last](https://peaceloveandcompost.com/how-long-do-seeds-last/), the current month's Central Texas planting guide, and the blog's home page. It leaves out the seed organizer comparison, which would send readers back to where they started.
-- Links use `utm_source=simple-seed&utm_medium=referral&utm_campaign=landing`, mirroring the `utm_source=plc` tags on the blog's links.
+- Links use `utm_source=simple-seed&utm_medium=referral&utm_campaign=landing` (`footer` for the footer's blog link), mirroring the `utm_source=plc` tags on the blog's links.
 - A click sends one new Analytics event, added to the organizer's `EVENTS` list so the hub's instrumentation reads it.
 
 **2. Look and feel, closer to PL&C**
@@ -148,7 +148,7 @@ On 2026-12-05 Katy ruled out turning logged seeds into blog pages: "I don't want
 
 ## Figma round
 
-**Fifth drawing, 2026-12-23, waiting for Katy's approval.** She called the blog section in round 02.4 "awkward" and picked from four options on page 02.5: "the matched pair is the best one, so lets look at the whole landing page again with that". On round 02.3: "this is a lot of three cols left aligned. Lets mix it up a little bit before moving forward." On round 02.2: "I need the columns to align from section to section", "make sure we're using tokens wherever we can, and that this set of pages uses the same tokens as PLC." Before that: "we should be using MVDS for all experiment work or blog work."
+**Fifth drawing, approved by Katy on 2026-12-23:** "I changed the copy for that matched pair section, but otherwise I approve this iteration. Don't lose my copy edits." She had called the blog section in round 02.4 "awkward", then picked from four options on page 02.5: "the matched pair is the best one, so lets look at the whole landing page again with that". On round 02.3: "this is a lot of three cols left aligned. Lets mix it up a little bit before moving forward." On round 02.2: "I need the columns to align from section to section", "make sure we're using tokens wherever we can, and that this set of pages uses the same tokens as PLC." Before that: "we should be using MVDS for all experiment work or blog work."
 
 |                    |                                                                                                                                                                                                                                                                                                                  |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -166,13 +166,14 @@ On 2026-12-05 Katy ruled out turning logged seeds into blog pages: "I don't want
   - Features: centered, three columns.
   - Pricing: heading and intro on halves, over two half-width cards.
   - Problem: heading on one third, a ruled list on the other two.
-  - From the blog: a centered intro over two equal, half-width article cards.
+  - From the blog: a centered heading and button over two equal, half-width article cards.
   - Signup: centered, with the form in the middle third, as on the sign-in page.
-- **Phone:** one column. Features, the blog intro and the signup heading are centered.
+- **Katy's copy edits:** on the desktop frame the blog heading is now "I write about gardening, too." and the intro paragraph is gone. Her copy applies at every width. The phone frame (`28:321`) still shows the old copy; the drawing for `design.md` corrects it on a new page.
+- **Phone:** one column. Features, the blog heading and the signup heading are centered.
 - **Look:** the blog's cream, near-black, white and black, square corners, Fraunces throughout. The black header and footer are the preset's dark mode. The signup band is the blog's dark background; the green in earlier rounds isn't a blog token.
 - **Tie to the blog:** the blog section above signup, "by Peace Love & Compost" in the header and footer, and a blog link in the footer.
 - **Added beyond the section:** a hero painting, reused from the blog's seed organizer article.
-- **Unchanged:** the live page's section order and wording, except a shorter password hint.
+- **Unchanged:** the live page's section order and wording, except a shorter password hint and the new blog section.
 - **Not drawn yet:** the as-is frames, the remaining signed-out pages (pricing, password reset, legal) and the signed-in app. The as-is pair belongs to `design.md`.
 
 ### Blog tokens
@@ -199,7 +200,7 @@ The blog has no value for some MVDS tokens. The preset uses its nearest one: whi
 
 ### MVDS gaps
 
-What the package can't express yet. The round shows what MVDS does today instead of working around it.
+What the package can't express yet. This is work for MVDS, not something to patch in the organizer. The round shows what MVDS does today instead of working around it.
 
 1. **Line height.** The blog uses 1.7 for body and 1.25 to 1.4 for headings. MVDS fixes its own, tighter values.
 2. **Button text.** The blog's is 20px at weight 600. MVDS buttons use the small size at 500.
