@@ -14,10 +14,10 @@ on autopilot to win simple, repeatable design tasks that turn a profit.
 
 - **Who:** Katy, as the freelancer. The buyers are small clients who need a templated design job
   done: a social template set, a one-page print piece, a slide clean-up.
-- **Job:** Claude finds the jobs, drafts the proposals and messages, and prepares the design
-  files. Katy reads a short review and says yes or no.
+- **Job:** Claude lists jobs that match Katy's filters, drafts proposals and messages for the ones
+  she picks, and prepares the design files. Katy picks, reads a short review and says yes or no.
 - **Done when:**
-  - Katy gets one review a day at most. Each job in it shows the job link, why it fits, the
+  - Katy gets one review a day at most. Each job in it shows the job link, what it asks for, the
     price, the Connects cost and balance, and the full draft.
   - Nothing is sent, spent or changed on Upwork without Katy's yes to that specific item.
   - One paid job has been delivered and its real profit is known, or the experiment has reached
@@ -65,7 +65,8 @@ At 4 hours of her time, the same job loses $1.50. **Her time decides this**, mor
 ## Upwork's rules, checked
 
 **How these were checked:** on 2026-12-23, from search summaries and excerpts of Upwork's own
-pages. This session could not open the pages themselves, so **none has been read in full**.
+pages. Since then, the AI agents article, the bots article and the API and MCP terms have been read in
+full; see the terms check in [design.md](design.md). **The other pages haven't.**
 Read the linked page before relying on exact wording. All links open in the browser.
 
 ### 1. BHD Labs as an agency, Katy as the named freelancer
@@ -91,6 +92,8 @@ Sources:
 
 ### 2. AI-drafted proposals and client messages
 
+- **Claude can't choose the jobs.** The API and MCP terms (5.9) bar an assistant from picking, ranking
+  or recommending job posts by its own criteria. Katy sets the filters and picks (D10).
 - **Drafting is allowed** through Upwork's official connector. The person reviews and explicitly
   confirms before a proposal is submitted.
 - **Say that AI helped.** Section 9.7 of Upwork's API and MCP terms covers content a user would
@@ -103,10 +106,11 @@ Sources:
   never past 30 days without Upwork's written consent. Job posts and client messages therefore
   stay out of this public repo and out of any log. Only Katy's own numbers and decisions are kept.
   The review chats will contain job text too, so the design step has to say how those are cleared.
-- **Scheduled searches look allowed.** Upwork's FAQ says an assistant that supports scheduled tasks
+- **Katy starts every search.** Upwork's FAQ says an assistant that supports scheduled tasks
   can run a search on the person's criteria, within the rate limits. Sending still needs a person.
   Upwork's bots article, read in full on 2026-12-23, also warns that background polling can get an
-  account flagged. The full API and MCP terms have to settle this before D8 adds a schedule.
+  account flagged. The full API and MCP terms allow a specific task the person directed, not continuous
+  monitoring (4.1). So no schedule is added unless Upwork confirms one in writing.
 
 Sources:
 [Using Upwork with AI agents (Upwork help article)](https://support.upwork.com/hc/en-us/articles/55446516654611-How-to-use-Upwork-with-AI-agents-through-MCP),
@@ -133,9 +137,9 @@ Sources:
 
 ## What changes
 
-1. **Find.** Claude searches Upwork through the connector and keeps only jobs in the agreed lane
-   (D3: social and Canva template sets, one-page print, slide clean-up). It drops AI bans, vague scopes and anything not expected to make a profit.
-2. **Draft.** For each job left, at most three a day, it writes the proposal, price and AI
+1. **Find and pick.** Katy asks for a search. Claude applies her filters for the agreed lane (D3:
+   social and Canva template sets, one-page print, slide clean-up) and lists every match. She picks.
+2. **Draft.** For each job she picked, at most three at a time, it writes the proposal, price and AI
    disclosure line.
 3. **Light review.** Katy gets one message and answers yes, edit or no **per job**. A yes covers
    that one proposal and its Connects, and nothing else.
@@ -172,20 +176,23 @@ first. Write the specs."). **D3 is decided: B**, with the specs approved (Katy, 
 the upwork specs, but for both 1 and 2 in terms of project types"). **D9 is decided: A**, with
 the design approved (Katy, 2026-12-23: "yes I approve this design with d9 a"). **D4 is decided: A**,
 with the tasks approved (Katy, 2026-12-23, answering a question that named D4 A: "I do approve the
-tasks."). The rest are asked **one at a time**. ★ marks the pick Claude recommended.
+tasks."). **D10 is decided: A** (Katy, 2026-12-23: "yes I want to pick
+the jobs to start"), and can be revisited later. **D8 is settled by Upwork's terms:** Katy starts every
+search. The rest are asked **one at a time**. ★ marks the pick Claude recommended.
 
-| Code    | Question                                                              | Options                                                                                                                                                                                    | Asked when              |
-| ------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- |
-| **D1**  | Which account bids first?                                             | ★ **A.** Katy's own profile, kept out of search. BHD Labs waits for a first paid job. **B.** BHD Labs agency now, $19.99 a month                                                           | Decided: A              |
-| D2      | Add this to the Notion BHD Labs Database?                             | ★ **A.** Add a row as Ideation, not public, plus its experiment folder. **B.** Wait until the build is approved                                                                            | Before the build        |
-| D3      | Which jobs first?                                                     | ★ **A.** Fixed-price social and Canva template sets. **B.** Also one-page print and slide clean-up                                                                                         | Decided: B              |
-| D4      | When does it stop, and what is an hour worth?                         | ★ **A.** 60 Connects spent or 30 days, whichever is first, at $30 an hour. **B.** Katy's own numbers                                                                                       | Decided: A              |
-| D5      | What does the AI line say?                                            | ★ **A.** "I use AI tools to help draft and produce work, and I review everything myself." **B.** Katy's own wording                                                                        | With the first draft    |
-| D6      | Verify ID early?                                                      | ★ **A.** Wait until Upwork asks, with ID and a matching payout name ready. **B.** Spend 35 Connects now                                                                                    | Before the first send   |
-| D7      | Update the profile text?                                              | ★ **A.** Refresh it and mention BHD Labs; Katy sees the exact text first. **B.** Leave it                                                                                                  | Before the first send   |
-| D8      | Who starts each search?                                               | ★ **A.** Katy starts the first five, then a weekday schedule takes over if they went well. **B.** On a schedule from day one                                                               | Before the first search |
-| **D9**  | How are client messages kept in Figma?                                | ★ **A.** A summary of each client turn plus a link to the exact words on Upwork; Katy's side in full. **B.** Clients' exact words too, cleared by day 30 unless Upwork consents in writing | Decided: A              |
-| **D10** | Who picks the jobs, now that Upwork's terms bar Claude from choosing? | ★ **A.** Katy sets the filters, Claude lists every match, she picks, then Claude drafts. **B.** Pause the build and ask Upwork in writing whether Claude may pick jobs for her             | **Now**                 |
+| Code    | Question                                                              | Options                                                                                                                                                                                    | Asked when            |
+| ------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------- |
+| **D1**  | Which account bids first?                                             | ★ **A.** Katy's own profile, kept out of search. BHD Labs waits for a first paid job. **B.** BHD Labs agency now, $19.99 a month                                                           | Decided: A            |
+| D2      | Add this to the Notion BHD Labs Database?                             | ★ **A.** Add a row as Ideation, not public, plus its experiment folder. **B.** Wait until the build is approved                                                                            | Before the build      |
+| D3      | Which jobs first?                                                     | ★ **A.** Fixed-price social and Canva template sets. **B.** Also one-page print and slide clean-up                                                                                         | Decided: B            |
+| D4      | When does it stop, and what is an hour worth?                         | ★ **A.** 60 Connects spent or 30 days, whichever is first, at $30 an hour. **B.** Katy's own numbers                                                                                       | Decided: A            |
+| D5      | What does the AI line say?                                            | ★ **A.** "I use AI tools to help draft and produce work, and I review everything myself." **B.** Katy's own wording                                                                        | With the first draft  |
+| D6      | Verify ID early?                                                      | ★ **A.** Wait until Upwork asks, with ID and a matching payout name ready. **B.** Spend 35 Connects now                                                                                    | Before the first send |
+| D7      | Update the profile text?                                              | ★ **A.** Refresh it and mention BHD Labs; Katy sees the exact text first. **B.** Leave it                                                                                                  | Before the first send |
+| **D8**  | Who starts each search?                                               | **Katy, every time.** The first pick (a weekday schedule after five searches) is dropped: Upwork's terms (4.1) don't clearly allow one                                                     | Settled by the terms  |
+| **D9**  | How are client messages kept in Figma?                                | ★ **A.** A summary of each client turn plus a link to the exact words on Upwork; Katy's side in full. **B.** Clients' exact words too, cleared by day 30 unless Upwork consents in writing | Decided: A            |
+| **D10** | Who picks the jobs, now that Upwork's terms bar Claude from choosing? | ★ **A.** Katy sets the filters, Claude lists every match, she picks, then Claude drafts. **B.** Pause the build and ask Upwork in writing whether Claude may pick jobs for her             | Decided: A            |
+| D11     | What are Katy's filters?                                              | ★ **A.** Fixed price, $75 or more, title names a template set, flyer, one pager or slides, no AI ban, newest first. **B.** Katy's own values                                               | **Now**               |
 
 **Why D1 is A:** the agency costs money, can't use the free Connects and still links to Katy. Her
 own profile already gives most of the privacy she asked for. The trade-off is that BHD Labs gets
@@ -195,8 +202,8 @@ no public presence on Upwork until later.
 
 ### New Capabilities
 
-- `upwork-approval-desk`: Finds jobs in the agreed lane, drafts proposals and client messages,
-  shows them to Katy in one short review, and sends only what she approved.
+- `upwork-approval-desk`: Lists jobs that match Katy's filters, drafts proposals and client messages
+  for the ones she picks, shows them to Katy in one short review, and sends only what she approved.
 - `upwork-job-ledger`: Records price, fee, Connects, review minutes and profit per job, and says
   when the stop line is reached. It holds no Upwork job text or client content.
 

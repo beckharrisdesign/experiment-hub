@@ -29,8 +29,9 @@ choices that come with approving this design.
 
 ## User flow / IA
 
-1. **Search.** Claude checks the stop line first. Then it searches the lane and drops misfits.
-2. **Draft.** For up to three jobs, it checks there is no earlier proposal or invitation, writes the
+1. **Search and pick.** Katy asks for a search. Claude checks the stop line, applies her filters, and
+   lists every match, newest first. She picks: "draft 1 and 2". Claude never ranks or recommends.
+2. **Draft.** For the jobs she picked, up to three at a time, it checks there is no earlier proposal or invitation, writes the
    draft, and opens Upwork's preview to get the real Connects cost. A preview sends nothing.
 3. **Review.** Katy gets one message in the format below.
 4. **Answer.** She replies per job: "yes 1", "edit 2: shorter", "no 3".
@@ -41,6 +42,11 @@ choices that come with approving this design.
 
 After every step, Claude adds that turn to the step's Figma page (T9).
 
+### The list she picks from
+
+Each match is one line: title, link, price, Connects cost, when it was posted and what it asks for.
+Below it is a count of jobs skipped by each filter. There is no "best match" and no opinion.
+
 ### The review message
 
 Example with **invented** details:
@@ -49,16 +55,14 @@ Example with **invented** details:
 >
 > **1. Instagram template set for a bakery** (link to the job on Upwork)
 >
-> - **Fit:** 6 Canva templates, brand kit supplied, 2 revision rounds
+> - **Asks for:** 6 Canva templates, brand kit supplied, 2 revision rounds
 > - **Money:** bid $180 · fee $27 · 9 Connects ($1.35) · about 2 hours of you ($60) · **expected
 >   profit $91.65**
-> - **Watch:** the client prefers past reviews, which you don't have yet
+> - **From the post:** the client prefers past reviews, which you don't have yet
 > - **Attachments:** none. Tell me if you want one.
 > - **Draft:** the full proposal text, including the AI line
 >
 > **2.** Same layout
->
-> **Skipped 14:** 9 out of lane, 3 vague, 2 ban AI
 >
 > Reply per job: **yes 1**, **edit 1: …** or **no 1**. No reply means nothing is sent.
 
@@ -109,29 +113,31 @@ copies each turn into Figma. Every turn shows who spoke, when, what was said, an
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | Primary file URL    | [upwork-design-desk (Figma design file, opens in the browser or Figma app)](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku) |
 | As-is frame(s)      | `01 Current state`, frame `2:14`                                                                                                 |
-| Proposed frame(s)   | Nine pages, listed below. `Index` (frame `2:263`) links to each                                                                  |
+| Proposed frame(s)   | Nine steps, listed below. `02.1 Index` (frame `7:241`) links to each current page                                                |
 | Local component     | `Turn` on `00 Components`, set `1:74`: Katy, Claude, Client, Upwork                                                              |
 | Libraries / version | MVDS Core (team library, latest on 2026-12-23): Badge, text styles, color, spacing and radius variables                          |
 | Code Connect        | N/A, no code surface                                                                                                             |
 | Breakpoints         | L 1024 only. This is a record read in Figma, so there is no S 480 frame                                                          |
-| Status              | Approved 2026-12-23. All content is invented                                                                                     |
+| Status              | First version approved 2026-12-23. The three `02.1` pages follow D10 A. All content is invented                                  |
 
 | Step           | Page                                                                                                       | Frame   |
 | -------------- | ---------------------------------------------------------------------------------------------------------- | ------- |
-| Search         | [`02 Proposed — 1 Search`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=2-26)               | `2:26`  |
+| Search, pick   | [`02.1 Proposed — 1 Search and pick`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=7-96)    | `7:96`  |
 | Draft          | [`02 Proposed — 2 Draft and preview`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=2-47)    | `2:47`  |
-| Review         | [`02 Proposed — 3 Daily review`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=2-68)         | `2:68`  |
+| Review         | [`02.1 Proposed — 3 Daily review`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=7-124)      | `7:124` |
 | Answer         | [`02 Proposed — 4 Katy's answer`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=2-89)        | `2:89`  |
 | Send           | [`02 Proposed — 5 Send check`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=2-117)          | `2:117` |
 | Client replies | [`02 Proposed — 6 Client messages`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=2-138)     | `2:138` |
 | Make           | [`02 Proposed — 7 Make and file check`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=2-187) | `2:187` |
-| Count          | [`02 Proposed — 8 Ledger`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=2-215)              | `2:215` |
+| Count          | [`02.1 Proposed — 8 Ledger`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=7-145)            | `7:145` |
 | Stop           | [`02 Proposed — 9 Stop summary`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=2-243)        | `2:243` |
+
+The first versions of those three pages (`2:26`, `2:68`, `2:215`) stay in the file, unchanged.
 
 **Page convention:** a built page is never edited in place. A change to this design gets a `02.1` page.
 Once real work starts, each review and each client gets a new page, such as `R07 · Daily review` or
 `Job 3 · Client messages`. New turns are added to the end of that client's page; old turns stay as
-they were, apart from anything the 30-day rule makes us clear.
+they were, apart from what is cleared when a job closes.
 
 ## Terms check (task 3.1)
 
@@ -142,9 +148,9 @@ Read in full on 2026-12-23, from PDFs Katy saved:
 conflict (22.2). This is a plain reading, not legal advice. The terms apply to anyone who connects to
 Upwork's connector, so they apply here.
 
-### Conflicts with the approved design (build paused until D10)
+### Conflicts with the first design, and the fixes (settled by D10 A)
 
-| Rule                                                                                                                                                                                                                          | What the approved design does                                           | Fix proposed                                                                                                                      |
+| Rule                                                                                                                                                                                                                          | What the first design did                                               | Fix made                                                                                                                          |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | **5.9** An agent can't pick, rank, score or recommend job posts or proposals by criteria it sets itself. It may show jobs using only the person's own search or filter criteria, and act on a specific post the person picked | Claude judges fit, drops "vague" jobs and drafts for the three it likes | **D10.** Katy sets the filters. Claude lists every match in Upwork's order. She picks, then Claude drafts                         |
 | **5.8(a), (d)** An agent can't accept binding agreements, or fund, withdraw or carry out payment actions                                                                                                                      | The spec lets Claude accept an offer or buy something after Katy's yes  | Katy does these herself on Upwork: offers, contract terms, buying Connects, withdrawals. Claude can summarize and remind          |
@@ -184,30 +190,34 @@ Upwork's connector, so they apply here.
 - **T1. One skill file, no code.** `skills/upwork-design-desk/SKILL.md` holds the filters, the review
   format, the send check and the stop line. An app would add upkeep before there is a paid job.
 - **T2. Previews are the safety catch.** A yes is matched to the job number, text, price, attachments
-  and Connects cost in that review. A second preview is compared before confirming. Any difference
+  and Connects cost in that review. A second preview is compared before confirming. **Client messages have no
+  preview:** Upwork's message tool sends at once. So Claude compares the text and the room with the
+  approved draft first, sends once, then checks that it appears. Any difference
   goes back to Katy. The connector's "always allow" setting stays off. If a send fails, Claude checks
   Katy's sent proposals and Connects balance. If neither shows it, Claude doesn't keep retrying and
   Katy contacts Upwork Support, as
   [Upwork's AI agents article (opens in the browser)](https://support.upwork.com/hc/en-us/articles/55446516654611-How-to-use-Upwork-with-AI-agents-through-MCP) says.
 - **T3. One yes, one action.** "Yes to all" is accepted only when Katy types it in reply to a review
   she has seen. It covers that review's jobs and nothing later.
-- **T4. Filters run before drafting.** Fixed price, in the lane, clear deliverables, no AI ban, and an
-  expected profit above zero. Katy's time starts at a guess of 2 hours per job, then uses her
+- **T4. The filters are Katy's, and each is a yes or no check.** Pay type, lowest budget, words in the
+  title, no AI ban, and not already applied to. The values are D11. Vague briefs and low profit are no
+  longer dropped by Claude: she sees the facts and decides. Katy's time starts at a guess of 2 hours per job, then uses her
   recorded average for that kind of job.
 - **T5. The ledger is a private Notion database.** Formulas work out the fee, Connects cost and
   profit, and a job with no minutes shows "time missing". Fields: job code, kind, dates, bid, fee,
   Connects, minutes, decision, result, profit. It is created only when Katy says yes to it, and
   kept apart from the BHD Labs Database, which tracks experiments.
-- **T6. Upwork text is cleared within 30 days.** Job posts and clients' exact words live only in the
-  chat that read them, and on Upwork. The Figma record follows T9. Claude reminds Katy at day 21 to delete finished review chats, because Claude
-  can't delete them itself. Active contracts are the open question: see Risks.
+- **T6. Upwork text is cleared when a job closes, and within 30 days at most.** Job posts and clients' exact words live only in the
+  chat that read them, and on Upwork. The Figma record follows T9. Claude reminds Katy to delete the chats as each job is lost, skipped or closed,
+  because Claude can't delete them itself. A job still open near 30 days moves to a new chat, read
+  again from Upwork.
 - **T7. Client files follow Canva's licence.** From search excerpts: a finished design can pass to
   **one** client under a written agreement that they follow the same terms. Templates containing Pro
   content go over only as a Canva template link, never as a PDF or other file. Canva's stock
   templates can't be resold as they are. So each set starts from a blank page or Katy's own
   template, uses free or client-supplied content where possible, and the terms go in the offer.
 - **T8. Replies are faster than bids.** Client messages don't wait for the daily review. Claude checks
-  for them whenever Katy opens a session, and on each scheduled run if D8 adds one. Claude never
+  for them when Katy asks or opens a session about Upwork work. Claude never
   checks in a loop: [Upwork's bots article (opens in the browser)](https://support.upwork.com/hc/en-us/articles/43342677368467-Use-bots-and-other-automation-properly)
   lists background polling as a reason accounts get flagged.
 
@@ -216,8 +226,8 @@ Upwork's connector, so they apply here.
   summary, the time, and a link to the exact words on Upwork. Two reasons: Upwork's connector limits
   how long its data can be kept (30 days without written consent), and a client's words are theirs.
   Clients appear as "Job 3", never by name, and quotes of a client inside Katy's drafts are left out.
-  The file isn't shared by public link. Claude reads the full terms before the first real page; if
-  summaries count as Upwork data too, they are cleared by day 30 as well.
+  The file isn't shared by public link. The terms don't settle whether summaries count as Upwork data, so they are
+  cleared when the job closes.
 
 **Sources for T7** (open in the browser):
 [Content License Agreement (Canva legal page)](https://www.canva.com/policies/content-license-agreement/),
@@ -229,9 +239,10 @@ Upwork's connector, so they apply here.
 | --------------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------- |
 | No reviews yet, so clients pass         | Bid small, use practice pieces as samples if Katy approves them for her profile | May still win nothing in 60 Connects               |
 | Three kinds of job spread few bids thin | Record the kind on every bid; aim the next bids at whichever gets replies       | About 2 bids per kind is too few to compare fairly |
-| Rules read only as excerpts             | Read Upwork's full terms before the first send                                  | A rule may differ, and the skill is fixed first    |
-| A contract runs past 30 days            | Keep job details in Upwork's own message room and reopen them there             | Needs the full terms to confirm                    |
+| Two Upwork agreements are still unread  | Read the User Agreement and Terms of Use before the first send                  | A rule may differ, and the skill is fixed first    |
+| A contract runs past 30 days            | Keep job details in Upwork's own message room and reopen them there             | Rereading takes a little longer                    |
 | A Figma summary misses a detail         | Every client turn links to the exact words on Upwork                            | Looking back at exact words needs Upwork access    |
+| Picking adds a reply, and a long list   | Ten at a time; Katy tightens her filters if the list drags                      | Less hands-off than she first asked for            |
 | Slow replies lose jobs                  | T8                                                                              | Katy's yes is still the slowest step, on purpose   |
 | Her time creeps up                      | Minutes are on every job and in the running total                               | Relies on her estimate                             |
 

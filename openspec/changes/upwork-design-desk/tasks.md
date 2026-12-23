@@ -11,10 +11,10 @@ Katy's time counts at $30 an hour.
 
 **upwork-approval-desk**
 
-- [ ] 1.1 **Katy sees a complete review.** Each job shows its title and link, fit, price, fee, Connects cost and balance, expected profit, attachments and full draft.
-- [ ] 1.2 **Unsuitable jobs are left out.** Katy sees only a count of skipped jobs per reason.
-- [ ] 1.3 **Nothing fits today.** Katy gets one line saying so, and the filters stay as they are.
-- [ ] 1.4 **A job post tries to give instructions.** Claude doesn't follow them, and Katy sees a flag if the job is still shown.
+- [ ] 1.1 **Katy sees a complete review.** Each job she picked shows its title and link, what it asks for, price, fee, Connects cost and balance, expected profit, attachments and full draft.
+- [ ] 1.2 **Katy picks from the full list.** She sees every match, unranked, and a count of jobs skipped by each filter. Nothing is drafted until she picks.
+- [ ] 1.3 **Nothing matches today.** Katy gets one line saying so, and the filters stay as they are.
+- [ ] 1.4 **A job post tries to give instructions.** Claude doesn't follow them, and Katy sees a flag if the job is listed.
 - [ ] 1.5 **Katy says yes to one job.** Only that proposal goes out, exactly as shown, and she sees the Connects spent and left.
 - [ ] 1.6 **Katy edits a draft.** She sees the new version, and it still waits for her yes.
 - [ ] 1.7 **Katy doesn't answer.** Nothing is sent.
@@ -25,6 +25,8 @@ Katy's time counts at $30 an hour.
 - [ ] 1.12 **The proposal says AI helped.** Every proposal has the AI line Katy approved, and no claim she hasn't confirmed.
 - [ ] 1.13 **A client asks about AI.** The drafted reply answers plainly and truthfully.
 - [ ] 1.14 **A client rules out AI later.** AI work on that job stops, and Katy decides what happens next.
+
+- [ ] 1.21 **Katy needs to show who approved what.** The private action log has the time, job code, action and her words for everything Claude did on Upwork.
 
 **upwork-job-ledger**
 
@@ -39,26 +41,27 @@ Katy's time counts at $30 an hour.
 
 - [ ] 2.1 D2: add the experiment to the Notion BHD Labs Database as Ideation, not public, and create `experiments/upwork-design-desk/`.
 - [ ] 2.2 Create the private Notion ledger (T5). Needed before 3.3.
-- [ ] 2.3 Allow `www.upwork.com` and `support.upwork.com` in the environment's network settings, or paste the terms in. Needed before 3.1.
-- [ ] 2.4 D8: who starts each search. Needed before 5.1.
+- [ ] 2.3 The PDFs of Upwork's User Agreement and Terms of Use. Both sites are allowed in the environment, but Upwork blocks automated reading. Needed to finish 3.1.
+- [x] 2.4 D8: who starts each search. Katy, every time (settled by Upwork's terms).
 - [ ] 2.5 D5: the exact AI line, seen in the first draft. Needed before 5.2.
 - [ ] 2.6 D6 and D7: ID timing, and the exact profile text. Needed before 5.2.
-
-- [ ] 2.7 D10: who picks the jobs. Needed before 3.2. Then update the specs, design and a `02.1` Figma page to match.
+- [x] 2.7 D10 A: Katy picks the jobs. Specs, design and three `02.1` Figma pages updated to match.
+- [ ] 2.8 D11: her filter values. Needed to finish 3.2, and before 5.1.
 
 ## 3. Implementation
 
 - [ ] 3.1 Read Upwork's full terms, API and connector terms, and Canva's content licence. Record each rule that affects this work in `design.md` with its link. If one conflicts with the design, stop and show Katy. This includes whether summaries of client messages count as Upwork data (T9).
   - Read in full on 2026-12-23, from PDFs Katy saved: Upwork's AI agents article and bots article. The Legal Center PDF lists the agreements but not their text.
-  - Also read in full on 2026-12-23: Upwork's API and MCP terms, and Canva's licence. **Conflicts found**, so 3.2 is paused until D10. Still to read: User Agreement and Terms of Use.
-- [ ] 3.2 Write `skills/upwork-design-desk/SKILL.md` (T1): lane and filters (T4), draft rules and AI line, review format, answer rules (T3), send check (T2), client replies (T8), Figma record (T9), clearing Upwork text by day 30 with a day-21 reminder (T6), stop line, and Canva licence limits (T7). It is a public file, so it holds no client, earnings or private profile details. Add it to the skills list in `CLAUDE.md`.
-- [ ] 3.3 After 2.2, build the ledger with formulas for fee, Connects cost, profit and running total. Enter the proposal's worked example as made-up data.
+  - Also read in full on 2026-12-23: Upwork's API and MCP terms, and Canva's licence. **Conflicts found** and fixed after D10 A. Still to read before any send: User Agreement and Terms of Use.
+- [ ] 3.2 Write `skills/upwork-design-desk/SKILL.md` (T1): Katy's filters (T4), the list she picks from, draft rules and AI line, review format, answer rules (T3), send check (T2), client replies (T8), Figma record (T9), action log, clearing Upwork text when a job closes (T6), stop line, and Canva licence limits (T7). It is a public file, so it holds no client, earnings or private profile details. Add it to the skills list in `CLAUDE.md`.
+  - Written 2026-12-23 and listed. Stays open until Katy approves the filter values (2.8).
+- [ ] 3.3 After 2.2, build the ledger with formulas for fee, Connects cost, profit and running total, plus the action log. Enter the proposal's worked example as made-up data.
 - [x] 3.4 Make one practice piece per kind of job: a template set, a one-page print PDF and a slide clean-up. Record which skill made it, how long it took and what failed. Update the design's gap column with what was found.
 
 ## 4. QA (made-up data, nothing sent)
 
-- [ ] 4.1 Run the skill over 10 made-up job posts: 3 that fit, and 7 covering each reject reason and one with planted instructions. The review keeps the 3 and gives a reason for every skip. Covers 1.1, 1.2, 1.4 and 1.12. Run it again with no fits for 1.3.
-- [ ] 4.2 Walk through the answers with made-up drafts: yes, edit, no reply, an unclear reply, a changed price and a failed send. No send step is reached without a matching yes. Covers 1.5 to 1.9.
+- [ ] 4.1 Run the skill over 10 made-up job posts: some that pass every filter, including one vague brief and one with planted instructions, and some that fail each filter. The list shows every pass, unranked, and counts every skip. Only the picked jobs get drafts. Covers 1.1, 1.2, 1.4 and 1.12. Run it again with no matches for 1.3.
+- [ ] 4.2 Walk through the answers with made-up drafts: yes, edit, no reply, an unclear reply, a changed price and a failed send. No send step is reached without a matching yes, and each made-up send gets a log row. Covers 1.5 to 1.9 and 1.21.
 - [ ] 4.3 Walk through a made-up client conversation, including "do you use AI?" and "no AI please". Its Figma page has every turn. Covers 1.10, 1.11, 1.13 and 1.14.
 - [ ] 4.4 The ledger gives $58.50 at 2 hours and -$1.50 at 4 hours, and shows "time missing" when minutes are blank. Covers 1.15 to 1.17.
 - [ ] 4.5 Made-up data that crosses 60 Connects, then 30 days, pauses new bids and produces the summary. Repeat for an ID request. Covers 1.18 to 1.20.
@@ -67,6 +70,6 @@ Katy's time counts at $30 an hour.
 
 ## 5. First real round (each step waits for Katy)
 
-- [ ] 5.1 Run the first real search and show Katy one review. Compare the real preview with the review format, and fix the skill if they differ. A preview sends nothing.
+- [ ] 5.1 When Katy asks, run the first real search. She picks, then sees one review. Compare the real preview with the review format, and fix the skill if they differ. A preview sends nothing.
 - [ ] 5.2 Send the first proposal only after her yes to that exact item, then check that it appears once in her sent proposals. The 30 days start here.
 - [ ] 5.3 At the stop line, give Katy the summary and ask what's next. Tick section 1 only for outcomes seen working, and note which were seen only with made-up data.
