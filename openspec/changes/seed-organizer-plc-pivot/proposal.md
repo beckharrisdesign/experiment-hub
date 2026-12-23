@@ -4,23 +4,28 @@
 
 > lets consider it a pivot - into a tool that brings traffic to my blog and vice versa. And also a source of content for the ecosystem.
 
+> the proposal should include shifting the look/feel of the seed organizer to be more in line with PLC, and also hosting the tool from a subdomain or subfolder of peaceloveandcompost.com. haven't made that decision yet.
+
 — Katy, 2026-12-23
 
-**Pivot:** Simple Seed Organizer was sunset in July 2026, after its second validation gate drew clicks but no signups. It stayed online for Katy's own use. This change gives it a new job: it no longer has to win signups. It has to trade readers with Peace Love & Compost (PL&C) and give the ecosystem something to write about.
+**Pivot:** Simple Seed Organizer was sunset in July 2026, after its second validation gate drew clicks but no signups. It stayed online for Katy's own use. This change gives it a new job: it no longer has to win signups. It has to trade readers with Peace Love & Compost (PL&C), look like it belongs to the blog, and give the ecosystem something to write about.
 
 ## Outcomes
 
 - **Who:** Home gardeners who land on simpleseedorganizer.app and care about their seeds, whether or not they want another app.
 - **Job:** Get something useful from Katy's gardening writing, even if they never sign up.
 - **Done when:**
-  - A signed-out visitor to simpleseedorganizer.app sees a section that introduces Peace Love & Compost, says Katy writes it, and links to it.
+  - A signed-out visitor to the organizer's home page sees a section that introduces Peace Love & Compost, says Katy writes it, and links to it.
   - The section works on phone and desktop, and the signup form still works as it does today.
+  - The organizer looks like a sibling of the blog: a reader who crosses over can tell the same person made both.
+  - The organizer opens at the address Katy picks (decision 1), and old simpleseedorganizer.app links still reach the right page.
   - Every link says it came from the organizer's landing page, so PL&C's analytics can count those visits.
   - Clicks can be counted in both directions, so "is this trading traffic?" has a number.
 - **Not doing:**
-  - Anything on the PL&C side. Links from the blog to the organizer are handled in separate work.
-  - Publishing anything from the organizer to the blog. See "Decision for Katy" below.
-  - Changes to the signed-in app, pricing or signup.
+  - New links from the blog to the organizer. Those are handled in separate work. If the address changes, existing blog links and click counting do need updating, and that is part of this change.
+  - Restyling the blog. The organizer moves toward PL&C, not the other way.
+  - Publishing anything from the organizer to the blog. See decision 3.
+  - New features, or changes to pricing or how signup works.
   - New ads.
   - Changing the experiment's status. That lives only in the Notion BHD Labs Database, where it stays Sunset until Katy says otherwise.
 
@@ -42,7 +47,7 @@ So the section completes the loop, but it can't bring the blog much traffic by i
 
 ## What changes
 
-The pivot has three parts. This change builds only the second.
+The pivot has three parts. This change builds the second, and brings the organizer closer to the blog in look and address.
 
 | Part | Direction | State |
 | --- | --- | --- |
@@ -50,7 +55,7 @@ The pivot has three parts. This change builds only the second.
 | 2 | Organizer → blog | **This change** |
 | 3 | Organizer as a content source | Direction only. Needs Katy's decision, then its own change |
 
-**The landing page section:**
+**1. The landing page section**
 
 - One new section on the signed-out home page. Suggested place: between "Stop struggling with your seed collection" and the signup form. The section before it ends on "Don't know which are still viable", which leads straight into the blog's seed-life article. The Figma round settles the position.
 - It says in plain words that Katy built the organizer and writes the blog.
@@ -58,33 +63,82 @@ The pivot has three parts. This change builds only the second.
 - Links use `utm_source=simple-seed&utm_medium=referral&utm_campaign=landing`, mirroring the `utm_source=plc` tags on the blog's links.
 - A click sends one new Analytics event, added to the organizer's `EVENTS` list so the hub's instrumentation reads it.
 
-## Decision for Katy
+**2. Look and feel, closer to PL&C**
 
-**What does "a source of content for the ecosystem" include?** Two of her earlier decisions pull against each other:
+- **Today they look unrelated.** The organizer uses Inter, with bright and dark greens on cool grays. The blog's own blocks use Fraunces and Figtree, with muted seasonal colors: slate blue `#5B7491`, leaf green `#4F8540`, terracotta `#C4512B` and ochre `#9A6F16`.
+- **What shifts:** type, color, buttons and surfaces, plus a visible "by Peace Love & Compost" tie in the header or footer. The Figma round sets the exact values against the blog's current design.
+- **What stays:** page structure, features and the seed list's readability. Seed-age colors carry meaning, so they change only if they stay easy to tell apart.
+- **Size of the job:** 46 component and page files have colors typed in directly. They need to move to shared color names first, or the restyle will be patchy.
+- How far it reaches is decision 2.
 
-- **2026-11-11:** the keyword note proposed turning each logged seed into a variety page on PL&C.
-- **2026-12-05:** Katy ruled that out: "I don't want to publish from the seed organizer to the blog -- that feels weird." The keyword strategy page marks it dropped, but the Simple Seed Organizer row still shows the idea without that note.
+**3. The address**
 
-This proposal keeps the 12/05 decision: nothing is published from the organizer to the blog. The suggested reading of part 3 is that the organizer is *raw material*. Katy's own seed list, viability dates and use-first picks prompt articles and posts that she writes and approves. If she wants variety pages back, that reverses 12/05 and should be said outright.
+- Moving under peaceloveandcompost.com is on the table, but Katy has not decided. The options are in decision 1.
+- If it moves, the old address redirects page by page, and the simpleseedorganizer.app registration is kept so old links don't break.
 
-Part 2 doesn't depend on the answer.
+## Open decisions for Katy
+
+### 1. Where should the organizer live?
+
+**Undecided. This proposal doesn't recommend one.** Today the blog is WordPress on IONOS, which also runs its DNS. The app is a separate Next.js deploy on Vercel.
+
+| | **A. Subdomain** | **B. Subfolder** | **C. Stay put for now** |
+| --- | --- | --- | --- |
+| Example | `seeds.peaceloveandcompost.com` | `peaceloveandcompost.com/seeds` | `simpleseedorganizer.app` |
+| Reads as | A sister site | Part of the blog | A separate product |
+| Search | Google can treat it as its own site, so it may share less of the blog's standing | Sits on the blog's own site, the closest tie of the three | No tie beyond links |
+| WordPress and the app | Stay fully separate. One new DNS record at IONOS points to Vercel | Share one address, so something must send `/seeds` to Vercel and the rest to WordPress | No change |
+| App code | Small: site address and sign-in settings | Larger: every path gains a prefix, including 18 direct calls to `/api` | None |
+| If it goes wrong | Only the organizer is affected | The blog can be affected too | Nothing to go wrong |
+| Privacy and security | Browser storage stays separate from WordPress | WordPress plugins' scripts share an origin with signed-in seed accounts | Separate |
+| Undoing it | Easy | Harder | Not needed |
+
+**B needs a feasibility check first.** Either IONOS forwards `/seeds` to Vercel, which its hosting plan may not allow (not checked), or the whole blog is routed through Vercel, which puts every blog page behind a new layer.
+
+**A and B both need:**
+
+- Permanent redirects from simpleseedorganizer.app, page by page, keeping the source tags. Little search standing is at risk: 6 impressions and 0 clicks in 30 days.
+- Everyone to sign in again once, because sign-in is remembered per address.
+- The new address added to Supabase's sign-in redirect list before the switch, plus a check of Stripe checkout and the installed phone app.
+- The blog's click counter updated. The PLC Site Fixes plugin counts clicks, and an Ads conversion, only on links to simpleseedorganizer.app.
+- A Search Console property that covers the new address, and the Key URLs in Notion updated once it's live.
+
+### 2. How far does the new look go?
+
+- **A. Signed-out pages only:** landing, pricing, login and legal pages. Smallest job, but the look changes when someone signs in.
+- **B. Everything at once:** consistent from day one, and the largest single change to review.
+- **C. Signed-out pages first, then the signed-in app** *(suggested)*: readers from the blog see the match soonest, and each step is small enough to review.
+
+### 3. What does "a source of content for the ecosystem" include?
+
+On 2026-12-05 Katy ruled out turning logged seeds into blog pages: "I don't want to publish from the seed organizer to the blog -- that feels weird." The Simple Seed Organizer row in Notion still shows that 2026-11-11 idea without a note that it was dropped.
+
+- **A. Raw material only** *(assumed here)*: Katy's seed list, viability dates and use-first picks prompt posts that she writes and approves. Nothing is published automatically.
+- **B. Bring back variety pages:** seed data becomes pages on the blog. This reverses the 12/05 decision and needs its own change.
+
+**What each decision holds up:** decision 2 shapes the Figma round. Decision 1 is needed before the address work is specified, but not before the Figma round. Decision 3 holds up nothing in this change.
 
 ## Capabilities
 
 ### New Capabilities
 
 - `seed-organizer-blog-referral`: the landing page section that sends organizer visitors to Peace Love & Compost, with tagged links and a counted click.
+- `seed-organizer-address`: where the organizer is served from, and how old links reach it. Written only after decision 1. If Katy picks C, it drops out of this change.
 
 ### Modified Capabilities
 
-None. `plc-tools-touchpoints` already covers the blog → organizer direction and stays as it is.
+- `simple-seed-organizer-design-system`: the organizer's design system takes its type and color direction from PL&C.
+- `plc-tools-touchpoints`: only if the address changes, because it names simpleseedorganizer.app as the link target.
 
 ## Impact
 
 - **Code:** `experiments/simple-seed-organizer/prototype/app/`
   - a new section component, placed in `components/LandingPage.tsx`
   - `lib/analytics-events.ts` and `lib/analytics.ts` for the click event
+  - `app/globals.css`, `app/layout.tsx` and the 46 files with typed-in colors, for the new look
+  - `lib/site-url.ts`, `public/manifest.json` and redirects, if the address changes. A subfolder also touches `next.config.ts` and every direct `/api` call
   - The older static page in `experiments/simple-seed-organizer/landing/` isn't what the domain serves, and stays untouched.
+- **Outside the repo, if the address changes:** IONOS DNS, Vercel domains, Supabase, the PLC Site Fixes plugin and the blog's existing links. Each is a live change that needs Katy's yes.
 - **Where it was checked (2026-12-23):** simpleseedorganizer.app answers 200 from the Vercel project `simple-seed-organizer`, production deployment of commit `d81ffdf` (2026-12-06).
 - **Deploys are manual:** `vercel.json` turns off automatic Git deployments, so merging won't publish the section. Going live needs a deploy with Katy's yes. That deploy also carries one merged fix that isn't live yet (`f3da79d`, the `experiment_slug` label on page views).
 - **Search value:** the landing page's content loads in the browser. The HTML the server sends holds only the header and a loading spinner, so search engines may see the blog links late or not at all. Fixing that is outside this change, but it matters if part 3 leans on search.
@@ -94,7 +148,7 @@ None. `plc-tools-touchpoints` already covers the blog → organizer direction an
 
 **Not drawn yet.** The Notion decision of 2026-12-23 sets the order: proposal, then Figma, with a stop for Katy's approval after each. The schema normally asks for a first round alongside the proposal, so this proposal's scope stays provisional until that round is approved.
 
-Next, once this is approved: a design file titled `seed-organizer-plc-pivot`, page `02 Proposed`, auto layout only, showing the section in place at desktop and phone widths. Later rounds each get a new page and carry forward any edits Katy makes by hand.
+Next, once this is approved: a design file titled `seed-organizer-plc-pivot`, page `02 Proposed`, auto layout only, showing the landing page in the PL&C-aligned look with the new section in place, at desktop and phone widths. It will be a high fidelity prototype, because look and feel is the question it answers. Later rounds each get a new page and carry forward any edits Katy makes by hand.
 
 ## Optional links
 
@@ -102,4 +156,5 @@ Next, once this is approved: a design file titled `seed-organizer-plc-pivot`, pa
 - Experiment directory: `experiments/simple-seed-organizer/`
 - Notion: [Simple Seed Organizer](https://app.notion.com/p/399b908d7b378066856ee828e8301f9f) (status and pivot decision) and [Keyword strategy](https://app.notion.com/p/415b908d7b37815ba674e30754d186b5)
 - Blog → organizer work: `openspec/changes/archive/2026-12-06-plc-gardening-tools/`
+- PL&C design file: [Figma](https://www.figma.com/design/m62hKkECghZbu0RQtQ9VmD)
 - Current landing design: [Simple Seed Organizer Figma file](https://www.figma.com/design/S8YJQugvMmn5jaRqwFM5XO/Simple-Seed-Organizer?node-id=18-2709), node `18:2709`
