@@ -43,7 +43,7 @@ Katy's time counts at $30 an hour.
 - [x] 2.2 Create the private Notion ledger (T5). Needed before 3.3.
 - [x] 2.3 The PDFs of Upwork's User Agreement and Terms of Use. Both sites are allowed in the environment, but Upwork blocks automated reading. Needed to finish 3.1.
 - [x] 2.4 D8: who starts each search. Katy, every time (settled by Upwork's terms).
-- [x] 2.5 D5: the exact AI line. Approved 2026-12-23, wording in the skill.
+- [x] 2.5 D5: the exact AI line. Approved 2026-12-23, reworded the same day to open with "Full disclosure". Wording in the skill.
 - [ ] 2.6 D6 and D7: ID timing, and the exact profile text. Needed before 5.3.
 - [ ] 2.9 Katy opts out of AI training in her Upwork settings (User Agreement 2.4). Needed before any client file is sent or received.
 - [x] 2.7 D10 A: Katy picks the jobs. Specs, design and three `02.1` Figma pages updated to match.

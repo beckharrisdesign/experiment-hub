@@ -135,8 +135,12 @@ At most three at a time. If she picks more, do the first three and hold the rest
 8. **If Upwork asks her to confirm a policy** before it opens a preview, show her its exact words and wait.
    Run `acknowledge_policy` only after she types that she understands. Never do it for her. Drafts can be
    shown meanwhile, marked "not previewed yet", and can't be approved until the preview is checked.
+9. **Read the whole preview.** A preview lasts about 15 minutes, so it is a check, not something to hold for her.
+   Put any location limit under "From the post", even when Upwork says she can apply. Ignore the boost
+   suggestions. Note the Dispute Assistance terms for step 4.
 
-**AI line** (approved by Katy, use it word for word): "I use AI tools to help draft and produce work. I direct every job, check every file myself, and nothing reaches you until I've approved it."
+**AI line** (approved by Katy on 2026-12-23, use it word for word in every proposal, near the end, just
+before the question to the client): "Full disclosure: I use AI tools to help draft and produce my work, including this note. I direct every job and check every file myself, and nothing reaches you until I've approved it."
 
 A draft without it isn't shown. Fix it first. The line is a promise, so no file goes to a client until she
 has opened and approved it.
@@ -173,6 +177,8 @@ has opened and approved it.
 2. Open a **fresh** preview. Compare the text, answers, price, attachments, Connects cost and boost
    (none) with what she approved.
 3. Any difference: send nothing, show it and ask again.
+   **Fixed price:** the preview carries Upwork's Dispute Assistance terms. Show her its exact paragraphs and
+   its question with the review. Without her own answer, don't send.
 4. If all match, run `confirm_preview` once.
 5. Check `list_freelancer_proposals` for the proposal and `get_freelancer_dashboard` for the balance,
    then tell her the Connects spent and left. Upwork's status "Accepted" means **submitted**, not won.
