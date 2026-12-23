@@ -148,19 +148,27 @@ On 2026-12-05 Katy ruled out turning logged seeds into blog pages: "I don't want
 
 ## Figma round
 
-**Third drawing, 2026-12-23, waiting for Katy's approval.** Her notes on round 02.2: "I need the columns to align from section to section", "make sure we're using tokens wherever we can, and that this set of pages uses the same tokens as PLC." Before that: "we should be using MVDS for all experiment work or blog work."
+**Fourth drawing, 2026-12-23, waiting for Katy's approval.** Her note on round 02.3: "this is a lot of three cols left aligned. Lets mix it up a little bit before moving forward." On round 02.2: "I need the columns to align from section to section", "make sure we're using tokens wherever we can, and that this set of pages uses the same tokens as PLC." Before that: "we should be using MVDS for all experiment work or blog work."
 
-|                    |                                                                                                                                                           |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| File               | [`seed-organizer-plc-pivot`](https://www.figma.com/design/Vqr6VBy0O2D30LnymVIIC9)                                                                         |
-| Current round      | Page [`02.3 Proposed — shared grid, blog tokens`](https://www.figma.com/design/Vqr6VBy0O2D30LnymVIIC9?node-id=20-117) (`20:117`), high fidelity prototype |
-| Landing and signup | `Proposed · Landing · Desktop 1440` (`20:134`), `Proposed · Landing · Phone 390` (`20:440`)                                                               |
-| Sign-in            | `Proposed · Sign in · Desktop 1440` (`20:740`), `Proposed · Sign in · Phone 390` (`20:852`)                                                               |
-| Library            | MVDS Core, checked against `@beckharrisdesign/mvds` 0.7.0                                                                                                 |
-| Tokens             | `PL&C site tokens (WordPress)` holds the blog's values; `PL&C — MVDS preset` links MVDS token names to them, in light and dark modes                      |
-| Superseded         | `02 Proposed` (`3:4`), `02.1 Proposed — sign-in page` (`5:151`), `02.2 Proposed — built on MVDS` (`11:317`), and the local kit on `00 Components` (`0:1`) |
+|                    |                                                                                                                                                                                                                  |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| File               | [`seed-organizer-plc-pivot`](https://www.figma.com/design/Vqr6VBy0O2D30LnymVIIC9)                                                                                                                                |
+| Current round      | Page [`02.4 Proposed — varied layouts, same grid`](https://www.figma.com/design/Vqr6VBy0O2D30LnymVIIC9?node-id=23-70) (`23:70`), high fidelity prototype                                                         |
+| Landing and signup | `Proposed · Landing · Desktop 1440` (`23:81`), `Proposed · Landing · Phone 390` (`23:228`)                                                                                                                       |
+| Sign-in            | `Proposed · Sign in · Desktop 1440` (`23:372`), `Proposed · Sign in · Phone 390` (`23:425`)                                                                                                                      |
+| Library            | MVDS Core, checked against `@beckharrisdesign/mvds` 0.7.0                                                                                                                                                        |
+| Tokens             | `PL&C site tokens (WordPress)` holds the blog's values; `PL&C — MVDS preset` links MVDS token names to them, in light and dark modes                                                                             |
+| Superseded         | `02 Proposed` (`3:4`), `02.1 Proposed — sign-in page` (`5:151`), `02.2 Proposed — built on MVDS` (`11:317`), `02.3 Proposed — shared grid, blog tokens` (`20:117`), and the local kit on `00 Components` (`0:1`) |
 
-- **Grid:** MVDS Grid, 12 columns with 24px gaps, inside the 1280px Container. Thirds span 4 and two-thirds span 8, so at 1440 every section's columns start at 112, 525 or 939px.
+- **Grid:** MVDS Grid, 12 columns with 24px gaps, inside the 1280px Container. Every section uses the same thirds (112, 525 or 939px at 1440) or halves (112 or 732px).
+- **Section layouts at desktop:** each one differs, and only Features keeps three even columns.
+  - Hero: text on one third, painting on two.
+  - Features: centered, three columns.
+  - Pricing: heading and intro on halves, over two half-width cards.
+  - Problem: heading on one third, a ruled list on the other two.
+  - From the blog: this month's guide as a large card on the left; the intro and the seed chart article on the right.
+  - Signup: centered, with the form in the middle third, as on the sign-in page.
+- **Phone:** one column. Features and the signup heading are centered, and the blog intro comes before the two articles.
 - **Look:** the blog's cream, near-black, white and black, square corners, Fraunces throughout. The black header and footer are the preset's dark mode. The signup band is the blog's dark background; the green in earlier rounds isn't a blog token.
 - **Tie to the blog:** the blog section above signup, "by Peace Love & Compost" in the header and footer, and a blog link in the footer.
 - **Added beyond the section:** a hero painting, reused from the blog's seed organizer article.
@@ -197,8 +205,9 @@ What the package can't express yet. The round shows what MVDS does today instead
 2. **Button text.** The blog's is 20px at weight 600. MVDS buttons use the small size at 500.
 3. **Figtree for dates and captions.** MVDS has one font token for headings and one for everything else.
 4. **A highlighted card.** The Home Garden plan loses its dark outline.
-5. **A 3:2 photo frame.** The hero painting is cropped to 16:9.
-6. **A 48px text field.** The largest is 40px.
+5. **A card with its photo on the side.** MVDS cards only stack. The seed chart article needs one.
+6. **A 3:2 photo frame.** The hero painting is cropped to 16:9.
+7. **A 48px text field.** The largest is 40px.
 
 Where the Figma library trails the package: no 48px button, card and photo corners not tied to the radius token, no room for content inside Section, Chrome and Card (those are detached in the round), and an older Field.
 
