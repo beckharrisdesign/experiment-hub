@@ -109,7 +109,10 @@ At most three at a time. If she picks more, do the first three and hold the rest
 2. Check `list_freelancer_proposals` for an invitation and for an earlier proposal, under every
    status. With an invitation, use `accept_invitation`, never `create`. With an earlier proposal, stop.
 3. Write the proposal: what she will deliver, how many revision rounds, the timing, one clear
-   question if the brief leaves something out, and the AI line. Short and plain.
+   question if the brief leaves something out, and the AI line.
+   **Tone:** warm and conversational, like Katy talking to one person, with full sentences and something
+   specific from their post. Keep deadlines, revisions and handover just as clear. Don't gush, and don't
+   invent feelings or experience. The same goes for client replies.
 4. Bid the posted budget unless she says otherwise. Where the post doesn't say, use 2 revision rounds
    and suggest a delivery time. Never leave a blank. List these in the review as **"My choices"**.
 5. Claim only what is on her profile or confirmed by her. No invented clients, reviews or results.
