@@ -174,7 +174,7 @@ On 2026-12-05 Katy ruled out turning logged seeds into blog pages: "I don't want
 - **Tie to the blog:** the blog section above signup, "by Peace Love & Compost" in the header and footer, and a blog link in the footer.
 - **Added beyond the section:** a hero painting, reused from the blog's seed organizer article.
 - **Unchanged:** the live page's section order and wording, except a shorter password hint and the new blog section.
-- **Drawn since, for [`design.md`](design.md):** the current pages (`01 Current state`), and round `02.7` with the phone copy, a tablet landing page, pricing, password reset and legal pages. Round 02.7 waits for approval. The signed-in app isn't drawn yet.
+- **Drawn since, for [`design.md`](design.md):** the current pages (`01 Current state`), and round `02.7` with the phone copy, a tablet landing page, pricing, password reset and legal pages. Katy approved round 02.7 with the design on 2026-12-23. The signed-in app isn't drawn yet.
 
 ### Blog tokens
 

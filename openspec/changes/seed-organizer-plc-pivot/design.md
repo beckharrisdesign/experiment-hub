@@ -43,7 +43,7 @@ Four facts about the app shape this design:
 | Libraries / version | `@beckharrisdesign/mvds` 0.7.0 in code. MVDS Core in Figma, which trails the package (see the [proposal](proposal.md#mvds-gaps))                                                                                                                                                                                                                                                              |
 | Code Connect        | None. Pages are assembled from MVDS components, which own their mappings. `@figma` comments in the files this change rebuilds move to the frames above                                                                                                                                                                                                                                        |
 | Breakpoints         | S 480 / L 1024 (BHD Content Types). Drawn at 390, 1024 and 1440. One column below 768px, the 12-column grid from 768px up                                                                                                                                                                                                                                                                     |
-| Status              | 02.6 approved 2026-12-23. 02.7 waits for Katy's approval with this document                                                                                                                                                                                                                                                                                                                   |
+| Status              | 02.6 approved 2026-12-23. 02.7 and this document approved 2026-12-23                                                                                                                                                                                                                                                                                                                          |
 
 File and page names follow `rules/figma.mdc`: one file per change, `01` for today's pages, `02.x` for each round. A shown round is never edited.
 
@@ -51,12 +51,12 @@ File and page names follow `rules/figma.mdc`: one file per change, `01` for toda
 
 - The phone landing page carries Katy's copy edits from 02.6: her heading, no intro paragraph.
 - The tablet landing page keeps the desktop layouts on a narrower grid (960px of content, 24px gaps).
-- Pricing and both password pages use the app's current words.
+- Pricing and both password pages use the app's current words. The signed-out pricing page then changes as decision 13 says.
 - Privacy and Terms share one template, with text held to 8 of 12 columns. The prototype shows a sample. The full legal text ships unchanged.
 
 ## Month card content
 
-**Draft, for Katy to approve.** Each text is taken from that month's published guide and follows the approved December card. Every title reads "What to plant in [month] in Central Texas". Every link reads "Read this month's guide".
+**Approved with this document on 2026-12-23.** Each text is taken from that month's published guide and follows the approved December card. Every title reads "What to plant in [month] in Central Texas". Every link reads "Read this month's guide".
 
 | Month     | Card text                                                                                                 | Cover on the blog              |
 | --------- | --------------------------------------------------------------------------------------------------------- | ------------------------------ |
@@ -109,15 +109,10 @@ Links follow `/what-to-plant-in-<month>-central-texas/`, except July: `/what-im-
     - The header's Features, Pricing and "Get started" links lead to the landing page from every page. Today they do nothing outside it.
 11. **MVDS gaps become MVDS issues** before the build starts: the six gaps, plus one for the Figma library. The organizer shows MVDS defaults until they land.
 12. **Contrast on the preset**, worked out from the token values: the lowest text pairing is 13:1 (`foreground` on `background`). AA needs 4.5:1. Button and field outlines are 13:1 or higher. MVDS draws its focus ring at half strength, which comes to about 3:1 on cream, just past the 3:1 AA asks for. The build checks the real pages.
+13. **Pricing, signed out, says "Get started".** Visitors with no account no longer see "Current plan", both buttons say "Get started", and the free plan is "Stash Starter" on both pages. Signed-in visitors see what they see today. Round 02.7 shows the old wording, so a new Figma page, `02.8`, shows this before it's built.
+14. **July uses a crop of the blog's basil photo** until the blog has a painted July cover.
 
-## Open choices
-
-- **Pricing page, signed out.** Today it tells someone with no account that the free plan is their "Current plan" and offers "Back to app". It also says "Seed Stash Starter" where the landing page says "Stash Starter".
-  1. Keep it. This is what 02.7 shows.
-  2. For signed-out visitors, drop "Current plan", make both buttons "Get started", and use "Stash Starter" on both pages. _Recommended._
-- **July's picture.** The other 11 covers are paintings made for this shape. July's is an upright photo.
-  1. Crop the photo for now, and swap it if the blog gets a painted July cover. _Recommended; July is six months away._
-  2. Wait for a painted cover before launch.
+Katy approved the design on 2026-12-23 ("approve the design") without choosing between the options for 13 and 14, so both use the recommended one. Either can still change before the build.
 
 ## Risks / Trade-offs
 
