@@ -35,11 +35,11 @@ The blog already points to the organizer: a Tools menu, a footer call to action,
 
 **Expect small numbers at first.** From 2026-12-07 to 2026-12-22, Google Analytics shows:
 
-| | Organizer | PL&C |
-| --- | --- | --- |
-| Page views | 8 | 158 |
-| Sessions started | 8 | 135 |
-| Arrived from the other site | 3 | not tagged yet |
+|                             | Organizer | PL&C           |
+| --------------------------- | --------- | -------------- |
+| Page views                  | 8         | 158            |
+| Sessions started            | 8         | 135            |
+| Arrived from the other site | 3         | not tagged yet |
 
 These counts aren't filtered for Katy's own visits. Search sent the organizer 0 clicks and 6 impressions in the 30 days to 2026-12-22.
 
@@ -49,11 +49,11 @@ So the section completes the loop, but it can't bring the blog much traffic by i
 
 The pivot has three parts. This change builds the second, and brings the organizer closer to the blog in look and address.
 
-| Part | Direction | State |
-| --- | --- | --- |
-| 1 | Blog → organizer | Live since 2026-12-06 (`plc-tools-touchpoints`) |
-| 2 | Organizer → blog | **This change** |
-| 3 | Organizer as a content source | Direction only. Needs Katy's decision, then its own change |
+| Part | Direction                     | State                                                      |
+| ---- | ----------------------------- | ---------------------------------------------------------- |
+| 1    | Blog → organizer              | Live since 2026-12-06 (`plc-tools-touchpoints`)            |
+| 2    | Organizer → blog              | **This change**                                            |
+| 3    | Organizer as a content source | Direction only. Needs Katy's decision, then its own change |
 
 **1. The landing page section**
 
@@ -69,7 +69,7 @@ The pivot has three parts. This change builds the second, and brings the organiz
 - **What shifts:** type, color, buttons and surfaces, plus a visible "by Peace Love & Compost" tie in the header or footer. The Figma round sets the exact values against the blog's current design.
 - **What stays:** page structure, features and the seed list's readability. Seed-age colors carry meaning, so they change only if they stay easy to tell apart.
 - **Size of the job:** 46 component and page files have colors typed in directly. They need to move to shared color names first, or the restyle will be patchy.
-- How far it reaches is decision 2.
+- Order: signed-out pages first, then the signed-in app (decision 2).
 
 **3. The address**
 
@@ -82,16 +82,16 @@ The pivot has three parts. This change builds the second, and brings the organiz
 
 **Undecided. This proposal doesn't recommend one.** Today the blog is WordPress on IONOS, which also runs its DNS. The app is a separate Next.js deploy on Vercel.
 
-| | **A. Subdomain** | **B. Subfolder** | **C. Stay put for now** |
-| --- | --- | --- | --- |
-| Example | `seeds.peaceloveandcompost.com` | `peaceloveandcompost.com/seeds` | `simpleseedorganizer.app` |
-| Reads as | A sister site | Part of the blog | A separate product |
-| Search | Google can treat it as its own site, so it may share less of the blog's standing | Sits on the blog's own site, the closest tie of the three | No tie beyond links |
-| WordPress and the app | Stay fully separate. One new DNS record at IONOS points to Vercel | Share one address, so something must send `/seeds` to Vercel and the rest to WordPress | No change |
-| App code | Small: site address and sign-in settings | Larger: every path gains a prefix, including 18 direct calls to `/api` | None |
-| If it goes wrong | Only the organizer is affected | The blog can be affected too | Nothing to go wrong |
-| Privacy and security | Browser storage stays separate from WordPress | WordPress plugins' scripts share an origin with signed-in seed accounts | Separate |
-| Undoing it | Easy | Harder | Not needed |
+|                       | **A. Subdomain**                                                                 | **B. Subfolder**                                                                       | **C. Stay put for now**   |
+| --------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------- |
+| Example               | `seeds.peaceloveandcompost.com`                                                  | `peaceloveandcompost.com/seeds`                                                        | `simpleseedorganizer.app` |
+| Reads as              | A sister site                                                                    | Part of the blog                                                                       | A separate product        |
+| Search                | Google can treat it as its own site, so it may share less of the blog's standing | Sits on the blog's own site, the closest tie of the three                              | No tie beyond links       |
+| WordPress and the app | Stay fully separate. One new DNS record at IONOS points to Vercel                | Share one address, so something must send `/seeds` to Vercel and the rest to WordPress | No change                 |
+| App code              | Small: site address and sign-in settings                                         | Larger: every path gains a prefix, including 18 direct calls to `/api`                 | None                      |
+| If it goes wrong      | Only the organizer is affected                                                   | The blog can be affected too                                                           | Nothing to go wrong       |
+| Privacy and security  | Browser storage stays separate from WordPress                                    | WordPress plugins' scripts share an origin with signed-in seed accounts                | Separate                  |
+| Undoing it            | Easy                                                                             | Harder                                                                                 | Not needed                |
 
 **B needs a feasibility check first.** Either IONOS forwards `/seeds` to Vercel, which its hosting plan may not allow (not checked), or the whole blog is routed through Vercel, which puts every blog page behind a new layer.
 
@@ -105,18 +105,20 @@ The pivot has three parts. This change builds the second, and brings the organiz
 
 ### 2. How far does the new look go?
 
+**Decided 2026-12-23: C.** Katy: "choose C".
+
 - **A. Signed-out pages only:** landing, pricing, login and legal pages. Smallest job, but the look changes when someone signs in.
 - **B. Everything at once:** consistent from day one, and the largest single change to review.
-- **C. Signed-out pages first, then the signed-in app** *(suggested)*: readers from the blog see the match soonest, and each step is small enough to review.
+- **C. Signed-out pages first, then the signed-in app** _(chosen)_: readers from the blog see the match soonest, and each step is small enough to review.
 
 ### 3. What does "a source of content for the ecosystem" include?
 
 On 2026-12-05 Katy ruled out turning logged seeds into blog pages: "I don't want to publish from the seed organizer to the blog -- that feels weird." The Simple Seed Organizer row in Notion still shows that 2026-11-11 idea without a note that it was dropped.
 
-- **A. Raw material only** *(assumed here)*: Katy's seed list, viability dates and use-first picks prompt posts that she writes and approves. Nothing is published automatically.
+- **A. Raw material only** _(assumed here)_: Katy's seed list, viability dates and use-first picks prompt posts that she writes and approves. Nothing is published automatically.
 - **B. Bring back variety pages:** seed data becomes pages on the blog. This reverses the 12/05 decision and needs its own change.
 
-**What each decision holds up:** decision 2 shapes the Figma round. Decision 1 is needed before the address work is specified, but not before the Figma round. Decision 3 holds up nothing in this change.
+**What each decision holds up:** decision 2 is settled. Decision 1 is needed before the address work is specified, but not before the Figma round. Decision 3 holds up nothing in this change.
 
 ## Capabilities
 
@@ -146,9 +148,23 @@ On 2026-12-05 Katy ruled out turning logged seeds into blog pages: "I don't want
 
 ## Figma round
 
-**Not drawn yet.** The Notion decision of 2026-12-23 sets the order: proposal, then Figma, with a stop for Katy's approval after each. The schema normally asks for a first round alongside the proposal, so this proposal's scope stays provisional until that round is approved.
+**Drawn 2026-12-23, waiting for Katy's approval.** Katy approved this proposal first, following the Notion decision of 2026-12-23: proposal, then Figma, with a stop after each.
 
-Next, once this is approved: a design file titled `seed-organizer-plc-pivot`, page `02 Proposed`, auto layout only, showing the landing page in the PL&C-aligned look with the new section in place, at desktop and phone widths. It will be a high fidelity prototype, because look and feel is the question it answers. Later rounds each get a new page and carry forward any edits Katy makes by hand.
+|              |                                                                                                                   |
+| ------------ | ----------------------------------------------------------------------------------------------------------------- |
+| File         | [`seed-organizer-plc-pivot`](https://www.figma.com/design/Vqr6VBy0O2D30LnymVIIC9)                                 |
+| Page         | `02 Proposed` (`3:4`), high fidelity prototype, auto layout                                                       |
+| Frames       | `Proposed · Desktop 1440` (`3:5`), `Proposed · Phone 390` (`3:148`)                                               |
+| Blog section | Between "Stop struggling" and signup: `3:95` desktop, `3:234` phone                                               |
+| Local kit    | Page `00 Components` (`0:1`): colors, type styles and components. Not MVDS, because the target look is the blog's |
+
+- **Look:** black header and footer, cream `#EDE6DC`, near-black ink, forest green signup band, square corners, Fraunces and Figtree. Colors and type come from the blog's live captures of 2026-12-06 in the PL&C design file.
+- **Tie to the blog:** "by Peace Love & Compost" under the organizer's name in the header and footer, plus a blog link in the footer.
+- **Added beyond the section:** a hero painting, reused from the blog's seed organizer article.
+- **Unchanged:** the live page's section order and wording.
+- **Not drawn yet:** the as-is frames, the other signed-out pages and the signed-in app. The as-is pair belongs to `design.md`.
+
+Later rounds each get a new page and carry forward any edits Katy makes by hand.
 
 ## Optional links
 
