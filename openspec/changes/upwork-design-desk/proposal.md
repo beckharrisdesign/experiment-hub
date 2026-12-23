@@ -105,6 +105,8 @@ Sources:
   The review chats will contain job text too, so the design step has to say how those are cleared.
 - **Scheduled searches look allowed.** Upwork's FAQ says an assistant that supports scheduled tasks
   can run a search on the person's criteria, within the rate limits. Sending still needs a person.
+  Upwork's bots article, read in full on 2026-12-23, also warns that background polling can get an
+  account flagged. The full API and MCP terms have to settle this before D8 adds a schedule.
 
 Sources:
 [Using Upwork with AI agents (Upwork help article)](https://support.upwork.com/hc/en-us/articles/55446516654611-How-to-use-Upwork-with-AI-agents-through-MCP),

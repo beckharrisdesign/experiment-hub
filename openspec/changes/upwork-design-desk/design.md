@@ -120,7 +120,10 @@ they were, apart from anything the 30-day rule makes us clear.
   format, the send check and the stop line. An app would add upkeep before there is a paid job.
 - **T2. Previews are the safety catch.** A yes is matched to the job number, text, price, attachments
   and Connects cost in that review. A second preview is compared before confirming. Any difference
-  goes back to Katy. The connector's "always allow" setting stays off.
+  goes back to Katy. The connector's "always allow" setting stays off. If a send fails, Claude checks
+  Katy's sent proposals and Connects balance. If neither shows it, Claude doesn't keep retrying and
+  Katy contacts Upwork Support, as
+  [Upwork's AI agents article (opens in the browser)](https://support.upwork.com/hc/en-us/articles/55446516654611-How-to-use-Upwork-with-AI-agents-through-MCP) says.
 - **T3. One yes, one action.** "Yes to all" is accepted only when Katy types it in reply to a review
   she has seen. It covers that review's jobs and nothing later.
 - **T4. Filters run before drafting.** Fixed price, in the lane, clear deliverables, no AI ban, and an
@@ -139,7 +142,9 @@ they were, apart from anything the 30-day rule makes us clear.
   templates can't be resold as they are. So each set starts from a blank page or Katy's own
   template, uses free or client-supplied content where possible, and the terms go in the offer.
 - **T8. Replies are faster than bids.** Client messages don't wait for the daily review. Claude checks
-  for them whenever Katy opens a session, and on each scheduled run if D8 adds one.
+  for them whenever Katy opens a session, and on each scheduled run if D8 adds one. Claude never
+  checks in a loop: [Upwork's bots article (opens in the browser)](https://support.upwork.com/hc/en-us/articles/43342677368467-Use-bots-and-other-automation-properly)
+  lists background polling as a reason accounts get flagged.
 
 - **T9. Figma keeps Katy's side in full and the client's side as a summary (D9 A, decided 2026-12-23).** Drafts,
   edits, Katy's answers and the text sent are kept word for word. Each client turn gets a plain
