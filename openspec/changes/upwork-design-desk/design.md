@@ -149,7 +149,10 @@ they were, apart from what is cleared when a job closes.
 Read in full on 2026-12-23, from PDFs Katy saved:
 [Upwork API & MCP Terms of Use (legal page, opens in the browser)](https://www.upwork.com/legal#apimcpterms) and
 [Canva's Content License Agreement (legal page, opens in the browser)](https://www.canva.com/policies/content-license-agreement/).
-**Still unread:** Upwork's User Agreement and Terms of Use. The API & MCP terms win where they
+Also read in full that day, from [Upwork's Legal Center (legal page, opens in the browser)](https://www.upwork.com/legal):
+User Agreement v8.2, Terms of Use v4.12, Fixed-Price Escrow Instructions v4.9, Optional Service Contract
+Terms v1.7, Freelancer Membership Agreement v5.7 and Fee Agreement v12.8. Not read: the agreements for
+programs this work doesn't use, and the Privacy Policy, whose PDF is only a link. The API & MCP API & MCP terms win where they
 conflict (22.2). This is a plain reading, not legal advice. The terms apply to anyone who connects to
 Upwork's connector, so they apply here.
 
@@ -162,6 +165,24 @@ Upwork's connector, so they apply here.
 | **4.1** Searches must be a specific task the person directed, not continuous monitoring                                                                                                                                       | D8 A moves to a weekday schedule after five searches                    | Katy starts every search. No schedule unless Upwork confirms one in writing. Its FAQ excerpt allows one, but the terms are vaguer |
 | **8.6** Connector results stay in an AI system only for the immediate task, 30 days at most                                                                                                                                   | T6 reminds Katy to delete chats at day 21                               | Remind her as soon as a job is lost or closed. 30 days is the outer limit                                                         |
 | **10.6** Keep a log of each agent action: who approved it, which agent, what permission. Upwork can ask for it within 5 business days                                                                                         | No log is planned                                                       | Add an action log to the private ledger: time, job code, action, her yes. No client content                                       |
+
+### Second reading: User Agreement, Terms of Use and contract terms
+
+Nothing here stops the design. The skill now follows each rule below.
+
+| Rule                                                                                                                                                               | What it changes                                                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| **User Agreement 7.2** Before a contract, no contact details in a profile, proposal, message or file, including anything that leads to them, such as a website     | **D7's first pick changes:** the profile doesn't name BHD Labs. Samples go as an image or PDF, not a link                        |
+| **User Agreement 2.4** Unless she opts out, Upwork may train AI on what she sends and receives, client work included, and she vouches for the rights               | She can't give that right for Canva's content or a client's files, so she opts out before any client file moves (task 2.9)       |
+| **Optional Service Contract Terms 6, 7** These apply unless both sides agree otherwise. The client owns the finished work, and gets a list of anything third-party | The Canva licence line goes in the proposal, each delivery lists fonts and stock, and no client work goes in a portfolio unasked |
+| **User Agreement 3.3, Optional Terms 6.3, 7** Client material is confidential, and is returned or destroyed at the end or when asked                               | Files are cleared from Canva and Figma too. Anything marked confidential waits for the client's written OK                       |
+| **Escrow 4.1, 4.2, 4.4, 6, 7** Late replies can lose the money: 7 days for messages and cancellations, 5 for a dispute, 24 hours' notice of a missed deadline      | The skill tracks these dates and Katy submits work for payment, which starts the client's 14-day clock                           |
+| **Terms of Use 3.2** AI can't be used where a client restricts it                                                                                                  | Already covered by the filters and the "no AI" rule                                                                              |
+| **Terms of Use 3.5** No robots or access outside Upwork's own interface without permission                                                                         | The official connector is that permission, under the API & MCP terms                                                             |
+| **Membership 2, User Agreement 1.6** Upwork can ask for ID at any time, and it may cost Connects that aren't refunded                                              | D6 stays A. An ID request could use Connects that proposals need                                                                 |
+
+**Unclear:** the terms don't say whether using Claude or Canva on ordinary client files counts as sharing
+them. The AI line tells clients before they hire, but it isn't a client's written OK.
 
 ### Confirmed, no conflict
 
@@ -244,7 +265,7 @@ Upwork's connector, so they apply here.
 | --------------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------- |
 | No reviews yet, so clients pass         | Bid small, use practice pieces as samples if Katy approves them for her profile | May still win nothing in 60 Connects               |
 | Three kinds of job spread few bids thin | Record the kind on every bid; aim the next bids at whichever gets replies       | About 2 bids per kind is too few to compare fairly |
-| Two Upwork agreements are still unread  | Read the User Agreement and Terms of Use before the first send                  | A rule may differ, and the skill is fixed first    |
+| A reply comes too late to keep escrow   | The skill tracks each date and suggests a check every 2 days on open jobs       | Claude can't watch for messages, so Katy must ask  |
 | A contract runs past 30 days            | Keep job details in Upwork's own message room and reopen them there             | Rereading takes a little longer                    |
 | A Figma summary misses a detail         | Every client turn links to the exact words on Upwork                            | Looking back at exact words needs Upwork access    |
 | Picking adds a reply, and a long list   | Ten at a time; Katy tightens her filters if the list drags                      | Less hands-off than she first asked for            |

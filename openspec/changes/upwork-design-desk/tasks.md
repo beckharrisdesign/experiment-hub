@@ -41,18 +41,20 @@ Katy's time counts at $30 an hour.
 
 - [ ] 2.1 D2: add the experiment to the Notion BHD Labs Database as Ideation, not public, and create `experiments/upwork-design-desk/`.
 - [x] 2.2 Create the private Notion ledger (T5). Needed before 3.3.
-- [ ] 2.3 The PDFs of Upwork's User Agreement and Terms of Use. Both sites are allowed in the environment, but Upwork blocks automated reading. Needed to finish 3.1.
+- [x] 2.3 The PDFs of Upwork's User Agreement and Terms of Use. Both sites are allowed in the environment, but Upwork blocks automated reading. Needed to finish 3.1.
 - [x] 2.4 D8: who starts each search. Katy, every time (settled by Upwork's terms).
 - [x] 2.5 D5: the exact AI line. Approved 2026-12-23, wording in the skill.
 - [ ] 2.6 D6 and D7: ID timing, and the exact profile text. Needed before 5.3.
+- [ ] 2.9 Katy opts out of AI training in her Upwork settings (User Agreement 2.4). Needed before any client file is sent or received.
 - [x] 2.7 D10 A: Katy picks the jobs. Specs, design and three `02.1` Figma pages updated to match.
 - [x] 2.8 D11 A: her filter values, as listed in the skill.
 
 ## 3. Implementation
 
-- [ ] 3.1 Read Upwork's full terms, API and connector terms, and Canva's content licence. Record each rule that affects this work in `design.md` with its link. If one conflicts with the design, stop and show Katy. This includes whether summaries of client messages count as Upwork data (T9).
+- [x] 3.1 Read Upwork's full terms, API and connector terms, and Canva's content licence. Record each rule that affects this work in `design.md` with its link. If one conflicts with the design, stop and show Katy. This includes whether summaries of client messages count as Upwork data (T9).
   - Read in full on 2026-12-23, from PDFs Katy saved: Upwork's AI agents article and bots article. The Legal Center PDF lists the agreements but not their text.
-  - Also read in full on 2026-12-23: Upwork's API and MCP terms, and Canva's licence. **Conflicts found** and fixed after D10 A. Still to read before any send: User Agreement and Terms of Use.
+  - Also read in full on 2026-12-23: Upwork's API and MCP terms, and Canva's licence. **Conflicts found** and fixed after D10 A.
+  - Finished 2026-12-23: User Agreement, Terms of Use and the four contract and fee agreements that apply. One changes D7's first pick, and the rest are now rules in the skill. These new rules were **not** part of the dry runs in section 4.
 - [x] 3.2 Write `skills/upwork-design-desk/SKILL.md` (T1): Katy's filters (T4), the list she picks from, draft rules and AI line, review format, answer rules (T3), send check (T2), client replies (T8), Figma record (T9), action log, clearing Upwork text when a job closes (T6), stop line, and Canva licence limits (T7). It is a public file, so it holds no client, earnings or private profile details. Add it to the skills list in `CLAUDE.md`.
   - Written and listed 2026-12-23, with the filters Katy approved (2.8).
 - [x] 3.3 After 2.2, build the ledger with formulas for fee, Connects cost, profit and running total, plus the action log. Enter the proposal's worked example as made-up data.
