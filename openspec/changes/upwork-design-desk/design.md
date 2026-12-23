@@ -95,7 +95,7 @@ copies each turn into Figma. Every turn shows who spoke, when, what was said, an
 | Libraries / version | MVDS Core (team library, latest on 2026-12-23): Badge, text styles, color, spacing and radius variables                          |
 | Code Connect        | N/A, no code surface                                                                                                             |
 | Breakpoints         | L 1024 only. This is a record read in Figma, so there is no S 480 frame                                                          |
-| Status              | Proposed. All content is invented                                                                                                |
+| Status              | Approved 2026-12-23. All content is invented                                                                                     |
 
 | Step           | Page                                                                                                       | Frame   |
 | -------------- | ---------------------------------------------------------------------------------------------------------- | ------- |
@@ -141,7 +141,7 @@ they were, apart from anything the 30-day rule makes us clear.
 - **T8. Replies are faster than bids.** Client messages don't wait for the daily review. Claude checks
   for them whenever Katy opens a session, and on each scheduled run if D8 adds one.
 
-- **T9. Figma keeps Katy's side in full and the client's side as a summary (D9 A, open).** Drafts,
+- **T9. Figma keeps Katy's side in full and the client's side as a summary (D9 A, decided 2026-12-23).** Drafts,
   edits, Katy's answers and the text sent are kept word for word. Each client turn gets a plain
   summary, the time, and a link to the exact words on Upwork. Two reasons: Upwork's connector limits
   how long its data can be kept (30 days without written consent), and a client's words are theirs.
