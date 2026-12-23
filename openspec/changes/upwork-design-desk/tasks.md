@@ -44,7 +44,7 @@ Katy's time counts at $30 an hour.
 - [x] 2.3 The PDFs of Upwork's User Agreement and Terms of Use. Both sites are allowed in the environment, but Upwork blocks automated reading. Needed to finish 3.1.
 - [x] 2.4 D8: who starts each search. Katy, every time (settled by Upwork's terms).
 - [x] 2.5 D5: the exact AI line. Approved 2026-12-23, reworded the same day to open with "Full disclosure". Wording in the skill.
-- [ ] 2.6 D6 and D7: ID timing, and the exact profile text. Needed before 5.3. D6 A decided 2026-12-23: wait until Upwork asks. D7 is open.
+- [x] 2.6 D6 and D7: ID timing, and the exact profile text. Decided 2026-12-23. D6 A: wait until Upwork asks. D7 A: new title and bio, approved word for word and live on her profile.
 - [ ] 2.9 Katy opts out of AI training in her Upwork settings (User Agreement 2.4). Needed before any client file is sent or received.
 - [x] 2.7 D10 A: Katy picks the jobs. Specs, design and three `02.1` Figma pages updated to match.
 - [x] 2.8 D11 A: her filter values, as listed in the skill. Later the same day she added a temporary one: skip jobs that ask for a job success score.
@@ -89,7 +89,7 @@ connector doesn't return formula values.
 
 ## 5. First real round (each step waits for Katy)
 
-- [ ] 5.1 When Katy asks, run the first real search. She picks, then sees one review. Compare the real preview with the review format, and fix the skill if they differ. A preview sends nothing.
+- [x] 5.1 When Katy asks, run the first real search. She picks, then sees one review. Compare the real preview with the review format, and fix the skill if they differ. A preview sends nothing. Done 2026-12-23: two jobs picked, both previews compared, and the skill now covers the time limit, location limits and dispute terms.
 - [ ] 5.2 Time her first real review and ask how it reads on her phone. The target is about five minutes. She didn't report either in 4.7, so they are measured here.
 - [ ] 5.3 Send the first proposal only after her yes to that exact item, then check that it appears once in her sent proposals. The 30 days start here.
 - [ ] 5.4 At the stop line, give Katy the summary and ask what's next. Tick section 1 only for outcomes seen working, and note which were seen only with made-up data.

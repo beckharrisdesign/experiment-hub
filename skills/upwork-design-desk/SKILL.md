@@ -23,11 +23,11 @@ Background and reasons: `openspec/changes/upwork-design-desk/` (`design.md` has 
 
 Check `tasks.md` in that folder. Until each gate is met, use made-up data only.
 
-| Gate                                                  | Blocks                               |
-| ----------------------------------------------------- | ------------------------------------ |
-| ID timing (D6) and profile text (D7) decided          | Any send                             |
-| Katy has opted out of Upwork's AI training (task 2.9) | Sending or receiving any client file |
-| The checks in task section 4 pass                     | The first real search                |
+| Gate                                                      | Blocks                               |
+| --------------------------------------------------------- | ------------------------------------ |
+| ID timing (D6) and profile text (D7): **met**, 2026-12-23 | Any send                             |
+| Katy has opted out of Upwork's AI training (task 2.9)     | Sending or receiving any client file |
+| The checks in task section 4 pass                         | The first real search                |
 
 ## Rules that always hold
 
