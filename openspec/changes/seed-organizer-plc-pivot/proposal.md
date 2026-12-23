@@ -150,19 +150,20 @@ On 2026-12-05 Katy ruled out turning logged seeds into blog pages: "I don't want
 
 **Drawn 2026-12-23, waiting for Katy's approval.** Katy approved this proposal first, following the Notion decision of 2026-12-23: proposal, then Figma, with a stop after each.
 
-|              |                                                                                                                   |
-| ------------ | ----------------------------------------------------------------------------------------------------------------- |
-| File         | [`seed-organizer-plc-pivot`](https://www.figma.com/design/Vqr6VBy0O2D30LnymVIIC9)                                 |
-| Page         | `02 Proposed` (`3:4`), high fidelity prototype, auto layout                                                       |
-| Frames       | `Proposed · Desktop 1440` (`3:5`), `Proposed · Phone 390` (`3:148`)                                               |
-| Blog section | Between "Stop struggling" and signup: `3:95` desktop, `3:234` phone                                               |
-| Local kit    | Page `00 Components` (`0:1`): colors, type styles and components. Not MVDS, because the target look is the blog's |
+|              |                                                                                                                                          |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| File         | [`seed-organizer-plc-pivot`](https://www.figma.com/design/Vqr6VBy0O2D30LnymVIIC9)                                                        |
+| Page         | `02 Proposed` (`3:4`), high fidelity prototype, auto layout                                                                              |
+| Frames       | `Proposed · Desktop 1440` (`3:5`), `Proposed · Phone 390` (`3:148`)                                                                      |
+| Sign-in page | Page `02.1 Proposed — sign-in page` (`5:151`): `Proposed · Sign in · Desktop 1440` (`5:152`), `Proposed · Sign in · Phone 390` (`5:183`) |
+| Blog section | Between "Stop struggling" and signup: `3:95` desktop, `3:234` phone                                                                      |
+| Local kit    | Page `00 Components` (`0:1`): colors, type styles and components. Not MVDS, because the target look is the blog's                        |
 
 - **Look:** black header and footer, cream `#EDE6DC`, near-black ink, forest green signup band, square corners, Fraunces and Figtree. Colors and type come from the blog's live captures of 2026-12-06 in the PL&C design file.
 - **Tie to the blog:** "by Peace Love & Compost" under the organizer's name in the header and footer, plus a blog link in the footer.
 - **Added beyond the section:** a hero painting, reused from the blog's seed organizer article.
 - **Unchanged:** the live page's section order and wording.
-- **Not drawn yet:** the as-is frames, the other signed-out pages and the signed-in app. The as-is pair belongs to `design.md`.
+- **Not drawn yet:** the as-is frames, the remaining signed-out pages (pricing, password reset, legal) and the signed-in app. The as-is pair belongs to `design.md`.
 
 Later rounds each get a new page and carry forward any edits Katy makes by hand.
 
