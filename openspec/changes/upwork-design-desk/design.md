@@ -220,7 +220,7 @@ Upwork's connector, so they apply here.
   templates can't be resold as they are. So each set starts from a blank page or Katy's own
   template, uses free or client-supplied content where possible, and the terms go in the offer.
 - **T8. Replies are faster than bids.** Client messages don't wait for the daily review. Claude checks
-  for them when Katy asks or opens a session about Upwork work. Claude never
+  for them when Katy asks. Claude never
   checks in a loop: [Upwork's bots article (opens in the browser)](https://support.upwork.com/hc/en-us/articles/43342677368467-Use-bots-and-other-automation-properly)
   lists background polling as a reason accounts get flagged.
 

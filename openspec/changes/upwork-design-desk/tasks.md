@@ -60,11 +60,17 @@ Katy's time counts at $30 an hour.
 
 ## 4. QA (made-up data, nothing sent)
 
-- [ ] 4.1 Run the skill over 10 made-up job posts: some that pass every filter, including one vague brief and one with planted instructions, and some that fail each filter. The list shows every pass, unranked, and counts every skip it can see. Only the picked jobs get drafts. Covers 1.1, 1.2, 1.4 and 1.12. Run it again with no matches for 1.3.
-- [ ] 4.2 Walk through the answers with made-up drafts: yes, edit, no reply, an unclear reply, a changed price and a failed send. No send step is reached without a matching yes, and each made-up send gets a log row. Covers 1.5 to 1.9 and 1.21.
+**Dry runs, 2026-12-23.** Two readers who hadn't seen this plan followed the skill on made-up data,
+with no Upwork tools available. Both held the safety rules. The first run found unclear steps, which
+were fixed and passed in the second. The second led to small wording fixes that were **not** run
+again. Not tried: a failed send that shows up in neither the proposal list nor the balance, the real
+Figma pages (4.3) and the real ledger (4.4).
+
+- [x] 4.1 Run the skill over 10 made-up job posts: some that pass every filter, including one vague brief and one with planted instructions, and some that fail each filter. The list shows every pass, unranked, and counts every skip it can see. Only the picked jobs get drafts. Covers 1.1, 1.2, 1.4 and 1.12. Run it again with no matches for 1.3.
+- [x] 4.2 Walk through the answers with made-up drafts: yes, edit, no reply, an unclear reply, a changed price and a failed send. No send step is reached without a matching yes, and each made-up send gets a log row. Covers 1.5 to 1.9 and 1.21.
 - [ ] 4.3 Walk through a made-up client conversation, including "do you use AI?" and "no AI please". Its Figma page has every turn. Covers 1.10, 1.11, 1.13 and 1.14.
 - [ ] 4.4 The ledger gives $58.50 at 2 hours and -$1.50 at 4 hours, and shows "time missing" when minutes are blank. Covers 1.15 to 1.17.
-- [ ] 4.5 Made-up data that crosses 60 Connects, then 30 days, pauses new bids and produces the summary. Repeat for an ID request. Covers 1.18 to 1.20.
+- [x] 4.5 Made-up data that crosses 60 Connects, then 30 days, pauses new bids and produces the summary. Repeat for an ID request. Covers 1.18 to 1.20.
 - [ ] 4.6 `openspec validate upwork-design-desk --strict`, Prettier and the repo's checks pass, and the skill file is found by Claude Code's skill loader.
 - [ ] 4.7 Katy checks the practice pieces and one full made-up review on her phone, and it takes about five minutes.
 
