@@ -133,6 +133,52 @@ Once real work starts, each review and each client gets a new page, such as `R07
 `Job 3 · Client messages`. New turns are added to the end of that client's page; old turns stay as
 they were, apart from anything the 30-day rule makes us clear.
 
+## Terms check (task 3.1)
+
+Read in full on 2026-12-23, from PDFs Katy saved:
+[Upwork API & MCP Terms of Use (legal page, opens in the browser)](https://www.upwork.com/legal#apimcpterms) and
+[Canva's Content License Agreement (legal page, opens in the browser)](https://www.canva.com/policies/content-license-agreement/).
+**Still unread:** Upwork's User Agreement and Terms of Use. The API & MCP terms win where they
+conflict (22.2). This is a plain reading, not legal advice. The terms apply to anyone who connects to
+Upwork's connector, so they apply here.
+
+### Conflicts with the approved design (build paused until D10)
+
+| Rule                                                                                                                                                                                                                          | What the approved design does                                           | Fix proposed                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| **5.9** An agent can't pick, rank, score or recommend job posts or proposals by criteria it sets itself. It may show jobs using only the person's own search or filter criteria, and act on a specific post the person picked | Claude judges fit, drops "vague" jobs and drafts for the three it likes | **D10.** Katy sets the filters. Claude lists every match in Upwork's order. She picks, then Claude drafts                         |
+| **5.8(a), (d)** An agent can't accept binding agreements, or fund, withdraw or carry out payment actions                                                                                                                      | The spec lets Claude accept an offer or buy something after Katy's yes  | Katy does these herself on Upwork: offers, contract terms, buying Connects, withdrawals. Claude can summarize and remind          |
+| **4.1** Searches must be a specific task the person directed, not continuous monitoring                                                                                                                                       | D8 A moves to a weekday schedule after five searches                    | Katy starts every search. No schedule unless Upwork confirms one in writing. Its FAQ excerpt allows one, but the terms are vaguer |
+| **8.6** Connector results stay in an AI system only for the immediate task, 30 days at most                                                                                                                                   | T6 reminds Katy to delete chats at day 21                               | Remind her as soon as a job is lost or closed. 30 days is the outer limit                                                         |
+| **10.6** Keep a log of each agent action: who approved it, which agent, what permission. Upwork can ask for it within 5 business days                                                                                         | No log is planned                                                       | Add an action log to the private ledger: time, job code, action, her yes. No client content                                       |
+
+### Confirmed, no conflict
+
+- **Drafting and sending after a yes is allowed** (4.1, 5.9b).
+- **AI disclosure is required** at the outset and when asked (9.7). D5 stays, and the line can't be dropped.
+- **Figma isn't under the 30-day limit** (8.6), because it isn't an AI system. Copies saved there last
+  only as long as the job needs them. Katy's own notes and proposal text can stay. It is unclear
+  whether Claude's summaries of client messages count as her notes, so they are **cleared when the
+  job closes**, and the Figma file is shared with nobody.
+- **Upwork results never go into** memory notes, project knowledge or anything that trains AI (5.3, 8.6).
+  Katy checks that model training is off in her Claude and Figma settings.
+- **Only the connector is used to read Upwork.** No screenshots, extensions or page copying (5.2).
+- **No contact or payment outside Upwork** (5.12).
+- **Upwork can end access at any time** (17.4). Stored Upwork content is then deleted within 30 days.
+- **Worth knowing: 14.2** bars charging for an app, or output that depends on the connector, without
+  consent. Its heading is about developers charging Upwork users for an app, so this reads it as not
+  covering design work sold on Upwork. The wording is broad enough to ask Upwork about.
+
+### Canva
+
+- **One design, one client** (4A), with a written agreement that the client follows Canva's terms. Katy
+  stays liable. So each client gets their own design, and the terms go in the offer.
+- **Templates with Canva content are for use on Canva only** (5.5). T7's template link rule stands.
+- **Canva content can't be part of a logo or trademark**, fonts excepted (9.2).
+- **Not for client work:** Education, Disney, "Editorial Use Only" and non-commercial music content.
+- **Canva fonts stay in Canva** and its exports (9A), so they aren't moved into a client's PowerPoint file.
+- **No Canva stock content goes into AI tools** (9.14). Sets use text, shapes and the client's own files.
+
 ## Decisions
 
 - **T1. One skill file, no code.** `skills/upwork-design-desk/SKILL.md` holds the filters, the review

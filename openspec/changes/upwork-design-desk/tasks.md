@@ -44,10 +44,13 @@ Katy's time counts at $30 an hour.
 - [ ] 2.5 D5: the exact AI line, seen in the first draft. Needed before 5.2.
 - [ ] 2.6 D6 and D7: ID timing, and the exact profile text. Needed before 5.2.
 
+- [ ] 2.7 D10: who picks the jobs. Needed before 3.2. Then update the specs, design and a `02.1` Figma page to match.
+
 ## 3. Implementation
 
 - [ ] 3.1 Read Upwork's full terms, API and connector terms, and Canva's content licence. Record each rule that affects this work in `design.md` with its link. If one conflicts with the design, stop and show Katy. This includes whether summaries of client messages count as Upwork data (T9).
-  - Read in full on 2026-12-23, from PDFs Katy saved: Upwork's AI agents article and bots article. The Legal Center PDF lists the agreements but not their text. Still to read: API and MCP terms, User Agreement, Terms of Use, and Canva's licence.
+  - Read in full on 2026-12-23, from PDFs Katy saved: Upwork's AI agents article and bots article. The Legal Center PDF lists the agreements but not their text.
+  - Also read in full on 2026-12-23: Upwork's API and MCP terms, and Canva's licence. **Conflicts found**, so 3.2 is paused until D10. Still to read: User Agreement and Terms of Use.
 - [ ] 3.2 Write `skills/upwork-design-desk/SKILL.md` (T1): lane and filters (T4), draft rules and AI line, review format, answer rules (T3), send check (T2), client replies (T8), Figma record (T9), clearing Upwork text by day 30 with a day-21 reminder (T6), stop line, and Canva licence limits (T7). It is a public file, so it holds no client, earnings or private profile details. Add it to the skills list in `CLAUDE.md`.
 - [ ] 3.3 After 2.2, build the ledger with formulas for fee, Connects cost, profit and running total. Enter the proposal's worked example as made-up data.
 - [x] 3.4 Make one practice piece per kind of job: a template set, a one-page print PDF and a slide clean-up. Record which skill made it, how long it took and what failed. Update the design's gap column with what was found.
