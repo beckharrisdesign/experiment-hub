@@ -168,13 +168,13 @@ On 2026-12-05 Katy ruled out turning logged seeds into blog pages: "I don't want
   - Problem: heading on one third, a ruled list on the other two.
   - From the blog: a centered heading and button over two equal, half-width article cards.
   - Signup: centered, with the form in the middle third, as on the sign-in page.
-- **Katy's copy edits:** on the desktop frame the blog heading is now "I write about gardening, too." and the intro paragraph is gone. Her copy applies at every width. The phone frame (`28:321`) still shows the old copy; the drawing for `design.md` corrects it on a new page.
+- **Katy's copy edits:** on the desktop frame the blog heading is now "I write about gardening, too." and the intro paragraph is gone. Her copy applies at every width. The phone frame on 02.6 (`28:321`) still shows the old copy; page `02.7` (`34:4`) corrects it.
 - **Phone:** one column. Features, the blog heading and the signup heading are centered.
 - **Look:** the blog's cream, near-black, white and black, square corners, Fraunces throughout. The black header and footer are the preset's dark mode. The signup band is the blog's dark background; the green in earlier rounds isn't a blog token.
 - **Tie to the blog:** the blog section above signup, "by Peace Love & Compost" in the header and footer, and a blog link in the footer.
 - **Added beyond the section:** a hero painting, reused from the blog's seed organizer article.
 - **Unchanged:** the live page's section order and wording, except a shorter password hint and the new blog section.
-- **Not drawn yet:** the as-is frames, the remaining signed-out pages (pricing, password reset, legal) and the signed-in app. The as-is pair belongs to `design.md`.
+- **Drawn since, for [`design.md`](design.md):** the current pages (`01 Current state`), and round `02.7` with the phone copy, a tablet landing page, pricing, password reset and legal pages. Round 02.7 waits for approval. The signed-in app isn't drawn yet.
 
 ### Blog tokens
 
