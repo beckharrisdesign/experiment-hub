@@ -25,7 +25,6 @@ Check `tasks.md` in that folder. Until each gate is met, use made-up data only.
 
 | Gate                                                         | Blocks                |
 | ------------------------------------------------------------ | --------------------- |
-| The private ledger exists (task 2.2)                         | Any send              |
 | Upwork's User Agreement and Terms of Use are read (task 3.1) | Any send              |
 | AI line (D5), ID timing (D6) and profile text (D7) decided   | Any send              |
 | The checks in task section 4 pass                            | The first real search |
@@ -210,8 +209,13 @@ far enough to understand the thread.
   a name, and job titles become a plain description. Old turns change only when they are cleared
   (step 8). Never share the file.
 - **What AI did:** when files are made, write on that job's page which parts AI made and what Katy did.
-- **Ledger** (private Notion): job code, kind, dates, bid, fee, Connects, minutes, decision, result,
+- **Ledger** (private Notion page "Upwork design desk ledger", tables Rounds, Jobs and Action log): job code, kind, dates, bid, fee, Connects, minutes, decision, result,
   profit. A row starts when a job is drafted or a direct offer arrives, with the next free job code. Jobs only listed get no row.
+- **Filling a row:** always link the job to its round, or it won't count toward the stop line. Fill in
+  "Connects spent" at the send. Tick "Got a reply" when the client answers, and leave it ticked.
+- **Reading a total:** Notion's connector returns formula fields as links, not values. Work the figure
+  out from the rows with a script, then confirm it by filtering on that formula. If any number is
+  missing, say so beside the total.
 - **Minutes:** once every job in a review has an answer, after a file check, or when no message is
   left waiting, ask once "about how many minutes was that?" Split a review evenly across its jobs. A missing answer is
   "time missing", never zero.

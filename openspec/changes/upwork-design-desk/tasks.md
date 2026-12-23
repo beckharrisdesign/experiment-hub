@@ -40,7 +40,7 @@ Katy's time counts at $30 an hour.
 ## 2. Katy's yeses (asked one at a time, when each is needed)
 
 - [ ] 2.1 D2: add the experiment to the Notion BHD Labs Database as Ideation, not public, and create `experiments/upwork-design-desk/`.
-- [ ] 2.2 Create the private Notion ledger (T5). Needed before 3.3.
+- [x] 2.2 Create the private Notion ledger (T5). Needed before 3.3.
 - [ ] 2.3 The PDFs of Upwork's User Agreement and Terms of Use. Both sites are allowed in the environment, but Upwork blocks automated reading. Needed to finish 3.1.
 - [x] 2.4 D8: who starts each search. Katy, every time (settled by Upwork's terms).
 - [ ] 2.5 D5: the exact AI line, seen in the first draft. Needed before 5.2.
@@ -55,7 +55,7 @@ Katy's time counts at $30 an hour.
   - Also read in full on 2026-12-23: Upwork's API and MCP terms, and Canva's licence. **Conflicts found** and fixed after D10 A. Still to read before any send: User Agreement and Terms of Use.
 - [x] 3.2 Write `skills/upwork-design-desk/SKILL.md` (T1): Katy's filters (T4), the list she picks from, draft rules and AI line, review format, answer rules (T3), send check (T2), client replies (T8), Figma record (T9), action log, clearing Upwork text when a job closes (T6), stop line, and Canva licence limits (T7). It is a public file, so it holds no client, earnings or private profile details. Add it to the skills list in `CLAUDE.md`.
   - Written and listed 2026-12-23, with the filters Katy approved (2.8).
-- [ ] 3.3 After 2.2, build the ledger with formulas for fee, Connects cost, profit and running total, plus the action log. Enter the proposal's worked example as made-up data.
+- [x] 3.3 After 2.2, build the ledger with formulas for fee, Connects cost, profit and running total, plus the action log. Enter the proposal's worked example as made-up data.
 - [x] 3.4 Make one practice piece per kind of job: a template set, a one-page print PDF and a slide clean-up. Record which skill made it, how long it took and what failed. Update the design's gap column with what was found.
 
 ## 4. QA (made-up data, nothing sent)
@@ -64,12 +64,18 @@ Katy's time counts at $30 an hour.
 with no Upwork tools available. Both held the safety rules. The first run found unclear steps, which
 were fixed and passed in the second. The second led to small wording fixes that were **not** run
 again. Not tried: a failed send that shows up in neither the proposal list nor the balance, the real
-Figma pages (4.3) and the real ledger (4.4).
+Figma pages (4.3).
+
+**Ledger check, 2026-12-23.** Katy approved it ("yes you can create the ledger"). Five made-up jobs in
+four test rounds gave the expected results: $58.50 at 2 hours, -$1.50 at 4 hours, a lost job as a
+loss, and "Time missing" and "Connects missing" for blanks. The stop line showed at exactly 60 Connects and at
+30 days, and not at 59 Connects and 29 days. Results were confirmed with Notion filters, because the
+connector doesn't return formula values.
 
 - [x] 4.1 Run the skill over 10 made-up job posts: some that pass every filter, including one vague brief and one with planted instructions, and some that fail each filter. The list shows every pass, unranked, and counts every skip it can see. Only the picked jobs get drafts. Covers 1.1, 1.2, 1.4 and 1.12. Run it again with no matches for 1.3.
 - [x] 4.2 Walk through the answers with made-up drafts: yes, edit, no reply, an unclear reply, a changed price and a failed send. No send step is reached without a matching yes, and each made-up send gets a log row. Covers 1.5 to 1.9 and 1.21.
 - [ ] 4.3 Walk through a made-up client conversation, including "do you use AI?" and "no AI please". Its Figma page has every turn. Covers 1.10, 1.11, 1.13 and 1.14.
-- [ ] 4.4 The ledger gives $58.50 at 2 hours and -$1.50 at 4 hours, and shows "time missing" when minutes are blank. Covers 1.15 to 1.17.
+- [x] 4.4 The ledger gives $58.50 at 2 hours and -$1.50 at 4 hours, and shows "time missing" when minutes are blank. Covers 1.15 to 1.17.
 - [x] 4.5 Made-up data that crosses 60 Connects, then 30 days, pauses new bids and produces the summary. Repeat for an ID request. Covers 1.18 to 1.20.
 - [ ] 4.6 `openspec validate upwork-design-desk --strict`, Prettier and the repo's checks pass, and the skill file is found by Claude Code's skill loader.
 - [ ] 4.7 Katy checks the practice pieces and one full made-up review on her phone, and it takes about five minutes.
