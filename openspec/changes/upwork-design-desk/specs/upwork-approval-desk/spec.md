@@ -6,8 +6,11 @@ See [proposal.md](../../proposal.md#outcomes). In short: Claude finds simple des
 drafts the words, and Katy says yes, edit or no to each one. Her own profile does the bidding
 (D1, decided 2026-12-23).
 
-**Written on open picks:** the job lane is D3 A, fixed-price social and Canva template sets. The
-AI line is D5 A. If Katy picks differently, those values change and the requirements stay.
+**The lane (D3 B, decided 2026-12-23):** fixed-price social and Canva template sets, one-page print,
+and slide clean-up.
+
+**Written on an open pick:** the AI line is D5 A. If Katy picks her own wording, the line changes and
+the requirements stay.
 
 ## ADDED Requirements
 
