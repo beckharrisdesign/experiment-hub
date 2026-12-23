@@ -14,8 +14,7 @@ choose, rank or recommend jobs.
 
 **Client messages in Figma (D9 A, decided 2026-12-23):** summaries, with links to the exact words.
 
-**Written on an open pick:** the AI line is D5 A. If Katy picks her own wording, the line changes and
-the requirements stay.
+**AI line (D5 A, decided 2026-12-23):** the exact wording is in the proposal and the skill.
 
 ## ADDED Requirements
 

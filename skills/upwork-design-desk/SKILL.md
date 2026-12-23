@@ -26,7 +26,7 @@ Check `tasks.md` in that folder. Until each gate is met, use made-up data only.
 | Gate                                                         | Blocks                |
 | ------------------------------------------------------------ | --------------------- |
 | Upwork's User Agreement and Terms of Use are read (task 3.1) | Any send              |
-| AI line (D5), ID timing (D6) and profile text (D7) decided   | Any send              |
+| ID timing (D6) and profile text (D7) decided                 | Any send              |
 | The checks in task section 4 pass                            | The first real search |
 
 ## Rules that always hold
@@ -119,8 +119,10 @@ At most three at a time. If she picks more, do the first three and hold the rest
 7. Open the preview with `manage_proposals`. A preview sends nothing. If it shows screening questions,
    draft each answer and open a new preview with them.
 
-**AI line:** "I use AI tools to help draft and produce work, and I review everything myself."
-_Proposed (D5), not approved yet._ A draft without it isn't shown. Fix it first.
+**AI line** (approved by Katy, use it word for word): "I use AI tools to help draft and produce work. I direct every job, check every file myself, and nothing reaches you until I've approved it."
+
+A draft without it isn't shown. Fix it first. The line is a promise, so no file goes to a client until she
+has opened and approved it.
 
 ### 3. Review
 
@@ -206,7 +208,8 @@ far enough to understand the thread.
 - **Figma** (file linked in `design.md`, written with `use_figma` after reading Figma's `figma-use`
   skill): add each turn to that step's page, using the `Turn` component. Katy's words, drafts and sent
   text are word for word. A client turn is a summary, the time and a link. Clients are "Job 3", never
-  a name, and job titles become a plain description. Old turns change only when they are cleared
+  a name, and job titles become a plain description. Make links real links and
+  underline them. Then count the turns against the chat, so none is missed. Old turns change only when they are cleared
   (step 8). Never share the file.
 - **What AI did:** when files are made, write on that job's page which parts AI made and what Katy did.
 - **Ledger** (private Notion page "Upwork design desk ledger", tables Rounds, Jobs and Action log): job code, kind, dates, bid, fee, Connects, minutes, decision, result,

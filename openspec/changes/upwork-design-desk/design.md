@@ -133,6 +133,8 @@ copies each turn into Figma. Every turn shows who spoke, when, what was said, an
 | Count          | [`02.1 Proposed — 8 Ledger`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=7-145)            | `7:145` |
 | Stop           | [`02 Proposed — 9 Stop summary`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=2-243)        | `2:243` |
 
+A filled-in practice record is on `Test job 3 · Client messages (made up)`, frame `10:50`.
+
 Earlier versions (`2:26`, `7:96`, `2:68`, `2:215`) stay in the file, unchanged. `02.2` fixes the
 skipped count, which had included jobs Upwork filters out before Claude sees them.
 
