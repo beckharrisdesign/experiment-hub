@@ -63,14 +63,19 @@ with this file, follow this file.
 **Approved by Katy on 2026-12-23 (D11 A).** Only Katy changes these. Each one is a yes or no
 check on what the post says.
 
-| Filter        | Value                                                                                                           | How it is applied                                              |
-| ------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Pay type      | Fixed price                                                                                                     | `job_type: fixed`                                              |
-| Lowest budget | $75                                                                                                             | `budget_min: 75`                                               |
-| Title has     | "Canva template", "Instagram template", "social media template", "flyer", "one pager", "PowerPoint" or "slides" | One `title` search per phrase; every word must be in the title |
-| AI            | Skip when the post says AI isn't allowed                                                                        | Read the full post                                             |
-| Already done  | Skip when she has already applied                                                                               | `applied` in the result                                        |
-| Order         | Newest first                                                                                                    | `sort: recency`, then by published date                        |
+| Filter        | Value                                                                                                               | How it is applied                                              |
+| ------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Pay type      | Fixed price                                                                                                         | `job_type: fixed`                                              |
+| Lowest budget | $75                                                                                                                 | `budget_min: 75`                                               |
+| Title has     | "Canva template", "Instagram template", "social media template", "flyer", "one pager", "PowerPoint" or "slides"     | One `title` search per phrase; every word must be in the title |
+| AI            | Skip when the post says AI isn't allowed                                                                            | Read the full post                                             |
+| Already done  | Skip when she has already applied                                                                                   | `applied` in the result                                        |
+| Success score | **Temporary:** skip when the client asks for any job success score, even as a preference. Katy doesn't have one yet | `min_job_success_score` above 0 in `action: get`               |
+| Order         | Newest first                                                                                                        | `sort: recency`, then by published date                        |
+
+**The success score filter** was added by Katy on 2026-12-23 and lasts until she has a score. When her profile
+shows one, tell her and ask whether to drop the filter. If the score can't be read for a job, list it and
+say "success score not checked".
 
 Why $75: at 2 hours of her time ($60), 9 Connects ($1.35) and a 15% fee, a job breaks even at about $72.
 
@@ -84,7 +89,8 @@ Why $75: at 2 hours of her time ($60), 9 Connects ($1.35) and a 15% fee, a job b
    sending proposals wait until she says it is sorted out. Open client work carries on.
 3. Run `find_jobs` `action: search` once per title phrase, with `include_full_details: true`. Remove
    duplicates and apply the filters. Relay any `warning`, `filters_ignored` or `filters_rejected`.
-4. Use `action: get` on each job to be listed, for the Connects cost. If Upwork refuses, show "cost
+4. Use `action: get` on each job to be listed, for the Connects cost and the success score filter.
+   Space the calls out: Upwork allows about 12 a minute for this tool, searches included. If Upwork refuses, show "cost
    not available". Don't keep retrying.
 5. List **every** match, 10 at a time, newest first. Say how many are left. If more result pages
    exist that weren't read, say that too.
@@ -95,7 +101,7 @@ Why $75: at 2 hours of her time ($60), 9 Connects ($1.35) and a 15% fee, a job b
 >
 > 1. **Exact job title** (link) · $180 · 9 Connects · posted 2 hours ago · asks for: 6 Canva templates
 >
-> **Skipped after reading:** 2 ban AI, 1 already applied to
+> **Skipped after reading:** 2 ban AI, 1 already applied to, 3 ask for a job success score
 >
 > Which should I draft? For example: **draft 1 and 2**
 
@@ -126,6 +132,9 @@ At most three at a time. If she picks more, do the first three and hold the rest
    everything in the file. (Optional Service Contract Terms 6)
 7. Open the preview with `manage_proposals`. A preview sends nothing. If it shows screening questions,
    draft each answer and open a new preview with them.
+8. **If Upwork asks her to confirm a policy** before it opens a preview, show her its exact words and wait.
+   Run `acknowledge_policy` only after she types that she understands. Never do it for her. Drafts can be
+   shown meanwhile, marked "not previewed yet", and can't be approved until the preview is checked.
 
 **AI line** (approved by Katy, use it word for word): "I use AI tools to help draft and produce work. I direct every job, check every file myself, and nothing reaches you until I've approved it."
 

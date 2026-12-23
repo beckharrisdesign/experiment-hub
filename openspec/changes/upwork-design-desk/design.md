@@ -226,7 +226,8 @@ them. The AI line tells clients before they hire, but it isn't a client's writte
 - **T3. One yes, one action.** "Yes to all" is accepted only when Katy types it in reply to a review
   she has seen. It covers that review's jobs and nothing later.
 - **T4. The filters are Katy's, and each is a yes or no check.** Pay type, lowest budget, words in the
-  title, no AI ban, and not already applied to. The values are D11 A. Vague briefs and low profit are no
+  title, no AI ban, not already applied to and, for now, no job success score asked for (Katy has none
+  yet). The values are D11 A. Vague briefs and low profit are no
   longer dropped by Claude: she sees the facts and decides. Katy's time starts at a guess of 2 hours per job, then uses her
   recorded average for that kind of job.
 - **T5. The ledger is a private Notion database.** Formulas work out the fee, Connects cost and

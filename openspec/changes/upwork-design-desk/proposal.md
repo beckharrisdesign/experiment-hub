@@ -178,7 +178,8 @@ the design approved (Katy, 2026-12-23: "yes I approve this design with d9 a"). *
 with the tasks approved (Katy, 2026-12-23, answering a question that named D4 A: "I do approve the
 tasks."). **D10 is decided: A** (Katy, 2026-12-23: "yes I want to pick
 the jobs to start"), and can be revisited later. **D11 is decided: A** (Katy,
-2026-12-23: "I approve and choose A"). **D5 is decided: A** (Katy, 2026-12-23: "A is good", after
+2026-12-23: "I approve and choose A"), and Katy added one temporary filter the same day: "I don't have a job success
+score yet, so filter out the ones that require that temporarily". **D5 is decided: A** (Katy, 2026-12-23: "A is good", after
 asking for the first version to be "even stronger"). **D8 is settled by Upwork's terms:** Katy starts every
 search. The rest are asked **one at a time**. ★ marks the pick Claude recommended.
 

@@ -47,7 +47,7 @@ Katy's time counts at $30 an hour.
 - [ ] 2.6 D6 and D7: ID timing, and the exact profile text. Needed before 5.3.
 - [ ] 2.9 Katy opts out of AI training in her Upwork settings (User Agreement 2.4). Needed before any client file is sent or received.
 - [x] 2.7 D10 A: Katy picks the jobs. Specs, design and three `02.1` Figma pages updated to match.
-- [x] 2.8 D11 A: her filter values, as listed in the skill.
+- [x] 2.8 D11 A: her filter values, as listed in the skill. Later the same day she added a temporary one: skip jobs that ask for a job success score.
 
 ## 3. Implementation
 
