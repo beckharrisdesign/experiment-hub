@@ -9,8 +9,8 @@ drafts the words, and Katy says yes, edit or no to each one. Her own profile doe
 **The lane (D3 B, decided 2026-12-23):** fixed-price social and Canva template sets, one-page print,
 and slide clean-up.
 
-**Written on an open pick:** the AI line is D5 A. If Katy picks her own wording, the line changes and
-the requirements stay.
+**Written on open picks:** the AI line is D5 A, and client turns are kept as summaries (D9 A). If Katy
+picks differently, those words change and the requirements stay.
 
 ## ADDED Requirements
 
@@ -85,6 +85,12 @@ or change the profile without Katy's yes to that exact action.
 
 - **WHEN** a client replies
 - **THEN** Katy sees a short summary and a drafted reply, and the reply waits for her yes
+
+#### Scenario: Katy looks back at a conversation
+
+- **WHEN** a draft is shown, Katy answers, something is sent, or a client replies
+- **THEN** the step's Figma page gains that turn in order, with Katy's words, drafts and sent text in
+  full, and each client turn as a summary with a link to the exact words on Upwork
 
 ### Requirement: Clients are told that AI helped
 

@@ -39,6 +39,8 @@ choices that come with approving this design.
 6. **Make.** After a win, Claude prepares the files, Katy checks them, and her yes releases them.
 7. **Count.** Numbers go in the ledger. Claude asks "about how many minutes was that?" once.
 
+After every step, Claude adds that turn to the step's Figma page (T9).
+
 ### The review message
 
 Example with **invented** details:
@@ -77,15 +79,40 @@ sample job yet, so the build includes **one practice piece per kind** before the
 
 ## Visual design / Figma
 
-| Item                | Value                                                                               |
-| ------------------- | ----------------------------------------------------------------------------------- |
-| Primary file URL    | N/A, no UI. The review is a chat message, and Upwork's confirm step is Upwork's own |
-| As-is frame(s)      | N/A, no UI                                                                          |
-| Proposed frame(s)   | N/A, no UI                                                                          |
-| Libraries / version | N/A, no UI. Any later screen uses MVDS and gets its own Figma round                 |
-| Code Connect        | N/A, no code surface                                                                |
-| Breakpoints         | N/A, chat message                                                                   |
-| Status              | N/A, no UI                                                                          |
+Katy asked for this on 2026-12-23: "I'd like figma to be verbose in this experiment, with a page for
+each of these steps that right now say no ui. so I can have the option of looking back and see what
+got said or asked for in every turn between me and my client."
+
+So Figma is the **look-back record**. The review and her answers still happen in chat, and Claude
+copies each turn into Figma. Every turn shows who spoke, when, what was said, and what happened next.
+
+| Item                | Value                                                                                                                            |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Primary file URL    | [upwork-design-desk (Figma design file, opens in the browser or Figma app)](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku) |
+| As-is frame(s)      | `01 Current state`, frame `2:14`                                                                                                 |
+| Proposed frame(s)   | Nine pages, listed below. `Index` (frame `2:263`) links to each                                                                  |
+| Local component     | `Turn` on `00 Components`, set `1:74`: Katy, Claude, Client, Upwork                                                              |
+| Libraries / version | MVDS Core (team library, latest on 2026-12-23): Badge, text styles, color, spacing and radius variables                          |
+| Code Connect        | N/A, no code surface                                                                                                             |
+| Breakpoints         | L 1024 only. This is a record read in Figma, so there is no S 480 frame                                                          |
+| Status              | Proposed. All content is invented                                                                                                |
+
+| Step           | Page                                                                                                       | Frame   |
+| -------------- | ---------------------------------------------------------------------------------------------------------- | ------- |
+| Search         | [`02 Proposed — 1 Search`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=2-26)               | `2:26`  |
+| Draft          | [`02 Proposed — 2 Draft and preview`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=2-47)    | `2:47`  |
+| Review         | [`02 Proposed — 3 Daily review`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=2-68)         | `2:68`  |
+| Answer         | [`02 Proposed — 4 Katy's answer`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=2-89)        | `2:89`  |
+| Send           | [`02 Proposed — 5 Send check`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=2-117)          | `2:117` |
+| Client replies | [`02 Proposed — 6 Client messages`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=2-138)     | `2:138` |
+| Make           | [`02 Proposed — 7 Make and file check`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=2-187) | `2:187` |
+| Count          | [`02 Proposed — 8 Ledger`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=2-215)              | `2:215` |
+| Stop           | [`02 Proposed — 9 Stop summary`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=2-243)        | `2:243` |
+
+**Page convention:** a built page is never edited in place. A change to this design gets a `02.1` page.
+Once real work starts, each review and each client gets a new page, such as `R07 · Daily review` or
+`Job 3 · Client messages`. New turns are added to the end of that client's page; old turns stay as
+they were, apart from anything the 30-day rule makes us clear.
 
 ## Decisions
 
@@ -103,8 +130,8 @@ sample job yet, so the build includes **one practice piece per kind** before the
   profit, and a job with no minutes shows "time missing". Fields: job code, kind, dates, bid, fee,
   Connects, minutes, decision, result, profit. It is created only when Katy says yes to it, and
   kept apart from the BHD Labs Database, which tracks experiments.
-- **T6. Upwork text is cleared within 30 days.** Drafts and job details live only in the chat that
-  produced them. Claude reminds Katy at day 21 to delete finished review chats, because Claude
+- **T6. Upwork text is cleared within 30 days.** Job posts and clients' exact words live only in the
+  chat that read them, and on Upwork. The Figma record follows T9. Claude reminds Katy at day 21 to delete finished review chats, because Claude
   can't delete them itself. Active contracts are the open question: see Risks.
 - **T7. Client files follow Canva's licence.** From search excerpts: a finished design can pass to
   **one** client under a written agreement that they follow the same terms. Templates containing Pro
@@ -113,6 +140,14 @@ sample job yet, so the build includes **one practice piece per kind** before the
   template, uses free or client-supplied content where possible, and the terms go in the offer.
 - **T8. Replies are faster than bids.** Client messages don't wait for the daily review. Claude checks
   for them whenever Katy opens a session, and on each scheduled run if D8 adds one.
+
+- **T9. Figma keeps Katy's side in full and the client's side as a summary (D9 A, open).** Drafts,
+  edits, Katy's answers and the text sent are kept word for word. Each client turn gets a plain
+  summary, the time, and a link to the exact words on Upwork. Two reasons: Upwork's connector limits
+  how long its data can be kept (30 days without written consent), and a client's words are theirs.
+  Clients appear as "Job 3", never by name, and quotes of a client inside Katy's drafts are left out.
+  The file isn't shared by public link. Claude reads the full terms before the first real page; if
+  summaries count as Upwork data too, they are cleared by day 30 as well.
 
 **Sources for T7** (open in the browser):
 [Content License Agreement (Canva legal page)](https://www.canva.com/policies/content-license-agreement/),
@@ -126,6 +161,7 @@ sample job yet, so the build includes **one practice piece per kind** before the
 | Three kinds of job spread few bids thin | Record the kind on every bid; aim the next bids at whichever gets replies       | About 2 bids per kind is too few to compare fairly |
 | Rules read only as excerpts             | Read Upwork's full terms before the first send                                  | A rule may differ, and the skill is fixed first    |
 | A contract runs past 30 days            | Keep job details in Upwork's own message room and reopen them there             | Needs the full terms to confirm                    |
+| A Figma summary misses a detail         | Every client turn links to the exact words on Upwork                            | Looking back at exact words needs Upwork access    |
 | Slow replies lose jobs                  | T8                                                                              | Katy's yes is still the slowest step, on purpose   |
 | Her time creeps up                      | Minutes are on every job and in the running total                               | Relies on her estimate                             |
 
