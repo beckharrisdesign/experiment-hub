@@ -24,8 +24,8 @@ the requirements stay.
 Katy starts each search, sees every match, and picks. Only then does Claude draft, and she gets one
 short review of up to three drafts.
 
-**Fails until:** a run over made-up sample jobs lists every match and nothing else, counts the rest
-by filter, and produces one review with every field below filled in.
+**Fails until:** a run over made-up sample jobs lists every match and nothing else, counts the ones
+skipped after reading, and produces one review with every field below filled in.
 
 Claude SHALL list every job that passes Katy's filters, newest first, without ranking, scoring or
 recommending any. Claude SHALL draft only for jobs she picked.
@@ -34,7 +34,7 @@ recommending any. Claude SHALL draft only for jobs she picked.
 
 - **WHEN** Katy asks for a search
 - **THEN** she sees every match with its title, link, price, Connects cost and what it asks for, plus
-  a count of jobs skipped by each filter, and nothing is drafted until she picks
+  a count of jobs skipped after reading and why, and nothing is drafted until she picks
 
 #### Scenario: Katy sees a complete review
 

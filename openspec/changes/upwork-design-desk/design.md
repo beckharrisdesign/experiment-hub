@@ -45,7 +45,8 @@ After every step, Claude adds that turn to the step's Figma page (T9).
 ### The list she picks from
 
 Each match is one line: title, link, price, Connects cost, when it was posted and what it asks for.
-Below it is a count of jobs skipped by each filter. There is no "best match" and no opinion.
+Below it is a count of jobs skipped after reading, such as AI bans. Upwork's search removes hourly jobs,
+low budgets and other titles first, so those can't be counted. There is no "best match" and no opinion.
 
 ### The review message
 
@@ -118,11 +119,11 @@ copies each turn into Figma. Every turn shows who spoke, when, what was said, an
 | Libraries / version | MVDS Core (team library, latest on 2026-12-23): Badge, text styles, color, spacing and radius variables                          |
 | Code Connect        | N/A, no code surface                                                                                                             |
 | Breakpoints         | L 1024 only. This is a record read in Figma, so there is no S 480 frame                                                          |
-| Status              | First version approved 2026-12-23. The three `02.1` pages follow D10 A. All content is invented                                  |
+| Status              | First version approved 2026-12-23. The `02.1` and `02.2` pages follow D10 A. All content is invented                             |
 
 | Step           | Page                                                                                                       | Frame   |
 | -------------- | ---------------------------------------------------------------------------------------------------------- | ------- |
-| Search, pick   | [`02.1 Proposed — 1 Search and pick`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=7-96)    | `7:96`  |
+| Search, pick   | [`02.2 Proposed — 1 Search and pick`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=8-3)     | `8:3`   |
 | Draft          | [`02 Proposed — 2 Draft and preview`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=2-47)    | `2:47`  |
 | Review         | [`02.1 Proposed — 3 Daily review`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=7-124)      | `7:124` |
 | Answer         | [`02 Proposed — 4 Katy's answer`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=2-89)        | `2:89`  |
@@ -132,9 +133,11 @@ copies each turn into Figma. Every turn shows who spoke, when, what was said, an
 | Count          | [`02.1 Proposed — 8 Ledger`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=7-145)            | `7:145` |
 | Stop           | [`02 Proposed — 9 Stop summary`](https://www.figma.com/design/DXTcGRAWWfCrT0A9Ezdaku?node-id=2-243)        | `2:243` |
 
-The first versions of those three pages (`2:26`, `2:68`, `2:215`) stay in the file, unchanged.
+Earlier versions (`2:26`, `7:96`, `2:68`, `2:215`) stay in the file, unchanged. `02.2` fixes the
+skipped count, which had included jobs Upwork filters out before Claude sees them.
 
-**Page convention:** a built page is never edited in place. A change to this design gets a `02.1` page.
+**Page convention:** a built page is never edited in place, apart from `02.1 Index`, whose links are
+kept current. A change to this design gets a `02.1` page.
 Once real work starts, each review and each client gets a new page, such as `R07 · Daily review` or
 `Job 3 · Client messages`. New turns are added to the end of that client's page; old turns stay as
 they were, apart from what is cleared when a job closes.
@@ -200,7 +203,7 @@ Upwork's connector, so they apply here.
 - **T3. One yes, one action.** "Yes to all" is accepted only when Katy types it in reply to a review
   she has seen. It covers that review's jobs and nothing later.
 - **T4. The filters are Katy's, and each is a yes or no check.** Pay type, lowest budget, words in the
-  title, no AI ban, and not already applied to. The values are D11. Vague briefs and low profit are no
+  title, no AI ban, and not already applied to. The values are D11 A. Vague briefs and low profit are no
   longer dropped by Claude: she sees the facts and decides. Katy's time starts at a guess of 2 hours per job, then uses her
   recorded average for that kind of job.
 - **T5. The ledger is a private Notion database.** Formulas work out the fee, Connects cost and

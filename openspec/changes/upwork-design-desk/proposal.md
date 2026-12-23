@@ -177,7 +177,8 @@ the upwork specs, but for both 1 and 2 in terms of project types"). **D9 is deci
 the design approved (Katy, 2026-12-23: "yes I approve this design with d9 a"). **D4 is decided: A**,
 with the tasks approved (Katy, 2026-12-23, answering a question that named D4 A: "I do approve the
 tasks."). **D10 is decided: A** (Katy, 2026-12-23: "yes I want to pick
-the jobs to start"), and can be revisited later. **D8 is settled by Upwork's terms:** Katy starts every
+the jobs to start"), and can be revisited later. **D11 is decided: A** (Katy,
+2026-12-23: "I approve and choose A"). **D8 is settled by Upwork's terms:** Katy starts every
 search. The rest are asked **one at a time**. ★ marks the pick Claude recommended.
 
 | Code    | Question                                                              | Options                                                                                                                                                                                    | Asked when            |
@@ -192,7 +193,7 @@ search. The rest are asked **one at a time**. ★ marks the pick Claude recommen
 | **D8**  | Who starts each search?                                               | **Katy, every time.** The first pick (a weekday schedule after five searches) is dropped: Upwork's terms (4.1) don't clearly allow one                                                     | Settled by the terms  |
 | **D9**  | How are client messages kept in Figma?                                | ★ **A.** A summary of each client turn plus a link to the exact words on Upwork; Katy's side in full. **B.** Clients' exact words too, cleared by day 30 unless Upwork consents in writing | Decided: A            |
 | **D10** | Who picks the jobs, now that Upwork's terms bar Claude from choosing? | ★ **A.** Katy sets the filters, Claude lists every match, she picks, then Claude drafts. **B.** Pause the build and ask Upwork in writing whether Claude may pick jobs for her             | Decided: A            |
-| D11     | What are Katy's filters?                                              | ★ **A.** Fixed price, $75 or more, title names a template set, flyer, one pager or slides, no AI ban, newest first. **B.** Katy's own values                                               | **Now**               |
+| **D11** | What are Katy's filters?                                              | ★ **A.** Fixed price, $75 or more, title names a template set, flyer, one pager or slides, no AI ban, newest first. **B.** Katy's own values                                               | Decided: A            |
 
 **Why D1 is A:** the agency costs money, can't use the free Connects and still links to Katy. Her
 own profile already gives most of the privacy she asked for. The trade-off is that BHD Labs gets
