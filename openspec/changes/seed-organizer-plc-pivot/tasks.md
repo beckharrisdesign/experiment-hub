@@ -96,7 +96,8 @@ For the logic in 3.1 to 3.4, write the test first and see it fail.
 **Going live, only with Katy's yes**
 
 - [ ] 4.7 Katy reviews and merges the pull request. Merging doesn't publish the site
-- [ ] 4.8 Deploy after a separate yes from Katy. The deploy also carries the merged `experiment_slug` fix (`f3da79d`)
+- [x] 4.8 Deploy after a separate yes from Katy. The deploy also carries the merged `experiment_slug` fix (`f3da79d`)
+  - 2026-12-23: Katy said "just deploy it already". Deployed from this branch at `7c3ee3af`, before the merge, as `dpl_HgxKHYFq82S7fLG3r9tbLLqYnUe6`. simpleseedorganizer.app points to it, and `/`, `/login` and `/pricing` return 200. To roll back: `dpl_4d47aQeb9JSjNDzK5f9jTYSdknMx`.
 - [ ] 4.9 Register `link` as a custom dimension in the organizer's Google Analytics, so clicks can be compared by link (→ 1.7)
 - [ ] 4.10 On the live site, confirm 1.1 to 1.13 except 1.4. Click each blog link once and find the visit in both sites' analytics
 - [ ] 4.11 Confirm 1.4 on the first day of the next month after launch
