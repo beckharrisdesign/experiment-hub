@@ -91,5 +91,5 @@ connector doesn't return formula values.
 
 - [x] 5.1 When Katy asks, run the first real search. She picks, then sees one review. Compare the real preview with the review format, and fix the skill if they differ. A preview sends nothing. Done 2026-12-23: two jobs picked, both previews compared, and the skill now covers the time limit, location limits and dispute terms.
 - [ ] 5.2 Time her first real review and ask how it reads on her phone. The target is about five minutes. She didn't report either in 4.7, so they are measured here.
-- [ ] 5.3 Send the first proposal only after her yes to that exact item, then check that it appears once in her sent proposals. The 30 days start here.
+- [x] 5.3 Send the first proposal only after her yes to that exact item, then check that it appears once in her sent proposals. The 30 days start here. Done 2026-12-23: Job 1 sent and seen once, 9 Connects spent, 51 left. Upwork refused Job 2 on its location limit, at no cost. The round ends 2027-01-22 or at 60 Connects.
 - [ ] 5.4 At the stop line, give Katy the summary and ask what's next. Tick section 1 only for outcomes seen working, and note which were seen only with made-up data.

@@ -136,8 +136,9 @@ At most three at a time. If she picks more, do the first three and hold the rest
    Run `acknowledge_policy` only after she types that she understands. Never do it for her. Drafts can be
    shown meanwhile, marked "not previewed yet", and can't be approved until the preview is checked.
 9. **Read the whole preview.** A preview lasts about 15 minutes, so it is a check, not something to hold for her.
-   Put any location limit under "From the post", even when Upwork says she can apply. Ignore the boost
-   suggestions. Note the Dispute Assistance terms for step 4.
+   **Location limit:** compare it with the state on her profile. If they don't match, Upwork will refuse
+   the send even when it says she can apply (seen 2026-12-23, no Connects lost). Say so before she spends time
+   on the draft. Never change her location to fit. Ignore the boost suggestions. Note the Dispute Assistance terms for step 4.
 
 **AI line** (approved by Katy on 2026-12-23, use it word for word in every proposal, near the end, just
 before the question to the client): "Full disclosure: I use AI tools to help draft and produce my work, including this note. I direct every job and check every file myself, and nothing reaches you until I've approved it."
@@ -174,7 +175,8 @@ has opened and approved it.
 1. Match her yes to one job in one review. Check the stop line: don't send if it is reached, or if
    this proposal's Connects would go past 60. Check `get_freelancer_dashboard` for a new account
    warning, and don't send if there is one.
-2. Open a **fresh** preview. Compare the text, answers, price, attachments, Connects cost and boost
+2. Open a **fresh** preview, one job at a time: open, compare, confirm and check before opening the next,
+   because a new preview can cancel an earlier one. Compare the text, answers, price, attachments, Connects cost and boost
    (none) with what she approved.
 3. Any difference: send nothing, show it and ask again.
    **Fixed price:** the preview carries Upwork's Dispute Assistance terms. Show her its exact paragraphs and
@@ -184,6 +186,9 @@ has opened and approved it.
    then tell her the Connects spent and left. Upwork's status "Accepted" means **submitted**, not won.
 6. After an error or unclear result, do the same check. If either one shows it, treat it as sent and
    say what you saw. If neither does, stop, and Katy contacts Upwork Support. Never send twice.
+   **Two clear refusals are different.** For an expired preview, once both checks show nothing was sent, open one
+   fresh preview, compare it again and confirm it once. For a job she isn't eligible for, don't try again:
+   tell her, and mark it "Not sent".
 
 ### 5. Client messages
 
