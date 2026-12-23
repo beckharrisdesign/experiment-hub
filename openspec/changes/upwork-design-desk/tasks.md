@@ -44,7 +44,7 @@ Katy's time counts at $30 an hour.
 - [ ] 2.3 The PDFs of Upwork's User Agreement and Terms of Use. Both sites are allowed in the environment, but Upwork blocks automated reading. Needed to finish 3.1.
 - [x] 2.4 D8: who starts each search. Katy, every time (settled by Upwork's terms).
 - [x] 2.5 D5: the exact AI line. Approved 2026-12-23, wording in the skill.
-- [ ] 2.6 D6 and D7: ID timing, and the exact profile text. Needed before 5.2.
+- [ ] 2.6 D6 and D7: ID timing, and the exact profile text. Needed before 5.3.
 - [x] 2.7 D10 A: Katy picks the jobs. Specs, design and three `02.1` Figma pages updated to match.
 - [x] 2.8 D11 A: her filter values, as listed in the skill.
 
@@ -80,11 +80,14 @@ connector doesn't return formula values.
 - [x] 4.3 Walk through a made-up client conversation, including "do you use AI?" and "no AI please". Its Figma page has every turn. Covers 1.10, 1.11, 1.13 and 1.14.
 - [x] 4.4 The ledger gives $58.50 at 2 hours and -$1.50 at 4 hours, and shows "time missing" when minutes are blank. Covers 1.15 to 1.17.
 - [x] 4.5 Made-up data that crosses 60 Connects, then 30 days, pauses new bids and produces the summary. Repeat for an ID request. Covers 1.18 to 1.20.
-- [ ] 4.6 `openspec validate upwork-design-desk --strict`, Prettier and the repo's checks pass, and the skill file is found by Claude Code's skill loader.
-- [ ] 4.7 Katy checks the practice pieces and one full made-up review on her phone, and it takes about five minutes.
+- [x] 4.6 `openspec validate upwork-design-desk --strict`, Prettier and the repo's checks pass, and the skill file is found by Claude Code's skill loader.
+  - All repo checks passed on `1166d64`, with the skill in place. Later pushes run them again.
+- [x] 4.7 Katy checks the practice pieces and answers a made-up review.
+  - 2026-12-23: she found the first draft "a little terse and robotic", so drafts are now warmer. She then said "yes 1", and "Yes, good enough" to the pieces. She didn't answer job 2, so in real use it would not be sent.
 
 ## 5. First real round (each step waits for Katy)
 
 - [ ] 5.1 When Katy asks, run the first real search. She picks, then sees one review. Compare the real preview with the review format, and fix the skill if they differ. A preview sends nothing.
-- [ ] 5.2 Send the first proposal only after her yes to that exact item, then check that it appears once in her sent proposals. The 30 days start here.
-- [ ] 5.3 At the stop line, give Katy the summary and ask what's next. Tick section 1 only for outcomes seen working, and note which were seen only with made-up data.
+- [ ] 5.2 Time her first real review and ask how it reads on her phone. The target is about five minutes. She didn't report either in 4.7, so they are measured here.
+- [ ] 5.3 Send the first proposal only after her yes to that exact item, then check that it appears once in her sent proposals. The 30 days start here.
+- [ ] 5.4 At the stop line, give Katy the summary and ask what's next. Tick section 1 only for outcomes seen working, and note which were seen only with made-up data.
