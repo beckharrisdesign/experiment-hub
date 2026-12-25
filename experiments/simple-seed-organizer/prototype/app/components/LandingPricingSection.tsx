@@ -1,3 +1,6 @@
+"use client";
+
+import { Button, Grid, GridItem, Section } from "@beckharrisdesign/mvds";
 import { PricingCard } from "./PricingCard";
 
 const HOME_GARDEN_PRICE_ID =
@@ -8,64 +11,66 @@ export interface LandingPricingSectionProps {
   loadingPriceId: string | null;
 }
 
-/** @figma S8YJQugvMmn5jaRqwFM5XO:7:84 */
+/** @figma Vqr6VBy0O2D30LnymVIIC9:28:84 */
 export function LandingPricingSection({
   onSubscribe,
   loadingPriceId,
 }: LandingPricingSectionProps) {
+  const getStarted = (
+    <Button asChild size="lg" className="w-full">
+      <a href="#signup">Get started</a>
+    </Button>
+  );
+
   return (
-    <section id="pricing" className="px-4 py-16 bg-white scroll-mt-20">
-      <div className="max-w-[840px] mx-auto">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">
+    <Section id="pricing" py={64}>
+      <Grid cols={{ base: 1, md: 12 }} className="gap-6 md:gap-y-10">
+        <GridItem
+          span={{ base: 1, md: 12 }}
+          className="flex flex-col gap-4 md:grid md:grid-cols-2 md:items-baseline md:gap-6"
+        >
+          <h2 className="text-h3 md:text-h2">
             Simple plans for real‑life gardeners
           </h2>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+          <p className="text-body">
             Start free, stay free as long as you like, and upgrade to one simple
             plan when your collection outgrows it.
           </p>
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-6 lg:gap-8">
-          {/* Stash Starter — Figma `7:93`. Copy SSOT: shipped prototype; Figma text `7:111` aligned pass 3. */}
-          <div className="rounded-xl border-2 border-gray-200 bg-white p-6 flex flex-col">
-            <h3 className="text-xl font-bold text-[#101828] mb-1">
-              Stash Starter
-            </h3>
-            <p className="text-sm text-[#4a5565] mb-4">
-              Seed organizing + photos
-            </p>
-            <ul className="space-y-2 text-sm text-gray-700 mb-6 flex-1">
-              <li className="flex gap-2">
-                <span className="text-[#16a34a] shrink-0">✓</span>
-                50 seed packets
-              </li>
-              <li className="flex gap-2">
-                <span className="text-[#16a34a] shrink-0">✓</span>
-                10 AI packets/month
-              </li>
-            </ul>
-            <p className="text-lg font-bold text-[#101828]">Free, forever</p>
-            <a
-              href="#signup"
-              className="mt-4 block w-full py-3 text-center bg-[#16a34a] text-white font-semibold rounded-lg hover:bg-[#15803d] transition-colors"
-            >
-              Get started
-            </a>
-          </div>
-
+        </GridItem>
+        <GridItem span={{ base: 1, md: 6 }}>
+          <PricingCard
+            title="Stash Starter"
+            subTitle="Seed organizing + photos"
+            features={["50 seed packets", "10 AI packets/month"]}
+            price="Free, forever"
+            action={getStarted}
+          />
+        </GridItem>
+        <GridItem span={{ base: 1, md: 6 }}>
           <PricingCard
             title="Home Garden"
             subTitle="Everything unlocked"
-            highlight
             features={["Unlimited seed packets", "50 AI packets/month"]}
             price="$15/year"
-            priceId={HOME_GARDEN_PRICE_ID}
-            onSubscribe={onSubscribe}
-            loadingPriceId={loadingPriceId}
+            action={
+              HOME_GARDEN_PRICE_ID ? (
+                <Button
+                  size="lg"
+                  className="w-full"
+                  onClick={() => onSubscribe(HOME_GARDEN_PRICE_ID)}
+                  disabled={loadingPriceId === HOME_GARDEN_PRICE_ID}
+                >
+                  {loadingPriceId === HOME_GARDEN_PRICE_ID
+                    ? "Redirecting…"
+                    : "Subscribe"}
+                </Button>
+              ) : (
+                getStarted
+              )
+            }
           />
-        </div>
-      </div>
-    </section>
+        </GridItem>
+      </Grid>
+    </Section>
   );
 }

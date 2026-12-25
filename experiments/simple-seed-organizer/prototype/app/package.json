@@ -13,6 +13,7 @@
     "test:packet-accuracy": "vitest run lib/packetExtractionAccuracy.test.ts"
   },
   "dependencies": {
+    "@beckharrisdesign/mvds": "0.7.0",
     "@supabase/ssr": "^0.8.0",
     "@supabase/supabase-js": "^2.93.1",
     "dotenv": "^17.2.3",

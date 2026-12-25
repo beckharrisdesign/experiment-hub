@@ -15,6 +15,7 @@ export const EVENTS = [
   "use_first_filter_used",
   "save_error",
   "import_error",
+  "blog_click",
 ] as const;
 
 export type SeedOrganizerEvent = (typeof EVENTS)[number];

@@ -1,12 +1,20 @@
 import type { Metadata, Viewport } from "next";
+import { Fraunces } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
 import { AppShell } from "@/components/AppShell";
-import { AppToaster } from "@/components/AppToaster";
 import { AnalyticsTag } from "@/components/AnalyticsTag";
 import { AW_ID } from "@/lib/analytics";
 import { getSiteUrl } from "@/lib/site-url";
+
+// Served from our own site. `opsz` lets the letters adjust to their size, as on
+// Peace Love & Compost.
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  axes: ["opsz"],
+  variable: "--font-fraunces",
+});
 
 const GA_ID = process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID;
 const siteUrl = getSiteUrl();
@@ -51,9 +59,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
-  themeColor: "#15472d",
+  // Matches the header on the signed-out pages.
+  themeColor: "#000000",
 };
 
 export default function RootLayout({
@@ -62,7 +69,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={fraunces.variable}>
       <body>
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${AW_ID}`}
@@ -75,7 +82,6 @@ export default function RootLayout({
               {children}
             </div>
           </AppShell>
-          <AppToaster />
         </AuthProvider>
       </body>
     </html>

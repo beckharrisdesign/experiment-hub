@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import sitemap from "@/app/sitemap";
 import robots from "@/app/robots";
 import { metadata as rootMetadata } from "@/app/layout";
@@ -6,6 +6,9 @@ import { metadata as homeMetadata } from "@/app/page";
 import { metadata as pricingMetadata } from "@/app/pricing/layout";
 import { metadata as termsMetadata } from "@/app/terms/page";
 import { metadata as privacyMetadata } from "@/app/privacy/page";
+
+// The layout loads its font at build time, which tests don't do.
+vi.mock("next/font/google", () => ({ Fraunces: () => ({ variable: "" }) }));
 
 // The same pages are served on simple-seed-organizer.vercel.app and
 // simpleseedorganizer.app. Every indexable URL must name the custom domain

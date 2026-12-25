@@ -1,30 +1,31 @@
+"use client";
+
+import { Grid, GridItem, Section } from "@beckharrisdesign/mvds";
 import { AuthForm } from "./AuthForm";
 
-/**
- * Section Signup: outer green (`18:3287`); inner gray block + form card per Figma `7:194` / `7:202`.
- *
- * @figma S8YJQugvMmn5jaRqwFM5XO:18:3287
- */
+/** @figma Vqr6VBy0O2D30LnymVIIC9:28:84 */
 export function LandingSignupSection() {
   return (
-    <section
-      id="signup"
-      className="px-4 py-16 scroll-mt-20 bg-[color:var(--green-dark)]"
-    >
-      <div className="max-w-xl mx-auto bg-[#f9fafb] rounded-[10px] px-10 py-[30px] flex flex-col gap-6">
-        <div className="text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-2 text-[#101828]">
-            Get started for free
-          </h2>
-          <p className="text-[#4a5565] text-base">
+    <Section id="signup" bg="secondary" py={64}>
+      <Grid cols={{ base: 1, md: 12 }} className="gap-6 md:gap-y-10">
+        <GridItem
+          span={{ base: 1, md: 8 }}
+          start={{ base: 1, md: 3 }}
+          className="flex flex-col gap-4 text-center text-secondary-foreground"
+        >
+          <h2 className="text-h3 md:text-h2">Get started for free</h2>
+          <p className="text-body">
             Enter your email and password. Same flow for new and returning
             users.
           </p>
-        </div>
-        <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-200">
-          <AuthForm onSuccess={() => {}} embedded />
-        </div>
-      </div>
-    </section>
+        </GridItem>
+        <GridItem
+          span={{ base: 1, md: 8, lg: 4 }}
+          start={{ base: 1, md: 3, lg: 5 }}
+        >
+          <AuthForm onSuccess={() => {}} headingLevel="h3" />
+        </GridItem>
+      </Grid>
+    </Section>
   );
 }

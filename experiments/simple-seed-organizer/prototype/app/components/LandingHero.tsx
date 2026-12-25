@@ -1,31 +1,46 @@
-/** @figma S8YJQugvMmn5jaRqwFM5XO:7:244 */
+"use client";
+
+import Image from "next/image";
+import {
+  Button,
+  Grid,
+  GridItem,
+  MediaFrame,
+  Section,
+  Stack,
+} from "@beckharrisdesign/mvds";
+
+/** @figma Vqr6VBy0O2D30LnymVIIC9:28:84 */
 export function LandingHero() {
   return (
-    <section
-      id="hero"
-      className="relative overflow-hidden bg-[color:var(--green-dark)] px-4 py-16 md:py-24 lg:py-32"
-    >
-      <div className="absolute inset-0 opacity-10">
-        <div className="absolute top-20 left-10 w-64 h-64 bg-[#86efac] rounded-full blur-3xl" />
-        <div className="absolute bottom-20 right-10 w-96 h-96 bg-[#bbf7d0] rounded-full blur-3xl" />
-      </div>
-      <div className="max-w-[1400px] mx-auto text-center relative z-10">
-        <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 text-white">
-          Super simple seed inventory.
-        </h1>
-        <p className="text-xl md:text-2xl text-white mb-2 max-w-2xl mx-auto">
-          <strong>No garden planning.</strong> No calendars. No design tools.
-        </p>
-        <p className="text-xl md:text-2xl text-[#bbf7d0] mb-8 max-w-2xl mx-auto">
-          Just your seed inventory, simple and fast.
-        </p>
-        <a
-          href="#signup"
-          className="inline-block bg-white hover:bg-gray-100 text-[#166534] font-semibold py-4 px-8 rounded-lg text-lg transition-colors shadow-lg"
-        >
-          Get started
-        </a>
-      </div>
-    </section>
+    <Section id="hero" py={64}>
+      <Grid cols={{ base: 1, md: 12 }} gap={24} className="items-center">
+        <GridItem span={{ base: 1, md: 5, lg: 4 }}>
+          <Stack gap={24} align="start">
+            <h1 className="text-h2 lg:text-h1">Super simple seed inventory.</h1>
+            <p className="text-body">
+              No garden planning. No calendars. No design tools. Just your seed
+              inventory, simple and fast.
+            </p>
+            <Button asChild size="lg" className="w-full md:w-fit">
+              <a href="#signup">Get started</a>
+            </Button>
+          </Stack>
+        </GridItem>
+        <GridItem span={{ base: 1, md: 7, lg: 8 }}>
+          <MediaFrame ratio="video">
+            <Image
+              src="/plc/seed-box.jpg"
+              alt="Painted illustration of a wooden box of seed packets with a few loose seeds and a pencil"
+              width={1200}
+              height={800}
+              sizes="(min-width: 1280px) 803px, (min-width: 768px) 65vw, 100vw"
+              preload
+              className="size-full object-cover"
+            />
+          </MediaFrame>
+        </GridItem>
+      </Grid>
+    </Section>
   );
 }
