@@ -14,8 +14,8 @@ const POST_URL = "https://peaceloveandcompost.com/";
 
 export const SAMPLE_POST: WeeklyPost = {
   link: POST_URL,
-  title: "This Week in the Garden: Central Texas, Dec 25–31",
-  summary: "What to check, plant and order in the last week of the year.",
+  title: "Central Texas, Dec 25–31",
+  summary: "What to do in a Central Texas garden from Friday Dec 25 to Thursday Dec 31.",
 };
 
 export const SAMPLE_WEEK: WeeklyEmail = {

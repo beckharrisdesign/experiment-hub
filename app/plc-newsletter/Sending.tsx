@@ -109,7 +109,7 @@ export default function Sending({ address, from, answer }: SendingProps) {
     <Screen heading={first ? "Check your inbox" : "Look for the first email"} florals="waiting">
       {first ? (
         <p className="plc-type plc-body">
-          Open the email I just sent and tap <strong className="font-semibold">Yes, sign me up</strong>. No account, no
+          Open the email I just sent and tap <strong className="font-semibold whitespace-nowrap">Yes, sign me up</strong>. No account, no
           password.
         </p>
       ) : (

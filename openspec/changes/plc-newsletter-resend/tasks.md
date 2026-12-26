@@ -115,7 +115,8 @@ For 4.2 to 4.7, write the test first and see it fail.
 ## 5. QA, before anything on the blog changes
 
 - [ ] 5.1 All hub tests, types and lint pass
-- [ ] 5.2 The pages match Figma at 390 and 1024, and pass contrast, keyboard and screen reader checks
+- [~] 5.2 The pages match Figma at 390 and 1024, and pass contrast, keyboard and screen reader checks
+  - 2026-12-26: looked at the preview at 1024 and 500 (the phone layout, and the narrowest this browser goes). Layout and words match page 02.3, apart from the empty picture slots. Fixed there: buttons and links stood 1 pixel inside the margin, and "Yes, sign me up" could break across lines. Still open: 390 on a real phone, and the keyboard and screen reader checks
 - [ ] 5.3 The full path with a brand-new address, on a phone and on a computer: join, confirm, unsubscribe, rejoin (→ 1.1 to 1.7, 1.21)
 - [ ] 5.4 Bot, repeat and limit tests, including the 51st email refused (→ 1.8 to 1.10). Two answers Resend's docs don't give: whether "Try again" works after a failed send, and what adding someone already on the list returns (→ 1.3, 1.7)
 - [ ] 5.5 Search the page addresses, server logs and analytics for the test addresses. None may appear (→ 1.14)

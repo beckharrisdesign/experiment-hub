@@ -74,6 +74,15 @@
   background-color: var(--card);
 }
 
+/* MVDS buttons carry a clear 1px border, which sets their left edge 1px inside
+ * the margin the words stand on. Fill it on solid ones, drop it on links. */
+[data-brand="plc"] [data-slot="button"] {
+  background-clip: border-box;
+}
+[data-brand="plc"] [data-slot="button"][data-variant="link"] {
+  border-inline-width: 0;
+}
+
 /* ---------------------------------------------------------------------------
  * The 8 point baseline grid (Figma page 02.3; design.md, "The grid").
  *
