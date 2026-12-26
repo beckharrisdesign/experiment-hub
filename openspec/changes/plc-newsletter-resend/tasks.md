@@ -1,0 +1,125 @@
+<!-- Approved by Katy 2026-12-26 (Newsletter D5). This file is the only task list for this change. -->
+# Tasks: plc-newsletter-resend
+
+A box is ticked only with a dated receipt: what was checked, where, and what it showed.
+
+## 0. Katy's steps
+
+These are the only steps that need Katy. Dates are suggestions, and nobody outside is waiting on them. If one moves, the ones after it move too.
+
+| # | Step | How long | Suggested date | It holds up |
+| --- | --- | --- | --- | --- |
+| K1 | Say yes to the account setup in section 3 (Newsletter D6) | One answer | Mon Dec 28 | K2 to K4 |
+| K2 | Paste the records for `news.peaceloveandcompost.com` at IONOS. Claude gives the exact list | About 10 minutes | Tue Dec 29 | Any test email |
+| K3 | At IONOS, forward `hello@peaceloveandcompost.com` to an inbox she already reads. Same visit as K2 | About 5 minutes | Tue Dec 29 | The reply test |
+| K4 | Create the Resend key, then put it in the BHD Labs vault and Vercel. Claude never sees it | About 5 minutes | Tue Dec 29 | Any test email |
+| K5 | Try the signup on her own phone, then mark the PR ready and merge it (Newsletter D7) | About 10 minutes | Sat Jan 2 | The footer swap |
+| K6 | Say yes to the live blog changes in section 6, on the day (Newsletter D8) | One answer | Mon Jan 4 | Readers seeing the new form |
+| K7 | Choose the mailing address for the bottom of newsletters | One answer, longer if she wants a PO box | Wed Jan 6 | The first newsletter |
+| K8 | Read the draft in Resend, test it on herself and press Send | About 10 minutes | Thu Jan 7, then weekly | That week's email |
+
+This table is where these steps are tracked. Notion keeps the decisions and a link here, not a second list.
+
+## 1. User outcomes (from spec scenarios)
+
+**Signing up** ([spec](specs/plc-email-signup/spec.md))
+
+- [ ] 1.1 A reader joins on a phone or a computer: typing an email in the footer opens "Check your inbox" with that address, and one confirm email arrives
+- [ ] 1.2 A reader fixes a typo: they correct the address on "Check your inbox", and the email goes to the right one
+- [ ] 1.3 Something breaks on our side: the page says the email didn't send, offers to try again, and never claims one is coming
+- [ ] 1.4 One tap finishes the signup: "Yes, sign me up" opens "You're in" with a link to the latest garden post, and the address is on the list
+- [ ] 1.5 The link is too old: after 7 days, the page offers a new link in one tap
+- [ ] 1.6 A mail scanner opens the link first: nobody is added, and the link still works for the reader
+- [ ] 1.7 Someone joins again: they're on the list once and see the same "You're in" page
+- [ ] 1.8 A bot submits the form: no email goes out and no address is stored
+- [ ] 1.9 The same address is entered over and over: no second email that day, and the page says to look for the first one
+- [ ] 1.10 The daily limit is reached: after 50 confirm emails, the page asks the reader to try tomorrow, and Katy's other app emails still go out
+- [ ] 1.11 Every subscribe spot uses the new signup: the footer has the new form, and the comment form has no subscribe checkbox
+- [ ] 1.12 A new post goes live: Jetpack emails it to nobody
+- [ ] 1.13 Katy wants the old form back: the saved footer goes back in one edit, and nobody on the list is lost
+- [ ] 1.14 A link gets forwarded or logged: nobody can read the email address from the link or the logs
+- [ ] 1.15 A reader checks the policy: it says what the newsletter collects, that Resend sends it, and how to leave
+
+**The weekly email** ([spec](specs/plc-weekly-email/spec.md))
+
+- [ ] 1.16 Katy asks for this week's email: a draft is in Resend with a subject, the week's jobs, the post link and any other new posts
+- [ ] 1.17 Katy checks it before it goes: she can edit it, test it on herself and press Send in Resend
+- [ ] 1.18 The post isn't live yet: Claude says so and makes no draft
+- [ ] 1.19 A reader replies: the reply reaches an inbox Katy already reads, and the reader never sees that inbox's address
+- [ ] 1.20 The email arrives in a normal inbox: a new Gmail address gets it outside spam, and it passes SPF, DKIM and DMARC
+- [ ] 1.21 A reader leaves: one tap on unsubscribe stops the emails, with no login and no questions
+- [ ] 1.22 No mailing address has been chosen: Claude asks for one, makes no draft, and never assumes Katy's home
+- [ ] 1.23 Six weeks have passed: Katy sees confirmed readers, how many left, and keep, hold or stop
+
+## 2. Checks before the build
+
+Two of these are answered by reading. The other two can change how things get built, so they come first.
+
+- [x] 2.1 **Does WordPress keep the form?** Save the form block in one unpublished draft on the blog, reopen it, and compare the code. Preview it signed out. Then trash that draft. If WordPress strips the form, it goes in the PLC Site Fixes plugin instead, and Katy hears about it first (→ 1.1)
+  - 2026-12-26: WordPress kept it. The block went into unpublished draft 1763, and both the saved code and the code WordPress renders came back unchanged. The draft is in the trash. Not covered: how it looks in the live footer, which 6.4 checks
+- [~] 2.2 **What does Canva's license allow for the florals?** Read on 2026-12-26. Two lines matter if the florals came from Canva's Pro library: a picture of unedited Pro content on a website is limited to 480,000 pixels, and nothing may be published so that someone can pull the original out as a file.
+  - 2026-12-26: looked in Canva. All four pieces (the three florals and the tulip in the logo) are library graphics by other makers. Canva allows them in a design, and a logo that uses one can't be registered as a trademark. Still open: whether each one is Free or Pro
+  - Until it's settled, no floral goes into the public repo.
+  - Either way, each row is built from one small repeating picture that stays under the limit.
+- [x] 2.3 **Do confirm emails count toward Resend's 100 a day?** Yes, by Resend's own limits page: the free 100 covers every single email sent or received. Newsletters are counted by reader instead, up to 1,000. The day ends at midnight UTC, which is 6 PM in Austin. So the 50 a day counter uses the same clock (→ 1.10)
+  - 2026-12-26: read on resend.com. Task 5.6 confirms it with a real send.
+- [ ] 2.4 **How do the emails look in real inboxes?** Gmail, Apple Mail and Outlook, on a phone and a computer, with pictures on and off. Look hardest at the floral row, which is a background picture that some inboxes drop. If Outlook leaves an ugly gap, the row becomes a normal picture. Needs K2 and K4 first (→ 1.20)
+
+## 3. Account setup
+
+Needs Katy's yes to D6. Everything here is free on today's plans: Resend shows 1 of 3 domains, 1 of 3 lists and 0 of 1,000 readers in use.
+
+- [ ] 3.1 Add `news.peaceloveandcompost.com` as a sending domain in Resend, with open and click tracking off. This gives the records for K2
+- [ ] 3.2 Make the "Peace Love & Compost" list in Resend
+- [ ] 3.3 Add `news.peaceloveandcompost.com` to the hub's Vercel project, pointed at the test branch until the merge
+- [ ] 3.4 Add the daily counter table to the hub's Supabase: a date and a number, no addresses (→ 1.10, 1.14)
+- [ ] 3.5 After K2 and K4: confirm the domain shows verified and the key's name shows in Vercel, without opening its value
+
+## 4. Build
+
+**Where:** `beckharrisdesign/experiment-hub`, branch `claude/plc-newsletter-resend`, one draft PR that also carries these planning files. Nothing goes live until Katy merges.
+
+For 4.2 to 4.7, write the test first and see it fail.
+
+- [ ] 4.1 Move the hub from MVDS 0.5 to 0.8.0. Take before and after pictures of the hub pages that use it. Stop and tell Katy if any page changes
+- [ ] 4.2 Confirm link: an encrypted link that expires after 7 days, can be replaced when expired, and gives nothing away when broken (→ 1.4, 1.5, 1.14)
+- [ ] 4.3 Sending: the hub's shared sender takes this newsletter's own key and refuses a repeat to the same address within 24 hours. It never writes an address to the logs. Today it does when no key is set (→ 1.1, 1.3, 1.9, 1.14)
+- [ ] 4.4 Daily counter: 50 a day on Resend's clock, counted only after the bot check and only for new sends (→ 1.10)
+- [ ] 4.5 Bot check: Vercel BotID Basic, loaded on these pages only (→ 1.8)
+- [ ] 4.6 Joining: the form posts to `news.`, the address waits in an encrypted cookie for 30 minutes, and the reader lands on a clean page address (→ 1.1, 1.2)
+- [ ] 4.7 Confirming: only the page running in a browser adds the reader, once, with a button as backup (→ 1.4, 1.6, 1.7)
+- [ ] 4.8 The Peace Love & Compost look for MVDS, plus the 8 point grid and columns from Figma page 02.3
+- [ ] 4.9 The nine page states from Figma page 02.3, with the approved words, at 390 and 1024
+- [ ] 4.10 The confirm email, from the same page, with a plain text version
+- [ ] 4.11 The "This week in the garden" link reads the blog's newest weekly post, and falls back to the blog's home page (→ 1.4)
+- [ ] 4.12 The address `news.` in `lib/own-hosts.ts`, kept out of search
+- [ ] 4.13 The footer form block, and a saved copy of today's footer for the undo (→ 1.11, 1.13)
+- [ ] 4.14 The weekly email template in Resend, and the steps Claude follows to fill it (→ 1.16, 1.18, 1.22)
+- [ ] 4.15 MVDS issues for the three gaps in `design.md`
+
+## 5. QA, before anything on the blog changes
+
+- [ ] 5.1 All hub tests, types and lint pass
+- [ ] 5.2 The pages match Figma at 390 and 1024, and pass contrast, keyboard and screen reader checks
+- [ ] 5.3 The full path with a brand-new address, on a phone and on a computer: join, confirm, unsubscribe, rejoin (→ 1.1 to 1.7, 1.21)
+- [ ] 5.4 Bot, repeat and limit tests, including the 51st email refused (→ 1.8 to 1.10)
+- [ ] 5.5 Search the page addresses, server logs and analytics for the test addresses. None may appear (→ 1.14)
+- [ ] 5.6 Send one confirm email and watch Resend's daily count go up by one (closes 2.3)
+- [ ] 5.7 Inbox test from 2.4, plus a reply that reaches Katy (→ 1.19, 1.20)
+- [ ] 5.8 After the merge, 5.3 once more on the real address, before section 6
+
+## 6. Live blog changes
+
+Each one waits for Katy's yes on the day (D8).
+
+- [ ] 6.1 Swap the footer block (→ 1.11)
+- [ ] 6.2 Turn off Jetpack's "email new posts" and the subscribe checkboxes under comments (→ 1.11, 1.12)
+- [ ] 6.3 Add the newsletter paragraph to the Privacy Policy. Katy sees the words first (→ 1.15)
+- [ ] 6.4 Join from the live footer on a phone and on a computer. If it fails, put the old footer back the same day (→ 1.1, 1.13)
+- [ ] 6.5 Update the blog's email list row in Notion: provider, status and where it lives
+
+## 7. After launch
+
+- [ ] 7.1 First weekly draft, once the Thursday Jan 7 post is live and K7 is done (→ 1.16 to 1.18)
+- [ ] 7.2 Six weeks after the swap, on Mon Feb 15 if it happens Jan 4: count readers and report keep, hold or stop. It goes on Katy's calendar as an all-day entry (→ 1.23)
+- [ ] 7.3 Archive this change once section 1 is ticked or Katy waives what's left
