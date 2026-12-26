@@ -12,7 +12,7 @@ These are the only steps that need Katy. Dates are suggestions, and nobody outsi
 | K1 | Say yes to the account setup in section 3 (Newsletter D6) | One answer | Mon Dec 28 | K2 to K4 |
 | K2 | Paste the records for `news.peaceloveandcompost.com` at IONOS. Claude gives the exact list | About 10 minutes | Tue Dec 29 | Any test email |
 | K3 | At IONOS, forward `hello@peaceloveandcompost.com` to an inbox she already reads. Same visit as K2 | About 5 minutes | Tue Dec 29 | The reply test |
-| K4 | Create the Resend key, then put it in the BHD Labs vault and Vercel. Claude never sees it | About 5 minutes | Tue Dec 29 | Any test email |
+| K4 | Create the Resend key and one random password of 32 characters or more, then put both in the BHD Labs vault and Vercel under the two names in `.env.example`. Claude never sees either | About 10 minutes | Tue Dec 29 | Any test email |
 | K5 | Try the signup on her own phone, then mark the PR ready and merge it (Newsletter D7) | About 10 minutes | Sat Jan 2 | The footer swap |
 | K6 | Say yes to the live blog changes in section 6, on the day (Newsletter D8) | One answer | Mon Jan 4 | Readers seeing the new form |
 | K7 | Choose the mailing address for the bottom of newsletters | One answer, longer if she wants a PO box | Wed Jan 6 | The first newsletter |
@@ -74,6 +74,7 @@ Needs Katy's yes to D6. Everything here is free on today's plans: Resend shows 1
 - [ ] 3.3 Add `news.peaceloveandcompost.com` to the hub's Vercel project, pointed at the test branch until the merge
 - [ ] 3.4 Add the daily counter table to the hub's Supabase: a date and a number, no addresses (→ 1.10, 1.14)
 - [ ] 3.5 After K2 and K4: confirm the domain shows verified and the key's name shows in Vercel, without opening its value
+- [ ] 3.6 After K4: add both newsletter keys to the preview list in `.github/workflows/deploy-hub.yml`, so the test address can send before the merge. Not earlier: a preview fails to deploy when the vault has no such item
 
 ## 4. Build
 
@@ -81,20 +82,34 @@ Needs Katy's yes to D6. Everything here is free on today's plans: Resend shows 1
 
 For 4.2 to 4.7, write the test first and see it fail.
 
-- [ ] 4.1 Move the hub from MVDS 0.5 to 0.8.0. Take before and after pictures of the hub pages that use it. Stop and tell Katy if any page changes
-- [ ] 4.2 Confirm link: an encrypted link that expires after 7 days, can be replaced when expired, and gives nothing away when broken (→ 1.4, 1.5, 1.14)
-- [ ] 4.3 Sending: the hub's shared sender takes this newsletter's own key and refuses a repeat to the same address within 24 hours. It never writes an address to the logs. Today it does when no key is set (→ 1.1, 1.3, 1.9, 1.14)
-- [ ] 4.4 Daily counter: 50 a day on Resend's clock, counted only after the bot check and only for new sends (→ 1.10)
-- [ ] 4.5 Bot check: Vercel BotID Basic, loaded on these pages only (→ 1.8)
-- [ ] 4.6 Joining: the form posts to `news.`, the address waits in an encrypted cookie for 30 minutes, and the reader lands on a clean page address (→ 1.1, 1.2)
-- [ ] 4.7 Confirming: only the page running in a browser adds the reader, once, with a button as backup (→ 1.4, 1.6, 1.7)
-- [ ] 4.8 The Peace Love & Compost look for MVDS, plus the 8 point grid and columns from Figma page 02.3
-- [ ] 4.9 The nine page states from Figma page 02.3, with the approved words, at 390 and 1024
-- [ ] 4.10 The confirm email, from the same page, with a plain text version
-- [ ] 4.11 The "This week in the garden" link reads the blog's newest weekly post, and falls back to the blog's home page (→ 1.4)
-- [ ] 4.12 The address `news.` in `lib/own-hosts.ts`, kept out of search
-- [ ] 4.13 The footer form block, and a saved copy of today's footer for the undo (→ 1.11, 1.13)
-- [ ] 4.14 The weekly email template in Resend, and the steps Claude follows to fill it (→ 1.16, 1.18, 1.22)
+- [x] 4.1 Move the hub from MVDS 0.5 to 0.8.0. Take before and after pictures of the hub pages that use it. Stop and tell Katy if any page changes
+  - 2026-12-26: compared the built code of 20 hub pages before and after, instead of pictures. Three small changes showed up: a lighter tint behind error badges on two pages, and an underline on one link's hover. Katy took all three (Newsletter D5.1). Adding the newsletter then changed no other page's styles
+- [x] 4.2 Confirm link: an encrypted link that expires after 7 days, can be replaced when expired, and gives nothing away when broken (→ 1.4, 1.5, 1.14)
+  - 2026-12-26: `tests/plc-newsletter/token.test.ts` passes: expiry, replacing an old link, tampering, and a cookie that can't pass as a link
+- [x] 4.3 Sending: the hub's shared sender takes this newsletter's own key and refuses a repeat to the same address within 24 hours. It never writes an address to the logs. Today it does when no key is set (→ 1.1, 1.3, 1.9, 1.14)
+  - 2026-12-26: `send-confirm.test.ts` passes against a stand-in for Resend: own key, one mark per address, no address in logs. Resend's real answers are checked in 5.4
+- [x] 4.4 Daily counter: 50 a day on Resend's clock, counted only after the bot check and only for new sends (→ 1.10)
+  - 2026-12-26: tests pass, and the table ran on a throwaway Postgres 16: 50 allowed and the 51st refused, and 24 requests at once with 10 slots left gave exactly 10. Not in Supabase yet (3.4)
+- [x] 4.5 Bot check: Vercel BotID Basic, loaded on these pages only (→ 1.8)
+  - 2026-12-26: in the code, on these pages only, and it refuses when the check can't answer. It only works on Vercel, so the real check is 5.4
+- [x] 4.6 Joining: the form posts to `news.`, the address waits in an encrypted cookie for 30 minutes, and the reader lands on a clean page address (→ 1.1, 1.2)
+  - 2026-12-26: run locally from the built site: the form post gives an encrypted 30 minute cookie and a clean `/check-your-inbox` address
+- [x] 4.7 Confirming: only the page running in a browser adds the reader, once, with a button as backup (→ 1.4, 1.6, 1.7)
+  - 2026-12-26: `routes.test.ts` passes: opening the link adds nobody, and the page's own request adds the reader. It can't add anyone for real until the list exists (3.2)
+- [x] 4.8 The Peace Love & Compost look for MVDS, plus the 8 point grid and columns from Figma page 02.3
+  - 2026-12-26: brand preset in `app/plc-newsletter/plc-theme.css`. The picture slots are empty until 2.2 is settled. How it looks is checked in 5.2
+- [x] 4.9 The nine page states from Figma page 02.3, with the approved words, at 390 and 1024
+  - 2026-12-26: all states are built and `pages.test.tsx` checks their words. How they look at 390 and 1024 is checked in 5.2. `/plc-newsletter/states` lists every state and both emails with made-up details, on previews only
+- [x] 4.10 The confirm email, from the same page, with a plain text version
+  - 2026-12-26: `emails.test.ts` checks every approved word in both versions. Real inboxes are 2.4
+- [x] 4.11 The "This week in the garden" link reads the blog's newest weekly post, and falls back to the blog's home page (→ 1.4)
+  - 2026-12-26: `weekly-post.test.ts` passes, including a feed that doesn't answer
+- [x] 4.12 The address `news.` in `lib/own-hosts.ts`, kept out of search
+  - 2026-12-26: `own-address.test.ts` passes, and the local run sent noindex on every page
+- [x] 4.13 The footer form block, and a saved copy of today's footer for the undo (→ 1.11, 1.13)
+  - 2026-12-26: both are in `blog/`. The saved footer matches WordPress's own content hash, `7f3bc269a3ba`
+- [~] 4.14 The weekly email template in Resend, and the steps Claude follows to fill it (→ 1.16, 1.18, 1.22)
+  - 2026-12-26: the builder (`scripts/plc-weekly-email.ts`) and the steps (`docs/plc-weekly-email.md`) are done and tested. It makes no email without a mailing address. Nothing is in Resend until section 3
 - [ ] 4.15 MVDS issues for the three gaps in `design.md`
 
 ## 5. QA, before anything on the blog changes
@@ -102,7 +117,7 @@ For 4.2 to 4.7, write the test first and see it fail.
 - [ ] 5.1 All hub tests, types and lint pass
 - [ ] 5.2 The pages match Figma at 390 and 1024, and pass contrast, keyboard and screen reader checks
 - [ ] 5.3 The full path with a brand-new address, on a phone and on a computer: join, confirm, unsubscribe, rejoin (→ 1.1 to 1.7, 1.21)
-- [ ] 5.4 Bot, repeat and limit tests, including the 51st email refused (→ 1.8 to 1.10)
+- [ ] 5.4 Bot, repeat and limit tests, including the 51st email refused (→ 1.8 to 1.10). Two answers Resend's docs don't give: whether "Try again" works after a failed send, and what adding someone already on the list returns (→ 1.3, 1.7)
 - [ ] 5.5 Search the page addresses, server logs and analytics for the test addresses. None may appear (→ 1.14)
 - [ ] 5.6 Send one confirm email and watch Resend's daily count go up by one (closes 2.3)
 - [ ] 5.7 Inbox test from 2.4, plus a reply that reaches Katy (→ 1.19, 1.20)

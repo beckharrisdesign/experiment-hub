@@ -14,6 +14,8 @@ interface ConfirmingProps {
   link: LinkState;
   /** This week's post for "You're in". Null when the blog couldn't be read. */
   post: WeeklyPost | null;
+  /** Show this step and ask the server nothing (states/page.tsx, on previews only). */
+  hold?: Step;
 }
 
 type Step = LinkState | "in" | "renewing";
@@ -34,9 +36,9 @@ async function finish(): Promise<Step> {
  * link finishes by itself once this runs in a browser; the button is there for
  * when it doesn't.
  */
-export default function Confirming({ link, post }: ConfirmingProps) {
-  const [step, setStep] = useState<Step>(link);
-  const started = useRef(false);
+export default function Confirming({ link, post, hold }: ConfirmingProps) {
+  const [step, setStep] = useState<Step>(hold ?? link);
+  const started = useRef(hold !== undefined);
   const add = useCallback(() => void finish().then(setStep), []);
 
   useEffect(() => {

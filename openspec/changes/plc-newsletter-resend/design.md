@@ -197,3 +197,14 @@ The build uses MVDS as it ships. If the first one hasn't landed, fields are 40px
 - Whether WordPress keeps the form block when it's saved. First build task, in an unpublished draft.
 - How the emails look in real Gmail, Apple Mail and Outlook. Checked with real test sends before the footer swap.
 - Canva's license terms for these florals.
+
+## Added while building (2026-12-26)
+
+Small things the approved design didn't cover. None changes an approved word.
+
+- **While the page works:** it shows its heading and "This takes a second."
+- **Without JavaScript:** "This page needs JavaScript to send your email." and, on the confirm page, "This page needs JavaScript to finish signing you up."
+- **When the blog's newest weekly post can't be read:** the button says "Back to the blog".
+- **When someone opens "Check your inbox" without having typed an address:** the page shows the heading and the form.
+- **Asking for a new link never shows the address.** Links get forwarded, so the page doesn't say whose it was.
+- **The email field is 40 pixels tall,** the tallest MVDS has today.

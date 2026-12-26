@@ -13,8 +13,8 @@ interface SendingProps {
   address?: string;
   /** Which address the server should use: the one just typed, or the one in the link. */
   from: "address" | "link";
-  /** The email went out on an earlier load of this page. */
-  sent?: boolean;
+  /** Already answered, so there's nothing to ask: the email went out on an earlier load of this page. */
+  answer?: SendResult;
 }
 
 const RESULTS: readonly SendResult[] = ["sent", "already-sent", "day-full", "failed"];
@@ -37,10 +37,10 @@ async function askToSend(from: SendingProps["from"]): Promise<SendResult> {
  * Asks for the confirm email once, then says what really happened. It never
  * says an email is coming until the server has sent one.
  */
-export default function Sending({ address, from, sent = false }: SendingProps) {
-  const [state, setState] = useState<SendResult | "asking">(sent ? "sent" : "asking");
+export default function Sending({ address, from, answer }: SendingProps) {
+  const [state, setState] = useState<SendResult | "asking">(answer ?? "asking");
   const [fixing, setFixing] = useState(false);
-  const asked = useRef(sent);
+  const asked = useRef(answer !== undefined);
 
   const ask = useCallback(() => {
     setState("asking");

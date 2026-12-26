@@ -37,13 +37,13 @@ describe("Check your inbox", () => {
   });
 
   it("asks for nothing more when the email already went", async () => {
-    render(<Sending address={EMAIL} from="address" sent />);
+    render(<Sending address={EMAIL} from="address" answer="sent" />);
     await heading("Check your inbox");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("lets a reader fix the address, or change their mind", async () => {
-    render(<Sending address={EMAIL} from="address" sent />);
+    render(<Sending address={EMAIL} from="address" answer="sent" />);
     fireEvent.click(screen.getByRole("button", { name: "Wrong address? Fix it" }));
     const field = screen.getByLabelText<HTMLInputElement>("Your email address");
     expect(field.value).toBe(EMAIL);
