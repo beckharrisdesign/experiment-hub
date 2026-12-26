@@ -64,7 +64,8 @@ describe("Check your inbox", () => {
     answers("failed", "sent");
     render(<Sending address={EMAIL} from="address" />);
     const title = await heading("That didn’t send");
-    expect(document.activeElement).toBe(title);
+    // Focus moves in an effect, a moment after the heading changes.
+    await waitFor(() => expect(document.activeElement).toBe(title));
     expect(body()).toContain(`no email is on its way to ${EMAIL}. Your address wasn’t saved.`);
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     await heading("Check your inbox");
@@ -95,7 +96,8 @@ describe("the confirm page", () => {
     render(<Confirming link="good" post={POST} />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Adding you now");
     const title = await heading("You’re in");
-    expect(document.activeElement).toBe(title);
+    // Focus moves in an effect, a moment after the heading changes.
+    await waitFor(() => expect(document.activeElement).toBe(title));
     expect(screen.getByRole("link", { name: "Read this week’s post" }).getAttribute("href")).toBe(POST.link);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0]).toEqual(["/plc-newsletter/api/confirm", { method: "POST" }]);
