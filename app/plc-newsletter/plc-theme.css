@@ -1,0 +1,270 @@
+/* ==========================================================================
+ * PEACE LOVE & COMPOST: an MVDS brand preset, and the newsletter's page grid.
+ *
+ * The token values are the blog's, read from its WordPress theme on
+ * 2026-12-23. The first block is the same preset the seed organizer uses
+ * (experiments/simple-seed-organizer/prototype/app/app/plc-theme.css): change
+ * both together. Pages and components name MVDS tokens; color, font and corner
+ * values live only here.
+ * ======================================================================== */
+
+[data-brand="plc"] {
+  --background: #ece6dc;
+  --foreground: #1f2127;
+  --card: #ffffff;
+  --card-foreground: #1f2127;
+  --popover: #ffffff;
+  --popover-foreground: #1f2127;
+  --primary: #1d1f25;
+  --primary-foreground: #ffffff;
+  --secondary: #1f2125;
+  --secondary-foreground: #ffffff;
+  --muted: rgb(245 245 242 / 0.7);
+  --muted-foreground: #1f2127;
+  --accent: rgb(245 245 242 / 0.7);
+  --accent-foreground: #1f2127;
+  --border: #1d1f25;
+  --input: #1d1f25;
+  --ring: #1d1f25;
+
+  --radius: 0rem;
+
+  --font-sans: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-heading: var(--font-sans);
+
+  --text-h3-size: 2rem;
+  --text-h4-size: 1.75rem;
+  --text-body-size: 1.25rem;
+  --text-small-size: 1rem;
+  --text-caption-size: 1rem;
+
+  /* The hub's @theme pins this to its own green (app/globals.css). */
+  --color-border: var(--border);
+
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-feature-settings: normal;
+}
+
+[data-brand="plc"] :is(h1, h2, h3) {
+  font-family: var(--font-sans);
+  font-variation-settings: normal;
+  letter-spacing: normal;
+}
+
+/* The black header and footer are this preset's dark mode. */
+[data-brand="plc"] .plc-soil {
+  --background: #000000;
+  --foreground: #ffffff;
+  --primary: #ffffff;
+  --primary-foreground: #000000;
+  --muted: #1f2125;
+  --muted-foreground: #ffffff;
+  --border: #ffffff;
+  --ring: #ffffff;
+
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* The hub's own dark mode is on <html>, and this page is light. MVDS fields
+ * tint themselves in dark mode; here they're the blog's white. */
+[data-brand="plc"] [data-slot="input"] {
+  background-color: var(--card);
+}
+
+/* ---------------------------------------------------------------------------
+ * The 8 point baseline grid (Figma page 02.3; design.md, "The grid").
+ *
+ * Each piece of type is trimmed to its capitals and its baseline, then pushed
+ * down until its first baseline lands on the grid. The push is what's left of
+ * the next step of 8 above the capitals, which are 0.7em tall in Fraunces.
+ * Browsers without text-box keep line heights in steps of 8 and no push.
+ * ------------------------------------------------------------------------ */
+.plc-type {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.plc-title {
+  --plc-caps: 24px;
+  font-size: 34px;
+  line-height: 40px;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.plc-name {
+  --plc-caps: 16px;
+  font-size: 20px;
+  line-height: 32px;
+  font-weight: 600;
+}
+
+.plc-body {
+  --plc-caps: 16px;
+  font-size: 20px;
+  line-height: 32px;
+}
+
+.plc-h4 {
+  --plc-caps: 24px;
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 600;
+}
+
+.plc-small {
+  --plc-caps: 16px;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+@supports (text-box: trim-both cap alphabetic) {
+  .plc-type {
+    text-box: trim-both cap alphabetic;
+    padding-top: calc(var(--plc-caps) - 0.7em);
+  }
+}
+
+/* A control's label sits on the grid too: 48px tall, 56px of it on the page. */
+.plc-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 2.5px 0 5.5px;
+}
+
+.plc-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.plc-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 64px;
+  padding: 0 24px;
+}
+
+.plc-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.plc-top {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 24px 24px 0;
+}
+
+.plc-words {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+}
+
+.plc-group {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.plc-address {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+
+/* The row of florals. Its bottom edge is the footer's top edge. */
+.plc-row {
+  height: 200px;
+  background-position: center bottom;
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+}
+
+.plc-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px;
+}
+
+.plc-links {
+  display: flex;
+  gap: 24px;
+  padding: 2.5px 0 5.5px;
+}
+
+@media (min-width: 768px) {
+  .plc-title {
+    --plc-caps: 48px;
+    font-size: 68px;
+    line-height: 72px;
+  }
+
+  .plc-name {
+    --plc-caps: 24px;
+    font-size: 28px;
+    line-height: 32px;
+  }
+
+  .plc-header {
+    padding: 0 64px;
+  }
+
+  .plc-top {
+    padding: 64px 64px 0;
+  }
+
+  /* Text columns from the 12 column grid: ten wide, seven where it wraps, five beside a card. */
+  .plc-body,
+  .plc-small {
+    max-width: 744px;
+  }
+
+  .plc-narrow {
+    max-width: 516px;
+  }
+
+  .plc-form {
+    max-width: 440px;
+  }
+
+  .plc-beside {
+    flex-direction: row;
+    gap: 16px;
+  }
+
+  .plc-beside > * {
+    flex: 1 1 0;
+  }
+
+  .plc-address {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 24px;
+  }
+
+  .plc-row {
+    height: 256px;
+  }
+
+  .plc-footer {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 32px 64px 24px;
+  }
+}

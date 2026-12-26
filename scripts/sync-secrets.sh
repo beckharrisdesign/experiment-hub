@@ -90,6 +90,8 @@ ADMIN_SECRET|op://BHD Labs/BHD Labs Admin Secret/password|vercel
 # logs, so a buyer's missing mail is silent. Production only: a preview should
 # not be able to email anyone.
 RESEND_API_KEY|op://BHD Labs/Resend/credential|vercel
+PLC_NEWSLETTER_RESEND_KEY|op://BHD Labs/Resend PLC newsletter/credential|vercel
+PLC_NEWSLETTER_SECRET|op://BHD Labs/Resend PLC newsletter/link secret|vercel
 FIGMA_ACCESS_TOKEN|op://BHD Labs/Figma/access token|vercel
 GITHUB_DISPATCH_TOKEN|op://BHD Labs/GitHub/dispatch token|vercel
 GITHUB_TOKEN|op://BHD Labs/GitHub/api token|vercel
