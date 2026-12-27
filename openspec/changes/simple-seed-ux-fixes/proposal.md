@@ -115,16 +115,16 @@ With the blog above, "Create a free account" on the first screen and Create acco
 
 ## Order of work
 
-| Step                                                  | Waits for                                             |
-| ----------------------------------------------------- | ----------------------------------------------------- |
-| 1. This proposal                                      | Approved 2026-12-27, with UX D1                       |
-| 2. Payment spec, design note and tasks, one at a time | Step 1. Spec approved 2026-12-27 (UX D2)              |
-| 3. Release 1 built, merged and put live               | Step 2, then Katy's yes to go live                    |
-| 4. Landing page spec                                  | Step 1                                                |
-| 5. Figma round and design.md                          | Step 4, and Katy's reaction to the fixed landing page |
-| 6. Tasks                                              | Step 5                                                |
-| 7. Release 2 built, merged and put live               | Step 6, then Katy's yes to go live                    |
-| 8. `simple-seed-real-logo` starts its spec and design | Step 7                                                |
+| Step                                                  | Waits for                                                       |
+| ----------------------------------------------------- | --------------------------------------------------------------- |
+| 1. This proposal                                      | Approved 2026-12-27, with UX D1                                 |
+| 2. Payment spec, design note and tasks, one at a time | Step 1. Spec and design note approved 2026-12-27 (UX D2, UX D3) |
+| 3. Release 1 built, merged and put live               | Step 2, then Katy's yes to go live                              |
+| 4. Landing page spec                                  | Step 1                                                          |
+| 5. Figma round and design.md                          | Step 4, and Katy's reaction to the fixed landing page           |
+| 6. Tasks                                              | Step 5                                                          |
+| 7. Release 2 built, merged and put live               | Step 6, then Katy's yes to go live                              |
+| 8. `simple-seed-real-logo` starts its spec and design | Step 7                                                          |
 
 - **One change, two pull requests in turn.** Release 1 lands in the pull request that holds this proposal. Release 2 opens the next one after it merges.
 - **Merging doesn't publish.** Automatic deploys are off for this site, so each release goes live on its own yes.

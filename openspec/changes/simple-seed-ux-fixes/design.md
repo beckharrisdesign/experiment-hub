@@ -1,6 +1,6 @@
 ## Context
 
-Release 1 makes people create an account before they pay. Katy approved the [payment spec](specs/seed-organizer-account-first/spec.md) on 2026-12-27 (UX D2). This note covers Release 1 only. Release 2 gets its own section here after its Figma round.
+Release 1 makes people create an account before they pay. Katy approved the [payment spec](specs/seed-organizer-account-first/spec.md) on 2026-12-27 (UX D2). She approved this note the same day (UX D3). It covers Release 1 only. Release 2 gets its own section here after its Figma round.
 
 Four facts about the app shape it:
 
@@ -44,7 +44,7 @@ One button label changes, on a card that both pages share. Today's landing page 
 | Libraries / version | `@beckharrisdesign/mvds` 0.7.0. The button and card are already MVDS                                                                                                                                                                 |
 | Code Connect        | None                                                                                                                                                                                                                                 |
 | Breakpoints         | S 480 / L 1024, unchanged                                                                                                                                                                                                            |
-| Status              | `02.8` approved by Katy 2026-12-23 for Pricing. Its use on the landing page waits for approval with this document                                                                                                                    |
+| Status              | `02.8` approved by Katy 2026-12-23 for Pricing. Approved for the landing page with this document, 2026-12-27 (UX D3)                                                                                                                 |
 
 Release 2's round goes in a new file named `simple-seed-ux-fixes`, as the proposal says.
 
@@ -84,7 +84,7 @@ No migration. Rows are written only by the server, as today. Existing rows alrea
 ## How it's tested
 
 - **Automated:** one test per scenario against a stand-in for Stripe, plus the cases above: late, repeated and out-of-order messages, two presses at once, someone else's payment ID, and a failed save.
-- **By hand, in Stripe's test mode:** pay, come back, cancel, and pay again. This needs the app running locally with Stripe's test keys.
+- **By hand, in Stripe's test mode:** pay, come back, cancel, and pay again. This needs the app running locally with Stripe's test keys and a test database, never the live one.
 - **Setup guide:** `STRIPE_SETUP.md` still describes Subscribe on the landing page, so it changes in the same pull request.
 
 ## Going live
