@@ -59,20 +59,22 @@ The stacked versions (pages 2 to 5) aren't used here. A 64px header is too short
 
 **No.** The logo appears in the header and the footer, and both are black. The one light version needed is the tulip for the tab and app icons, and page 6 already has it. The file has no light-background version with the name.
 
-### Color on black (Logo D1, open)
+### Color on black (Logo D1)
+
+**Decided 2026-12-27: 1, all peach.** Katy: "Logo 1". Her answer also approved this proposal.
 
 No page in the file has a black background, so one color pair moves onto black. Neither pair needs a new color.
 
 | Option                           | From page | Name on its Canva background                                 | Name on the site's black |
 | -------------------------------- | --------- | ------------------------------------------------------------ | ------------------------ |
-| **1. All peach** _(recommended)_ | 3, 4, 5   | 3.8:1 on green, 3.1:1 on terracotta, 5.2:1 on brown          | 17.1:1                   |
+| **1. All peach** _(chosen)_      | 3, 4, 5   | 3.8:1 on green, 3.1:1 on terracotta, 5.2:1 on brown          | 17.1:1                   |
 | **2. White tulip, green name**   | 1, 2      | 2.8:1 on dark green                                          | 7.2:1                    |
 
 ![The wide logo on black in both color pairs, at about header size](assets/logo-d1-on-black.png)
 
 _Rough preview: the wide logo from page 1, recolored from a small Canva preview picture. The sharp version comes with the SVG._
 
-Both read well on black. Peach is recommended because it is one color, it has the stronger contrast, and it matches the tulip on page 6 that becomes the tab icon.
+Both read well on black. Peach was recommended because it is one color, it has the stronger contrast, and it matches the tulip on page 6 that becomes the tab icon.
 
 Accessibility rules don't set a contrast minimum for logos. For comparison, large text needs 3:1, so the light green name on dark green (pages 1 and 2) is hard to read at small sizes. That matters for other uses of the logo, not for this page.
 
@@ -94,7 +96,7 @@ The tulip is artwork from Canva's library, uploaded by another account. It isn't
 
 | Step                          | Waits for                                                     |
 | ----------------------------- | ------------------------------------------------------------- |
-| 1. This proposal              | Katy's approval and Logo D1                                   |
+| 1. This proposal              | Approved 2026-12-27, with Logo D1                             |
 | 2. Spec                       | Step 1                                                        |
 | 3. Figma round and design.md  | Step 2, and Katy's OK on the fixed landing page               |
 | 4. Tasks                      | Step 3                                                        |
