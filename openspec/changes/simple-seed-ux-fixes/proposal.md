@@ -26,7 +26,7 @@
 
 A UX review of the live landing page on 2026-12-27 found 22 things to fix. One is about money: the landing page can start a payment for someone who has no account.
 
-**How the fixes fit the pivot.** The organizer was sunset as a paid product and now trades readers with PL&C. It no longer has to win sign-ups. So this change favors the fixes that make the page honest and clear, and questions the one that would push the blog down (UX D1).
+**How the fixes fit the pivot.** The organizer was sunset as a paid product and now trades readers with PL&C. It no longer has to win sign-ups. So this change favors the fixes that make the page honest and clear, and drops the one that would push the blog down (UX D1).
 
 **The numbers are small.** From 2026-12-23 to 2026-12-27, Google Analytics shows 13 sessions, 1 blog click and no sign-ups. That isn't filtered for Katy's visits or our own checks.
 
@@ -42,9 +42,9 @@ Ships by itself. It needs no new design, because the Pricing page already works 
 - **After:** with no account, the Home Garden button leads to the sign-up form, using the "Get started" wording Katy approved for Pricing on 2026-12-23. Checkout itself also refuses anyone who isn't signed in, and takes the plan and email from the account instead of from the browser.
 - **For now:** someone who wants to pay creates an account, then upgrades from Pricing. Release 2 joins those into one path.
 
-### Release 2: the other 21, plus the joined-up path to pay
+### Release 2: the rest, plus the joined-up path to pay
 
-Follows the fixed landing page in Figma, with the corrections below.
+Twenty of the other 21 fixes. Number 9, moving the blog, was dropped in UX D1. It follows the fixed landing page in Figma, with the corrections below.
 
 ## The 22 fixes, matched to the code
 
@@ -62,7 +62,7 @@ Checked on `main` at `e813423`. None is finished. Number 1 is half built. Files 
 | 6   | Create account in the phone header            | `PlcHeader.tsx`                                                                                               | Hidden below 768px                                                                   | Layout |
 | 7   | Say packets keep depth and spacing            | `LandingFeaturesSection.tsx`                                                                                  | The app stores both. The page doesn't say so. Adds a fourth feature                  | Layout |
 | 8   | "Create a free account" on the main button    | `LandingHero.tsx`                                                                                             | "Get started"                                                                        | Copy   |
-| 9   | Move the blog below the form                  | `LandingPage.tsx`                                                                                             | Blog sits above the form. **UX D1**                                                  | Layout |
+| 9   | Move the blog below the form                  | `LandingPage.tsx`                                                                                             | Blog sits above the form. **It stays there, UX D1**                                  | Layout |
 | 10  | Answer three questions under the plans        | New section on the landing page                                                                               | Nothing                                                                              | Layout |
 | 11  | Say the packet year turns on Use-First        | `LandingFeaturesSection.tsx`                                                                                  | Not mentioned                                                                        | Copy   |
 | 12  | Head the paid plan "Unlimited seed packets"   | Both plan pages                                                                                               | "Everything unlocked"                                                                | Copy   |
@@ -98,11 +98,13 @@ The fixed landing page says a few things the app doesn't do. The next Figma roun
 
 - **2, 8 and 18** replace the painting, button and opening words from the approved round 02.7.
 - **21** would rewrite her own heading, "I write about gardening, too." She edited that line herself and said "Don't lose my copy edits." This proposal keeps it, and adds her name to the small line above: "From Katy at Peace Love & Compost".
-- **9** reverses an approved spec, which puts the blog just before the form. That's UX D1.
+- **9** would reverse an approved spec, which puts the blog just before the form. Katy kept the spec (UX D1).
 
 ## UX D1: where does the blog section go?
 
-|                     | **1. Stays above the form** _(recommended)_                               | **2. Moves below the form**                    |
+**Decided 2026-12-27: 1, above the form.** Katy: "UX 1". Her answer also approved this proposal. So number 9 isn't built, and the next Figma round moves the blog back above the form.
+
+|                     | **1. Stays above the form** _(chosen)_                                    | **2. Moves below the form**                    |
 | ------------------- | ------------------------------------------------------------------------- | ---------------------------------------------- |
 | Helps               | Sending readers to the blog, which is the organizer's job since the pivot | Sign-ups, which stopped being the goal         |
 | Costs               | Three links lead away just before the form                                | Fewer people scroll far enough to see the blog |
@@ -115,7 +117,7 @@ With the blog above, "Create a free account" on the first screen and Create acco
 
 | Step                                                  | Waits for                                             |
 | ----------------------------------------------------- | ----------------------------------------------------- |
-| 1. This proposal                                      | Katy's approval, with UX D1                           |
+| 1. This proposal                                      | Approved 2026-12-27, with UX D1                       |
 | 2. Payment spec, design note and tasks, one at a time | Step 1                                                |
 | 3. Release 1 built, merged and put live               | Step 2, then Katy's yes to go live                    |
 | 4. Landing page spec                                  | Step 1                                                |
@@ -134,14 +136,14 @@ With the blog above, "Create a free account" on the first screen and Create acco
 One more round is needed before the build, because:
 
 - Katy hasn't reacted to it yet.
-- It needs the corrections above, and her answer to UX D1.
+- It needs the corrections above, and the blog back above the form (UX D1).
 - The tablet width, the Pricing page and the full Sign in page aren't drawn.
 
 That round gets its own file, named `simple-seed-ux-fixes`. It starts from the fixed page as it stands then, keeps any edits Katy makes by hand, uses MVDS components with the PL&C tokens, and puts each new round on a new page.
 
 ## Only Katy can supply
 
-- **UX D1**, and her reaction to the fixed landing page.
+- **Her reaction** to the fixed landing page.
 - **A look at live Stripe** for anyone who paid without an account. It isn't connected here, so nobody has checked. Release 1 stops new cases but doesn't repair an old one.
 - **One Stripe setting to confirm:** that customers can cancel from the billing page. The new copy promises it, and the code can't show it.
 - **The 8-character minimum in Supabase**, so the server enforces what the form says. It's an account security setting.
@@ -158,7 +160,7 @@ Not needed: new paintings.
 
 ### Modified Capabilities
 
-- `seed-organizer-blog-referral`: the small line above the heading. Its position too, if Katy picks 2 in UX D1.
+- `seed-organizer-blog-referral`: the small line above the heading. Its position doesn't change.
 
 ## Impact
 
