@@ -9,14 +9,39 @@ These are the only steps that need Katy. Dates are suggestions, and nobody outsi
 
 | # | Step | How long | Suggested date | It holds up |
 | --- | --- | --- | --- | --- |
-| K1 | Say yes to the account setup in section 3 (Newsletter D6) | One answer | Mon Dec 28 | K2 to K4 |
-| K2 | Paste the records for `news.peaceloveandcompost.com` at IONOS. Claude gives the exact list | About 10 minutes | Tue Dec 29 | Any test email |
-| K3 | At IONOS, forward `hello@peaceloveandcompost.com` to an inbox she already reads. Same visit as K2 | About 5 minutes | Tue Dec 29 | The reply test |
-| K4 | Create the Resend key and one random password of 32 characters or more, then put both in the BHD Labs vault and Vercel under the two names in `.env.example`. Claude never sees either | About 10 minutes | Tue Dec 29 | Any test email |
-| K5 | Try the signup on her own phone, then mark the PR ready and merge it (Newsletter D7) | About 10 minutes | Sat Jan 2 | The footer swap |
-| K6 | Say yes to the live blog changes in section 6, on the day (Newsletter D8) | One answer | Mon Jan 4 | Readers seeing the new form |
-| K7 | Choose the mailing address for the bottom of newsletters | One answer, longer if she wants a PO box | Wed Jan 6 | The first newsletter |
-| K8 | Read the draft in Resend, test it on herself and press Send | About 10 minutes | Thu Jan 7, then weekly | That week's email |
+| K1 | ~~Say yes to the account setup in section 3 (Newsletter D6)~~ Done 2026-12-27: "Set them up" | One answer | Done | |
+| K2 | Approve Resend's records at IONOS with the one-click link, then add two more by hand (values below) | About 10 minutes | Sun Jan 3, 1 to 5 PM | Any test email |
+| K3 | At IONOS, forward `hello@peaceloveandcompost.com` to an inbox she already reads. Same visit as K2 | About 5 minutes | Sun Jan 3 | The reply test |
+| K4 | Create the Resend key and a random password, and put both in the BHD Labs vault (details below). Claude never sees either | About 10 minutes | Sun Jan 3 | Any test email |
+| K5 | Try the signup on her own phone. Then run `bash scripts/sync-secrets.sh --apply`, add `news.peaceloveandcompost.com` to the hub's project in Vercel, mark the PR ready and merge it (Newsletter D7) | About 15 minutes | Tue Jan 5 | The footer swap |
+| K6 | Say yes to the live blog changes in section 6, on the day (Newsletter D8) | One answer | Wed Jan 6 | Readers seeing the new form |
+| K7 | Choose the mailing address for the bottom of newsletters | One answer, longer if she wants a PO box | Wed Jan 13 | The first newsletter |
+| K8 | Read the draft in Resend, test it on herself and press Send | About 10 minutes | Thu Jan 14, then weekly | That week's email |
+
+Dates moved on 2026-12-27: Katy is in Dallas Dec 28 to 29 and in Seguin Dec 30 to Jan 2.
+
+### K2: records at IONOS
+
+The one-click link comes from Resend and adds the first three. If it doesn't work, all of them can be typed in: **Domains & SSL**, the gear beside `peaceloveandcompost.com`, **DNS**, **Add record**. IONOS adds `.peaceloveandcompost.com` to each host name.
+
+| Added by | Type | Host name | Value |
+| --- | --- | --- | --- |
+| One click | TXT | `resend._domainkey.news` | `p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC5zBg4L78En/JYF4w75iqk2YVAGWGHT6dMOIW0mkRlUCILyeVH5fOvtdRdjsr786sN5TnkentIQVCSl8Ra+O17V1i8NTWgd18fMX5l993o+Gwo5EuzvUl2uRORg9HMfW3xFHRgpvsDlCINCB97Okr+XjZcAm5dVLOz5mXha4Uy7wIDAQAB` |
+| One click | MX, priority 10 | `send.news` | `feedback-smtp.us-east-1.amazonses.com` |
+| One click | TXT | `send.news` | `v=spf1 include:amazonses.com ~all` |
+| By hand | CNAME | `news` | `3f69b38d032da298.vercel-dns-017.com` |
+| By hand | TXT | `_dmarc.news` | `v=DMARC1; p=none;` |
+
+Resend also lists a CNAME, `rsend.news` to `send.forge.rmta.net`, for a newer sending system of theirs. Their docs don't say whether it's needed. If the domain doesn't verify without it, it gets added too.
+
+None of these touch the blog's own address or its existing email.
+
+### K4: the two secrets
+
+In the **BHD Labs** vault, one new item named **Resend PLC newsletter** with two password fields:
+
+- `credential`: a new key from Resend's API keys page, named "PLC newsletter", with **full access**. Resend shows it once
+- `link secret`: a random password of 32 characters or more, made by 1Password
 
 This table is where these steps are tracked. Notion keeps the decisions and a link here, not a second list.
 
@@ -67,12 +92,16 @@ Two of these are answered by reading. The other two can change how things get bu
 
 ## 3. Account setup
 
-Needs Katy's yes to D6. Everything here is free on today's plans: Resend shows 1 of 3 domains, 1 of 3 lists and 0 of 1,000 readers in use.
+Katy said yes to D6 on 2026-12-27. Everything here is free on today's plans: Resend shows 1 of 3 domains, 1 of 3 lists and 0 of 1,000 readers in use.
 
-- [ ] 3.1 Add `news.peaceloveandcompost.com` as a sending domain in Resend, with open and click tracking off. This gives the records for K2
-- [ ] 3.2 Make the "Peace Love & Compost" list in Resend
-- [ ] 3.3 Add `news.peaceloveandcompost.com` to the hub's Vercel project, pointed at the test branch until the merge
-- [ ] 3.4 Add the daily counter table to the hub's Supabase: a date and a number, no addresses (→ 1.10, 1.14)
+- [x] 3.1 Add `news.peaceloveandcompost.com` as a sending domain in Resend, with open and click tracking off. This gives the records for K2
+  - 2026-12-27: added, sending only, with open and click tracking off. Its status is "not started" until K2. Resend now shows 2 of 3 domains
+- [x] 3.2 Make the "Peace Love & Compost" list in Resend
+  - 2026-12-27: made, with nobody on it. Resend now shows 2 of 3 lists. Its id is in `lib/plc-newsletter/config.ts`
+- [~] 3.3 Add `news.peaceloveandcompost.com` to the hub's Vercel project, pointed at the test branch until the merge
+  - 2026-12-27: Vercel refused this from Claude's connection: it can't change project settings. Moved to K5, on the day of the merge, so `news.` never shows the hub's own pages before then. Until the merge, tests run on the preview address
+- [x] 3.4 Add the daily counter table to the hub's Supabase: a date and a number, no addresses (→ 1.10, 1.14)
+  - 2026-12-27: migration 041 is on Experiment Hub 2.0. Checked there: two columns, a date and a number, no rows, and only the server can read it or use its two functions
 - [ ] 3.5 After K2 and K4: confirm the domain shows verified and the key's name shows in Vercel, without opening its value
 - [ ] 3.6 After K4: add both newsletter keys to the preview list in `.github/workflows/deploy-hub.yml`, so the test address can send before the merge. Not earlier: a preview fails to deploy when the vault has no such item
 
@@ -136,6 +165,6 @@ Each one waits for Katy's yes on the day (D8).
 
 ## 7. After launch
 
-- [ ] 7.1 First weekly draft, once the Thursday Jan 7 post is live and K7 is done (→ 1.16 to 1.18)
-- [ ] 7.2 Six weeks after the swap, on Mon Feb 15 if it happens Jan 4: count readers and report keep, hold or stop. It goes on Katy's calendar as an all-day entry (→ 1.23)
+- [ ] 7.1 First weekly draft, once the Thursday Jan 14 post is live and K7 is done (→ 1.16 to 1.18)
+- [ ] 7.2 Six weeks after the swap, on Wed Feb 17 if it happens Jan 6: count readers and report keep, hold or stop. It goes on Katy's calendar as an all-day entry (→ 1.23)
 - [ ] 7.3 Archive this change once section 1 is ticked or Katy waives what's left

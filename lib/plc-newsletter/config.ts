@@ -24,11 +24,10 @@ export const SENDER = "Katy at Peace Love & Compost <katy@news.peaceloveandcompo
 export const REPLY_TO = "hello@peaceloveandcompost.com";
 
 /**
- * The "Peace Love & Compost" list in Resend. An id, not a secret. Empty until
- * the list is made (tasks.md 3.2); until then nobody can be added and the
- * confirm page says so.
+ * The "Peace Love & Compost" list in Resend. An id, not a secret: it opens
+ * nothing without the key.
  */
-export const RESEND_LIST_ID = "";
+export const RESEND_LIST_ID = "62803a09-e977-4903-9dd9-ac8a92b4b80c";
 
 /** How long a confirm link works, and how long the reader's browser keeps the address they typed. */
 export const LINK_DAYS = 7;
