@@ -11,6 +11,7 @@
  * experiments/best-day-ever/landing that its build copies.
  */
 import { ELK_HOST, ESP_HOST, isSearchReady } from "./own-hosts";
+import { PLC_NEWS_HOST } from "./plc-newsletter/config";
 import { PHOTO_SIZE_PAGE_OPEN } from "./etsy-listing-kit/config";
 
 interface SearchFiles {
@@ -40,6 +41,13 @@ export const ESP_SEARCH: SearchFiles = {
   // The planner's canonical address (app/estate-sale-planner/layout.tsx).
   pages: [`https://${ESP_HOST}/estate-sale-planner`],
   ready: isSearchReady(ESP_HOST),
+};
+
+/** The newsletter signup has no page meant for search (lib/own-hosts.ts). */
+export const PLC_NEWS_SEARCH: SearchFiles = {
+  sitemap: `https://${PLC_NEWS_HOST}/sitemap.xml`,
+  pages: [],
+  ready: isSearchReady(PLC_NEWS_HOST),
 };
 
 /** The two files an own host serves at its root, whose own routes live under a prefix. */

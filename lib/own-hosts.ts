@@ -12,6 +12,7 @@
  *
  * Relative imports only, for the reason given at the top of middleware.ts.
  */
+import { PLC_NEWS_HOST, PLC_NEWS_PREFIX } from "./plc-newsletter/config";
 import { BDE_HOST, BDE_PREFIX } from "./static-sites";
 
 export const ELK_HOST = "listingkit.beckharrisdesign.com";
@@ -71,6 +72,15 @@ export const OWN_HOSTS: readonly OwnHost[] = [
     keepPrefix: true,
     filesKeepPrefix: true,
     // Not ready: open to anyone, with no sign-in (Katy, 2026-12-08).
+    searchReady: false,
+  },
+  {
+    prefix: PLC_NEWS_PREFIX,
+    host: PLC_NEWS_HOST,
+    serves: [PLC_NEWS_HOST],
+    keepPrefix: false,
+    filesKeepPrefix: true,
+    // Steps in a signup, not pages to find. The blog is what search should show.
     searchReady: false,
   },
 ];

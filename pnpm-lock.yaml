@@ -12,8 +12,8 @@ importers:
         specifier: ^0.133.0
         version: 0.133.0(zod@4.6.7)
       '@beckharrisdesign/mvds':
-        specifier: ^0.5.0
-        version: 0.5.0(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(tailwindcss@4.3.2)
+        specifier: ^0.8.0
+        version: 0.8.0(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(tailwindcss@4.3.2)
       '@napi-rs/canvas':
         specifier: 1.2.0
         version: 1.2.0
@@ -32,6 +32,9 @@ importers:
       '@types/react-dom':
         specifier: ^19.2.3
         version: 19.2.3(@types/react@19.2.14)
+      botid:
+        specifier: ^1.5.17
+        version: 1.5.17(next@16.2.10(@playwright/test@1.59.1)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7)
       google-ads-api:
         specifier: 24.1.0
         version: 24.1.0
@@ -336,15 +339,16 @@ packages:
     resolution: {integrity: sha512-LwdZHpScM4Qz8Xw2iKSzS+cfglZzJGvofQICy7W7v4caru4EaAmyUuO6BGrbyQ2mYV11W0U8j5mBhd14dd3B0A==}
     engines: {node: '>=6.9.0'}
 
-  '@beckharrisdesign/mvds@0.5.0':
-    resolution: {integrity: sha512-BgltqCAvMsy5rOL5vQeNl3xO8gjjRYy0/lq2SMmQGSwYZowQ1utvbW+KUbGFuNaptNrBD5ea5wcxGDhaWdypyA==}
+  '@beckharrisdesign/mvds@0.7.0':
+    resolution: {integrity: sha512-k9Hi+INDahj6noN462Fl8PBHN0s9djAXhq5F5aAvx05q35HFRJiLQyV23gsK37zSQ/Jt6GieK4sAfzTVBxpJ2w==}
     peerDependencies:
       react: ^19
       react-dom: ^19
       tailwindcss: ^4
 
-  '@beckharrisdesign/mvds@0.7.0':
-    resolution: {integrity: sha512-k9Hi+INDahj6noN462Fl8PBHN0s9djAXhq5F5aAvx05q35HFRJiLQyV23gsK37zSQ/Jt6GieK4sAfzTVBxpJ2w==}
+  '@beckharrisdesign/mvds@0.8.0':
+    resolution: {integrity: sha512-30Q+jr4OMea9pMx0LBkx5d8L/4Mwe3hyVX2nx9fJoEMbQrZAMZMUw/oC89nh1olDw56PRjjxHOvzXT62rljf2Q==}
+    hasBin: true
     peerDependencies:
       react: ^19
       react-dom: ^19
@@ -2544,6 +2548,17 @@ packages:
 
   bmp-js@0.1.0:
     resolution: {integrity: sha512-vHdS19CnY3hwiNdkaqk93DvjVLfbEcI8mys4UjuWrlX1haDmroo8o4xCzh4wD6DGV6HxRCyauwhHRqMTfERtjw==}
+
+  botid@1.5.17:
+    resolution: {integrity: sha512-XvSYmBfGeXMTAeExtSjypT+K1pE2WPyqaJ8U4XsuXfhGwt9YT0xbbuvWYO8JUkB8VVyKkhNFzxxXpJfIuYlDKA==}
+    peerDependencies:
+      next: '*'
+      react: ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      next:
+        optional: true
+      react:
+        optional: true
 
   brace-expansion@1.1.14:
     resolution: {integrity: sha512-MWPGfDxnyzKU7rNOW9SP/c50vi3xrmrua/+6hfPbCS2ABNWfx24vPidzvC7krjU/RTo235sV776ymlsMtGKj8g==}
@@ -5202,7 +5217,7 @@ snapshots:
       '@babel/helper-string-parser': 7.27.1
       '@babel/helper-validator-identifier': 7.28.5
 
-  '@beckharrisdesign/mvds@0.5.0(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(tailwindcss@4.3.2)':
+  '@beckharrisdesign/mvds@0.7.0(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(tailwindcss@4.3.2)':
     dependencies:
       '@fontsource-variable/inter': 5.2.8
       '@radix-ui/react-checkbox': 1.3.7(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -5223,7 +5238,7 @@ snapshots:
       - '@types/react'
       - '@types/react-dom'
 
-  '@beckharrisdesign/mvds@0.7.0(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(tailwindcss@4.3.2)':
+  '@beckharrisdesign/mvds@0.8.0(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(tailwindcss@4.3.2)':
     dependencies:
       '@fontsource-variable/inter': 5.2.8
       '@radix-ui/react-checkbox': 1.3.7(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -7134,6 +7149,11 @@ snapshots:
   bignumber.js@9.3.1: {}
 
   bmp-js@0.1.0: {}
+
+  botid@1.5.17(next@16.2.10(@playwright/test@1.59.1)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7):
+    optionalDependencies:
+      next: 16.2.10(@babel/core@7.29.0)(@playwright/test@1.59.1)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      react: 19.2.7
 
   brace-expansion@1.1.14:
     dependencies:

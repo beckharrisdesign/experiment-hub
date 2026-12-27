@@ -23,6 +23,7 @@ import {
 } from "./lib/estate-sale-planner/device";
 import { routeStaticSite } from "./lib/static-sites";
 import { ELK_HOST, ESP_HOST, hiddenFromSearch, ownHostAddress } from "./lib/own-hosts";
+import { PLC_NEWS_HOST, PLC_NEWS_PREFIX } from "./lib/plc-newsletter/config";
 import { ROOT_SEARCH_FILES } from "./lib/search-files";
 
 // Vanity hosts for the Etsy Listing Kit ad funnel — each serves /etsy-listing-kit
@@ -31,6 +32,10 @@ import { ROOT_SEARCH_FILES } from "./lib/search-files";
 // out keep working. On production the labs.* pages redirect here (lib/own-hosts.ts);
 // its API routes stay where they are (Stripe webhook).
 const ELK_HOSTS = new Set([ELK_HOST, "etsy-listing-kit.vercel.app"]);
+
+// Where the bot check's script and challenges live (the botid package). Vercel
+// answers them on every host, so an own host must not move them.
+const BOT_CHECK_PATH = "/149e9513-01fa-4fb0-aad4-566afd725d1b/";
 
 // Estate Sale Planner's own address (ESP_HOST). Redirected to /estate-sale-planner rather than
 // rewritten like ELK: the phone's id cookie, the web manifest's scope and the app's links
@@ -114,6 +119,21 @@ async function route(request: NextRequest, host: string): Promise<NextResponse> 
   if (ELK_HOSTS.has(host) &&!pathname.startsWith("/etsy-listing-kit") && pathname !== "/api/analytics/surfaces") {
     const url = request.nextUrl.clone();
     url.pathname = `/etsy-listing-kit${pathname === "/" ? "" : pathname}`;
+    return NextResponse.rewrite(url);
+  }
+
+  // ── Peace Love & Compost's newsletter host → the signup pages ──────────────
+  // Everything moves under the prefix, so none of the hub answers here. The
+  // pages post to the full path, which is left alone (plc-newsletter-resend).
+  if (
+    host === PLC_NEWS_HOST &&
+    pathname !== PLC_NEWS_PREFIX &&
+    !pathname.startsWith(`${PLC_NEWS_PREFIX}/`) &&
+    !pathname.startsWith(BOT_CHECK_PATH) &&
+    pathname !== "/api/analytics/surfaces"
+  ) {
+    const url = request.nextUrl.clone();
+    url.pathname = `${PLC_NEWS_PREFIX}${pathname === "/" ? "" : pathname}`;
     return NextResponse.rewrite(url);
   }
 
