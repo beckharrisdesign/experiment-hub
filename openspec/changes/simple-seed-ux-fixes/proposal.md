@@ -118,7 +118,7 @@ With the blog above, "Create a free account" on the first screen and Create acco
 | Step                                                  | Waits for                                             |
 | ----------------------------------------------------- | ----------------------------------------------------- |
 | 1. This proposal                                      | Approved 2026-12-27, with UX D1                       |
-| 2. Payment spec, design note and tasks, one at a time | Step 1                                                |
+| 2. Payment spec, design note and tasks, one at a time | Step 1. Spec approved 2026-12-27 (UX D2)              |
 | 3. Release 1 built, merged and put live               | Step 2, then Katy's yes to go live                    |
 | 4. Landing page spec                                  | Step 1                                                |
 | 5. Figma round and design.md                          | Step 4, and Katy's reaction to the fixed landing page |
