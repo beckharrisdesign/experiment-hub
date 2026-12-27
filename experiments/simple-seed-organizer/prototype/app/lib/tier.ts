@@ -1,6 +1,5 @@
-import { stripe } from '@/lib/stripe';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { buildPriceToTierMap } from '@/lib/plans';
+import { BILLING_UNAVAILABLE } from '@/lib/plans';
 
 export interface SubscriptionInfo {
   tier: string;
@@ -19,90 +18,58 @@ const FREE_INFO: SubscriptionInfo = {
 };
 
 /**
- * Get subscription tier for a user.
- * DB-first: reads subscriptions table. Falls back to Stripe API if no row exists.
+ * The plan a user is on, by name. Throws when it can't be read.
  */
 export async function getTierForUser(
   userId: string,
-  supabase: SupabaseClient,
-  email?: string
+  supabase: SupabaseClient
 ): Promise<string> {
-  const info = await getSubscriptionInfo(userId, supabase, email);
+  const info = await getSubscriptionInfo(userId, supabase);
   return info.tier;
 }
 
 /**
- * Get full subscription info for a user.
- * DB-first: reads subscriptions table. Falls back to Stripe API if no row exists.
+ * The plan and billing state saved on the account's row, and nothing else.
+ * lib/subscriptions.ts writes that row. No row means the free plan. A row that
+ * can't be read throws, so nobody who pays is told that they don't.
  *
  * @param userId  Supabase auth user UUID
  * @param supabase  Supabase client (user session or admin)
- * @param email   User email — only used for the Stripe API fallback path
  */
 export async function getSubscriptionInfo(
   userId: string,
-  supabase: SupabaseClient,
-  email?: string
+  supabase: SupabaseClient
 ): Promise<SubscriptionInfo> {
-  // Fast path: read from subscriptions table (written by webhook)
   const { data, error } = await supabase
     .from('subscriptions')
     .select('tier, status, current_period_end, cancel_at_period_end, stripe_customer_id')
     .eq('user_id', userId)
     .maybeSingle();
 
-  if (!error && data) {
-    const isActive = data.status === 'active' || data.status === 'trialing';
-    return {
-      tier: isActive ? data.tier : 'Seed Stash Starter',
-      status: data.status,
-      currentPeriodEnd: data.current_period_end ?? null,
-      cancelAtPeriodEnd: data.cancel_at_period_end ?? false,
-      stripeCustomerId: data.stripe_customer_id ?? null,
-    };
+  if (error) {
+    console.error('[Tier] Could not read the plan:', error.message);
+    throw new Error(BILLING_UNAVAILABLE);
   }
+  if (!data) return FREE_INFO;
 
-  // Slow path: query Stripe directly (for users who subscribed before webhook was deployed)
-  if (!email || !stripe) return FREE_INFO;
-  return getSubscriptionInfoFromStripe(email);
+  const isActive = data.status === 'active' || data.status === 'trialing';
+  return {
+    tier: isActive ? data.tier : 'Seed Stash Starter',
+    status: data.status,
+    currentPeriodEnd: data.current_period_end ?? null,
+    cancelAtPeriodEnd: data.cancel_at_period_end ?? false,
+    stripeCustomerId: data.stripe_customer_id ?? null,
+  };
 }
 
 /**
- * Query Stripe directly for subscription info by customer email.
- * Only used as fallback when no DB row exists.
+ * Whether there is anything on the billing page. Opening a payment page saves
+ * a customer too, but the status stays 'free' until someone has had a plan.
  */
-async function getSubscriptionInfoFromStripe(email: string): Promise<SubscriptionInfo> {
-  if (!stripe) return FREE_INFO;
-  try {
-    const customers = await stripe.customers.list({ email, limit: 1 });
-    const customer = customers.data[0];
-    if (!customer) return FREE_INFO;
-
-    const subs = await stripe.subscriptions.list({
-      customer: customer.id,
-      status: 'all',
-      limit: 1,
-      expand: ['data.items.data.price'],
-    });
-    const sub = subs.data[0];
-    if (!sub) return { ...FREE_INFO, stripeCustomerId: customer.id };
-
-    const firstItem = sub.items.data[0];
-    const priceId = firstItem?.price?.id;
-    const priceToTier = buildPriceToTierMap();
-    const tier = priceToTier[priceId || ''] || 'Seed Stash Starter';
-    const periodEnd = firstItem?.current_period_end;
-
-    return {
-      tier,
-      status: sub.status,
-      currentPeriodEnd: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
-      cancelAtPeriodEnd: sub.cancel_at_period_end,
-      stripeCustomerId: customer.id,
-    };
-  } catch {
-    return FREE_INFO;
-  }
+export function hasBilling(
+  info: SubscriptionInfo
+): info is SubscriptionInfo & { stripeCustomerId: string } {
+  return info.stripeCustomerId !== null && info.status !== 'free';
 }
 
 /** First day of next calendar month (for free tier AI reset display). */

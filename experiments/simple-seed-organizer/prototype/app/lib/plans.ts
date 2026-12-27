@@ -34,6 +34,10 @@ export const PLANS: TierPlan[] = [
   },
 ];
 
+/** Shown whenever a plan or the billing page can't be reached. */
+export const BILLING_UNAVAILABLE =
+  "I'm having trouble reaching billing right now. Try reloading the page or waiting a few minutes.";
+
 const LEGACY_PAID_TIERS = new Set(["Serious Hobby", "Paid"]);
 
 /** Map any legacy or unknown tier string to a canonical TierName. */

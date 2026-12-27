@@ -1,8 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { BILLING_UNAVAILABLE } from '@/lib/plans';
 import { stripe } from '@/lib/stripe';
+import { getBillingUrl } from '@/lib/subscriptions';
 import { createServerSupabaseClient } from '@/lib/supabase-server';
+import { getSubscriptionInfo, hasBilling } from '@/lib/tier';
 import { rateLimit } from '@/lib/rate-limit';
 
+/**
+ * POST /api/stripe/portal
+ * Opens Stripe's billing page for the customer saved on the signed-in account.
+ */
 export async function POST(request: NextRequest) {
   if (!stripe) {
     return NextResponse.json(
@@ -29,33 +36,18 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const { customerId } = (await request.json()) as { customerId?: string };
-    if (!customerId || typeof customerId !== 'string') {
-      return NextResponse.json(
-        { error: 'customerId is required' },
-        { status: 400 }
-      );
+    const info = await getSubscriptionInfo(user.id, supabase);
+    if (!hasBilling(info)) {
+      return NextResponse.json({ error: 'No billing for this account' }, { status: 404 });
     }
-
-    // Verify the customer belongs to the authenticated user
-    const customer = await stripe.customers.retrieve(customerId);
-    if (customer.deleted || !customer.email) {
-      return NextResponse.json({ error: 'Invalid customer' }, { status: 403 });
-    }
-    if (customer.email.toLowerCase() !== user.email.toLowerCase()) {
-      return NextResponse.json({ error: 'Customer does not belong to your account' }, { status: 403 });
-    }
-
-    const origin = request.headers.get('origin') || request.nextUrl.origin;
-
-    const session = await stripe.billingPortal.sessions.create({
-      customer: customerId,
-      return_url: `${origin}/`,
+    const url = await getBillingUrl({
+      stripe,
+      customerId: info.stripeCustomerId,
+      origin: request.nextUrl.origin,
     });
-
-    return NextResponse.json({ url: session.url });
+    return NextResponse.json({ url });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Unknown error';
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error('[Stripe Portal] Failed:', err);
+    return NextResponse.json({ error: BILLING_UNAVAILABLE }, { status: 500 });
   }
 }
