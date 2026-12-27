@@ -1,4 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { BILLING_UNAVAILABLE } from './plans';
 import { getFirstOfNextMonth, getSubscriptionInfo } from './tier';
 
 // Build a minimal Supabase mock that satisfies the chained query in getSubscriptionInfo:
@@ -114,8 +117,7 @@ describe('getSubscriptionInfo', () => {
     expect(result.tier).toBe('Seed Stash Starter');
   });
 
-  it('returns free tier when no DB row exists and no Stripe key is set', async () => {
-    // No row in DB (data: null), no STRIPE_SECRET_KEY in test env → FREE_INFO
+  it('returns the free tier when the account has no row', async () => {
     const supabase = makeSupabaseMock({ data: null, error: null });
 
     const result = await getSubscriptionInfo(USER_ID, supabase as never);
@@ -124,11 +126,18 @@ describe('getSubscriptionInfo', () => {
     expect(result.stripeCustomerId).toBeNull();
   });
 
-  it('returns free tier when the DB query errors', async () => {
+  it('throws when the plan cannot be read, instead of answering "free"', async () => {
     const supabase = makeSupabaseMock({ data: null, error: { message: 'connection refused' } });
 
-    const result = await getSubscriptionInfo(USER_ID, supabase as never);
-    expect(result.tier).toBe('Seed Stash Starter');
-    expect(result.status).toBe('free');
+    await expect(getSubscriptionInfo(USER_ID, supabase as never)).rejects.toThrow(
+      BILLING_UNAVAILABLE
+    );
+  });
+});
+
+describe('no lookup by email', () => {
+  it('reads the plan without Stripe and without an email', () => {
+    const source = readFileSync(join(__dirname, 'tier.ts'), 'utf8');
+    expect(source).not.toMatch(/stripe'|email/i);
   });
 });

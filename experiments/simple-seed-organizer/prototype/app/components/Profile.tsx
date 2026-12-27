@@ -10,7 +10,12 @@ import { getGrowingSeasonLength } from "@/data/climate";
 import { useAuth } from "@/lib/auth-context";
 import toast from "react-hot-toast";
 import { supabase } from "@/lib/supabase";
-import { PLANS, getTierIndex, getUpgradeTiers } from "@/lib/plans";
+import {
+  BILLING_UNAVAILABLE,
+  PLANS,
+  getTierIndex,
+  getUpgradeTiers,
+} from "@/lib/plans";
 
 // Helper to format frost dates
 function formatFrostDate(dateStr: string): string {
@@ -144,7 +149,7 @@ interface SubscriptionData {
   status: string;
   currentPeriodEnd: string | null;
   cancelAtPeriodEnd: boolean;
-  customerId: string | null;
+  hasBilling: boolean;
   invoices: {
     id: string;
     amountPaid: number;
@@ -184,6 +189,7 @@ export function Profile() {
     null,
   );
   const [subscriptionLoading, setSubscriptionLoading] = useState(true);
+  const planUnavailable = !subscriptionLoading && !subscription;
   const [portalLoading, setPortalLoading] = useState(false);
   const [seedCount, setSeedCount] = useState<number | null>(null);
   const [aiCompletions, setAiCompletions] = useState<number | null>(null);
@@ -233,11 +239,7 @@ export function Profile() {
       setSubscriptionLoading(false);
       return;
     }
-    fetch("/api/stripe/subscription", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: user.email }),
-    })
+    fetch("/api/stripe/subscription", { method: "POST" })
       .then((res) => res.json())
       .then((data) => {
         if (data.error) throw new Error(data.error);
@@ -290,21 +292,14 @@ export function Profile() {
   };
 
   const handleManageBilling = async () => {
-    if (!subscription?.customerId) return;
     setPortalLoading(true);
     try {
-      const res = await fetch("/api/stripe/portal", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ customerId: subscription.customerId }),
-      });
+      const res = await fetch("/api/stripe/portal", { method: "POST" });
       const data = await res.json();
       if (data.error) throw new Error(data.error);
       if (data.url) window.location.href = data.url;
     } catch (err) {
-      toast.error(
-        "I'm having trouble reaching billing right now. Try reloading the page or waiting a few minutes.",
-      );
+      toast.error(BILLING_UNAVAILABLE);
     } finally {
       setPortalLoading(false);
     }
@@ -541,13 +536,13 @@ export function Profile() {
                 </p>
                 <p className="text-[#101828]">{user?.email ?? "—"}</p>
               </div>
-              {!subscriptionLoading && (
+              {subscription && (
                 <div>
                   <p className="text-xs font-medium text-[#99a1af] uppercase tracking-wide">
                     Plan
                   </p>
                   <p className="text-[#16a34a] font-medium">
-                    {subscription?.tier ?? "Seed Stash Starter"}
+                    {subscription.tier}
                   </p>
                 </div>
               )}
@@ -635,6 +630,8 @@ export function Profile() {
             </p>
             {seedCount === null && aiCompletions === null ? (
               <p className="text-sm text-[#99a1af]">Loading…</p>
+            ) : planUnavailable ? (
+              <p className="text-sm text-[#4a5565]">{BILLING_UNAVAILABLE}</p>
             ) : (
               <div className="space-y-4">
                 {(() => {
@@ -754,6 +751,8 @@ export function Profile() {
             </h2>
             {subscriptionLoading ? (
               <p className="text-sm text-[#99a1af]">Loading…</p>
+            ) : !subscription ? (
+              <p className="text-sm text-[#4a5565]">{BILLING_UNAVAILABLE}</p>
             ) : (
               <div className="space-y-4">
                 <div>
@@ -761,11 +760,10 @@ export function Profile() {
                     Current plan
                   </p>
                   <p className="text-[#16a34a] font-medium">
-                    {subscription?.tier ?? "Seed Stash Starter"}
+                    {subscription.tier}
                   </p>
                 </div>
-                {subscription &&
-                  subscription.status !== "free" &&
+                {subscription.status !== "free" &&
                   subscription.currentPeriodEnd && (
                     <p className="text-xs text-[#99a1af]">
                       {subscription.cancelAtPeriodEnd ? "Cancels" : "Renews"}{" "}
@@ -775,7 +773,7 @@ export function Profile() {
                     </p>
                   )}
                 <div className="flex flex-wrap gap-2 justify-end">
-                  {subscription?.customerId ? (
+                  {subscription.hasBilling ? (
                     <button
                       type="button"
                       onClick={handleManageBilling}
@@ -799,7 +797,7 @@ export function Profile() {
                     Explore plans
                   </Link>
                 </div>
-                {subscription && subscription.invoices.length > 0 && (
+                {subscription.invoices.length > 0 && (
                   <div className="pt-4 border-t border-gray-200">
                     <p className="text-xs font-medium text-[#4a5565] mb-2">
                       Recent charges

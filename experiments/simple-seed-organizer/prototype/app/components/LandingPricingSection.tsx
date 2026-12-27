@@ -3,19 +3,13 @@
 import { Button, Grid, GridItem, Section } from "@beckharrisdesign/mvds";
 import { PricingCard } from "./PricingCard";
 
-const HOME_GARDEN_PRICE_ID =
-  process.env.NEXT_PUBLIC_STRIPE_PRICE_HOME_GARDEN_YEARLY;
-
-export interface LandingPricingSectionProps {
-  onSubscribe: (priceId: string) => void;
-  loadingPriceId: string | null;
-}
-
-/** @figma Vqr6VBy0O2D30LnymVIIC9:28:84 */
-export function LandingPricingSection({
-  onSubscribe,
-  loadingPriceId,
-}: LandingPricingSectionProps) {
+/**
+ * Both plans start with an account, so both buttons lead to the sign-up form.
+ * Paying happens on Pricing, once someone is signed in.
+ *
+ * @figma Vqr6VBy0O2D30LnymVIIC9:28:84
+ */
+export function LandingPricingSection() {
   const getStarted = (
     <Button asChild size="lg" className="w-full">
       <a href="#signup">Get started</a>
@@ -52,22 +46,7 @@ export function LandingPricingSection({
             subTitle="Everything unlocked"
             features={["Unlimited seed packets", "50 AI packets/month"]}
             price="$15/year"
-            action={
-              HOME_GARDEN_PRICE_ID ? (
-                <Button
-                  size="lg"
-                  className="w-full"
-                  onClick={() => onSubscribe(HOME_GARDEN_PRICE_ID)}
-                  disabled={loadingPriceId === HOME_GARDEN_PRICE_ID}
-                >
-                  {loadingPriceId === HOME_GARDEN_PRICE_ID
-                    ? "Redirecting…"
-                    : "Subscribe"}
-                </Button>
-              ) : (
-                getStarted
-              )
-            }
+            action={getStarted}
           />
         </GridItem>
       </Grid>

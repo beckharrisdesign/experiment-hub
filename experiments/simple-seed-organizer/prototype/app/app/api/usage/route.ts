@@ -3,7 +3,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { createServerSupabaseClient } from '@/lib/supabase-server';
 import { getAiUsage } from '@/lib/ai-usage';
 import { canAddSeed, canUseAI, getTierLimits } from '@/lib/limits';
-import { getSubscriptionInfo, getFirstOfNextMonth } from '@/lib/tier';
+import { BILLING_UNAVAILABLE } from '@/lib/plans';
+import { getSubscriptionInfo, getFirstOfNextMonth, type SubscriptionInfo } from '@/lib/tier';
 
 async function getSeedCountForUser(supabase: SupabaseClient): Promise<number> {
   const { count, error } = await supabase
@@ -29,7 +30,13 @@ export async function GET() {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const { tier, currentPeriodEnd } = await getSubscriptionInfo(user.id, supabase, user.email ?? undefined);
+  let info: SubscriptionInfo;
+  try {
+    info = await getSubscriptionInfo(user.id, supabase);
+  } catch {
+    return NextResponse.json({ error: BILLING_UNAVAILABLE }, { status: 500 });
+  }
+  const { tier, currentPeriodEnd } = info;
   const resetsAt = currentPeriodEnd ?? getFirstOfNextMonth();
 
   const [seedCount, aiCompletions] = await Promise.all([

@@ -14,7 +14,7 @@ import {
 import { PageSpinner } from "@/components/PageSpinner";
 import { PricingCard } from "@/components/PricingCard";
 import { useAuth } from "@/lib/auth-context";
-import { getTierIndex, normalizeTier } from "@/lib/plans";
+import { BILLING_UNAVAILABLE, getTierIndex, normalizeTier } from "@/lib/plans";
 import toast from "react-hot-toast";
 
 const HOME_GARDEN_PRICE_ID =
@@ -24,70 +24,56 @@ function PricingContent() {
   const { user, loading: authLoading } = useAuth();
   const searchParams = useSearchParams();
   const reason = searchParams.get("reason");
-  const [loadingPriceId, setLoadingPriceId] = useState<string | null>(null);
+  const [upgradeLoading, setUpgradeLoading] = useState(false);
   const [currentTier, setCurrentTier] = useState<string | null>(null);
-  const [customerId, setCustomerId] = useState<string | null>(null);
+  const [hasBilling, setHasBilling] = useState(false);
+  const [planUnavailable, setPlanUnavailable] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
   const [subscriptionLoading, setSubscriptionLoading] = useState(true);
 
   useEffect(() => {
     if (!user?.email) {
       setCurrentTier(null);
-      setCustomerId(null);
+      setHasBilling(false);
+      setPlanUnavailable(false);
       setSubscriptionLoading(false);
       return;
     }
     setSubscriptionLoading(true);
-    fetch("/api/stripe/subscription", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: user.email }),
-    })
+    fetch("/api/stripe/subscription", { method: "POST" })
       .then((res) => res.json())
       .then((data) => {
+        if (data.error) throw new Error(data.error);
         setCurrentTier(data.tier ?? null);
-        setCustomerId(data.customerId ?? null);
+        setHasBilling(data.hasBilling ?? false);
+        setPlanUnavailable(false);
       })
       .catch(() => {
         setCurrentTier(null);
-        setCustomerId(null);
+        setHasBilling(false);
+        setPlanUnavailable(true);
       })
       .finally(() => setSubscriptionLoading(false));
   }, [user?.email]);
 
   const handleOpenPortal = async () => {
-    if (!customerId) return;
     setPortalLoading(true);
     try {
-      const res = await fetch("/api/stripe/portal", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ customerId }),
-      });
+      const res = await fetch("/api/stripe/portal", { method: "POST" });
       const data = await res.json();
       if (data.error) throw new Error(data.error);
       if (data.url) window.location.href = data.url;
     } catch (err) {
-      toast.error(
-        "I'm having trouble reaching billing right now. Try reloading the page or waiting a few minutes.",
-      );
+      toast.error(BILLING_UNAVAILABLE);
     } finally {
       setPortalLoading(false);
     }
   };
 
-  const handleSubscribe = async (priceId: string) => {
-    if (!priceId) return;
-    setLoadingPriceId(priceId);
+  const handleUpgrade = async () => {
+    setUpgradeLoading(true);
     try {
-      const res = await fetch("/api/stripe/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          priceId,
-          customerEmail: user?.email ?? undefined,
-        }),
-      });
+      const res = await fetch("/api/stripe/checkout", { method: "POST" });
       const data = await res.json();
       if (data.error) throw new Error(data.error);
       if (data.url) window.location.href = data.url;
@@ -96,14 +82,14 @@ function PricingContent() {
         "I'm having trouble starting checkout right now. Try reloading the page or waiting a few minutes.",
       );
     } finally {
-      setLoadingPriceId(null);
+      setUpgradeLoading(false);
     }
   };
 
   const isLoadingPlans = authLoading || (user && subscriptionLoading);
 
   const isOnPaid = getTierIndex(normalizeTier(currentTier ?? "")) > 0;
-  const isOnFree = !isOnPaid;
+  const isOnFree = !isOnPaid && !planUnavailable;
 
   const getStarted = (
     <Button asChild size="lg" className="w-full">
@@ -133,10 +119,10 @@ function PricingContent() {
     <Button
       size="lg"
       className="w-full"
-      onClick={() => handleSubscribe(HOME_GARDEN_PRICE_ID)}
-      disabled={loadingPriceId === HOME_GARDEN_PRICE_ID}
+      onClick={handleUpgrade}
+      disabled={upgradeLoading}
     >
-      {loadingPriceId === HOME_GARDEN_PRICE_ID ? "Redirecting…" : "Upgrade"}
+      {upgradeLoading ? "Redirecting…" : "Upgrade"}
     </Button>
   ) : (
     getStarted
@@ -150,7 +136,7 @@ function PricingContent() {
         subTitle: "Free, forever",
         isCurrent: isOnFree,
         action:
-          isOnPaid && customerId
+          isOnPaid && hasBilling
             ? openPortal("Switch to Seed Stash Starter")
             : backToApp,
       }
@@ -163,7 +149,7 @@ function PricingContent() {
     ? getStarted
     : !isOnPaid
       ? upgrade
-      : customerId
+      : hasBilling
         ? openPortal("Manage billing")
         : currentPlan;
 
@@ -178,6 +164,11 @@ function PricingContent() {
             <PageSpinner label="Loading your plan…" />
           ) : (
             <>
+              {planUnavailable && (
+                <Callout tone="warning">
+                  <p>{BILLING_UNAVAILABLE}</p>
+                </Callout>
+              )}
               {reason === "seeds" && (
                 <Callout tone="warning">
                   <p className="font-semibold">

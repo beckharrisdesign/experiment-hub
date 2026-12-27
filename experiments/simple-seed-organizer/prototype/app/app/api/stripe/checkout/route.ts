@@ -1,11 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { stripe } from '@/lib/stripe';
-import { rateLimit, getClientIp } from '@/lib/rate-limit';
+import { rateLimit } from '@/lib/rate-limit';
+import { getUpgradeUrl } from '@/lib/subscriptions';
+import { createAdminSupabaseClient } from '@/lib/supabase-admin';
 import { createServerSupabaseClient } from '@/lib/supabase-server';
 
+/**
+ * POST /api/stripe/checkout
+ * Where Upgrade leads, for someone signed in. The account, its email and the
+ * price all come from the server, so the request has no body.
+ */
 export async function POST(request: NextRequest) {
-  const ip = getClientIp(request);
-  const rl = rateLimit(`checkout:${ip}`, { windowMs: 60_000, max: 10 });
+  const supabase = await createServerSupabaseClient();
+  if (!supabase) {
+    return NextResponse.json({ error: 'Not configured' }, { status: 500 });
+  }
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user?.email) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  const rl = rateLimit(`checkout:${user.id}`, { windowMs: 60_000, max: 10 });
   if (!rl.allowed) {
     return NextResponse.json(
       { error: 'Too many requests', message: 'Please wait a moment before trying again.' },
@@ -13,47 +28,22 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  if (!stripe) {
-    return NextResponse.json(
-      { error: 'Stripe is not configured. Add STRIPE_SECRET_KEY to .env.local' },
-      { status: 500 }
-    );
+  const db = createAdminSupabaseClient();
+  if (!stripe || !db) {
+    console.error('[Stripe Checkout] STRIPE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY is missing');
+    return NextResponse.json({ error: 'Billing is not configured' }, { status: 500 });
   }
 
   try {
-    const body = await request.json();
-    const { priceId, customerEmail } = body as { priceId?: string; customerEmail?: string };
-
-    if (!priceId || typeof priceId !== 'string') {
-      return NextResponse.json(
-        { error: 'priceId is required' },
-        { status: 400 }
-      );
-    }
-
-    // Get the authenticated user's ID to attach as client_reference_id.
-    // The webhook uses this to link the Stripe subscription back to a Supabase user.
-    const supabase = await createServerSupabaseClient();
-    let userId: string | undefined;
-    if (supabase) {
-      const { data: { user } } = await supabase.auth.getUser();
-      userId = user?.id;
-    }
-
-    const origin = request.headers.get('origin') || request.nextUrl.origin;
-
-    const session = await stripe.checkout.sessions.create({
-      mode: 'subscription',
-      line_items: [{ price: priceId, quantity: 1 }],
-      success_url: `${origin}/?checkout=success`,
-      cancel_url: `${origin}/#pricing`,
-      ...(customerEmail && { customer_email: customerEmail }),
-      ...(userId && { client_reference_id: userId }),
+    const url = await getUpgradeUrl({
+      stripe,
+      db,
+      user: { id: user.id, email: user.email },
+      origin: request.nextUrl.origin,
     });
-
-    return NextResponse.json({ url: session.url });
+    return NextResponse.json({ url });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Unknown error';
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error('[Stripe Checkout] Failed:', err);
+    return NextResponse.json({ error: 'Checkout failed' }, { status: 500 });
   }
 }

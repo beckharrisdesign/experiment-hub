@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import type Stripe from 'stripe';
+import { BILLING_UNAVAILABLE } from '@/lib/plans';
 import { stripe } from '@/lib/stripe';
 import { createServerSupabaseClient } from '@/lib/supabase-server';
-import { getSubscriptionInfo } from '@/lib/tier';
+import { getSubscriptionInfo, hasBilling } from '@/lib/tier';
 import { rateLimit } from '@/lib/rate-limit';
 
 export async function POST(request: NextRequest) {
@@ -31,24 +32,24 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    // Tier and billing state come from the DB (fast) or Stripe fallback (slow, first time only)
-    const { tier, status, currentPeriodEnd, cancelAtPeriodEnd, stripeCustomerId } =
-      await getSubscriptionInfo(user.id, supabase, user.email);
+    // The plan comes from the account's own row. The browser never gets the customer ID.
+    const info = await getSubscriptionInfo(user.id, supabase);
+    const { tier, status, currentPeriodEnd, cancelAtPeriodEnd } = info;
 
-    if (!stripeCustomerId) {
+    if (!hasBilling(info)) {
       return NextResponse.json({
         tier,
         status,
         currentPeriodEnd: null,
         cancelAtPeriodEnd: false,
-        customerId: null,
+        hasBilling: false,
         invoices: [],
       });
     }
 
     // Invoice history still needs a direct Stripe call
     const invoices = await stripe.invoices.list({
-      customer: stripeCustomerId,
+      customer: info.stripeCustomerId,
       limit: 10,
       status: 'paid',
     });
@@ -68,11 +69,11 @@ export async function POST(request: NextRequest) {
       status,
       currentPeriodEnd,
       cancelAtPeriodEnd,
-      customerId: stripeCustomerId,
+      hasBilling: true,
       invoices: invoiceList,
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Unknown error';
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error('[Stripe Subscription] Failed:', err);
+    return NextResponse.json({ error: BILLING_UNAVAILABLE }, { status: 500 });
   }
 }

@@ -55,12 +55,18 @@ npm install stripe
 
 ## 5. Verify Setup
 
-1. Restart your Next.js dev server
-2. Click **Subscribe** on the Home Garden plan on the landing page
-3. You should be redirected to Stripe Checkout
-4. Use test card `4242 4242 4242 4242` to complete a test payment
+Paying starts from an account. The landing page never opens a payment page: both plan buttons lead to the sign-up form.
 
-**Fallback:** If Stripe keys or the price ID are not set, the paid-plan button shows "Get started" and links to the signup form instead.
+**Test against a test database, never the live one.** A test payment saves a test customer on the account's row, and live Stripe doesn't know that customer. `SUPABASE_SERVICE_ROLE_KEY` has to be set, because Upgrade saves the customer before the payment page opens.
+
+1. Restart your Next.js dev server
+2. Create an account, then open **Pricing** and click **Upgrade** on Home Garden
+3. Stripe Checkout opens with the account's email filled in
+4. Pay with one of [Stripe's test cards](https://docs.stripe.com/testing)
+5. You come back through `/api/stripe/return`, and Profile shows Home Garden, even with no webhook running
+6. Click **Upgrade** again, for example in an older tab. The billing page opens instead of a second payment
+
+**Fallback:** If the price ID isn't set, the paid plan's button shows "Get started" for everyone.
 
 ## 6. Webhooks (Recommended for production)
 
@@ -80,18 +86,18 @@ To enable:
 For local testing, use the [Stripe CLI](https://stripe.com/docs/stripe-cli) to forward webhooks:
 
 ```bash
-stripe listen --forward-to localhost:3001/api/stripe/webhook
+stripe listen --forward-to localhost:3009/api/stripe/webhook
 ```
 
-The handler logs events; you can extend it to sync subscription status to your database when you add a subscriptions table.
+The handler saves the plan to the `subscriptions` table (`supabase/migrations/005_subscriptions.sql`). It asks Stripe for the current state each time, so late or repeated messages do no harm. If a save fails it answers 500, and Stripe sends the message again for up to three days.
 
-## 7. Stripe Customer Portal (for Profile "Manage billing")
+## 7. Stripe Customer Portal (for Profile "Manage subscription")
 
-The Profile page shows subscription tier and recent charges, with a "Manage billing" button that opens Stripe's Customer Portal. To enable it:
+The Profile page shows subscription tier and recent charges, with a "Manage subscription" button that opens Stripe's Customer Portal. To enable it:
 
 1. **Settings** → **Billing** → **Customer portal**
 2. Configure branding, and enable features (subscription management, invoice history, payment method updates)
-3. Save. The app creates portal sessions via `/api/stripe/portal` when users click "Manage billing"
+3. Save. The app creates portal sessions via `/api/stripe/portal`, for the customer saved on the signed-in account
 
 ---
 
