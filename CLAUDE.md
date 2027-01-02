@@ -63,6 +63,7 @@ discovers (flat `skills/<name>.md` files are ignored).
 - Lineage proposals: `skills/lineage-proposals/SKILL.md` — evidence-backed corrections to the Idea Lineage graph, written as proposals Katy accepts in the graph; Notion first, git for dates
 - Theme proposals: `skills/theme-proposals/SKILL.md` — sharper, split, or missing themes on the Idea Lineage graph, written as proposals Katy accepts in the graph
 - Task-effort audit: `skills/task-effort-audit/SKILL.md` — deterministic regression audit of interface-imposed work along reviewed task paths; CLI in `scripts/task-effort-audit/`, explicit baseline approval, no runtime LLM
+- Upwork design desk: `skills/upwork-design-desk/SKILL.md` — lists Upwork jobs by Katy's filters, drafts for the ones she picks, sends only after her yes to that item; not cleared for real use until its gates are met
 - Linked repos: `skills/linked-repo-session/SKILL.md` — GitHub MCP is the standard access path for linked-repo code from hub sessions; primer format; opt-in local clones
 
 ## Hooks (Claude Code only)
